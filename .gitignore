@@ -1,0 +1,14 @@
+build/
+.gradle/
+.kotlin/
+node_modules/
+app/dist/
+app/dist-demo/
+.env
+.env.*
+!.env.example
+node_modules/
+*.jks
+*.keystore
+.DS_Store
+.idea/

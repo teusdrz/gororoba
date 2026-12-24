@@ -1,0 +1,262 @@
+import { city, enemyBy, isRanged, routeOf, weaponBy } from '../core';
+import type { E, P, Session, Snap } from '../net/session';
+import { C, Ctx, INK, begin, box, ell, ink, poly, spark, star, svg, tone } from '../art/pen';
+import { K, mix, put, setRes, sprite } from '../art/paint';
+import { camp, campfire, house, type House } from '../art/build';
+import { regionAt, SOIL } from '../art/ground';
+import { drawHero, parseLook, type Look } from '../art/hero';
+import { drawFoe } from '../art/foes';
+import { drawNpc, drawSurvivor } from '../art/npc';
+import { chest, coin, food, parts, weapons } from '../art/items';
+import { sound } from '../audio/audio';
+import { Floor, drawStill, isTall, stillShadow, visible, water, type Still } from './scene';
+import { Fx, up } from './fx';
+
+export const DAY = 3 * 3600_000;
+const CH = 0.86; // tamanho dos personagens no mundo
+const SPLAT: Record<string, string> = { zumbi: '#86c95f', apressado: '#dd8544', bujao: '#a893d6', coxinha: '#d98a33', pastel: '#e6bb52', brigadeiro: '#5f3018', milho: '#f2cf66', bule: '#4d95b8', gelatina: '#62bfae', gelatininha: '#62bfae', jaca: '#a3bf4a', olhudo: '#eeb334' };
+export const EMOTES = ['', 'Bora!', 'Socorro!', 'Valeu!', 'Vem cá!', 'Haha!', 'Cuidado!', 'Eita!', 'Tô com fome'];
+
+/** 0 = dia, 1 = noite, com dez minutos de transição. */
+export function nightness(now: number) { const p = (now % (2 * DAY)) / DAY; const m = 10 / 180; if (p < m / 2) return 0.5 - p / m; if (p < 1 - m / 2) return 0; if (p < 1 + m / 2) return (p - 1 + m / 2) / m; if (p < 2 - m / 2) return 1; return 1 - (p - 2 + m / 2) / m; }
+
+/** Movimento suavizado de cada personagem: virar, começar e parar de andar nunca é seco. */
+interface Motion { x: number; y: number; z: number; turn: number; dir: number; mv: number; ph: number; up: boolean; still: number; attacks: number; at: number; dur: number; dust: number; seen: number; front: number; sq: number }
+interface Corpse { id: string; x: number; y: number; z: number; t: number; dir: number; skin: number; k: number }
+interface Item { y: number; draw: () => void }
+
+export class GameView {
+  private c: Ctx; private w = 0; private h = 0; private s = 1; private dpr = 1; private cap = 2; private raf = 0;
+  private snaps: { at: number; s: Snap }[] = []; private camX = 0; private camY = 0; private camReady = false; private ahead = [0, 0];
+  private looks = new Map<string, Look>(); private motion = new Map<string, Motion>(); private corpses: Corpse[] = []; private floor = new Floor(); private roofA = new Map<number, number>();
+  private pointer: { x: number; y: number; t: number; x0: number; y0: number; id: number; sent: number; done: boolean } | null = null;
+  private trail: number[] = []; private trailKey = ''; private trailAt = 0; private vig: HTMLCanvasElement | null = null; private glow: HTMLCanvasElement | null = null;
+  fx = new Fx(); snap: Snap | null = null; running = false; private last = 0; private coinRun = 0; private coinAt = 0; private heavy = 0; private light = 0;
+  onNpc: (id: string) => void = () => {}; onEvent: (e: (string | number)[]) => void = () => {}; onHud: (s: Snap, night: number) => void = () => {};
+  onInput: (kind: 'move' | 'attack' | 'head' | 'dash') => void = () => {};
+  frames = 0; slow = 0; cost = 0;
+  /** Destino do tutorial: vale mais que o da missão. */
+  hint: [number, number, number] | null = null;
+
+  constructor(private cv: HTMLCanvasElement, public session: Session) {
+    this.c = cv.getContext('2d', { alpha: false })!;
+    this.resize = this.resize.bind(this); addEventListener('resize', this.resize); this.resize();
+    cv.addEventListener('pointerdown', this.down); cv.addEventListener('pointermove', this.move); cv.addEventListener('pointerup', this.up); cv.addEventListener('pointercancel', this.cancel);
+  }
+  destroy() { this.running = false; tone.shadow = 1; cancelAnimationFrame(this.raf); removeEventListener('resize', this.resize); this.cv.removeEventListener('pointerdown', this.down); this.cv.removeEventListener('pointermove', this.move); this.cv.removeEventListener('pointerup', this.up); this.cv.removeEventListener('pointercancel', this.cancel); }
+  start() { if (this.running) return; this.running = true; this.last = performance.now(); this.raf = requestAnimationFrame(this.frame); }
+  pause() { this.running = false; tone.shadow = 1; cancelAnimationFrame(this.raf); }
+  resize() {
+    const r = this.cv.getBoundingClientRect(); this.w = Math.max(200, r.width); this.h = Math.max(200, r.height); this.dpr = Math.min(this.cap, devicePixelRatio || 1);
+    this.cv.width = Math.round(this.w * this.dpr); this.cv.height = Math.round(this.h * this.dpr);
+    this.s = Math.max(this.w / 1750, Math.min(this.w / 800, this.h / 1040)); setRes(this.s * this.dpr); this.vig = null;
+  }
+  push(s: Snap) { if (this.hint) s.me.goal = this.hint; this.snap = s; this.snaps.push({ at: performance.now(), s }); if (this.snaps.length > 8) this.snaps.shift(); for (const e of s.ev) this.event(e, s); }
+
+  // ---------- eventos do servidor viram som, partícula e texto ----------
+  private event(e: (string | number)[], s: Snap) {
+    const me = s.me.id, fx = this.fx; const n = (i: number) => e[i] as number, who = (id: unknown) => s.P.find((q) => q[0] === id);
+    switch (e[0]) {
+      case 'hit': { const f = n(3), head = (f & 1) > 0, crit = (f & 2) > 0, burn = (f & 4) > 0, block = (f & 8) > 0; const y = up(n(5), n(6)); if (!burn) { fx.pow(n(4), y - 10, head && !block); sound.sfx(block ? 'clang' : head ? 'head' : 'hit'); } fx.text(n(4), y + 16, head && !block ? `${n(2)}!` : String(n(2)), block ? '#c4ccd8' : burn ? '#f0a05a' : head ? '#f6d04a' : crit ? '#f09ac0' : '#fff', head || crit ? 33 : burn || block ? 19 : 24); if (head && !block) fx.shake = Math.min(7, fx.shake + 2.5); break; }
+      case 'die': { const id = e[2] as string, k = enemyBy.get(id), x = n(3), y = n(4), z = n(5), boss = !!k?.boss; fx.splat(x, up(y, z) + 40, SPLAT[id] ?? '#c4434c', boss ? 32 : 10, boss ? 2.2 : 1); sound.sfx('splat'); if (boss) { fx.shake = 18; fx.stars(x, up(y, z) + 120, 18); sound.sfx('boom'); } this.corpses.push({ id, x, y, z, t: 0, dir: Math.random() < 0.5 ? 1 : -1, skin: n(1) % 6, k: Number(e[7]) || 1 }); if (this.corpses.length > 16) this.corpses.shift(); break; }
+      case 'atk': {
+        const w = weaponBy.get(e[2] as string), p = who(e[1]); if (!p || !w) break; const m = this.motion.get('P' + p[0]); const hx = p[2], hy = up(p[3], p[4]) + 46; const tx = n(3), ty = up(n(4), n(5)); if (m && Math.abs(tx - hx) > 6) m.dir = tx > hx ? 1 : -1; if (m) { m.up = n(4) < p[3] - Math.abs(tx - hx) * 1.4; m.still = 0; }
+        sound.sfx(w.kind === 'melee' || w.kind === 'spin' ? 'swing' : 'shoot'); const col = w.fx === 'fire' ? '#e8873a' : w.fx === 'ice' ? '#7fc4e0' : w.fx === 'shock' ? '#f6d04a' : w.fx === 'goo' ? '#8dbb4a' : '#fff'; const L = Math.hypot(tx - hx, ty - hy) || 1, dx = (tx - hx) / L, dy = (ty - hy) / L;
+        if (w.kind === 'spin') fx.wave(hx, up(p[3], p[4]), w.aoe, col); else if (w.kind === 'beam') fx.beam(hx + dx * 50, hy + dy * 50, hx + dx * w.range, hy + dy * w.range, 24, col === '#fff' ? '#f6d04a' : col); else if (w.kind === 'spread') fx.cone(hx + dx * 50, hy + dy * 50, dx, dy, w.range, w.id === 'espalhamilho' ? '#f4e6bc' : col); break; }
+      case 'zap': fx.zap(n(1), up(n(2), n(3)), n(4), up(n(5), n(6))); sound.sfx('zap'); break;
+      case 'boom': fx.boom(n(1), up(n(2), n(3)) + 20, n(4), e[5] as string); sound.sfx('boom'); break;
+      case 'aim': fx.aim(n(1), up(n(2), n(3)), n(4), n(5)); break;
+      case 'crack': fx.stars(n(1), up(n(2), n(3)), 6, ['#aab2c4', '#8b94a8']); fx.text(n(1), up(n(2), n(3)) + 20, 'QUEBROU!', '#dfe5f0', 26); sound.sfx('clang'); break;
+      case 'got': { if (e[1] === 'coin') { const t = performance.now(); this.coinRun = t - this.coinAt < 500 ? this.coinRun + 1 : 0; this.coinAt = t; sound.sfx('coin', this.coinRun); } else sound.sfx(e[1] as string); fx.fly(n(3), up(n(4), n(5)) + 40, e[1] as string, String(e[2])); break; }
+      case 'coin': fx.fly(n(2), up(n(3), n(4)) + 30, 'coin', String(n(1))); sound.sfx('coin'); break;
+      case 'chest': fx.stars(n(2), up(n(3), n(4)) + 50, 6); sound.sfx('chest'); break;
+      case 'ouch': fx.text(n(3), up(n(4), n(5)), `-${n(2)}`, '#f0625c', 27); if (e[1] === me) { fx.shake = Math.min(11, fx.shake + 6); sound.sfx('ouch'); } break;
+      case 'dodge': fx.text(n(2), up(n(3), n(4)) + 80, 'LISO!', '#9fe0c8', 29); fx.stars(n(2), up(n(3), n(4)) + 40, 6); sound.sfx('dodge'); break;
+      case 'dash': sound.sfx('dash'); break;
+      case 'level': { const p = who(e[1]); if (p) { const y = up(p[3], p[4]); fx.stars(p[2], y + 70, 16); fx.wave(p[2], y, 170, '#f6d04a'); fx.text(p[2], y + 140, 'NÍVEL ' + n(2), '#f6d04a', 38); } if (e[1] === me) sound.sfx('level'); break; }
+      case 'down': sound.sfx('down'); break;
+      case 'revive': { const p = who(e[1]); if (p) fx.stars(p[2], up(p[3], p[4]) + 60, 12); sound.sfx('revive'); break; }
+      case 'trip': { const p = who(e[1]); if (p) fx.wave(p[2], up(p[3], p[4]), 130, '#fff'); if (e[1] === me) this.camReady = false; break; }
+      case 'saved': fx.stars(n(2), up(n(3), n(4)) + 60, 12); fx.text(n(2), up(n(3), n(4)) + 110, 'SALVO!', '#9fe0c8', 33); sound.sfx('revive'); break;
+      case 'follow': sound.sfx('part'); break;
+      case 'power': { const x = n(3), y = up(n(4), n(5)), a = n(6), id = e[2]; sound.sfx(id === 'arroto' ? 'burp' : 'power'); if (id === 'arroto') { fx.wave(x, y, 290, '#a9d060'); fx.wave(x, y, 190, '#f6d04a'); fx.shake = 10; fx.text(x, y + 130, 'BUÁÁRP!', '#a9d060', 38); } else if (id === 'queijo') { fx.beam(x + Math.cos(a) * 40, y + 50 - Math.sin(a) * 30, x + Math.cos(a) * 1200, y + 50 - Math.sin(a) * 1200 * K, 100, '#f6d04a'); fx.shake = 13; } else if (id === 'ima') fx.wave(x, y, 560, '#a893d6'); else if (id === 'caldinho') fx.wave(x, y, 460, '#e8873a'); else fx.stars(x, y + 60, 10); break; }
+    }
+    this.onEvent(e);
+  }
+
+  // ---------- toque: um dedo faz tudo ----------
+  /** Tela para mundo projetado: X é o x do mundo; Y já vem achatado pela câmera. */
+  private at2(px: number, py: number) { return { X: (px - this.w / 2) / this.s + this.camX, Y: (py - this.mid()) / this.s + this.camY }; }
+  private mid() { return this.h * 0.53; }
+  private down = (e: PointerEvent) => { if (this.pointer) return; sound.unlock(); this.cv.setPointerCapture(e.pointerId); const r = this.cv.getBoundingClientRect(); const x = e.clientX - r.left, y = e.clientY - r.top; this.pointer = { x, y, x0: x, y0: y, t: performance.now(), id: e.pointerId, sent: 0, done: false }; };
+  private move = (e: PointerEvent) => {
+    const p = this.pointer; if (!p || p.id !== e.pointerId) return; const r = this.cv.getBoundingClientRect(); p.x = e.clientX - r.left; p.y = e.clientY - r.top; const dx = p.x - p.x0, dy = p.y - p.y0, d = Math.hypot(dx, dy);
+    if (!p.done && !p.sent && d > 46 && performance.now() - p.t < 260) { p.done = true; const y = dy / K, l = Math.hypot(dx, y); this.session.send(`dash:${(dx / l).toFixed(2)}:${(y / l).toFixed(2)}`); this.onInput('dash'); }
+  };
+  private up = (e: PointerEvent) => { const p = this.pointer; if (!p || p.id !== e.pointerId) return; this.pointer = null; if (!p.done && !p.sent) this.tap(p.x0, p.y0); };
+  private cancel = () => { this.pointer = null; };
+  private hold() { const p = this.pointer; if (!p || p.done) return; const t = performance.now(); if (t - p.t > 280 && t - p.sent > 160) { p.sent = t; const w = this.at2(p.x, p.y); this.go(w.X, w.Y, true); this.onInput('move'); } }
+  /** Descobre se o toque caiu no chão, na parede (vai para a porta) ou num telhado. */
+  private go(X: number, Y: number, quiet = false) {
+    let x = X, y = Y / K, z = 0; const mine = this.mineLevel();
+    for (const b of city.buildings) { if (X < b.x - 8 || X > b.x + b.w + 8 || (this.roofA.get(b.id) ?? 1) < 0.7) continue; const f = b.y * K, ry = f - b.h; if (Y <= ry && Y >= ry - b.dep * K) { if (quiet && mine !== b.id) continue; x = X; y = (Y + b.h) / K; z = b.h; break; } if (Y > ry && Y < f - 6) { y = b.y + 32; z = 0; } }
+    this.session.send(`mv:${x.toFixed(0)}:${y.toFixed(0)}${z ? `:${z.toFixed(0)}` : ''}`); if (!quiet) this.fx.tapMark(x, up(y, z));
+  }
+  private mineLevel() { const m = this.snap?.P.find((q) => q[0] === this.snap!.me.id); if (!m || m[4] < 40) return -1; return this.roofOf(m[2], m[3])?.id ?? -1; }
+  private roofOf(x: number, y: number): House | undefined { return city.buildings.find((b) => x > b.x - 12 && x < b.x + b.w + 12 && y > b.y - b.dep - 12 && y < b.y + 12); }
+
+  private tap(px: number, py: number) {
+    const s = this.snap; if (!s) return; const w = this.at2(px, py); let best: E | null = null, score = 1e9, bh = 0, by = 0, bx = 0;
+    for (const q of s.E) { const [x, y, z] = this.at(q[0], 'E', q[2], q[3], q[4]); const k = enemyBy.get(q[1])!, g = (q[11] === 3 ? 1.35 : 1) * CH, h = k.h * g; const foot = y * K - z, dx = Math.abs(w.X - x), dy = foot - w.Y; const pad = 24 / this.s; if (dx < (k.w * g) / 2 + pad && dy > -pad && dy < h + pad) { const d = dx + Math.abs(dy - h / 2) * 0.4; if (d < score) { score = d; best = q; bh = h; by = foot; bx = x; } } }
+    if (best) { const head = by - w.Y > bh * 0.58; this.session.send(`atk:${best[0]}:${head ? 1 : 0}`); this.fx.tapMark(bx, -by, head ? '#f6d04a' : '#f0625c'); sound.sfx('tap'); this.onInput(head ? 'head' : 'attack'); return; }
+    for (const b of city.bases) if (Math.abs(w.X - b.x) < 60 && b.y * K - w.Y > -16 && b.y * K - w.Y < 150) { const me = s.P.find((q) => q[0] === s.me.id); if (me && Math.hypot(me[2] - b.x, me[3] - b.y) < 460) { this.onNpc(b.npc); return; } }
+    this.go(w.X, w.Y); sound.sfx('tap'); this.onInput('move');
+  }
+
+  // ---------- suavização entre fotos do servidor ----------
+  private pair() { const t = performance.now() - 125; let i = this.snaps.length - 1; while (i > 0 && this.snaps[i].at > t) i--; const a = this.snaps[i], b = this.snaps[Math.min(i + 1, this.snaps.length - 1)]; const k = b.at > a.at ? Math.max(0, Math.min(1, (t - a.at) / (b.at - a.at))) : 1; return { a: a.s, b: b.s, k }; }
+  private cur: { a: Snap; b: Snap; k: number } | null = null; private idx: Record<string, Map<string | number, number[]>> = {};
+  private index() { const p = this.pair(); this.cur = p; const m = (l: (string | number)[][], i: number) => new Map(l.map((q) => [q[0], [q[i] as number, q[i + 1] as number, q[i + 2] as number]])); this.idx = { E: m(p.a.E, 2), P: m(p.a.P, 2), B: m(p.a.B, 3), K: m(p.a.K, 2), S: m(p.a.S, 2) }; }
+  private at(id: string | number, kind: string, x: number, y: number, z: number): [number, number, number] { const p = this.idx[kind]?.get(id); if (!p || !this.cur || Math.abs(p[0] - x) + Math.abs(p[1] - y) > 500) return [x, y, z]; const k = this.cur.k; return [p[0] + (x - p[0]) * k, p[1] + (y - p[1]) * k, p[2] + (z - p[2]) * k]; }
+  private mot(key: string, x: number, y: number, z: number, ang: number, dt: number, step = 0.078): Motion {
+    let m = this.motion.get(key); const cs = Math.cos(ang), sn = Math.sin(ang);
+    if (!m) { m = { x, y, z, turn: cs < 0 ? -1 : 1, dir: cs < 0 ? -1 : 1, mv: 0, ph: Math.random() * 6, up: false, still: 1, attacks: -1, at: 0, dur: 0.28, dust: 0, seen: 0, front: 0, sq: 0 }; this.motion.set(key, m); }
+    const d = Math.hypot(x - m.x, y - m.y); if (d > 400) { m.x = x; m.y = y; } const v = dt > 0 ? Math.min(600, d / dt) : 0; const go = v > 14; m.mv += ((go ? Math.min(1, 0.35 + v / 170) : 0) - m.mv) * Math.min(1, dt * (go ? 9 : 7)); if (go) { m.still = 0; m.ph += Math.min(d * step, 14.5 * dt); } else { m.still += dt; if (m.mv > 0.05) m.ph += dt * 5 * m.mv; }
+    if (go) { if (Math.abs(cs) > 0.2) m.dir = cs < 0 ? -1 : 1; if (sn < -0.62) m.up = true; else if (sn > -0.42) m.up = false; } else if (m.still > 0.55) m.up = false;
+    m.front += ((go ? Math.abs(sn) : 0.35) - m.front) * Math.min(1, dt * 6); m.turn += (m.dir - m.turn) * Math.min(1, dt * 13); if (Math.abs(m.dir - m.turn) < 0.02) m.turn = m.dir; m.x = x; m.y = y; m.z = z; m.seen = this.frames; return m;
+  }
+  private flip(m: Motion) { const a = Math.abs(m.turn); return (m.turn < 0 ? -1 : 1) * (0.3 + 0.7 * a); }
+
+  // ---------- quadro ----------
+  private frame = (now: number) => {
+    if (!this.running) return; this.raf = requestAnimationFrame(this.frame); const raw = (now - this.last) / 1000, dt = Math.min(0.05, raw); this.last = now; this.frames++; if (raw > 0.025) this.slow++;
+    this.hold(); if (!this.snaps.length) return; const t0 = performance.now(); this.index(); this.fx.step(dt); tone.shadow = 0.42; this.render(now / 1000, dt); tone.shadow = 1; if (this.snap) this.onHud(this.snap, nightness(this.snap.now)); this.cost += (performance.now() - t0 - this.cost) * 0.05;
+    // Aparelho engasgando? Baixa a nitidez antes de baixar a fluidez.
+    if (this.frames > 90) { if (raw > 0.024 && raw < 0.2) this.heavy++; else this.light++; if (this.heavy + this.light >= 150) { if (this.heavy > 70 && this.cap > 1) { this.cap = Math.max(1, Math.min(this.cap, devicePixelRatio || 1) - 0.35); this.resize(); } this.heavy = this.light = 0; } }
+    if (this.frames % 300 === 0) for (const [k, m] of this.motion) if (this.frames - m.seen > 200) this.motion.delete(k);
+  };
+
+  private render(t: number, dt: number) {
+    const c = this.c, { b } = this.cur!; const me = b.P.find((p) => p[0] === b.me.id); if (!me) return; const [mx, my, mz] = this.at(me[0], 'P', me[2], me[3], me[4]); const mm = this.mot('P' + me[0], mx, my, mz, me[5], 0);
+    const ax = me[6] === 1 ? Math.cos(me[5]) * 70 : 0, ay = me[6] === 1 ? Math.sin(me[5]) * 60 : 0; this.ahead[0] += (ax - this.ahead[0]) * Math.min(1, dt * 1.8); this.ahead[1] += (ay - this.ahead[1]) * Math.min(1, dt * 1.8);
+    const wx = mx + this.ahead[0], wy = (my + this.ahead[1]) * K - mz * 0.8 - 30; if (!this.camReady) { this.camX = wx; this.camY = wy; this.camReady = true; } this.camX += (wx - this.camX) * Math.min(1, dt * 5.5); this.camY += (wy - this.camY) * Math.min(1, dt * 5.5);
+    const hw = this.w / 2 / this.s, top = this.mid() / this.s, bot = (this.h - this.mid()) / this.s; this.camX = Math.max(hw, Math.min(city.w - hw, this.camX)); this.camY = Math.max(top, Math.min(city.h * K - bot, this.camY));
+    const night = nightness(b.now), L = this.camX - hw, R = this.camX + hw, T = this.camY - top, B = this.camY + bot; // T e B já achatados
+    c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); const sh = this.fx.shake; c.translate(this.w / 2 + (Math.random() - 0.5) * sh, this.mid() + (Math.random() - 0.5) * sh); c.scale(this.s, this.s); c.translate(-this.camX, -this.camY); begin(c);
+    this.floor.draw(c, L - 8, (T - 8) / K, R + 8, (B + 8) / K, Math.cos(me[5]) * mm.mv, Math.sin(me[5]) * mm.mv); water(c, L, T / K, R, B / K, t); begin(c);
+    this.guide(c, b, mx, my, mz, t); this.fx.draw(c, true);
+
+    // ---------- junta tudo que fica em pé e ordena pela distância da câmera ----------
+    const items: Item[] = []; const put2 = (y: number, draw: () => void) => { items.push({ y, draw }); }; const onRoof = mz > 40 ? this.roofOf(mx, my) : undefined; const mySy = my * K - mz;
+    const near = b.E.filter((e) => Math.abs(e[2] - mx) < 420 && Math.abs(e[3] - my) < 420 && e[4] < 30).slice(0, 12).map((e) => [e[2], e[3]]);
+    visible(L - 190, T / K - 20, R + 190, (B + 470) / K, (o: Still) => {
+      const sy = o.y * K; if (o.v >= 0 && sy > B + 400 * o.s) return; if (o.v >= 0) stillShadow(c, o);
+      if (isTall(o.k) || o.v < 0) { const wide = o.v < 0 ? 190 : 88 * o.s, tall = (o.v < 0 ? 560 : 320 * o.s); const hide = o.y > my + 4 && Math.abs(o.x - mx) < wide && sy - mySy < tall && mz < 40; const foe = !hide && near.some((e) => o.y > e[1] + 4 && Math.abs(o.x - e[0]) < wide && sy - e[1] * K < tall); o.a += ((hide ? 0.26 : foe ? 0.5 : 1) - o.a) * Math.min(1, dt * 9); }
+      put2(o.y, () => drawStill(c, o, t));
+    });
+    for (const q of city.buildings) {
+      const f = q.y * K, rt = f - q.h - q.dep * K; if (q.x > R + 70 || q.x + q.w < L - 70 || rt - 100 > B || f < T - 30) continue;
+      const hide = onRoof?.id !== q.id && my < q.y - 6 && mx > q.x - 26 && mx < q.x + q.w + 26 && mySy > rt - 12 && mySy < f; let a = this.roofA.get(q.id) ?? 1; a += ((hide ? 0.3 : 1) - a) * Math.min(1, dt * 9); this.roofA.set(q.id, a);
+      put2(q.y, () => { if (a < 0.99) c.globalAlpha = a; put(c, house(q), q.x, f); c.globalAlpha = 1; });
+    }
+    /** Quem está num telhado é desenhado logo depois da casa. */
+    const depth = (x: number, y: number, z: number, st = 0) => { if (z < 30) return y; const r = this.roofOf(x, y); return r ? r.y + (st ? 30 : 1 + (y - r.y + r.dep) / 2000) : y; };
+    for (const q of city.bases) if (Math.abs(q.x - this.camX) < hw + 320 && q.y * K > T - 60 && q.y * K < B + 320) { put2(q.y - 90, () => put(c, camp(q.id), q.x - 135, (q.y - 90) * K)); put2(q.y - 40, () => { c.save(); c.translate(q.x + 170, (q.y - 46) * K); campfire(c, t); c.restore(); }); put2(q.y, () => { c.save(); c.translate(q.x, q.y * K); c.scale(CH, CH); drawNpc(c, q.npc, t); c.restore(); this.bubble(c, q.x + 30, q.y * K - 152 + Math.sin(t * 3) * 4, '!'); }); }
+    const open = new Set(b.O); city.chests.forEach((q, i) => { const Y = q[1] * K - q[2]; if (q[0] < L - 60 || q[0] > R + 60 || Y < T - 30 || Y > B + 110) return; put2(depth(q[0], q[1], q[2]), () => { c.save(); c.translate(q[0], Y); const o = open.has(i); c.scale(0.84, 0.84); chest(c, q[3], o); if (!o) { if (b.me.chest > 0 && Math.abs(q[0] - mx) < 66 && Math.abs(q[1] - my) < 66 && Math.abs(q[2] - mz) < 40) { c.beginPath(); c.arc(0, -118, 17, 0, 7); c.lineWidth = 10; c.strokeStyle = 'rgba(20,20,30,.55)'; c.stroke(); c.beginPath(); c.arc(0, -118, 17, -1.57, -1.57 + 6.28 * Math.min(1, b.me.chest)); c.lineWidth = 6; c.strokeStyle = '#f6d04a'; c.stroke(); } else spark(c, 24 + Math.sin(t * 3 + i) * 3, -68, 7 + Math.sin(t * 4 + i) * 2, '#fff6d0', 2.4); } c.restore(); }); });
+    for (const s of b.S) { const [x, y, z] = this.at(s[0], 'S', s[2], s[3], s[4]); if (x < L - 60 || x > R + 60) continue; const p = this.idx.S.get(s[0]); const m = this.mot('S' + s[0], x, y, z, p ? Math.atan2(s[3] - p[1], s[2] - p[0]) : 0, dt, 0.1); put2(depth(x, y, z), () => { c.save(); c.translate(x, y * K - z); c.save(); c.scale(this.flip(m) * CH, CH); drawSurvivor(c, s[1], t, m.mv, s[5] === '', m.ph); c.restore(); if (s[5] === '') { c.translate(0, -112); this.tag(c, 'AJUDA!', '#c4434c'); } c.restore(); }); }
+    for (const q of b.D) put2(depth(q[0], q[1], q[2]), () => { c.save(); c.translate(q[0], q[1] * K - q[2]); c.scale(CH * (1 + Math.sin(t * 9) * 0.04), CH * (1 - Math.sin(t * 9) * 0.04)); drawHero(c, parseLook('feijao,limao,ciclope,lingua,nenhum,nenhum,nenhum,nenhum,nenhum,nenhum'), { t, cheer: true }); c.restore(); });
+    for (const q of this.corpses) { q.t += dt; const k = q.t / 0.42; if (k > 1) continue; put2(depth(q.x, q.y, q.z), () => { c.save(); c.translate(q.x + q.dir * 54 * k, q.y * K - q.z - Math.sin(k * 3.14) * 56); c.rotate(q.dir * k * 1.7); c.globalAlpha = 1 - k * k; const z = CH * q.k * (1 - k * 0.3); c.scale(z, z); drawFoe(c, q.id, { t, state: 3, hurt: true, skin: q.skin, moving: false }); c.restore(); }); } this.corpses = this.corpses.filter((q) => q.t < 0.42);
+    for (const e of b.E) { const [x, y, z] = this.at(e[0], 'E', e[2], e[3], e[4]); const Y = y * K - z; if (x < L - 170 || x > R + 170 || Y < T - 40 || Y > B + 320) continue; const m = this.mot('E' + e[0], x, y, z, e[5], dt); put2(depth(x, y, z, e[6] === 4 ? 1 : 0), () => this.foe(c, e, x, Y, m, t, b.me.target)); }
+    for (const p of b.P) { const [x, y, z] = this.at(p[0], 'P', p[2], p[3], p[4]); const m = this.mot('P' + p[0], x, y, z, p[5], dt); put2(depth(x, y, z, p[6] === 2 ? 1 : 0) + (p[0] === b.me.id ? 0.4 : 0), () => this.hero(c, p, x, y * K - z, m, t, dt, p[0] === b.me.id, b)); }
+    for (const k of b.K) { const [x, y, z] = this.at(k[0], 'K', k[2], k[3], k[4]); if (x < L - 40 || x > R + 40) continue; put2(depth(x, y, z), () => { const [kind, arg] = k[1].split(':'); const Y = y * K - z; ell(c, x + 4, Y + 2, 14, 5, 'rgba(20,30,40,.35)', 0); c.save(); c.translate(x, Y - 17 + Math.sin(t * 3 + k[0]) * 3); if (kind === 'coin') coin(c, +arg, t * 2.6 + k[0], +arg >= 10 ? 18 : +arg >= 5 ? 16 : 13); else { ell(c, 0, 0, 20, 20, '#fbf6ea', 3.4); c.scale(0.6, 0.6); if (kind === 'part') parts[arg]?.(c, t); else food(c); } c.restore(); }); }
+    items.sort((p, q) => p.y - q.y); for (const i of items) i.draw();
+    // chuva de pimenta, tiros e partículas ficam por cima
+    for (const z of b.Z) { const Y = z[1] * K - z[2]; c.globalAlpha = 0.16; c.beginPath(); c.ellipse(z[0], Y, z[3], z[3] * K, 0, 0, 7); c.fillStyle = '#d9434f'; c.fill(); c.globalAlpha = 1; for (let i = 0; i < 11; i++) { const k = (t * 1.5 + i * 0.37) % 1, q = Math.floor(t * 1.5 + i * 0.37), a = i * 2.4 + q, r = Math.sqrt(((i * 0.618 + q * 0.31) % 1)) * z[3]; const x = z[0] + Math.cos(a) * r, y = Y + Math.sin(a) * r * K; c.save(); c.translate(x, y - 420 * (1 - k)); c.rotate(0.5); c.scale(0.8, 0.8); parts.pimenta(c, t); c.restore(); if (k > 0.86) star(c, x, y - 6, 17, '#e8873a', 8, 0.6, 3); } }
+    for (const q of b.B) { const [x, y, z] = this.at(q[0], 'B', q[3], q[4], q[5]); const g = Math.max(0, z - 20); ell(c, x + 4, y * K + 2, 13 / (1 + g / 300), 5 / (1 + g / 300), 'rgba(20,30,40,.28)', 0); c.save(); c.translate(x, y * K - z); this.shot(c, q[1], q[2], t); c.restore(); }
+    this.fx.draw(c, false); this.air(c, t, L, T, R, B, night);
+
+    // ---------- luz: noite azulada (nunca preta), lampiões e borda macia ----------
+    c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); if (night > 0.01) { c.globalCompositeOperation = 'multiply'; c.fillStyle = mix('#ffffff', '#acb7ea', night); c.fillRect(0, 0, this.w, this.h); c.globalCompositeOperation = 'source-over'; c.setTransform(this.dpr * this.s, 0, 0, this.dpr * this.s, this.dpr * (this.w / 2 - this.camX * this.s), this.dpr * (this.mid() - this.camY * this.s)); this.lights(c, L, T, R, B, night, mx, mySy, t); c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); }
+    if (!this.vig) this.vig = this.makeVig(); c.drawImage(this.vig, 0, 0, this.w, this.h); const hp = b.me.hp / b.me.max; if (hp < 0.35 && b.me.hp > 0) { c.globalAlpha = (0.35 - hp) * (1.1 + Math.sin(t * 5.5) * 0.5); c.strokeStyle = '#c4303c'; c.lineWidth = 26; c.strokeRect(0, 0, this.w, this.h); c.globalAlpha = 1; }
+    this.pointers(c, b, mx, my, t);
+  }
+
+  // ---------- trilha dourada até a missão ----------
+  private guide(c: Ctx, b: Snap, mx: number, my: number, mz: number, t: number) {
+    const g = b.me.goal; if (!g || mz > 40 || Math.hypot(g[0] - mx, g[1] - my) < 110) { this.trail = []; this.trailKey = ''; return; }
+    const key = `${Math.round(g[0] / 60)},${Math.round(g[1] / 60)}`; if (key !== this.trailKey ? t - this.trailAt > 0.5 : t - this.trailAt > 1.6) { this.trailKey = key; this.trailAt = t; this.trail = [mx, my, ...routeOf(mx, my, g[0], g[1])]; }
+    const p = this.trail; if (p.length < 4) return; let i = 0, bd = 1e12; for (let q = 0; q < p.length - 2; q += 2) { const vx = p[q + 2] - p[q], vy = p[q + 3] - p[q + 1], k = Math.max(0, Math.min(1, ((mx - p[q]) * vx + (my - p[q + 1]) * vy) / (vx * vx + vy * vy || 1))), d = (p[q] + vx * k - mx) ** 2 + (p[q + 1] + vy * k - my) ** 2; if (d < bd) { bd = d; i = q; } }
+    // pontos a cada 26 unidades, já amaciados
+    const pts: number[] = [mx, my]; let x = mx, y = my, left = 26; for (i += 2; i < p.length && pts.length < 72; i += 2) { const dx = p[i] - x, dy = p[i + 1] - y, l = Math.hypot(dx, dy); if (l < 1) continue; let k = left; while (k <= l) { pts.push(x + (dx * k) / l, y + (dy * k) / l); k += 26; } left = k - l; x = p[i]; y = p[i + 1]; } for (let r = 0; r < 4; r++) for (let q = 2; q < pts.length - 2; q += 2) { pts[q] = (pts[q - 2] + pts[q] * 2 + pts[q + 2]) / 4; pts[q + 1] = (pts[q - 1] + pts[q + 1] * 2 + pts[q + 3]) / 4; }
+    const n = pts.length / 2; if (n < 5) return; const at = (q: number, f: number, amp: number) => { const a = Math.min(n - 1, q + 1), b2 = Math.max(0, q - 1), dx = pts[a * 2] - pts[b2 * 2], dy = pts[a * 2 + 1] - pts[b2 * 2 + 1], l = Math.hypot(dx, dy) || 1, w = Math.sin(q * 0.55 - t * 2.2 + f) * amp; return [pts[q * 2] - (dy / l) * w, (pts[q * 2 + 1] + (dx / l) * w) * K]; };
+    c.lineCap = 'round'; for (const [f, amp, w, col, al] of [[0, 3, 15, '#ffcf6a', 0.16], [0, 7, 3, '#ffd98a', 0.9], [2.1, 9, 2, '#ffb84a', 0.8], [4.2, 6, 1.6, '#fff0c4', 0.85]] as const) for (let q = 2; q < n - 1; q++) { const [ax, ay] = at(q, f, amp), [bx, by] = at(q + 1, f, amp); c.globalAlpha = al * Math.min(1, (q - 1) / 3) * Math.max(0, 1 - q / n); c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.lineWidth = w; c.strokeStyle = col; c.stroke(); }
+    for (let k = 0; k < 6; k++) { const q = 2 + ((k * 6 + t * 5) % (n - 3)), z = Math.floor(q), [sx, sy] = at(z, k, 9), r = 6 + Math.sin(t * 6 + k * 2) * 2.5; c.globalAlpha = Math.max(0, 1 - q / n); spark(c, sx, sy, r, '#fff6d8', 0); } c.globalAlpha = 1;
+  }
+
+  // ---------- ar: folhas, vaga-lumes e sombra de nuvem ----------
+  private air(c: Ctx, t: number, L: number, T: number, R: number, B: number, night: number) {
+    const W = R - L + 200, H = B - T + 200; for (let i = 0; i < 3; i++) { const x = L - 500 + (((i * 1300 + t * 26 - L) % (W + 1200)) + W + 1200) % (W + 1200), y = T - 200 + (((i * 740 + t * 9 - T) % (H + 600)) + H + 600) % (H + 600); c.globalAlpha = 0.08; c.fillStyle = '#1d3340'; for (const [ox, oy, r] of [[0, 0, 210], [170, 30, 160], [-160, 40, 150], [60, -70, 150]]) { c.beginPath(); c.ellipse(x + ox, y + oy, r, r * 0.55, 0, 0, 7); c.fill(); } }
+    const reg = regionAt(city, this.camX, this.camY / K), leaf = [['#a3b85a', '#d2b04a'], ['#d6a63e', '#c07a34'], ['#a89f86', '#c4b894'], ['#e6dcb8', '#c9d8c4'], ['#e8bcc8', '#f0dade'], ['#d9823a', '#b84a2c'], ['#8fae8f', '#b8cf9a'], ['#a08a68', '#7c7058']][reg];
+    for (let i = 0; i < 15; i++) { const s = 24 + (i % 5) * 9, x = L - 100 + (((i * 397 + t * (34 + s) - L) % W) + W) % W, y = T - 100 + (((i * 571 + t * s - T) % H) + H) % H; c.globalAlpha = 0.75; c.save(); c.translate(x + Math.sin(t * 1.4 + i) * 16, y); c.rotate(t * 1.2 + i); c.scale(1, 0.4 + 0.6 * Math.abs(Math.sin(t * 2 + i))); ell(c, 0, 0, 6, 3.4, leaf[i % 2], 0); c.restore(); }
+    if (night > 0.4) for (let i = 0; i < 16; i++) { const x = L + (((i * 613 - L * 1) % W) + W) % W + Math.sin(t * 0.7 + i * 2) * 40, y = T + (((i * 421 - T) % H) + H) % H + Math.cos(t * 0.9 + i) * 26, a = Math.max(0, Math.sin(t * 1.7 + i * 1.9)); c.globalAlpha = a * night; ell(c, x, y, 3, 3, '#f6f0a0', 0); c.globalAlpha = a * 0.25 * night; ell(c, x, y, 11, 11, '#e8e88a', 0); } c.globalAlpha = 1;
+  }
+  private makeGlow() { const g = document.createElement('canvas'); g.width = g.height = 128; const q = g.getContext('2d')!, r = q.createRadialGradient(64, 64, 2, 64, 64, 64); r.addColorStop(0, 'rgba(255,214,140,.85)'); r.addColorStop(0.35, 'rgba(255,190,110,.36)'); r.addColorStop(1, 'rgba(255,170,90,0)'); q.fillStyle = r; q.fillRect(0, 0, 128, 128); return g; }
+  private lights(c: Ctx, L: number, T: number, R: number, B: number, n: number, mx: number, my: number, t: number) {
+    if (!this.glow) this.glow = this.makeGlow(); const g = this.glow; c.globalCompositeOperation = 'lighter'; const l = (x: number, y: number, r: number, a: number) => { c.globalAlpha = a * n; c.drawImage(g, x - r, y - r * 0.85, r * 2, r * 1.7); }; l(mx, my - 30, 210, 0.3);
+    visible(L - 200, T / K - 200, R + 200, (B + 300) / K, (o) => { if (o.k === 'poste') { l(o.x + 20, o.y * K - 162, 90, 0.9); l(o.x + 16, o.y * K, 190, 0.5); } else if (o.k === 'farol') l(o.x, o.y * K - 480, 300, 0.9); else if (o.k === 'arvorona' || o.k === 'caldeirao') l(o.x, o.y * K - 40, 330, 0.6); else if (o.k === 'cogumelao' && o.v % 2) l(o.x, o.y * K - 150, 120, 0.4); else if (o.k === 'tendona' || o.k === 'rodagigante' || o.k === 'portal') l(o.x, o.y * K - 80, 300, 0.45); });
+    for (const q of city.bases) if (Math.abs(q.x - this.camX) < 1600) { l(q.x + 170, (q.y - 46) * K - 20, 270 + Math.sin(t * 9) * 8, 0.95); l(q.x - 135, (q.y - 90) * K - 110, 130, 0.7); }
+    for (const q of city.buildings) if (q.x < R && q.x + q.w > L && q.y * K > T && q.y * K - q.h < B && (this.roofA.get(q.id) ?? 1) > 0.7) { const k = Math.max(2, Math.floor(q.w / 112)); for (let i = 0; i < k; i++) if ((q.v + i) % 3) l(q.x + ((i + 0.5) * q.w) / k, q.y * K - (q.h > 240 ? q.h / 2 : q.h) * 0.52, 74, 0.6); }
+    c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+  }
+  private makeVig() { const cv = document.createElement('canvas'); cv.width = 180; cv.height = Math.round((180 * this.h) / this.w); const q = cv.getContext('2d')!, w = cv.width, h = cv.height; q.scale(w / 100, h / 100); const r = q.createRadialGradient(50, 48, 34, 50, 50, 76); r.addColorStop(0, 'rgba(24,34,44,0)'); r.addColorStop(0.6, 'rgba(24,34,44,.10)'); r.addColorStop(1, 'rgba(20,28,40,.46)'); q.fillStyle = r; q.fillRect(0, 0, 100, 100); return cv; }
+
+  // ---------- personagens ----------
+  private foe(c: Ctx, e: E, x: number, Y: number, m: Motion, t: number, target: number) {
+    const k = enemyBy.get(e[1])!, g = CH * (e[11] === 3 ? 1.35 : 1), H = k.h * g, W = k.w * g; c.save(); c.translate(x, Y);
+    if (e[0] === target) { c.beginPath(); c.ellipse(0, 2, W * 0.72, W * 0.34, 0, 0, 7); c.lineWidth = 6; c.strokeStyle = 'rgba(30,10,20,.45)'; c.stroke(); c.lineWidth = 3.4; c.strokeStyle = '#ff7a6e'; c.stroke(); }
+    if (e[11] === 2) { c.globalAlpha = 0.22 + Math.sin(t * 7) * 0.06; ell(c, 0, 2, W * 0.95, W * 0.46, '#d9434f', 0); c.globalAlpha = 1; }
+    c.save(); c.scale(this.flip(m) * g, g); if (e[10] & 1) { c.translate(-4, 0); c.scale(1.06, 0.95); } drawFoe(c, e[1], { t: t + (e[0] % 50) * 0.37, state: e[6], hurt: (e[10] & 1) > 0, skin: e[9], moving: m.mv > 0.1, mv: e[6] === 3 ? 0 : m.mv, ph: m.ph, up: m.up && e[6] === 0 ? 1 : 0, front: m.front, mod: e[11], armor: (e[10] & 8) > 0 }, k.fly ? 60 : 0); c.restore();
+    if (e[6] === 1) { const j = Math.sin(t * 40) * 1.5; c.save(); c.translate(j, -H - 34); c.beginPath(); c.moveTo(-6, -27); c.lineTo(6, -27); c.lineTo(3.500, -6); c.lineTo(-3.500, -6); c.closePath(); ink(c, '#f0525a', 4); ell(c, 0, 4, 4.500, 4.500, '#f0525a', 3.600); c.restore(); }
+    if (e[6] === 3) for (let i = 0; i < 3; i++) star(c, Math.cos(t * 4 + i * 2.1) * W * 0.4, -H - 10 + Math.sin(t * 4 + i * 2.1) * 6, 7, '#f6d04a', 5, 0.5, 2.8);
+    if (e[10] & 2) for (let i = 0; i < 2; i++) { const q = Math.round(Math.sin(t * 14 + i) * 5); svg(c, `M${-12 + i * 22} -20 q-10 -20 2 ${-38 + q} q12 18 4 ${38 - q}Z`, i ? '#f6d04a' : '#e8873a', 3); }
+    if (e[7] < 0.999 && !k.boss) { const w = Math.max(46, W * 0.75), y = -H - 20; box(c, -w / 2 - 2, y - 2, w + 4, 9, 4.500, 'rgba(18,18,26,.72)', 0); box(c, -w / 2, y, Math.max(5, w * e[7]), 5, 2.500, e[11] ? '#f0884a' : '#ef5a5a', 0); }
+    c.restore();
+  }
+
+  private hero(c: Ctx, p: P, x: number, Y: number, m: Motion, t: number, dt: number, mine: boolean, s: Snap) {
+    let l = this.looks.get(p[10]); if (!l) { l = parseLook(p[10]); this.looks.set(p[10], l); }
+    if (m.attacks < 0) m.attacks = p[11]; if (m.attacks !== p[11]) { m.attacks = p[11]; m.dur = Math.min(0.34, (weaponBy.get(p[9])?.cd ?? 0.4) * 0.95); m.at = m.dur; } m.at = Math.max(0, m.at - dt);
+    const st = (['idle', 'walk', 'climb', 'fall', 'dash', 'down'] as const)[p[6]] ?? 'idle'; if ((st === 'walk' || st === 'dash') && p[4] < 30 && (m.dust += dt) > (st === 'dash' ? 0.03 : 0.24)) { m.dust = 0; this.fx.dust(x, -Y, Math.cos(p[5]), Math.sin(p[5]), mix(SOIL[regionAt(city, p[2], p[3])][2], '#ffffff', 0.2)); }
+    c.save(); c.translate(x, Y); if (mine) { c.beginPath(); c.ellipse(2, 1, 40, 17, 0, 0, 7); c.lineWidth = 2.600; c.strokeStyle = 'rgba(255,248,225,.75)'; c.stroke(); }
+    const f = this.flip(m), pose = { t: t + (p[0].length % 7) * 0.3, state: st, mv: st === 'walk' || st === 'idle' ? m.mv : undefined, ph: m.ph, up: m.up && st !== 'down' ? 1 : 0, front: m.front } as const; const look = m.mv > 0.2 ? [0.42, Math.sin(p[5]) * 0.35] : [0.3 + Math.sin(t * 0.6 + p[8]) * 0.2, Math.sin(t * 0.37 + p[8]) * 0.18];
+    c.save(); c.scale(f * CH, CH); if (p[12] & 2) for (const [q, a] of [[-30, 0.14], [-16, 0.24]]) { c.globalAlpha = a; c.save(); c.translate(q, 0); drawHero(c, l, { ...pose, noShadow: true }); c.restore(); } c.globalAlpha = 1;
+    drawHero(c, l, { ...pose, lookX: look[0], lookY: look[1], attack: m.at / m.dur, weapon: p[9], ranged: isRanged(p[9]), blink: Math.max(0, Math.sin(t * 0.8 + p[8]) - 0.975) * 40, hurt: (p[12] & 4) > 0 && Math.sin(t * 50) > 0.2 }); c.restore();
+    if (p[12] & 1) { const r = 62 + Math.sin(t * 4) * 2; c.globalAlpha = 0.25; ell(c, 0, -52, r, r + 2, '#cfe8f4', 0); c.globalAlpha = 0.9; c.beginPath(); c.ellipse(0, -52, r, r + 2, 0, 0, 7); c.lineWidth = 3; c.strokeStyle = '#e8f6fc'; c.stroke(); c.beginPath(); c.arc(0, -52, r - 10, 3.500, 4.400); c.lineWidth = 6; c.strokeStyle = '#fff'; c.stroke(); c.globalAlpha = 1; }
+    if (!mine) { c.save(); c.translate(0, -142); this.tag(c, p[1], 'rgba(22,28,36,.72)'); c.restore(); box(c, -27, -128, 54, 8, 4, 'rgba(18,18,26,.72)', 0); box(c, -25, -126, Math.max(4, 50 * p[7]), 4, 2, '#8fce6a', 0); }
+    if (st === 'down') { c.save(); c.translate(0, -84); this.tag(c, mine ? (s.me.revive > 0 ? 'LEVANTANDO…' : `${Math.max(0, Math.ceil(6 - s.me.down))}`) : 'ME LEVANTA!', '#c4434c'); c.restore(); }
+    if (p[13]) this.speech(c, 24, mine ? -136 : -172, EMOTES[p[13]]); c.restore();
+  }
+
+  private shot(c: Ctx, kind: string, w: string, t: number) {
+    if (kind === 'boom') { c.rotate(t * 20); c.scale(0.68, 0.68); c.translate(-28, 0); weapons[w]?.(c, t); }
+    else if (kind === 'lob') { c.rotate(t * 9); c.scale(0.6, 0.6); if (w === 'foguetepet') { c.translate(-20, 0); weapons.foguetepet(c, t); } else if (w === 'lancageladeira') { c.translate(0, 40); chest(c, 'geladeira', false); } else { ell(c, 0, 0, 24, 22, '#5a6070'); ell(c, -7, -8, 6, 4, '#8b94a8', 0); star(c, 0, 2, 11, '#e8873a', 7, 0.6, 3); } }
+    else if (kind === 'eshot') { ell(c, 0, 0, 10, 8, '#f2cf66', 3); ell(c, -3, -2, 3, 2, '#fff', 0); }
+    else if (kind === 'elob') { ell(c, 0, 0, 16, 16, w === 'bule' ? '#7a4a28' : '#8dbb4a', 3.6); ell(c, -5, -6, 4, 3, '#fff', 0); }
+    else { c.rotate(t * 15); c.scale(0.68, 0.68); food(c); }
+  }
+  private tag(c: Ctx, text: string, color: string) { c.font = "800 15px 'Archivo Variable', sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle'; const w = c.measureText(text).width + 18; box(c, -w / 2, -11, w, 22, 11, color, 0); c.fillStyle = '#fff'; c.fillText(text, 0, 1); }
+  private bubble(c: Ctx, x: number, y: number, text: string) { const s = sprite('balao' + text, 70, 90, 35, 45, (q) => { begin(q); svg(q, 'M-17-18 Q0-25 17-18 Q24 0 17 16 L4 18 L-5 30 L-7 18 L-17 16 Q-24 0-17-18Z', '#fff', 3.8); q.font = "900 24px 'Archivo Variable', sans-serif"; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillStyle = C.tomate; q.fillText(text, 0, 1); }); put(c, s, x, y); }
+  private speech(c: Ctx, x: number, y: number, text: string) { c.font = "850 19px 'Archivo Variable', sans-serif"; const w = c.measureText(text).width + 26; c.save(); c.translate(x, y); poly(c, [2, 10, -10, 27, 18, 12], '#fff', 3.6); box(c, -14, -22, w, 36, 13, '#fff', 3.6); c.fillStyle = '#fff'; c.fillRect(3, 6, 13, 6); c.fillStyle = INK; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(text, -1, -4); c.restore(); }
+
+  /** Marcas na borda: missão (dourada), amigos (azul) e chefões (vermelha). */
+  private pointers(c: Ctx, s: Snap, mx: number, my: number, t: number) {
+    begin(c); const arrow = (x: number, y: number, z: number, color: string, label: string) => {
+      const sx = (x - this.camX) * this.s + this.w / 2, sy = this.mid() + (y * K - z - this.camY - 40) * this.s; if (sx > 20 && sx < this.w - 20 && sy > 80 && sy < this.h - 130) { if (color !== '#f0c14b') return; c.save(); c.translate(sx, sy - 78 * this.s - 14 + Math.sin(t * 4) * 4); poly(c, [0, -12, 10, 0, 0, 12, -10, 0], '#ffe08a', 0); c.lineWidth = 2; c.strokeStyle = 'rgba(110,70,10,.7)'; c.stroke(); c.restore(); return; }
+      const m = 34, X = Math.max(m, Math.min(this.w - m, sx)), Y = Math.max(190, Math.min(this.h - 190, sy)), a = Math.atan2(sy - Y, sx - X); c.save(); c.translate(X, Y); c.save(); c.rotate(a); c.translate(Math.sin(t * 4) * 2, 0); poly(c, [27, 0, 15, -8, 15, 8], color, 0); c.restore(); ell(c, 0, 0, 17, 17, 'rgba(22,28,36,.74)', 0); c.beginPath(); c.arc(0, 0, 17, 0, 7); c.lineWidth = 2.200; c.strokeStyle = color; c.stroke(); c.font = "800 11px 'Archivo Variable', sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.fillText(label, 0, 1); c.restore();
+    };
+    const meters = (x: number, y: number) => `${Math.max(1, Math.round(Math.hypot(x - mx, y - my) / 100))}m`;
+    for (const p of s.P) if (p[0] !== s.me.id) arrow(p[2], p[3], p[4], '#7fc4e8', p[1].slice(0, 2).toUpperCase());
+    for (const b of s.X) if (Math.hypot(b[0] - mx, b[1] - my) < 6000) arrow(b[0], b[1], 0, '#f0625c', meters(b[0], b[1]));
+    if (s.me.goal && Math.hypot(s.me.goal[0] - mx, s.me.goal[1] - my) > 90) arrow(s.me.goal[0], s.me.goal[1], s.me.goal[2] ?? 0, '#f0c14b', meters(s.me.goal[0], s.me.goal[1]));
+  }
+}

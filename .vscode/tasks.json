@@ -1,0 +1,10 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Gororoba: jogar (servidor + app)", "dependsOn": ["servidor", "app"], "group": { "kind": "build", "isDefault": true }, "problemMatcher": [] },
+    { "label": "servidor", "type": "shell", "command": "./gradlew :server:dev:run", "windows": { "command": ".\\gradlew.bat :server:dev:run" }, "isBackground": true, "problemMatcher": [] },
+    { "label": "app", "type": "shell", "command": "npm install && npm run dev", "options": { "cwd": "${workspaceFolder}/app" }, "isBackground": true, "problemMatcher": [] },
+    { "label": "Gororoba: rodar todos os testes", "type": "shell", "command": "./gradlew test && cd app && npm test", "group": "test", "problemMatcher": [] },
+    { "label": "Gororoba: levar regras novas para o app", "type": "shell", "command": "./gradlew :shared:levarParaOApp", "windows": { "command": ".\\gradlew.bat :shared:levarParaOApp" }, "problemMatcher": [] }
+  ]
+}

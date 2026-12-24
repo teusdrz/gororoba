@@ -1,0 +1,232 @@
+package br.com.gororoba.core
+
+/** Tudo que existe no jogo. É a única fonte da verdade: servidor e app leem daqui. */
+
+enum class WeaponKind { MELEE, SPIN, SHOT, LOB, BEAM, SPREAD, BOOMERANG }
+enum class Effect { NONE, FIRE, ICE, SHOCK, GOO }
+
+data class Part(val id: String, val name: String)
+
+data class Weapon(
+    val id: String, val name: String, val desc: String, val kind: WeaponKind,
+    val damage: Double, val cooldown: Double, val range: Double, val aoe: Double,
+    val effect: Effect, val minLevel: Int, val price: Int, val recipe: Map<String, Int>,
+)
+
+data class Power(val id: String, val name: String, val desc: String, val minLevel: Int, val cooldown: Double)
+
+data class Upgrade(val id: String, val name: String, val desc: String, val baseCost: Int, val max: Int)
+
+data class Cosmetic(
+    val id: String, val slot: String, val name: String,
+    val price: Int, val cloth: Int, val minLevel: Int,
+)
+
+enum class Brain { WALKER, RUNNER, TANK, CHARGER, FLYER, BOMBER, SHOOTER, SPLITTER, BOSS }
+
+data class EnemyKind(
+    val id: String, val name: String, val zombie: Boolean, val brain: Brain,
+    val hp: Double, val damage: Double, val speed: Double, val range: Double,
+    val height: Double, val width: Double, val coins: Int, val xp: Int, val skins: Int = 1,
+)
+
+data class Achievement(val id: String, val stat: String, val name: String, val text: String, val steps: List<Long>, val reward: Int)
+
+object Catalog {
+    val parts = listOf(
+        Part("cabo", "Cabo de vassoura"), Part("lamina", "Lâmina"), Part("motor", "Motor de ventilador"),
+        Part("pilha", "Pilha"), Part("fita", "Fita adesiva"), Part("mola", "Mola"),
+        Part("panela", "Panela"), Part("garrafa", "Garrafa PET"), Part("fogos", "Rojão"),
+        Part("prego", "Pregos"), Part("ima", "Ímã"), Part("gelo", "Picolé eterno"),
+        Part("pimenta", "Pimenta brava"), Part("retalho", "Retalho"),
+    )
+    val partIds = parts.map { it.id }
+
+    private fun w(
+        id: String, name: String, desc: String, kind: WeaponKind, dmg: Double, cd: Double, range: Double, aoe: Double,
+        fx: Effect, lvl: Int, price: Int, vararg recipe: Pair<String, Int>,
+    ) = Weapon(id, name, desc, kind, dmg, cd, range, aoe, fx, lvl, price, mapOf(*recipe))
+
+    val weapons = listOf(
+        w("vassoura", "Vassoura", "Varreu, morreu.", WeaponKind.MELEE, 12.0, 0.50, 120.0, 0.0, Effect.NONE, 1, 0),
+        w("frigideira", "Frigideira", "Faz pééééim na cabeça.", WeaponKind.MELEE, 20.0, 0.62, 112.0, 0.0, Effect.NONE, 1, 10, "panela" to 1, "cabo" to 1),
+        w("estilingue", "Estilingue de Coxinha", "Salgado a 200 por hora.", WeaponKind.SHOT, 14.0, 0.48, 520.0, 0.0, Effect.NONE, 1, 15, "cabo" to 1, "mola" to 1),
+        w("tacao", "Tacão de Prego", "Taco, prego e má intenção.", WeaponKind.MELEE, 27.0, 0.66, 128.0, 0.0, Effect.NONE, 2, 25, "cabo" to 2, "prego" to 2),
+        w("chinelo", "Chinelo Teleguiado", "Toda mãe sabe: ele volta.", WeaponKind.BOOMERANG, 17.0, 0.85, 460.0, 0.0, Effect.NONE, 2, 30, "fita" to 2, "mola" to 1),
+        w("raquete", "Raquete Elétrica", "Era para mosquito.", WeaponKind.MELEE, 21.0, 0.44, 120.0, 0.0, Effect.SHOCK, 3, 40, "cabo" to 1, "pilha" to 2),
+        w("ventiserra", "Ventiserra", "Refresca e fatia.", WeaponKind.SPIN, 11.0, 0.30, 150.0, 150.0, Effect.NONE, 4, 60, "motor" to 1, "lamina" to 2),
+        w("picolanca", "Picolança", "Gela até a alma.", WeaponKind.MELEE, 26.0, 0.58, 150.0, 0.0, Effect.ICE, 5, 70, "cabo" to 2, "gelo" to 2),
+        w("foguetepet", "Foguete PET", "Trabalho de ciências nota 10.", WeaponKind.LOB, 40.0, 1.15, 560.0, 150.0, Effect.FIRE, 6, 90, "garrafa" to 2, "fogos" to 1),
+        w("guardachuva", "Guarda-Chuva Giratório", "Chuva de sopapo.", WeaponKind.SPIN, 18.0, 0.40, 165.0, 165.0, Effect.NONE, 7, 110, "cabo" to 1, "motor" to 1, "fita" to 2),
+        w("soprador", "Soprador de Pimenta", "Hálito de vatapá.", WeaponKind.SPREAD, 9.0, 0.20, 260.0, 0.0, Effect.FIRE, 8, 130, "motor" to 1, "pimenta" to 3),
+        w("ioio", "Ioiô Magnético", "Vai, gruda e volta.", WeaponKind.BOOMERANG, 26.0, 0.75, 480.0, 0.0, Effect.SHOCK, 9, 150, "ima" to 2, "fita" to 2),
+        w("espalhamilho", "Espalha-Milho", "Pipoca para todos.", WeaponKind.SPREAD, 34.0, 0.80, 300.0, 0.0, Effect.NONE, 10, 180, "panela" to 1, "fogos" to 2, "fita" to 1),
+        w("garfosserra", "Garfosserra", "Almoço em dois segundos.", WeaponKind.MELEE, 16.0, 0.20, 130.0, 0.0, Effect.NONE, 12, 220, "motor" to 2, "lamina" to 2, "cabo" to 1),
+        w("pressao", "Canhão de Pressão", "Só abra depois do chiado.", WeaponKind.LOB, 66.0, 1.30, 600.0, 190.0, Effect.FIRE, 14, 260, "panela" to 2, "mola" to 2, "pimenta" to 2),
+        w("gelatinao", "Martelo Gelatina", "Pesado e treme-treme.", WeaponKind.MELEE, 62.0, 0.95, 160.0, 130.0, Effect.GOO, 16, 300, "cabo" to 2, "garrafa" to 3, "mola" to 2),
+        w("lasersqueijo", "Laser de Queijo", "Derrete tudo pelo caminho.", WeaponKind.BEAM, 23.0, 0.42, 620.0, 0.0, Effect.FIRE, 18, 350, "pilha" to 3, "ima" to 2),
+        w("pipa", "Pipa Cortante", "Tá no ar, tá na área.", WeaponKind.BOOMERANG, 44.0, 0.80, 600.0, 0.0, Effect.NONE, 20, 400, "lamina" to 3, "fita" to 3, "cabo" to 2),
+        w("bumbo", "Bumbo Sônico", "Cadência que empurra.", WeaponKind.SPIN, 40.0, 0.60, 230.0, 230.0, Effect.SHOCK, 23, 480, "panela" to 3, "pilha" to 3),
+        w("liquidifura", "Liquidifúria", "Função pulsar infinita.", WeaponKind.SPIN, 24.0, 0.22, 175.0, 175.0, Effect.GOO, 26, 560, "motor" to 3, "lamina" to 3, "garrafa" to 2),
+        w("lancageladeira", "Lança-Geladeira", "Entrega expressa de frio.", WeaponKind.LOB, 110.0, 1.40, 620.0, 220.0, Effect.ICE, 30, 650, "gelo" to 5, "motor" to 2),
+        w("berrante", "Berrante Elétrico", "O gado zumbi que lute.", WeaponKind.SPREAD, 62.0, 0.65, 360.0, 0.0, Effect.SHOCK, 34, 760, "pilha" to 4, "mola" to 3, "ima" to 2),
+        w("espetao", "Espetão Flamejante", "Domingo é dia.", WeaponKind.MELEE, 88.0, 0.55, 185.0, 90.0, Effect.FIRE, 38, 880, "lamina" to 4, "pimenta" to 5, "cabo" to 3),
+        w("varal", "Varal de Trovão", "Seca roupa e zumbi.", WeaponKind.BEAM, 70.0, 0.50, 720.0, 0.0, Effect.SHOCK, 45, 1200, "pilha" to 6, "cabo" to 4, "ima" to 4),
+    )
+    val weaponById = weapons.associateBy { it.id }
+
+    val powers = listOf(
+        Power("arroto", "Arroto Sônico", "Empurra e machuca todo mundo em volta.", 1, 9.0),
+        Power("turbo", "Turbo Cafeína", "Corre e bate muito mais rápido por 6 s.", 3, 18.0),
+        Power("bolha", "Bolha de Chiclete", "Ninguém te machuca por 4 s.", 5, 20.0),
+        Power("caldinho", "Caldinho da Vó", "Cura você e quem estiver perto.", 8, 24.0),
+        Power("pimenta", "Chuva de Pimenta", "Fogo caindo do céu por 4 s.", 11, 22.0),
+        Power("ima", "Puxão de Ímã", "Junta os monstros e deixa todos tontos.", 15, 18.0),
+        Power("gelatina", "Clone de Gelatina", "Os monstros batem nele, não em você.", 20, 26.0),
+        Power("queijo", "Raio de Queijo", "Um feixe gigante atravessa a rua.", 26, 28.0),
+    )
+    val powerById = powers.associateBy { it.id }
+
+    val upgrades = listOf(
+        Upgrade("vida", "Vida", "Aguenta mais pancada", 20, 9999),
+        Upgrade("forca", "Força", "Bate mais forte", 25, 9999),
+        Upgrade("sorte", "Sorte", "Mais crítico e mais tesouro", 30, 40),
+        Upgrade("pernas", "Pernas", "Corre mais rápido", 30, 25),
+        Upgrade("poder", "Poder", "Poderes mais fortes", 30, 9999),
+    )
+    val upgradeById = upgrades.associateBy { it.id }
+
+    val enemies = listOf(
+        EnemyKind("zumbi", "Zumbi", true, Brain.WALKER, 30.0, 7.0, 72.0, 62.0, 112.0, 56.0, 1, 5, 6),
+        EnemyKind("apressado", "Zumbi Apressado", true, Brain.RUNNER, 22.0, 6.0, 185.0, 60.0, 104.0, 52.0, 1, 7, 3),
+        EnemyKind("bujao", "Zumbi Bujão", true, Brain.TANK, 110.0, 16.0, 52.0, 78.0, 140.0, 108.0, 3, 16, 3),
+        EnemyKind("coxinha", "Coxinha Brava", false, Brain.CHARGER, 40.0, 11.0, 90.0, 70.0, 104.0, 74.0, 2, 9),
+        EnemyKind("pastel", "Pastel de Vento", false, Brain.FLYER, 24.0, 7.0, 150.0, 60.0, 80.0, 84.0, 2, 9),
+        EnemyKind("brigadeiro", "Brigadeiro-Bomba", false, Brain.BOMBER, 26.0, 24.0, 135.0, 74.0, 78.0, 72.0, 2, 10),
+        EnemyKind("milho", "Milho Metralha", false, Brain.SHOOTER, 34.0, 8.0, 70.0, 430.0, 118.0, 54.0, 2, 11),
+        EnemyKind("bule", "Bule Cuspidor", false, Brain.SHOOTER, 52.0, 12.0, 56.0, 380.0, 96.0, 88.0, 3, 13),
+        EnemyKind("gelatina", "Gelatina", false, Brain.SPLITTER, 48.0, 8.0, 85.0, 62.0, 88.0, 88.0, 2, 10),
+        EnemyKind("gelatininha", "Gelatininha", false, Brain.RUNNER, 14.0, 4.0, 150.0, 50.0, 48.0, 48.0, 1, 3),
+        EnemyKind("jaca", "Jaca Ninja", false, Brain.TANK, 130.0, 18.0, 66.0, 80.0, 124.0, 104.0, 4, 18),
+        EnemyKind("olhudo", "Ovo Olhudo", false, Brain.FLYER, 40.0, 11.0, 110.0, 70.0, 92.0, 84.0, 3, 14),
+        EnemyKind("panelao", "Panelão Sinistro", false, Brain.BOSS, 700.0, 20.0, 62.0, 130.0, 250.0, 230.0, 30, 130),
+        EnemyKind("geladeira", "Dona Geladeira", false, Brain.BOSS, 900.0, 24.0, 58.0, 130.0, 300.0, 180.0, 40, 160),
+        EnemyKind("espaguete", "Polvo de Espaguete", false, Brain.BOSS, 1000.0, 22.0, 80.0, 150.0, 260.0, 250.0, 50, 190),
+        EnemyKind("torradeira", "Torratanque", false, Brain.BOSS, 1100.0, 26.0, 70.0, 140.0, 220.0, 240.0, 60, 220),
+        EnemyKind("bolorrei", "Bolo Rei Zumbi", true, Brain.BOSS, 1300.0, 28.0, 56.0, 140.0, 300.0, 230.0, 80, 260),
+    )
+    val enemyById = enemies.associateBy { it.id }
+    val bosses = enemies.filter { it.brain == Brain.BOSS }.map { it.id }
+
+    private fun c(slot: String, id: String, name: String, price: Int, cloth: Int = 0, lvl: Int = 1) = Cosmetic("$slot.$id", slot, name, price, cloth, lvl)
+
+    val cosmetics = listOf(
+        c("corpo", "feijao", "Feijão", 0), c("corpo", "gota", "Gota", 0), c("corpo", "ovo", "Ovo", 0), c("corpo", "pera", "Pera", 30),
+        c("corpo", "abacate", "Abacate", 80, 0, 3),
+        c("corpo", "cacto", "Cacto", 120, 0, 5), c("corpo", "cogumelo", "Cogumelo", 160, 0, 8), c("corpo", "caracol", "Caracol", 200, 0, 10), c("corpo", "estrela", "Estrela", 240, 0, 12), c("corpo", "polvinho", "Polvinho", 320, 0, 16),
+        c("corpo", "vulcao", "Vulcão", 420, 0, 19), c("corpo", "morcego", "Morcego", 520, 0, 23),
+
+        c("cor", "tomate", "Tomate", 0), c("cor", "ceu", "Céu", 0), c("cor", "limao", "Limão", 0), c("cor", "manga", "Manga", 0),
+        c("cor", "chiclete", "Chiclete", 0), c("cor", "uva", "Uva", 0), c("cor", "menta", "Menta", 25), c("cor", "laranja", "Laranja", 25),
+        c("cor", "cacau", "Cacau", 25), c("cor", "nuvem", "Nuvem", 60, 0, 4), c("cor", "noite", "Noite", 60, 0, 4), c("cor", "ouro", "Ouro", 500, 0, 20),
+
+        c("olhos", "normal", "Arregalado", 0), c("olhos", "sono", "Com sono", 0), c("olhos", "bravo", "Bravo", 0), c("olhos", "ciclope", "Ciclope", 20),
+        c("olhos", "trio", "Trio", 40, 0, 3), c("olhos", "brilho", "Brilhante", 40, 0, 3), c("olhos", "estrabico", "Vesgo", 30), c("olhos", "coracao", "Apaixonado", 90, 0, 7),
+
+        c("boca", "sorriso", "Sorriso", 0), c("boca", "reta", "Tanto faz", 0), c("boca", "bico", "Bico", 0), c("boca", "dentes", "Dentão", 20),
+        c("boca", "lingua", "Linguarudo", 20), c("boca", "bigode", "Bigodão", 50, 0, 3), c("boca", "presa", "Presas", 60, 0, 5), c("boca", "batom", "Beijo", 40),
+
+        c("cabelo", "nenhum", "Careca", 0), c("cabelo", "topete", "Topete", 0), c("cabelo", "franja", "Franja", 0), c("cabelo", "black", "Black Power", 40),
+        c("cabelo", "moicano", "Moicano", 50), c("cabelo", "trancas", "Tranças", 60), c("cabelo", "coque", "Coque", 40), c("cabelo", "cachos", "Cachos", 60),
+        c("cabelo", "raio", "Raio", 120, 0, 6), c("cabelo", "macarrao", "Miojo", 180, 0, 9),
+
+        c("chapeu", "nenhum", "Sem chapéu", 0), c("chapeu", "bone", "Boné", 20, 1), c("chapeu", "palha", "Chapéu de Palha", 30, 2), c("chapeu", "panela", "Capacete Panela", 45, 1),
+        c("chapeu", "cone", "Cone", 50, 1), c("chapeu", "touca", "Touca de Pompom", 60, 3), c("chapeu", "chef", "Chef", 80, 4, 3), c("chapeu", "cartola", "Cartola", 120, 5, 5),
+        c("chapeu", "antena", "Antena Maluca", 130, 4, 6), c("chapeu", "abacaxi", "Coroa de Abacaxi", 160, 5, 8), c("chapeu", "cangaco", "Cangaceiro", 200, 6, 10), c("chapeu", "tubarao", "Tubarão", 260, 8, 13),
+        c("chapeu", "astronauta", "Astronauta", 340, 9, 17), c("chapeu", "chifres", "Chifrudo", 380, 8, 20), c("chapeu", "coroa", "Coroa Real", 800, 12, 28),
+
+        c("oculos", "nenhum", "Sem óculos", 0), c("oculos", "redondo", "Redondinho", 20, 1), c("oculos", "sol", "De Sol", 35, 1), c("oculos", "coracao", "Coração", 60, 2),
+        c("oculos", "tresd", "Cinema 3D", 70, 2, 3), c("oculos", "mergulho", "Mergulho", 90, 3, 5), c("oculos", "monoculo", "Monóculo", 120, 2, 7), c("oculos", "estrela", "Popstar", 180, 4, 10),
+        c("oculos", "visor", "Visor Turbo", 300, 6, 15),
+
+        c("roupa", "nenhum", "Peladão", 0), c("roupa", "listrada", "Camiseta Listrada", 0), c("roupa", "macacao", "Macacão Jeans", 35, 2), c("roupa", "praia", "Camisa de Praia", 45, 3),
+        c("roupa", "moletom", "Moletom", 55, 3), c("roupa", "junina", "Xadrez Junino", 70, 4, 2), c("roupa", "chuva", "Capa de Chuva", 80, 4, 3), c("roupa", "dez", "Camisa 10", 100, 4, 4),
+        c("roupa", "dolma", "Dólmã de Chef", 120, 5, 6), c("roupa", "terno", "Terno Chique", 180, 7, 9), c("roupa", "colete", "Colete de Bolsos", 200, 7, 11), c("roupa", "carnaval", "Carnaval", 280, 10, 14),
+        c("roupa", "heroi", "Super-Treco", 360, 10, 18), c("roupa", "espacial", "Traje Espacial", 480, 12, 22), c("roupa", "armadura", "Armadura de Lata", 700, 14, 30),
+
+        c("bota", "branca", "Bota Branca", 0), c("bota", "tenis", "Tênis", 0), c("bota", "galocha", "Galocha", 25, 1), c("bota", "chinelo", "Chinelo", 25, 1),
+        c("bota", "coturno", "Coturno", 60, 3, 3), c("bota", "pantufa", "Pantufa de Monstro", 90, 4, 5), c("bota", "patins", "Patins", 150, 5, 9), c("bota", "palhaco", "Sapatão", 200, 6, 12),
+        c("bota", "foguete", "Bota-Foguete", 420, 10, 21),
+
+        c("costas", "nenhum", "Nada", 0), c("costas", "mochila", "Mochila", 30, 2), c("costas", "capa", "Capa", 60, 4, 2), c("costas", "violao", "Violão", 110, 3, 6),
+        c("costas", "asas", "Asinhas", 190, 6, 10), c("costas", "cauda", "Cauda de Dragão", 260, 7, 14), c("costas", "guardasol", "Guarda-Sol", 300, 8, 16), c("costas", "jato", "Mochila a Jato", 550, 12, 24),
+        c("costas", "borboleta", "Borboleta", 650, 14, 27),
+    )
+    val cosmeticById = cosmetics.associateBy { it.id }
+    val slots = listOf("corpo", "cor", "olhos", "boca", "cabelo", "chapeu", "oculos", "roupa", "bota", "costas")
+    val defaultLook = mapOf(
+        "corpo" to "corpo.feijao", "cor" to "cor.ceu", "olhos" to "olhos.normal", "boca" to "boca.sorriso", "cabelo" to "cabelo.topete",
+        "chapeu" to "chapeu.nenhum", "oculos" to "oculos.nenhum", "roupa" to "roupa.listrada", "bota" to "bota.branca", "costas" to "costas.nenhum",
+    )
+
+    private val kills = listOf(10L, 50, 100, 250, 500, 1000)
+    private val few = listOf(1L, 3, 5, 10, 25, 50)
+    private val some = listOf(5L, 15, 30, 60, 120, 250)
+
+    private val baseAchievements = listOf(
+        Achievement("zumbis", "stat:zumbis", "Faxina Geral", "Derrote {n} zumbis", kills, 5),
+        Achievement("monstros", "stat:monstros", "Fome de Briga", "Derrote {n} monstros de comida", kills, 5),
+        Achievement("cabeca", "stat:cabeca", "Na Moleira", "Acerte {n} golpes na cabeça", listOf(5L, 25, 75, 200, 500, 1200), 5),
+        Achievement("chefes", "stat:chefes", "Peixe Grande", "Derrote {n} {chefão|chefões}", few, 20),
+        Achievement("combo", "max:combo", "Combo Família", "Faça um combo de {n}", listOf(10L, 20, 35, 50, 80, 120), 10),
+        Achievement("missoes", "stat:missoes", "Pau pra Toda Obra", "Complete {n} missões", listOf(3L, 10, 25, 60, 120, 250), 10),
+        Achievement("amigos", "stat:missoes_amigos", "Bonde Unido", "Complete {n} {missão|missões} com amigos no mundo", few, 15),
+        Achievement("semcair", "stat:missoes_semcair", "Casca Grossa", "Complete {n} missões sem cair", some, 10),
+        Achievement("resgates", "stat:resgates", "Coração de Ouro", "Resgate {n} {sobrevivente|sobreviventes}", few, 15),
+        Achievement("levanta", "stat:levantadas", "Levanta, Parceiro", "Levante um amigo caído {n} {vez|vezes}", few, 10),
+        Achievement("bau", "stat:baus", "Fuçador", "Reviste {n} lugares", listOf(10L, 40, 100, 250, 500, 1000), 5),
+        Achievement("pecas", "stat:pecas", "Acumulador", "Junte {n} peças", listOf(20L, 80, 200, 500, 1200, 3000), 5),
+        Achievement("inventor", "stat:armas", "Inventor de Rua", "Monte {n} {gambiarra|gambiarras}", listOf(1L, 3, 6, 10, 16, 23), 15),
+        Achievement("turbinar", "stat:turbinadas", "Mexe que Melhora", "Turbine armas {n} vezes", some, 10),
+        Achievement("estilo", "stat:roupas", "Na Régua", "Tenha {n} peças de visual novas", listOf(3L, 8, 15, 30, 50, 70), 10),
+        Achievement("telhado", "stat:telhados", "Gato de Telhado", "Suba em {n} telhados diferentes", listOf(3L, 10, 20, 35, 50, 65), 10),
+        Achievement("andarilho", "stat:metros", "Perna pra que Te Quero", "Ande {n} metros", listOf(500L, 2000, 5000, 15000, 40000, 100000), 5),
+        Achievement("bairros", "stat:bairros", "Turista", "Conheça {n} bairros", listOf(2L, 4, 6, 8), 20),
+        Achievement("noite", "stat:noite", "Coruja", "Derrote {n} inimigos à noite", kills, 5),
+        Achievement("poderes", "stat:poderes", "Superpoderoso", "Use poderes {n} vezes", listOf(10L, 40, 100, 250, 500, 1000), 5),
+        Achievement("moedas", "stat:moedas", "Porquinho Cheio", "Junte {n} moedas no total", listOf(100L, 500, 1500, 5000, 15000, 50000), 10),
+        Achievement("hordas", "stat:hordas", "Segura a Fila", "Sobreviva a {n} {horda|hordas}", few, 15),
+        Achievement("esquiva", "stat:esquivas", "Liso que Nem Quiabo", "Escape de {n} golpes esquivando", listOf(5L, 25, 60, 150, 400, 900), 5),
+    )
+    /** Cada arma ganha a própria conquista infinita: "Derrote N com X". */
+    val achievements = baseAchievements + weapons.map {
+        Achievement("com_${it.id}", "kill:${it.id}", "Mestre: ${it.name}", "Derrote {n} com ${it.name}", listOf(5L, 25, 75, 200, 500, 1000), 5)
+    }
+    val achievementById = achievements.associateBy { it.id }
+
+    /** Conquistas não têm fim: depois da lista, a meta dobra para sempre. */
+    fun achievementTarget(a: Achievement, tier: Int): Long {
+        if (tier < a.steps.size) return a.steps[tier]
+        if (a.id == "bairros" || a.id == "inventor" || a.id == "telhado" || a.id == "estilo") return Long.MAX_VALUE
+        var v = a.steps.last()
+        repeat(minOf(tier - a.steps.size + 1, 40)) { v *= 2 }
+        return v
+    }
+    fun achievementReward(a: Achievement, tier: Int): Long = (a.reward.toLong() * (tier + 1)).coerceAtMost(5000)
+
+    fun toJson(): String = json {
+        arr("parts", parts) { obj { s("id", it.id); s("name", it.name) } }
+        arr("weapons", weapons) {
+            obj {
+                s("id", it.id); s("name", it.name); s("desc", it.desc); s("kind", it.kind.name.lowercase()); n("dmg", it.damage)
+                n("cd", it.cooldown); n("range", it.range); n("aoe", it.aoe); s("fx", it.effect.name.lowercase()); n("lvl", it.minLevel); n("price", it.price)
+                key("recipe"); obj { it.recipe.forEach { (k, v) -> n(k, v) } }
+            }
+        }
+        arr("powers", powers) { obj { s("id", it.id); s("name", it.name); s("desc", it.desc); n("lvl", it.minLevel); n("cd", it.cooldown) } }
+        arr("upgrades", upgrades) { obj { s("id", it.id); s("name", it.name); s("desc", it.desc); n("max", it.max) } }
+        arr("cosmetics", cosmetics) { obj { s("id", it.id); s("slot", it.slot); s("name", it.name); n("price", it.price); n("cloth", it.cloth); n("lvl", it.minLevel) } }
+        arr("enemies", enemies) { obj { s("id", it.id); s("name", it.name); n("h", it.height); n("w", it.width); b("boss", it.brain == Brain.BOSS); b("fly", it.brain == Brain.FLYER) } }
+        arr("achievements", achievements) { obj { s("id", it.id); s("stat", it.stat); s("name", it.name); s("text", it.text) } }
+    }
+}

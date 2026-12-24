@@ -1,0 +1,33 @@
+# Produção em Kubernetes. Crie antes o segredo "gororoba" com JWT_SECRET, DATOMIC_URI e SMTP_*.
+# Uma réplica só: os mundos vivem na memória do servidor (veja docs/ARQUITETURA.md para crescer).
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: gororoba, labels: { app: gororoba } }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: gororoba } }
+  template:
+    metadata:
+      labels: { app: gororoba }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "9090", prometheus.io/path: /actuator/prometheus }
+    spec:
+      terminationGracePeriodSeconds: 45
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: servidor
+          image: ghcr.io/SEU_USUARIO/gororoba-server:latest
+          ports: [{ containerPort: 8080 }, { containerPort: 9090 }]
+          env: [{ name: SPRING_PROFILES_ACTIVE, value: prod }, { name: KAFKA_ENABLED, value: "true" }, { name: KAFKA_SERVERS, value: "kafka:9092" }]
+          envFrom: [{ secretRef: { name: gororoba } }]
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+          readinessProbe: { httpGet: { path: /actuator/health, port: 9090 }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /actuator/health, port: 9090 }, initialDelaySeconds: 60 }
+          resources: { requests: { cpu: "1", memory: 1Gi }, limits: { memory: 2Gi } }
+      volumes: [{ name: tmp, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: gororoba }
+spec: { selector: { app: gororoba }, ports: [{ port: 80, targetPort: 8080 }] }

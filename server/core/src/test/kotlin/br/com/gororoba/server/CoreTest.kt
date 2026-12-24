@@ -1,0 +1,88 @@
+package br.com.gororoba.server
+
+import br.com.gororoba.server.account.*
+import br.com.gororoba.server.play.*
+import br.com.gororoba.server.security.*
+import br.com.gororoba.server.social.*
+import java.time.*
+import java.util.concurrent.ConcurrentLinkedQueue
+import kotlin.test.*
+
+class FakeClock(var now: Instant = Instant.parse("2026-12-24T12:00:00Z")) : Clock() { override fun instant() = now; override fun getZone(): ZoneId = ZoneOffset.UTC; override fun withZone(z: ZoneId) = this }
+
+class CoreTest {
+    private val clock = FakeClock(); private val mails = ArrayList<Pair<String, String>>(); private val events = ConcurrentLinkedQueue<DomainEvent>()
+    private lateinit var repo: InMemoryAccounts; private val ties = InMemoryFriends(); private val progress = InMemoryProgress { repo.byId(it)?.username }
+    private val tokens = AccessTokens(ByteArray(32) { 7 }, Duration.ofMinutes(15), clock); private lateinit var acc: AccountService; private val opened = ArrayList<AutoCloseable>()
+    @BeforeTest fun up() { repo = InMemoryAccounts { progress.wipe(it); ties.wipe(it) }
+        acc = AccountService(repo, InMemoryKeys(), PasswordHasher(1000), tokens, object : Mailer { override fun resetCode(email: String, username: String, code: String) { mails += email to code }; override fun guardianNotice(email: String, username: String) { mails += email to "responsavel" } }, { events += it }, clock) }
+    @AfterTest fun down() = opened.forEach { it.close() }
+    private fun hub(grace: Long = 40_000) = RoomHub(progress, ties, repo, { events += it }, Clock.systemUTC(), 2, graceMs = grace).also { opened += it }
+    private fun reg(n: String, birth: String = "2000-01-01", guard: String? = null, pw: String = "Macarrao!2026", terms: Boolean = true) = Registration(n, "$n@ex.com", pw, LocalDate.parse(birth), guard, terms, true, AccountService.TERMS_VERSION)
+    private var ip = 0; private fun nextIp() = "10.0.0.${ip++}"
+    private fun new(n: String) = acc.register(reg(n), nextIp()).account.id
+    private fun status(f: () -> Unit) = assertFailsWith<Problem> { f() }.status
+    private fun until(ms: Long = 4000, f: () -> Boolean) { val t = System.currentTimeMillis(); while (!f()) { check(System.currentTimeMillis() - t < ms) { "demorou demais" }; Thread.sleep(15) } }
+    class Box : Pipe { val got = ConcurrentLinkedQueue<String>(); @Volatile var closed = 0; override fun send(text: String) { got += text }; override fun close(code: Int, reason: String) { closed = code } }
+
+    @Test fun cadastro_login_e_nomes_repetidos() {
+        val s = acc.register(reg("Ana_1"), nextIp()); assertEquals(s.account.id, acc.playerOf(s.accessToken))
+        assertEquals(s.account.id, acc.login("ana_1", "Macarrao!2026", nextIp()).account.id); assertEquals(s.account.id, acc.login("ANA_1@ex.com", "Macarrao!2026", nextIp()).account.id)
+        assertEquals(409, status { acc.register(reg("ANA_1"), nextIp()) }); assertEquals(401, status { acc.login("Ana_1", "errada-errada", nextIp()) }); assertEquals(401, status { acc.login("ninguem", "errada-errada", nextIp()) })
+        assertFalse(repo.byId(s.account.id)!!.passwordHash.contains("Macarrao"))
+    }
+    @Test fun cadastro_exige_termos_idade_e_senha_boa() {
+        assertEquals(400, status { acc.register(reg("bob", terms = false), nextIp()) }); assertEquals(403, status { acc.register(reg("bob", "2016-01-01"), nextIp()) }); assertEquals(400, status { acc.register(reg("bob", "2012-01-01"), nextIp()) })
+        assertEquals(AgeBand.TEEN, acc.register(reg("bob", "2012-01-01", "mae@ex.com"), nextIp()).account.ageBand); assertEquals("mae@ex.com" to "responsavel", mails.last())
+        for (p in listOf("curta", "1234567890", "aaaaaaaaaaaa", "carlinhos99")) assertEquals(400, status { acc.register(reg("carlinhos", pw = p), nextIp()) }, p)
+        for (n in listOf("ab", "nome com espaco", "<b>oi</b>", "c4r4lh0", "h1tl3r", "x".repeat(17), "nome'--")) assertEquals(400, status { acc.register(reg(n), nextIp()) }, n)
+        assertFalse(NameFilter.offensive("computador")); assertFalse(NameFilter.offensive("Marcuria"))
+    }
+    @Test fun chave_de_renovacao_so_vale_uma_vez_e_roubo_derruba_tudo() {
+        val a = acc.register(reg("dora"), nextIp()); val b = acc.refresh(a.refreshToken, nextIp()); assertNotEquals(a.refreshToken, b.refreshToken)
+        assertEquals(401, status { acc.refresh(a.refreshToken, nextIp()) }); assertEquals(401, status { acc.refresh(b.refreshToken, nextIp()) }, "a família inteira cai")
+        val c = acc.login("dora", "Macarrao!2026", nextIp()); clock.now = clock.now.plus(Duration.ofDays(31)); assertEquals(401, status { acc.refresh(c.refreshToken, nextIp()) })
+    }
+    @Test fun token_falso_ou_vencido_nao_entra() {
+        val id = new("eva"); val t = tokens.issue(id); assertEquals(id, acc.playerOf(t)); val p = t.split(".")
+        assertNull(acc.playerOf(p[0] + "." + p[1] + "." + p[2].reversed())); assertNull(acc.playerOf("")); assertNull(acc.playerOf("a.b.c")); assertNull(acc.playerOf("..")); assertNull(acc.playerOf("%%%.%%%.%%%"))
+        val none = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString("{\"alg\":\"none\",\"typ\":\"JWT\"}".toByteArray()); assertNull(acc.playerOf("$none.${p[1]}."))
+        assertNull(AccessTokens(ByteArray(32) { 8 }, Duration.ofMinutes(15), clock).verify(t).orElse(null)); clock.now = clock.now.plusSeconds(901); assertNull(acc.playerOf(t))
+    }
+    @Test fun forca_bruta_e_barrada() {
+        new("fabio"); val codes = (1..12).map { status { acc.login("fabio", "chute-numero-$it", "7.7.7.$it") } }; assertEquals(401, codes.first()); assertEquals(429, codes.last())
+        clock.now = clock.now.plusSeconds(600); acc.login("fabio", "Macarrao!2026", "7.7.7.99")
+    }
+    @Test fun robo_de_cadastro_e_barrado() { val codes = (1..40).map { i -> try { acc.register(reg("robo$i"), "9.9.9.9"); 200 } catch (e: Problem) { e.status } }; assertEquals(30, codes.count { it == 200 }); assertEquals(429, codes.last()) }
+    @Test fun recuperar_senha() {
+        val s = acc.register(reg("gabi"), nextIp()); acc.forgot("gabi@ex.com", nextIp()); acc.forgot("naoexiste@ex.com", nextIp()); assertEquals(1, mails.size); val code = mails[0].second
+        assertEquals(400, status { acc.reset("gabi@ex.com", "000000x", "Nova-senha-9", nextIp()) }); acc.reset("gabi@ex.com", code, "Nova-senha-9", nextIp())
+        assertEquals(400, status { acc.reset("gabi@ex.com", code, "Outra-senha-9", nextIp()) }); acc.login("gabi", "Nova-senha-9", nextIp()); assertEquals(401, status { acc.refresh(s.refreshToken, nextIp()) })
+        clock.now = clock.now.plusSeconds(900); acc.forgot("gabi@ex.com", nextIp()); val c2 = mails.last().second; repeat(5) { status { acc.reset("gabi@ex.com", "999999", "Nova-senha-9", nextIp()) } }; assertEquals(400, status { acc.reset("gabi@ex.com", c2, "Outra-senha-9", nextIp()) })
+    }
+    @Test fun apagar_conta_apaga_tudo() {
+        val h = hub(); val id = new("hugo"); h.act(id, "wear", "corpo.gota", ""); assertTrue(progress.load(id).texts.isNotEmpty()); assertEquals(403, status { acc.delete(id, "errada") }); h.kick(id); acc.delete(id, "Macarrao!2026")
+        assertNull(repo.byId(id)); assertTrue(progress.load(id).nums.isEmpty()); assertEquals(401, status { acc.login("hugo", "Macarrao!2026", nextIp()) })
+    }
+    @Test fun amizade_convite_aceite_bloqueio() {
+        val h = hub(); val f = FriendService(repo, ties, progress, h, clock); val a = new("iris"); val b = new("joao"); f.add(a, repo.byId(b)!!.friendCode); assertEquals("sent", f.list(a).single().status); assertEquals("received", f.list(b).single().status)
+        f.accept(b, a); assertEquals("friend", f.list(a).single().status); assertEquals(400, status { f.add(a, "iris") }); assertEquals(400, status { f.add(a, "joao@ex.com") }); f.block(b, a); assertTrue(f.list(a).isEmpty()); assertTrue(f.list(b).isEmpty()); assertEquals(404, status { f.add(a, "joao") })
+        h.create(b, false); assertEquals(403, status { h.joinFriend(a, b) }); assertEquals(404, status { h.join(a, h.roomOf(b)!!.code) })
+    }
+    @Test fun mundo_tem_no_maximo_quatro_e_bilhete_vale_uma_vez() {
+        val h = hub(); val ids = (1..5).map { new("kiko$it") }; val t = h.create(ids[0], false); val ts = ids.subList(1, 4).map { h.join(it, t.code) }; assertEquals(409, status { h.join(ids[4], t.code) }); assertEquals(404, status { h.join(ids[4], "XXXXX") })
+        val box = Box(); assertNotNull(h.connect(t.ticket, box)); assertNull(h.connect(t.ticket, Box())); assertNull(h.connect("inventado", Box())); ts.forEach { assertNotNull(h.connect(it.ticket, Box())) }
+        until { box.got.lastOrNull()?.let { s -> (1..4).all { "\"kiko$it\"" in s } } == true }
+    }
+    @Test fun progresso_do_mundo_vai_para_o_banco_e_volta() {
+        val h = hub(grace = 200); val id = new("lia"); val t = h.create(id, false); val c = h.connect(t.ticket, Box())!!; until { h.roomOf(id)!!.onProfile(id) { true }.get() == true }
+        h.roomOf(id)!!.onProfile(id) { it.earn(500, "teste") }.get(); assertTrue(h.act(id, "upgrade", "vida", "").first.ok); assertFalse(h.act(id, "craft", "varal", "").first.ok); c.lost(); until { h.roomOf(id) == null }
+        val p = h.load(id); assertEquals(485, p.coins, "500 do teste, -20 da melhoria, +5 do bairro novo"); assertEquals(1, p["upg:vida"]); assertEquals(p.coins, progress.ledger(id, 10).sumOf { it.amount }, "o extrato tem que bater com o saldo")
+    }
+    @Test fun entrar_em_outro_aparelho_desliga_o_primeiro() { val h = hub(); val id = new("mia"); val t = h.create(id, false); val b1 = Box(); h.connect(t.ticket, b1); val b2 = Box(); h.connect(h.join(id, t.code).ticket, b2); until { b1.closed == 4001 }; until { b2.got.isNotEmpty() } }
+    @Test fun sair_pelo_menu_libera_a_vaga_na_hora() { val h = hub(); val id = new("otto"); val t = h.create(id, false); val c = h.connect(t.ticket, Box())!!; c.receive("bye"); until(1500) { h.roomOf(id) == null }; assertTrue(progress.load(id).nums.isNotEmpty()) }
+    @Test fun gastar_ao_mesmo_tempo_nunca_deixa_saldo_negativo() {
+        val h = hub(); val id = new("nina"); val t = h.create(id, false); h.connect(t.ticket, Box()); until { h.roomOf(id)!!.onProfile(id) { it.earn(100, "teste"); true }.get() == true }
+        val ok = java.util.concurrent.atomic.AtomicInteger(); (1..20).map { Thread.ofVirtual().start { if (h.act(id, "upgrade", "vida", "").first.ok) ok.incrementAndGet() } }.forEach { it.join() }; val p = h.roomOf(id)!!.onProfile(id) { it.coins to it["upg:vida"] }.get()!!; assertTrue(p.first >= 0); assertEquals(ok.get().toLong(), p.second)
+    }
+}

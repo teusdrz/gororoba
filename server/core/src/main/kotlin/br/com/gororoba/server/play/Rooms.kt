@@ -1,0 +1,173 @@
+package br.com.gororoba.server.play
+
+import br.com.gororoba.core.*
+import br.com.gororoba.server.*
+import java.security.SecureRandom
+import java.time.Clock
+import java.util.Base64
+import java.util.concurrent.*
+import java.util.concurrent.atomic.AtomicInteger
+
+/** Cano de saída para um jogador conectado. Quem implementa cuida da rede. */
+interface Pipe { fun send(text: String); fun close(code: Int, reason: String) }
+
+data class TicketView(val code: String, val ticket: String)
+
+/**
+ * Cada mundo roda em uma única thread por vez: comandos entram em fila e são aplicados
+ * no passo seguinte. Isso elimina corrida de dados sem travas espalhadas.
+ */
+class Room internal constructor(val code: String, val public: Boolean, val owner: String, private val hub: RoomHub, seed: Int) {
+    internal val world = World(hub.clock.millis(), seed)
+    private val inbox = ConcurrentLinkedQueue<() -> Unit>()
+    internal val pipes = ConcurrentHashMap<String, Pipe>()
+    internal val seats = ConcurrentHashMap<String, Long>()
+    private val gone = HashMap<String, Long>()
+    private val spam = ConcurrentHashMap<String, AtomicInteger>()
+    private var last = System.nanoTime(); private var n = 0L
+    @Volatile var closed = false; private set
+    @Volatile internal var emptySince = hub.clock.millis()
+    internal val busy = java.util.concurrent.atomic.AtomicBoolean()
+    val size get() = seats.size
+
+    internal fun later(f: () -> Unit) { inbox.add(f) }
+    fun command(id: String, cmd: String) {
+        // No máximo 40 comandos por segundo por pessoa: o resto é jogado fora.
+        if (spam.computeIfAbsent(id) { AtomicInteger() }.incrementAndGet() > 40) return
+        // Saiu pelo menu: libera a vaga na hora, sem esperar a tolerância de queda.
+        if (cmd == "bye") return later { dropNow(id) }
+        later { world.command(id, cmd) }
+    }
+    /** Roda algo no perfil vivo, dentro da thread do mundo. */
+    fun <T> onProfile(id: String, f: (Profile) -> T): CompletableFuture<T?> { val r = CompletableFuture<T?>(); later { try { r.complete(world.players[id]?.p?.let(f)) } catch (e: Throwable) { r.completeExceptionally(e) } }; return r }
+
+    internal fun step() {
+        if (closed) return
+        val t = System.nanoTime(); val dt = ((t - last) / 1e9).coerceIn(0.0, 0.25); last = t; n++
+        while (true) { val f = inbox.poll() ?: break; try { f() } catch (e: Exception) { hub.onError(e) } }
+        val now = hub.clock.millis()
+        if (world.players.isNotEmpty()) world.tick(dt, now)
+        while (world.outbox.isNotEmpty()) { val (type, who, detail) = world.outbox.removeAt(0); hub.events.publish(DomainEvent(type, who, detail, hub.clock.instant())) }
+        if (n % 2 == 0L && world.players.isNotEmpty()) for ((id, text) in world.snapshots(0.1)) pipes[id]?.send(text)
+        if (n % 20 == 0L) spam.values.forEach { it.set(0) }
+        if (n % 300 == 0L) world.players.values.forEach { hub.persist(it.p) }
+        // Quem caiu da internet tem 40 segundos para voltar ao mesmo lugar.
+        for (id in seats.keys) if (!pipes.containsKey(id)) { val since = gone.getOrPut(id) { now }; if (now - since > hub.graceMs) { gone.remove(id); drop(id) } } else gone.remove(id)
+        if (seats.isEmpty()) { if (now - emptySince > 5_000) { closed = true; hub.forget(this) } } else emptySince = now
+    }
+    private fun drop(id: String) { seats.remove(id); spam.remove(id); world.leave(id)?.let { hub.persist(it) }; hub.left(id, this) }
+    internal fun dropNow(id: String) { pipes.remove(id); gone.remove(id); drop(id) }
+    internal fun saveAll() { world.players.values.forEach { hub.persist(it.p) } }
+}
+
+class RoomHub(
+    private val progress: ProgressRepository, private val friends: FriendRepository, private val accounts: AccountRepository,
+    internal val events: EventPublisher, internal val clock: Clock, threads: Int = Runtime.getRuntime().availableProcessors(),
+    private val maxRooms: Int = 500, internal val graceMs: Long = 40_000, internal val onError: (Throwable) -> Unit = { it.printStackTrace() },
+) : AutoCloseable {
+    private val rooms = ConcurrentHashMap<String, Room>()
+    private val where = ConcurrentHashMap<String, Room>()
+    private class Ticket(val playerId: String, val room: Room, val until: Long)
+    private val tickets = ConcurrentHashMap<String, Ticket>()
+    private val random = SecureRandom()
+    private val saver = Executors.newSingleThreadExecutor { Thread(it, "salvar") }
+    private val workers = Executors.newFixedThreadPool(threads) { r -> Thread(r, "mundo").apply { isDaemon = true } }
+    private val timer = Executors.newSingleThreadScheduledExecutor { Thread(it, "relogio").apply { isDaemon = true } }
+    private val profileLocks = Array(64) { Any() }
+
+    init {
+        timer.scheduleAtFixedRate({
+            for (r in rooms.values) if (r.busy.compareAndSet(false, true)) workers.execute { try { r.step() } catch (e: Throwable) { onError(e) } finally { r.busy.set(false) } }
+        }, 50, 50, TimeUnit.MILLISECONDS)
+        timer.scheduleAtFixedRate({ val now = clock.millis(); tickets.entries.removeIf { it.value.until < now } }, 10, 10, TimeUnit.SECONDS)
+    }
+
+    fun roomCount() = rooms.size
+    fun playerCount() = where.size
+    fun roomOf(id: String): Room? = where[id]?.takeIf { !it.closed }
+
+    fun create(id: String, public: Boolean): TicketView { leaveOld(id, null); return seat(id, open(id, public)) }
+    fun quick(id: String): TicketView {
+        roomOf(id)?.takeIf { it.public }?.let { return seat(id, it) }
+        leaveOld(id, null)
+        val r = rooms.values.filter { it.public && !it.closed && it.size in 1 until MAX_PLAYERS && nobodyBlocked(id, it) }.maxByOrNull { it.size }
+        if (r != null) try { return seat(id, r) } catch (_: Problem) { /* encheu agora: abre outro */ }
+        return seat(id, open(id, true))
+    }
+    fun join(id: String, code: String): TicketView {
+        val r = rooms[code.uppercase()]?.takeIf { !it.closed } ?: fail(404, "Não achei esse mundo. Confira o código.")
+        if (!nobodyBlocked(id, r)) fail(404, "Não achei esse mundo. Confira o código.")
+        leaveOld(id, r); return seat(id, r)
+    }
+    fun joinFriend(id: String, friend: String): TicketView {
+        if (friends.get(id, friend) != Tie.FRIEND) fail(403, "Vocês ainda não são amigos.")
+        return join(id, (roomOf(friend) ?: fail(404, "Seu amigo não está jogando agora.")).code)
+    }
+
+    private fun nobodyBlocked(id: String, r: Room) = r.seats.keys.none { it != id && (friends.get(it, id) == Tie.BLOCKED || friends.get(id, it) == Tie.BLOCKED) }
+    private fun leaveOld(id: String, except: Room?) { val old = where[id]; if (old != null && old !== except && !old.closed) runIn(old) { old.dropNow(id) } }
+    private fun runIn(r: Room, f: () -> Unit) { val d = CompletableFuture<Unit>(); r.later { try { f() } finally { d.complete(Unit) } }; try { d.get(3, TimeUnit.SECONDS) } catch (_: TimeoutException) { fail(503, "O mundo anterior ainda está fechando. Tente de novo.") } }
+
+    @Synchronized private fun open(owner: String, public: Boolean): Room {
+        if (rooms.size >= maxRooms) fail(503, "Todos os mundos estão cheios. Tente em instantes.")
+        while (true) { val code = (1..5).map { "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[random.nextInt(31)] }.joinToString(""); if (rooms.containsKey(code)) continue; val r = Room(code, public, owner, this, random.nextInt()); rooms[code] = r; return r }
+    }
+
+    /** Reserva a cadeira e entrega um bilhete de uso único, que vale 30 segundos. */
+    private fun seat(id: String, r: Room): TicketView {
+        synchronized(r) {
+            if (r.closed) fail(404, "Esse mundo acabou de fechar.")
+            if (!r.seats.containsKey(id) && r.seats.size >= MAX_PLAYERS) fail(409, "Esse mundo já tem 4 pessoas.")
+            r.seats[id] = clock.millis(); r.emptySince = clock.millis()
+        }
+        where[id] = r
+        val t = ByteArray(24).also(random::nextBytes).let { Base64.getUrlEncoder().withoutPadding().encodeToString(it) }
+        tickets[t] = Ticket(id, r, clock.millis() + 30_000)
+        return TicketView(r.code, t)
+    }
+
+    class Connection(val playerId: String, private val room: Room, private val pipe: Pipe) {
+        fun receive(text: String) = room.command(playerId, text)
+        fun lost() { room.pipes.remove(playerId, pipe) }
+    }
+
+    /** Troca o bilhete pela conexão. Null se o bilhete não vale. */
+    fun connect(ticket: String, pipe: Pipe): Connection? {
+        val t = tickets.remove(ticket) ?: return null
+        if (t.until < clock.millis() || t.room.closed || !t.room.seats.containsKey(t.playerId)) return null
+        val profile = if (t.room.pipes.containsKey(t.playerId)) null else load(t.playerId)
+        t.room.pipes.put(t.playerId, pipe)?.close(4001, "outro aparelho")
+        t.room.later { val w = t.room.world; val pl = w.players[t.playerId]; if (pl != null) pl.sentVersion = -1 else w.join(profile ?: load(t.playerId)) }
+        return Connection(t.playerId, t.room, pipe)
+    }
+
+    // ---------- perfil ----------
+    fun load(id: String): Profile = synchronized(profileLocks[(id.hashCode() and 63)]) {
+        flush()
+        val a = accounts.byId(id) ?: fail(401, "Entre de novo.")
+        val d = progress.load(id)
+        if (d.nums.isEmpty()) Profile.fresh(id, a.username).also { persist(it); flush() } else Profile(id, a.username, HashMap(d.nums), HashMap(d.texts))
+    }
+    private fun flush() { try { saver.submit {}.get(5, TimeUnit.SECONDS) } catch (_: RejectedExecutionException) {} }
+
+    internal fun persist(p: Profile) {
+        if (p.dirtyNums.isEmpty() && p.dirtyTexts.isEmpty()) return
+        val c = ProgressChange(p.id, p.dirtyNums.associateWith { p[it] }, p.dirtyTexts.associateWith { p.texts.getValue(it) }, HashMap(p.ledger), clock.instant()); p.markSaved()
+        try { saver.execute { retry { progress.save(c) } } } catch (_: RejectedExecutionException) { retry { progress.save(c) } }
+    }
+    private fun retry(f: () -> Unit) { var wait = 100L; repeat(4) { try { f(); return } catch (e: Exception) { if (it == 3) { onError(e); return }; Thread.sleep(wait); wait *= 3 } } }
+
+    /** Ação do ateliê, da oficina etc. Se a pessoa está em um mundo, roda dentro dele; se não, direto no banco. */
+    fun act(id: String, action: String, arg: String, arg2: String): Pair<Rules.Result, String> {
+        val live = roomOf(id)?.onProfile(id) { p -> Rules.act(p, action, arg, arg2) to p.toJson() }?.let { try { it.get(3, TimeUnit.SECONDS) } catch (_: TimeoutException) { null } }
+        if (live != null) return live
+        synchronized(profileLocks[(id.hashCode() and 63)]) { val p = load(id); val r = Rules.act(p, action, arg, arg2); persist(p); flush(); return r to p.toJson() }
+    }
+    fun profileJson(id: String): String = roomOf(id)?.onProfile(id) { it.toJson() }?.let { try { it.get(2, TimeUnit.SECONDS) } catch (_: TimeoutException) { null } } ?: load(id).toJson()
+
+    internal fun left(id: String, r: Room) { where.remove(id, r) }
+    internal fun forget(r: Room) { rooms.remove(r.code, r) }
+    fun kick(id: String) { val r = where[id] ?: return; r.pipes[id]?.close(4001, "conta encerrada"); runIn(r) { r.dropNow(id) }; flush() }
+
+    override fun close() { timer.shutdown(); timer.awaitTermination(2, TimeUnit.SECONDS); workers.shutdown(); workers.awaitTermination(3, TimeUnit.SECONDS); rooms.values.forEach { it.saveAll() }; saver.shutdown(); saver.awaitTermination(20, TimeUnit.SECONDS) }
+}

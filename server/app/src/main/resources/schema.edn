@@ -1,0 +1,34 @@
+[;; Contas
+ {:db/ident :account/id           :db/valueType :db.type/string  :db/cardinality :db.cardinality/one :db/unique :db.unique/identity}
+ {:db/ident :account/username     :db/valueType :db.type/string  :db/cardinality :db.cardinality/one}
+ {:db/ident :account/username-key :db/valueType :db.type/string  :db/cardinality :db.cardinality/one :db/unique :db.unique/value :db/doc "nome em minusculas, para nao repetir"}
+ {:db/ident :account/email        :db/valueType :db.type/string  :db/cardinality :db.cardinality/one :db/unique :db.unique/value}
+ {:db/ident :account/password     :db/valueType :db.type/string  :db/cardinality :db.cardinality/one :db/noHistory true}
+ {:db/ident :account/friend-code  :db/valueType :db.type/string  :db/cardinality :db.cardinality/one :db/unique :db.unique/value}
+ {:db/ident :account/age-band     :db/valueType :db.type/string  :db/cardinality :db.cardinality/one}
+ {:db/ident :account/guardian     :db/valueType :db.type/string  :db/cardinality :db.cardinality/one}
+ {:db/ident :account/created-at   :db/valueType :db.type/instant :db/cardinality :db.cardinality/one}
+ {:db/ident :account/terms        :db/valueType :db.type/string  :db/cardinality :db.cardinality/one}
+ {:db/ident :account/terms-at     :db/valueType :db.type/instant :db/cardinality :db.cardinality/one}
+ ;; Chaves de renovacao (so o resumo SHA-256)
+ {:db/ident :key/hash    :db/valueType :db.type/string  :db/cardinality :db.cardinality/one :db/unique :db.unique/identity}
+ {:db/ident :key/player  :db/valueType :db.type/string  :db/cardinality :db.cardinality/one :db/index true}
+ {:db/ident :key/family  :db/valueType :db.type/string  :db/cardinality :db.cardinality/one :db/index true}
+ {:db/ident :key/expires :db/valueType :db.type/instant :db/cardinality :db.cardinality/one}
+ {:db/ident :key/used    :db/valueType :db.type/boolean :db/cardinality :db.cardinality/one}
+ ;; Progresso: um fato por chave
+ {:db/ident :stat/id     :db/valueType :db.type/string  :db/cardinality :db.cardinality/one :db/unique :db.unique/identity :db/doc "jogador|chave"}
+ {:db/ident :stat/player :db/valueType :db.type/string  :db/cardinality :db.cardinality/one :db/index true}
+ {:db/ident :stat/key    :db/valueType :db.type/string  :db/cardinality :db.cardinality/one :db/index true}
+ {:db/ident :stat/num    :db/valueType :db.type/long    :db/cardinality :db.cardinality/one :db/noHistory true}
+ {:db/ident :stat/text   :db/valueType :db.type/string  :db/cardinality :db.cardinality/one :db/noHistory true}
+ ;; Extrato de moedas: so cresce, nunca muda
+ {:db/ident :ledger/player :db/valueType :db.type/string  :db/cardinality :db.cardinality/one :db/index true}
+ {:db/ident :ledger/reason :db/valueType :db.type/string  :db/cardinality :db.cardinality/one}
+ {:db/ident :ledger/amount :db/valueType :db.type/long    :db/cardinality :db.cardinality/one}
+ {:db/ident :ledger/at     :db/valueType :db.type/instant :db/cardinality :db.cardinality/one}
+ ;; Amizades: uma linha por direcao
+ {:db/ident :tie/id    :db/valueType :db.type/string :db/cardinality :db.cardinality/one :db/unique :db.unique/identity}
+ {:db/ident :tie/from  :db/valueType :db.type/string :db/cardinality :db.cardinality/one :db/index true}
+ {:db/ident :tie/to    :db/valueType :db.type/string :db/cardinality :db.cardinality/one :db/index true}
+ {:db/ident :tie/state :db/valueType :db.type/string :db/cardinality :db.cardinality/one}]

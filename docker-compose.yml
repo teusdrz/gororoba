@@ -1,0 +1,41 @@
+# Servidor completo: Spring Boot + Datomic (sobre PostgreSQL) + Kafka.
+#   cp .env.example .env   (e troque os segredos)
+#   docker compose up --build
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment: { POSTGRES_DB: datomic, POSTGRES_USER: datomic, POSTGRES_PASSWORD: "${PG_PASSWORD:?defina PG_PASSWORD no arquivo .env}" }
+    volumes: ["banco:/var/lib/postgresql/data", "./infra/datomic/init.sql:/docker-entrypoint-initdb.d/init.sql:ro"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U datomic"], interval: 5s, retries: 20 }
+  datomic:
+    build: infra/datomic
+    environment: { PG_PASSWORD: "${PG_PASSWORD}" }
+    depends_on: { postgres: { condition: service_healthy } }
+    restart: unless-stopped
+  kafka:
+    image: apache/kafka:4.2.0
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+  servidor:
+    build: { context: ., dockerfile: server/Dockerfile }
+    ports: ["8080:8080"]
+    environment:
+      JWT_SECRET: "${JWT_SECRET:?gere com: openssl rand -base64 48}"
+      DATOMIC_URI: "datomic:sql://gororoba?jdbc:postgresql://postgres:5432/datomic?user=datomic&password=${PG_PASSWORD}"
+      KAFKA_ENABLED: "true"
+      KAFKA_SERVERS: kafka:9092
+      ALLOWED_ORIGINS: "${ALLOWED_ORIGINS:-https://localhost,capacitor://localhost,http://localhost:5173}"
+      SMTP_HOST: "${SMTP_HOST:-}"
+      SMTP_USER: "${SMTP_USER:-}"
+      SMTP_PASSWORD: "${SMTP_PASSWORD:-}"
+      MAIL_FROM: "${MAIL_FROM:-nao-responda@example.com}"
+    depends_on: [datomic, kafka]
+    restart: unless-stopped
+volumes: { banco: {} }

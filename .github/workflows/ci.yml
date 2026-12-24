@@ -1,0 +1,96 @@
+name: CI
+on: { push: { branches: [main] }, pull_request: {} }
+permissions: { contents: read }
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+
+jobs:
+  servidor:
+    name: Regras e servidor
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew :shared:jvmTest :server:core:test :server:app:test :server:app:bootJar
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: testes-servidor, path: "**/build/reports/tests" }
+
+  app:
+    name: App
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm, cache-dependency-path: app/package-lock.json }
+      - run: npm ci
+        working-directory: app
+      - run: npm audit --omit=dev --audit-level=high && npm test && npm run build
+        working-directory: app
+      - run: node tools/legal.mjs && git diff --exit-code server/app/src/main/resources/static/legal
+
+  online:
+    name: 4 celulares no mesmo mundo
+    needs: [servidor, app]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm, cache-dependency-path: app/package-lock.json }
+      - run: npm ci
+        working-directory: app
+      - name: Usa o núcleo recém-compilado
+        run: ./gradlew :shared:levarParaOApp :server:dev:installDist
+      - run: |
+          server/dev/build/install/dev/bin/dev 8080 &
+          (cd app && npx vite --port 5173 &)
+          npx --yes wait-on -t 60000 http-get://localhost:5173 tcp:8080
+          cd app && mkdir -p /tmp/fotos && FOTOS=/tmp/fotos npm run test:e2e
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: fotos, path: /tmp/fotos }
+
+  android:
+    name: Android
+    needs: app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm, cache-dependency-path: app/package-lock.json }
+      - run: npm ci && npm run build && npx cap sync android && cd android && ./gradlew assembleDebug
+        working-directory: app
+      - uses: actions/upload-artifact@v7
+        with: { name: gororoba-debug-apk, path: app/android/app/build/outputs/apk/debug/app-debug.apk }
+
+  ios:
+    name: iOS (simulador)
+    needs: app
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm, cache-dependency-path: app/package-lock.json }
+      - run: npm ci && npm run build && npx cap sync ios
+        working-directory: app
+      - run: xcodebuild -project App.xcodeproj -scheme App -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+        working-directory: app/ios/App
+
+  seguranca:
+    name: Segurança
+    runs-on: ubuntu-latest
+    permissions: { contents: read, security-events: write }
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v3
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+      - uses: github/codeql-action/init@v4
+        with: { languages: javascript-typescript }
+      - uses: github/codeql-action/analyze@v4

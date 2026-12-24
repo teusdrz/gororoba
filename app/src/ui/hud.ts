@@ -1,0 +1,86 @@
+import { catalog, city, powerBy, enemyBy, type Mission, type Profile } from '../core';
+import { NPC } from '../art/npc';
+import { sound } from '../audio/audio';
+import { DAY, EMOTES, GameView } from '../game/view';
+import { radar } from '../game/minimap';
+import type { Session, Snap } from '../net/session';
+import { act, num, onProfile, S } from './state';
+import { actor, fmt, h, ico, npcActor, pic, toast } from './dom';
+import { goalText, type Panel, type Where } from './panels';
+
+const seenKey = 'gororoba.historia';
+const seen = { get: () => { try { return sessionStorage.getItem(seenKey); } catch { return null; } }, set: (k: string) => { try { sessionStorage.setItem(seenKey, k); } catch { /* tudo bem */ } } };
+
+/** Painel sobre o jogo: vida, missão, poderes, falas, avisos e tutorial. */
+export class Hud {
+  el: HTMLElement; private off: () => void; private heart = h('i'); private hp = h('span'); private xp = h('i'); private lvl = h('span', { class: 'lv' }); private coins = h('span'); private goal = h('button', { class: 'alvo' }); private combo = h('div', { class: 'combo', hidden: true }); private comboN = 0; private face = h('div', { class: 'retrato' }); private faceKey = '';
+  private boss = h('div', { class: 'chefe', hidden: true }); private pw: { b: HTMLButtonElement; id: string; cd: HTMLElement; max: number }[] = []; private shop: HTMLButtonElement; private talkEl: HTMLElement | null = null; private queue: { npc: string; text: string }[] = []; private tip: HTMLElement | null = null; private tut = 0; private tutCount = 0; private playT = 0; private nextRest = 90 * 60; private n = 0;
+  private map = h('canvas', { 'aria-hidden': 'true' }); private clock = h('canvas', { class: 'hora', width: 102, height: 102, 'aria-hidden': 'true' }); private clockKey = '';
+  constructor(private view: GameView, session: Session, open: (p: Panel) => void, pause: () => void) {
+    this.shop = h('button', { class: 'gbtn', 'aria-label': 'Oficina', onclick: () => { sound.sfx('click'); open('oficina'); } });
+    const emo = h('button', { class: 'gbtn peq', 'aria-label': 'Falar', onclick: () => { const old = this.el.querySelector('.emotes'); if (old) { old.remove(); return; } this.el.append(h('div', { class: 'emotes' }, EMOTES.slice(1).map((t, i) => h('button', { onclick: (e: MouseEvent) => { view.session.send(`emo:${i + 1}`); (e.currentTarget as HTMLElement).parentElement!.remove(); } }, t)))); } }, ico('fala'));
+    for (const i of [0, 1]) { const cd = h('div', { class: 'cd', hidden: true }); const b = h('button', { class: 'gbtn pw', 'aria-label': `Poder ${i + 1}`, onclick: () => { view.session.send(`pw:${i}`); if (this.tut === 5) this.step(); } }); this.pw.push({ b, id: '?', cd, max: 1 }); }
+    this.map.width = this.map.height = 312; this.map.style.width = this.map.style.height = '100%';
+    this.el = h('div', { class: 'hud' }, h('div', { class: 'eu' }, h('button', { style: 'position:relative', 'aria-label': 'Meu treco', onclick: () => { sound.sfx('click'); open('treco'); } }, this.face, this.lvl), h('div', { class: 'barras' }, h('div', { class: 'n' }, h('span', { style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:9em' }, S.profile?.name ?? ''), this.hp), h('div', { class: 'bar' }, this.heart), h('div', { class: 'bar xp' }, this.xp))),
+      h('div', { class: 'cofre' }, h('span', { class: 'vid' }, pic('moeda', 1, 24), this.coins), h('button', { class: 'vid so', 'aria-label': 'Menu', onclick: () => { sound.sfx('click'); pause(); } }, ico('menu')), session.online ? h('span', { class: 'vid chip', style: 'padding:0 12px' }, 'Mundo ', session.code) : null),
+      h('div', { class: 'canto' }, h('button', { class: 'radar', 'aria-label': 'Mapa', onclick: () => { sound.sfx('click'); open('mapa'); } }, this.map, this.clock), this.goal),
+      this.boss, this.combo, h('div', { class: 'baixo' }, this.shop, emo, h('div', { class: 'sp', style: 'pointer-events:none' }), this.pw[1].b, this.pw[0].b));
+    this.goal.addEventListener('click', () => { sound.sfx('click'); open('missoes'); }); view.onHud = (s, n) => this.tick(s, n); view.onEvent = (e) => this.event(e); view.onNpc = (id) => this.npc(id); view.onInput = (k) => this.input(k);
+    this.off = onProfile((p) => this.profile(p)); if (S.profile) this.profile(S.profile); this.tut = num('tut'); if (this.tut < 6) this.showTip(); else this.story();
+  }
+  destroy() { this.off(); this.el.remove(); }
+
+  private last = ''; private shopKey = '';
+  private profile(p: Profile) {
+    this.lvl.textContent = String(p.level); this.xp.style.width = `${(100 * p.xp) / p.xpNext}%`; this.coins.textContent = fmt(p.coins); const m = p.story, g = goalText(m); const k = `${m.key}${m.step}${m.have}`;
+    if (k !== this.last) { this.last = k; this.goal.replaceChildren(h('b', null, m.title), h('span', null, `${g.text} (${Math.min(m.have, g.amount)}/${g.amount})`)); }
+    if (p.look !== this.faceKey) { this.faceKey = p.look; const a = actor(p.look, 96, 112, { lookX: 0.25, lookY: 0.05, noShadow: true }); this.face.replaceChildren(a); }
+    p.powers.forEach((id, i) => { const q = this.pw[i]; if (q.id === id) return; q.id = id; q.b.replaceChildren(id ? pic('poder', id, i ? 42 : 54) : ico('cadeado', 2), q.cd); q.b.disabled = !id; q.b.style.width = q.b.style.height = i ? '60px' : '78px'; });
+    const can = catalog.weapons.some((w) => w.id !== 'vassoura' && !num(`wpn:${w.id}`) && p.level >= w.lvl && p.coins >= w.price && Object.entries(w.recipe).every(([a, b]) => num(`part:${a}`) >= b)); const sk = p.weapon + can; if (sk !== this.shopKey) { this.shopKey = sk; this.shop.replaceChildren(pic('arma', p.weapon, 44)); this.shop.classList.toggle('chama', can); }
+  }
+
+  private tick(s: Snap, night: number) {
+    this.n++; const pct = `${((100 * s.me.hp) / s.me.max).toFixed(1)}%`; if (this.heart.style.width !== pct) { this.heart.style.width = pct; this.hp.textContent = fmt(Math.max(0, Math.ceil(s.me.hp))); }
+    this.pw.forEach((q, i) => { const left = s.me.pw[i]; const on = left > 0 && !!q.id; if (q.cd.hidden === on) { q.cd.hidden = !on; q.max = left; } if (on) { q.max = Math.max(q.max, left); q.cd.style.setProperty('--p', `${(100 * left) / q.max}%`); q.cd.textContent = String(Math.ceil(left)); } q.b.classList.toggle('cheia', !on && !!q.id); q.b.classList.toggle('pronto', !on && !!q.id && this.tut === 5); });
+    if (s.me.combo > 1) { if (this.comboN !== s.me.combo) { this.comboN = s.me.combo; this.combo.hidden = false; this.combo.replaceChildren(h('b', null, `${s.me.combo}`), h('span', null, 'combo'), h('div', { class: 'bar' }, h('i'))); this.combo.classList.remove('pula'); void this.combo.offsetWidth; this.combo.classList.add('pula'); } const i = this.combo.querySelector('i'); if (i) i.style.width = `${100 * s.me.comboT}%`; } else if (!this.combo.hidden) { this.combo.hidden = true; this.comboN = 0; }
+    const me = s.P.find((p) => p[0] === s.me.id); const b = s.E.find((e) => enemyBy.get(e[1])?.boss); if (b) { if (this.boss.hidden || this.boss.dataset.id !== String(b[0])) { this.boss.hidden = false; this.boss.dataset.id = String(b[0]); this.boss.replaceChildren(enemyBy.get(b[1])!.name, h('div', { class: 'bar' }, h('i'))); } this.boss.querySelector('i')!.style.width = `${b[7] * 100}%`; } else if (!this.boss.hidden) this.boss.hidden = true;
+    if (me && this.n % 4 === 0) { const c = this.map.getContext('2d')!; c.setTransform(3, 0, 0, 3, 0, 0); c.clearRect(0, 0, 104, 104); const dots: [number, number, string, number][] = []; for (const e of s.E) dots.push([e[2], e[3], enemyBy.get(e[1])?.boss ? '#a066ff' : '#f0524e', enemyBy.get(e[1])?.boss ? 5 : 2.2]); for (const q of s.S) if (q[5] === '') dots.push([q[2], q[3], '#fff6c4', 3]); for (const q of s.P) if (q[0] !== s.me.id) { dots.push([q[2], q[3], '#fff', 4.6]); dots.push([q[2], q[3], '#2f9be0', 3.2]); } radar(c, 104, me[2], me[3], me[5], dots, s.me.goal); }
+    if (this.n % 60 === 1) this.hour(s.now, night);
+    // A trilha acompanha o que está acontecendo com você: perigo, vida, chefão, queda e noite.
+    sound.mood({ tense: s.me.tense, hp: s.me.down >= 0 ? 0 : s.me.hp / s.me.max, boss: !!b, down: s.me.down >= 0, night });
+    this.playT += 1 / 60; if (this.playT > this.nextRest) { this.nextRest += 60 * 60; toast('Você já joga faz um tempão. Que tal beber uma água?', 6000); }
+  }
+  /** Relógio do céu: sol ou lua, e um arco com o quanto falta para virar. */
+  private hour(now: number, night: number) {
+    const p = (now % (2 * DAY)) / DAY, dark = p >= 1, k = p % 1, key = `${dark}${Math.floor(k * 200)}`; if (key === this.clockKey) return; this.clockKey = key; const left = Math.ceil(((1 - k) * DAY) / 60000); this.clock.title = `${dark ? 'Noite' : 'Dia'}, falta ${Math.floor(left / 60)}h${String(left % 60).padStart(2, '0')}`; void night;
+    const c = this.clock.getContext('2d')!; c.setTransform(3, 0, 0, 3, 0, 0); c.clearRect(0, 0, 34, 34); c.beginPath(); c.arc(17, 17, 15.5, 0, 7); c.fillStyle = dark ? '#33406e' : '#5fa9cf'; c.fill(); c.lineWidth = 2.6; c.strokeStyle = 'rgba(28,34,44,.85)'; c.stroke(); c.beginPath(); c.arc(17, 17, 15.5, -1.571, -1.571 + 6.283 * (1 - k)); c.strokeStyle = '#fff3d0'; c.stroke();
+    if (dark) { c.fillStyle = '#f6e6a8'; c.beginPath(); c.arc(17, 17, 7, 0, 7); c.fill(); c.fillStyle = '#33406e'; c.beginPath(); c.arc(20.5, 14.8, 6, 0, 7); c.fill(); c.fillStyle = '#f6e6a8'; for (const [x, y] of [[23, 12], [25, 19]]) { c.beginPath(); c.arc(x, y, 1, 0, 7); c.fill(); } } else { c.strokeStyle = '#ffd76a'; c.lineWidth = 1.8; c.lineCap = 'round'; for (let i = 0; i < 8; i++) { const a = i * 0.785; c.beginPath(); c.moveTo(17 + Math.cos(a) * 7.6, 17 + Math.sin(a) * 7.6); c.lineTo(17 + Math.cos(a) * 10, 17 + Math.sin(a) * 10); c.stroke(); } c.fillStyle = '#ffd76a'; c.beginPath(); c.arc(17, 17, 5.2, 0, 7); c.fill(); }
+  }
+
+  private banner(title: string, sub = '') { this.el.querySelectorAll('.aviso').forEach((n) => n.remove()); const el = h('div', { class: 'aviso' }, h('div', { class: 'tit' }, title), sub ? h('span', { class: 'chip' }, sub) : null); this.el.append(el); setTimeout(() => el.remove(), 2700); }
+  private event(e: (string | number)[]) {
+    if (e[0] === 'msg') { const [, k, text, extra] = e as string[]; if (this.tut < 6 && (k === 'place' || k === 'base' || k === 'horde')) toast(text); else if (k === 'place') this.banner(text, 'Lugar novo, +5 moedas'); else if (k === 'base') this.banner('Base aberta', text); else if (k === 'boss') { this.banner(text, `Apareceu em: ${extra}`); sound.sfx('horde'); } else if (k === 'horde') { this.banner('Horda!', extra); sound.sfx('horde'); } else if (k === 'wave') toast(text); else if (k === 'hordewin') { this.banner('Horda vencida', `${extra} moedas`); sound.sfx('mission'); } else if (k === 'left') toast(`${text} saiu do mundo`); else if (k === 'combo') toast(`${text} Moeda extra!`, 1400); else if (k === 'no') { toast(text); sound.sfx('no'); } }
+    if (e[0] === 'mission') { const story = e[1] === 1; if (story) { this.banner('Missão cumprida', `${e[3]} moedas, ${e[4]} XP`); this.queue.push({ npc: e[5] as string, text: e[6] as string }); setTimeout(() => this.story(), 2200); } else toast(`Bico feito! +${e[3]} moedas`); sound.sfx('mission'); }
+    if (e[0] === 'join' && e[1] !== S.profile?.id) toast(`${e[2]} entrou no mundo`);
+    if (this.tut === 4 && e[0] === 'chest') this.count(1); if (this.tut === 2 && e[0] === 'hit' && (e[3] as number) & 1) this.count(2);
+  }
+
+  // ---------- falas ----------
+  private story() { const m = S.profile?.story; if (!m || this.tut < 6) return; if (seen.get() !== m.key) { seen.set(m.key); this.queue.push({ npc: m.npc, text: m.intro }); } this.next(); }
+  private npc(id: string) { const m = S.profile!.story as Mission; const idle: Record<string, string> = { marmita: 'Se cair, levanta. Se tiver fome, tem sopa. Se tiver zumbi, tem frigideira!', parafuso: 'Peça sobrando? Turbina a arma! Na Oficina dá para melhorar quantas vezes quiser.', linha: 'Meu bem, com esse visual? Junta uns retalhos e passa no Ateliê!', bipe: 'BIPE. Baús em telhados contêm 40% mais alegria. Estatística inventada. BIPE.' }; this.queue = [{ npc: id, text: m.npc === id ? `${goalText(m).text}. ${m.intro}` : idle[id] }]; this.next(); }
+  private next() {
+    if (this.talkEl) return; const q = this.queue.shift(); if (!q) return; let i = 0; const p = h('p'); const speaking = () => i < q.text.length; const el = h('div', { class: 'fala', role: 'status', onclick: () => { if (speaking()) { i = q.text.length; p.textContent = q.text; return; } done(); } }, npcActor(q.npc, 112, 130, speaking), h('b', null, NPC[q.npc].name), p, h('i', null, 'Toque para seguir')); this.talkEl = el; this.el.append(el);
+    const timer = setInterval(() => { if (!el.isConnected) { clearInterval(timer); return; } if (speaking()) { i += 2; p.textContent = q.text.slice(0, i); if (i % 6 === 0) sound.sfx('talk', q.text.charCodeAt(i) || 0); } }, 34); const auto = setTimeout(() => done(), 4000 + q.text.length * 75); const done = () => { clearInterval(timer); clearTimeout(auto); if (this.talkEl !== el) return; el.remove(); this.talkEl = null; this.next(); };
+  }
+
+  // ---------- tutorial ----------
+  private static TIPS: [string, string][] = [['Toque no chão para andar', 'Vale para telhado também. Segure para ele seguir o dedo.'], ['Toque num zumbi', 'Seu treco corre até ele e bate.'], ['Agora toque NA CABEÇA', 'O golpe vale o dobro. Acerte 2 vezes.'], ['Deslize o dedo rápido', 'Para qualquer lado. É a esquiva: o golpe passa reto.'], ['Reviste uma lixeira ou caixa', 'Siga o rastro dourado e pare em cima.'], ['Use seu poder', 'Toque no botão grande, embaixo à direita.']];
+  /** Aponta a caixa ou lixeira fechada mais perto, no chão. */
+  private nearest(): [number, number, number] | null { const s = this.view.snap, me = s?.P.find((p) => p[0] === s.me.id); if (!s || !me) return null; const open = new Set(s.O); let best: [number, number, number] | null = null, d = 1e12; city.chests.forEach((c, i) => { const q = (c[0] - me[2]) ** 2 + (c[1] - me[3]) ** 2; if (c[2] === 0 && !open.has(i) && q < d) { d = q; best = [c[0], c[1], 0]; } }); return best; }
+  private showTip() { this.view.hint = this.tut === 4 ? this.nearest() : null; this.tip?.remove(); const t = Hud.TIPS[this.tut]; if (!t) return; this.tip = h('div', { class: 'dica' }, h('b', null, t[0]), t[1], h('div', { class: 'passos' }, Hud.TIPS.map((_, i) => h('i', { class: i === this.tut ? 'on' : '' }))), h('div', null, h('button', { class: 'link', onclick: () => { this.tut = 5; this.step(); } }, 'Pular tutorial'))); this.el.append(this.tip); }
+  private count(n: number) { if (++this.tutCount >= n) this.step(); }
+  private step() { this.tut++; this.view.hint = null; this.tutCount = 0; void act('tutorial', String(this.tut)); sound.sfx('part'); this.tip?.remove(); this.tip = null; if (this.tut >= 6) { this.banner('Bora jogar!'); setTimeout(() => this.story(), 1800); } else setTimeout(() => this.showTip(), 500); }
+  private input(k: 'move' | 'attack' | 'head' | 'dash') { if (this.tip === null && this.tut < 6) return; if (this.tut === 0 && k === 'move') this.count(3); else if (this.tut === 1 && (k === 'attack' || k === 'head')) this.count(2); else if (this.tut === 3 && k === 'dash') this.count(2); }
+  where(): Where | null { const s = this.view.snap; if (!s) return null; const me = s.P.find((p) => p[0] === s.me.id); if (!me) return null; return { x: me[2], y: me[3], friends: s.P.filter((p) => p[0] !== s.me.id).map((p) => [p[1], p[2], p[3]] as [string, number, number]), goal: s.me.goal }; }
+}
+export { city, powerBy };
