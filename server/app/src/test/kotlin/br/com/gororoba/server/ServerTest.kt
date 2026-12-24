@@ -1,6 +1,5 @@
 package br.com.gororoba.server
 
-import br.com.gororoba.server.datomic.*
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalServerPort
@@ -11,11 +10,14 @@ import java.util.UUID
 import java.util.concurrent.*
 import kotlin.test.*
 
-/** Sobe o servidor inteiro (Spring Boot + Datomic em memória) e conversa com ele como o app conversa. */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = ["gororoba.hash-cost=1000", "gororoba.datomic-uri=datomic:mem://servidor", "management.server.port="])
+/** Sobe o servidor inteiro com PostgreSQL de teste e conversa com ele como o app conversa. */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = ["gororoba.hash-cost=1000", "spring.datasource.url=jdbc:h2:mem:gororoba;MODE=PostgreSQL;DB_CLOSE_DELAY=-1", "spring.datasource.username=sa", "spring.datasource.password=", "management.server.port="])
 class ServerTest {
     @LocalServerPort var port = 0
-    @Autowired lateinit var datomic: Datomic
+    @Autowired lateinit var accounts: AccountRepository
+    @Autowired lateinit var keys: RefreshKeyRepository
+    @Autowired lateinit var progress: ProgressRepository
+    @Autowired lateinit var friends: FriendRepository
     private val http = HttpClient.newHttpClient()
     private fun call(method: String, path: String, body: String? = null, token: String? = null): HttpResponse<String> {
         val b = HttpRequest.newBuilder(URI("http://localhost:$port$path")).method(method, body?.let { HttpRequest.BodyPublishers.ofString(it) } ?: HttpRequest.BodyPublishers.noBody()).header("Content-Type", "application/json"); if (token != null) b.header("Authorization", "Bearer $token")
@@ -37,12 +39,35 @@ class ServerTest {
         val r1 = call("POST", "/api/auth/refresh", """{"refreshToken":"${field(s, "refreshToken")}"}"""); assertEquals(200, r1.statusCode()); assertEquals(401, call("POST", "/api/auth/refresh", """{"refreshToken":"${field(s, "refreshToken")}"}""").statusCode())
     }
 
-    @Test fun datomic_cumpre_o_contrato_das_portas() {
-        val a = DatomicAccounts(datomic); val now = Instant.parse("2026-12-24T12:00:00Z"); fun acc(n: String, code: String) = Account(UUID.randomUUID().toString(), n, "${n.lowercase()}@d.com", "h", code, AgeBand.ADULT, null, now, "v", now)
-        val x = acc("Zeca", "ZZZZZZ1"); assertNull(a.create(x)); assertEquals("username", a.create(acc("ZECA", "ZZZZZZ2").copy(email = "outro@d.com"))); assertEquals("email", a.create(acc("Zeca2", "ZZZZZZ3").copy(email = x.email))); assertEquals(x, a.byId(x.id)); assertEquals(x, a.byLogin("zEcA")); assertEquals(x, a.byFriendCode("ZZZZZZ1")); a.updatePassword(x.id, "h2"); assertEquals("h2", a.byId(x.id)!!.passwordHash)
-        val k = DatomicKeys(datomic); k.save(RefreshKey("r1", x.id, "f1", now, false)); assertTrue(k.use("r1")); assertFalse(k.use("r1")); k.revokeFamily("f1"); assertNull(k.find("r1"))
-        val p = DatomicProgress(datomic); p.save(ProgressChange(x.id, mapOf("level" to 3L, "coins" to 10L), mapOf("weapon" to "vassoura"), mapOf("teste" to 10L), now)); p.save(ProgressChange(x.id, mapOf("coins" to 7L), emptyMap(), mapOf("teste" to -3L), now.plusSeconds(1))); assertEquals(ProgressData(mapOf("level" to 3L, "coins" to 7L), mapOf("weapon" to "vassoura")), p.load(x.id)); assertEquals(listOf(-3L, 10L), p.ledger(x.id, 5).map { it.amount })
-        val f = DatomicFriends(datomic); f.put(x.id, "outro", Tie.SENT); f.put(x.id, "outro", Tie.FRIEND); assertEquals(Tie.FRIEND, f.get(x.id, "outro")); assertEquals(mapOf("outro" to Tie.FRIEND), f.from(x.id)); f.remove(x.id, "outro"); assertNull(f.get(x.id, "outro"))
-        a.delete(x.id); assertNull(a.byId(x.id)); assertTrue(p.load(x.id).nums.isEmpty()); assertTrue(p.ledger(x.id, 5).isEmpty())
+    @Test fun postgres_cumpre_o_contrato_das_portas() {
+        val now = Instant.parse("2026-12-24T12:00:00Z")
+        fun acc(n: String, code: String) = Account(UUID.randomUUID().toString(), n, "${n.lowercase()}@d.com", "h", code, AgeBand.ADULT, null, now, "v", now)
+        val x = acc("Zeca", "ZZZZZZ1")
+        val other = acc("Outro", "OOOOOO2")
+        assertNull(accounts.create(x)); assertNull(accounts.create(other))
+        assertEquals("username", accounts.create(acc("ZECA", "ZZZZZZ2").copy(email = "outro@d.com")))
+        assertEquals("email", accounts.create(acc("Zeca2", "ZZZZZZ3").copy(email = x.email)))
+        assertEquals(x, accounts.byId(x.id)); assertEquals(x, accounts.byLogin("zEcA")); assertEquals(x, accounts.byFriendCode("ZZZZZZ1"))
+        accounts.updatePassword(x.id, "h2"); assertEquals("h2", accounts.byId(x.id)!!.passwordHash)
+
+        keys.save(RefreshKey("r1", x.id, "f1", now, false))
+        assertTrue(keys.use("r1")); assertFalse(keys.use("r1")); keys.revokeFamily("f1"); assertNull(keys.find("r1"))
+        keys.save(RefreshKey("r2", x.id, "f2", now, false))
+
+        progress.save(ProgressChange(x.id, mapOf("level" to 3L, "coins" to 10L), mapOf("weapon" to "vassoura"), mapOf("teste" to 10L), now))
+        progress.save(ProgressChange(x.id, mapOf("coins" to 7L), emptyMap(), mapOf("teste" to -3L), now.plusSeconds(1)))
+        assertEquals(ProgressData(mapOf("level" to 3L, "coins" to 7L), mapOf("weapon" to "vassoura")), progress.load(x.id))
+        assertEquals(listOf(-3L, 10L), progress.ledger(x.id, 5).map { it.amount })
+        assertEquals(x.id, progress.top(5).first().playerId)
+
+        friends.put(x.id, other.id, Tie.SENT); friends.put(x.id, other.id, Tie.FRIEND)
+        assertEquals(Tie.FRIEND, friends.get(x.id, other.id)); assertEquals(mapOf(other.id to Tie.FRIEND), friends.from(x.id))
+        friends.remove(x.id, other.id); assertNull(friends.get(x.id, other.id))
+        friends.put(other.id, x.id, Tie.BLOCKED)
+
+        accounts.delete(x.id)
+        assertNull(accounts.byId(x.id)); assertNull(keys.find("r2"))
+        assertTrue(progress.load(x.id).nums.isEmpty()); assertTrue(progress.ledger(x.id, 5).isEmpty())
+        assertTrue(friends.to(other.id).isEmpty())
     }
 }

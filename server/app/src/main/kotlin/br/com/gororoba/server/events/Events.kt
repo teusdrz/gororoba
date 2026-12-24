@@ -1,37 +1,9 @@
 package br.com.gororoba.server.events
 
-import br.com.gororoba.core.json
-import br.com.gororoba.server.DomainEvent
-import br.com.gororoba.server.EventPublisher
 import br.com.gororoba.server.Mailer
-import io.micrometer.core.instrument.MeterRegistry
 import org.slf4j.LoggerFactory
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
-import org.springframework.kafka.annotation.KafkaListener
-import org.springframework.kafka.core.KafkaTemplate
 import org.springframework.mail.SimpleMailMessage
 import org.springframework.mail.javamail.JavaMailSender
-import org.springframework.stereotype.Component
-
-const val TOPIC = "gororoba.jogador.v1"
-
-/** Publica o que acontece no jogo (nível, missão, conta) para outros serviços ouvirem. Nunca trava a partida. */
-class KafkaEvents(private val kafka: KafkaTemplate<String, String>) : EventPublisher {
-    private val log = LoggerFactory.getLogger(javaClass)
-    override fun publish(e: DomainEvent) {
-        val body = json { s("type", e.type); s("playerId", e.playerId); s("detail", e.detail); s("at", e.at.toString()) }
-        // A chave é o jogador: os eventos de uma pessoa chegam sempre em ordem.
-        Thread.ofVirtual().start { try { kafka.send(TOPIC, e.playerId, body).whenComplete { _, err -> if (err != null) log.warn("evento {} não publicado", e.type, err) } } catch (x: Exception) { log.warn("Kafka fora do ar, evento {} perdido", e.type, x) } }
-    }
-}
-
-/** Consumidor de exemplo: transforma os eventos em números para o Prometheus. */
-@Component
-@ConditionalOnProperty("gororoba.kafka", havingValue = "true")
-class EventMetrics(private val meters: MeterRegistry) {
-    @KafkaListener(topics = [TOPIC])
-    fun on(message: String) { val type = Regex("\"type\":\"([a-z_]{1,40})\"").find(message)?.groupValues?.get(1) ?: return; meters.counter("gororoba.eventos", "tipo", type).increment() }
-}
 
 class SmtpMailer(private val sender: JavaMailSender, private val from: String) : Mailer {
     private val log = LoggerFactory.getLogger(javaClass)

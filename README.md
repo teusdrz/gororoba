@@ -24,16 +24,20 @@ cd app && npm install && npm run dev
 3. Rode de novo. Nos dois celulares, abra `http://192.168.0.10:5173`.
 4. Cada um cria sua conta. Um toca em **Jogar, Meu mundo** e passa o código. O outro digita o código.
 
-### Servidor completo (Spring Boot, Datomic e Kafka)
+### Servidor completo (Spring Boot e PostgreSQL)
 
-Precisa de Docker:
+Precisa de Docker. O PostgreSQL grava contas, progresso e amizades:
 
 ```
 cp .env.example .env               # preencha PG_PASSWORD e JWT_SECRET
 docker compose up --build
 ```
 
-Sem Docker, `./gradlew :server:app:bootRun` sobe o Spring Boot com o Datomic em memória.
+Sem Docker, `./gradlew :server:app:bootRun` conecta ao PostgreSQL local. Para testar sem banco, use o servidor leve em memória: `./gradlew :server:dev:run`.
+
+### Teste online gratuito
+
+Para um protótipo, publique `app/` no Vercel, a API Docker no Render Free e use PostgreSQL Free no Neon. O Render pode dormir após 15 minutos sem tráfego; o Neon Free escala a zero e tem limites de uso e armazenamento. As salas multiplayer ficam na memória e terminam quando a API reinicia. Não use esses planos para dados de produção.
 
 ## O que tem em cada pasta
 
@@ -41,12 +45,12 @@ Sem Docker, `./gradlew :server:app:bootRun` sobe o Spring Boot com o Datomic em 
 |---|---|
 | `shared/` | Regras do jogo em Kotlin: mapa, luta, armas, roupas, missões, conquistas. Roda igual no servidor e no app |
 | `server/core/` | Contas, segurança (Java), salas de 4 jogadores e amigos. Não depende de framework |
-| `server/app/` | Spring Boot, Datomic, Kafka, e-mail, WebSocket |
+| `server/app/` | Spring Boot, PostgreSQL, e-mail, WebSocket |
 | `server/dev/` | Servidor leve para desenvolver sem instalar banco |
 | `app/` | O app: TypeScript, desenhos em código, trilha sonora, projetos Android e iOS |
 | `legal/` | Termos e privacidade. O app e o site leem daqui |
 | `loja/` | Ícone, banner e fotos para as lojas |
-| `infra/` | Docker do Datomic e Kubernetes |
+| `infra/` | Docker Compose e Kubernetes |
 
 Mais detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md). Para publicar, siga [docs/PUBLICAR.md](docs/PUBLICAR.md).
 
@@ -66,7 +70,7 @@ Depois de mexer em `shared/`, rode `./gradlew :shared:levarParaOApp`. Todo item 
 ## Testes
 
 ```
-./gradlew test                     # regras, segurança, servidor Spring e Datomic
+./gradlew test                     # regras, segurança e servidor Spring
 cd app && npm test                 # conteúdo e partida local
 cd app && npm run test:e2e         # 4 celulares no mesmo mundo (com servidor e app ligados)
 ```

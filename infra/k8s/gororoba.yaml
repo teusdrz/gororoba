@@ -1,4 +1,4 @@
-# Produção em Kubernetes. Crie antes o segredo "gororoba" com JWT_SECRET, DATOMIC_URI e SMTP_*.
+# Produção em Kubernetes. Crie antes o segredo "gororoba" com JWT_SECRET, SPRING_DATASOURCE_* e SMTP_*.
 # Uma réplica só: os mundos vivem na memória do servidor (veja docs/ARQUITETURA.md para crescer).
 apiVersion: apps/v1
 kind: Deployment
@@ -18,7 +18,7 @@ spec:
         - name: servidor
           image: ghcr.io/SEU_USUARIO/gororoba-server:latest
           ports: [{ containerPort: 8080 }, { containerPort: 9090 }]
-          env: [{ name: SPRING_PROFILES_ACTIVE, value: prod }, { name: KAFKA_ENABLED, value: "true" }, { name: KAFKA_SERVERS, value: "kafka:9092" }]
+          env: [{ name: SPRING_PROFILES_ACTIVE, value: prod }]
           envFrom: [{ secretRef: { name: gororoba } }]
           securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
           volumeMounts: [{ name: tmp, mountPath: /tmp }]

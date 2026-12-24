@@ -11,10 +11,12 @@
 ## 2. Servidor
 
 1. Gere a chave: `openssl rand -base64 48` e guarde em `JWT_SECRET`.
-2. Defina `SPRING_PROFILES_ACTIVE=prod`, `DATOMIC_URI`, `SMTP_*` e `MAIL_FROM`.
+2. Defina `SPRING_PROFILES_ACTIVE=prod`, `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`, `SMTP_*` e `MAIL_FROM`.
 3. Exponha só a porta 8080, atrás de HTTPS. A 9090 (métricas) fica na rede interna.
 4. Confira `https://SEU_DOMINIO/legal/privacidade.html`: as lojas pedem esse endereço.
 5. Ative a cópia de segurança do PostgreSQL.
+
+Para um protótipo gratuito, o site pode ficar no Vercel, a API Docker no Render Free e o PostgreSQL no Neon Free. O serviço gratuito do Render dorme após inatividade e o banco Neon escala a zero; confira os limites atuais antes de publicar. Não use esses planos para produção nem para dados que não possam ser perdidos.
 
 ## 3. Android
 

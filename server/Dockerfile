@@ -12,4 +12,4 @@ WORKDIR /app
 COPY --from=build /src/server/app/build/libs/gororoba-server.jar app.jar
 USER 10001
 EXPOSE 8080
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=70", "-Ddatomic.objectCacheMax=128m", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=70", "-jar", "app.jar"]

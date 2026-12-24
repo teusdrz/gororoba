@@ -19,7 +19,7 @@ import java.util.concurrent.LinkedBlockingQueue
 
 /**
  * Servidor leve SÓ PARA DESENVOLVIMENTO: mesmas regras, mesma API e mesmo WebSocket do
- * servidor Spring Boot, mas sem banco, Kafka ou Docker. Os dados somem ao fechar.
+ * servidor Spring Boot, mas sem banco ou Docker. Os dados somem ao fechar.
  * Nunca coloque este na internet: use server/app.
  */
 class DevServer(private val port: Int, mailLog: (String) -> Unit = ::println, hashCost: Int = 20_000) : AutoCloseable {

@@ -7,9 +7,9 @@
    │  HTTPS: conta, amigos, oficina        │  WebSocket: partida (10 fotos do mundo por segundo)
    ▼                                       ▼
  Spring Boot ──► server/core (portas e regras) ──► mundos de até 4 pessoas (shared/, Kotlin)
-   │                    │
-   ▼                    ▼
- Datomic (PostgreSQL)  Kafka (nível, missão, conta) ──► métricas no Prometheus
+   │
+   ▼
+ PostgreSQL (contas, sessões, progresso, extrato e amizades)
 ```
 
 ## Tecnologias
@@ -17,8 +17,8 @@
 | Peça | Escolha | No Nubank |
 |---|---|---|
 | Arquitetura | Hexagonal: núcleo puro, adaptadores por fora | Sim |
-| Banco | Datomic: fatos imutáveis com data | Sim |
-| Mensagens | Kafka | Sim |
+| Banco | PostgreSQL relacional | Sim |
+| Mensagens | Eventos internos, sem broker obrigatório | — |
 | Execução e métricas | Kubernetes e Prometheus | Sim |
 | Linguagens do servidor | Kotlin e Java com Spring Boot, como pedido | Lá é principalmente Clojure |
 | App | TypeScript com Capacitor | Lá é Flutter |
@@ -30,8 +30,8 @@ O app não é Flutter por dois motivos: o desenho em Canvas deixa o jogo abrir n
 - **O servidor decide tudo.** O app manda só intenções (`mv:x:y:altura`, `atk:id:cabeça`). Dano, moeda e item são calculados no servidor, então não dá para trapacear alterando o app.
 - **Uma regra, um lugar.** `shared/` compila para o servidor (JVM) e para o app (JavaScript). O modo visitante usa exatamente as mesmas regras.
 - **Cada mundo roda em uma thread por vez**, com fila de comandos. Sem trava espalhada e sem corrida de dados.
-- **Banco grava só o que mudou.** Cada chave do progresso é um fato. O extrato de moedas só cresce.
-- **Apagar é apagar.** O Datomic guarda histórico, então a exclusão de conta usa excisão, que remove também o passado.
+- **Banco grava só o que mudou.** Cada chave do progresso é uma linha. O extrato de moedas só cresce.
+- **Apagar é apagar.** A exclusão da conta remove também sessões, progresso, extrato e amizades por chaves estrangeiras em cascata.
 
 ## Segurança
 
@@ -43,7 +43,7 @@ O app não é Flutter por dois motivos: o desenho em Canvas deixa o jogo abrir n
 | Token na URL | Não existe: o WebSocket usa um bilhete de uso único que vale 30 segundos |
 | Pedido malicioso | Corpo de até 16 KB, campos com tamanho máximo, 40 comandos por segundo por pessoa |
 | Dados de terceiros | Cada rota usa só o jogador do token. E-mail nunca aparece para outra pessoa |
-| Segredo no código | Só por variável de ambiente. Com o perfil `prod`, o servidor não sobe sem `JWT_SECRET`, `DATOMIC_URI` e `SMTP_HOST`. O CI procura segredos vazados |
+| Segredo no código | Só por variável de ambiente. Com o perfil `prod`, o servidor não sobe sem `JWT_SECRET` e `SMTP_HOST`; a conexão do PostgreSQL também vem do ambiente. O CI procura segredos vazados |
 
 ## Quando crescer
 

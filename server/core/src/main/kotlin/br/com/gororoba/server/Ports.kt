@@ -4,7 +4,7 @@ import java.time.Instant
 
 /**
  * Portas da arquitetura hexagonal: o núcleo só conhece estas interfaces.
- * Datomic, Kafka e e-mail são adaptadores plugados por fora (módulo server/app).
+ * Persistência, mensageria e e-mail são adaptadores plugados por fora (módulo server/app).
  */
 class Problem(val status: Int, override val message: String) : RuntimeException(message)
 fun fail(status: Int, message: String): Nothing = throw Problem(status, message)

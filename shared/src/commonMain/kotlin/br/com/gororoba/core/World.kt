@@ -97,7 +97,7 @@ class World(var now: Long, seed: Int = 1) {
     var clock = 0.0
     private var spawnT = 0.0; private var bossT = 420.0; private var hordeT = 240.0
     var horde: Horde? = null
-    /** Mensagens de domínio para o servidor publicar (Kafka). */
+    /*    * Mensagens de domínio para o servidor publicar. */
     val outbox = ArrayList<Triple<String, String, String>>()
 
     class Horde(val id: Int, val x: Double, val y: Double, var wave: Int, var left: Int, val here: MutableSet<String> = HashSet())

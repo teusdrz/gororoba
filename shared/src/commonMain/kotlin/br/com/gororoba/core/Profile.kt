@@ -4,7 +4,7 @@ import kotlin.math.pow
 
 /**
  * Progresso de um jogador. Guardado como pares chave/valor para que o banco grave
- * somente o que mudou (cada chave vira um fato no Datomic).
+ * somente o que mudou (cada chave vira uma linha no banco).
  */
 class Profile(
     val id: String,
