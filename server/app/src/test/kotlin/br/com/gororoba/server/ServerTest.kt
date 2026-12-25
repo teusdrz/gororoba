@@ -3,6 +3,7 @@ package br.com.gororoba.server
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalServerPort
+import org.springframework.jdbc.core.JdbcTemplate
 import java.net.URI
 import java.net.http.*
 import java.time.Instant
@@ -18,6 +19,7 @@ class ServerTest {
     @Autowired lateinit var keys: RefreshKeyRepository
     @Autowired lateinit var progress: ProgressRepository
     @Autowired lateinit var friends: FriendRepository
+    @Autowired lateinit var jdbc: JdbcTemplate
     private val http = HttpClient.newHttpClient()
     private fun call(method: String, path: String, body: String? = null, token: String? = null): HttpResponse<String> {
         val b = HttpRequest.newBuilder(URI("http://localhost:$port$path")).method(method, body?.let { HttpRequest.BodyPublishers.ofString(it) } ?: HttpRequest.BodyPublishers.noBody()).header("Content-Type", "application/json"); if (token != null) b.header("Authorization", "Bearer $token")
@@ -55,6 +57,18 @@ class ServerTest {
         val joined = call("POST", "/api/rooms/$code/join", token = stranger)
         assertEquals(200, joined.statusCode(), joined.body())
         assertTrue(call("GET", "/api/rooms", token = owner).body().contains("\"players\":2"))
+    }
+
+    @Test fun cadastro_reverte_conta_se_a_sessao_nao_puder_ser_salva() {
+        jdbc.update("DELETE FROM refresh_keys")
+        jdbc.execute("ALTER TABLE refresh_keys ADD CONSTRAINT fail_refresh_key_insert CHECK (used = TRUE)")
+        try {
+            val response = call("POST", "/api/auth/register", """{"username":"rollback1","email":"rollback1@ex.com","password":"Macarrao!2026","birthDate":"2000-01-01","acceptTerms":true,"acceptPrivacy":true,"termsVersion":"2026-12-24"}""")
+            assertEquals(500, response.statusCode())
+            assertNull(accounts.byLogin("rollback1"), "falha ao criar a sessão não deve deixar conta órfã")
+        } finally {
+            jdbc.execute("ALTER TABLE refresh_keys DROP CONSTRAINT fail_refresh_key_insert")
+        }
     }
 
     @Test fun do_cadastro_ate_a_partida() {

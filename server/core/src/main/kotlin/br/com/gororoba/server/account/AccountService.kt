@@ -56,7 +56,12 @@ class AccountService(
             // Guardamos a faixa de idade, nunca a data de nascimento.
             val a = Account(UUID.randomUUID().toString(), name, email, hash, code(7), if (age < 18) AgeBand.TEEN else AgeBand.ADULT, if (age < 18) guardian else null, now, TERMS_VERSION, now)
             when (accounts.create(a)) {
-                null -> { if (a.guardianEmail != null) mailer.guardianNotice(a.guardianEmail, a.username); events.publish(DomainEvent("account_created", a.id, a.ageBand.name.lowercase(), now)); return open(a, UUID.randomUUID().toString()) }
+                null -> {
+                    val session = open(a, UUID.randomUUID().toString())
+                    if (a.guardianEmail != null) mailer.guardianNotice(a.guardianEmail, a.username)
+                    events.publish(DomainEvent("account_created", a.id, a.ageBand.name.lowercase(), now))
+                    return session
+                }
                 "username" -> fail(409, "Esse nome já tem dono.")
                 "email" -> fail(409, "Esse e-mail já tem conta. Tente entrar.")
             }

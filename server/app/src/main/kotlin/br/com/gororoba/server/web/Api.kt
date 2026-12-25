@@ -13,6 +13,7 @@ import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.http.converter.HttpMessageNotReadableException
 import org.springframework.security.core.annotation.AuthenticationPrincipal
+import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.servlet.resource.NoResourceFoundException
@@ -33,6 +34,7 @@ data class RoomBody(@field:Size(max = 10) val mode: String, @field:Size(max = 32
 @RestController
 @RequestMapping("/api/auth", produces = [JSON])
 class AuthController(private val accounts: AccountService) {
+    @Transactional
     @PostMapping("/register") fun register(@Valid @RequestBody b: RegisterBody, r: HttpServletRequest) = Views.session(accounts.register(Registration(b.username, b.email, b.password, b.birthDate, b.guardianEmail, b.acceptTerms, b.acceptPrivacy, b.termsVersion), r.remoteAddr))
     @PostMapping("/login") fun login(@Valid @RequestBody b: LoginBody, r: HttpServletRequest) = Views.session(accounts.login(b.login, b.password, r.remoteAddr))
     @PostMapping("/refresh") fun refresh(@Valid @RequestBody b: RefreshBody, r: HttpServletRequest) = Views.session(accounts.refresh(b.refreshToken, r.remoteAddr))
