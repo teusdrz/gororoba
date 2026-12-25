@@ -18,6 +18,8 @@
 
 Para um protótipo gratuito, o site pode ficar no Vercel, a API Docker no Render Free e o PostgreSQL no Neon Free. O serviço gratuito do Render dorme após inatividade e o banco Neon escala a zero; confira os limites atuais antes de publicar. Não use esses planos para produção nem para dados que não possam ser perdidos.
 
+Neste deploy de teste, o build de produção do Vercel aponta por padrão para `https://gororoba.onrender.com`, e o servidor permite `https://gororoba.vercel.app` via CORS e WebSocket. Se os domínios forem diferentes, configure `VITE_SERVER_URL` no Vercel e `ALLOWED_ORIGINS` no Render com a origem exata do site.
+
 ## 3. Android
 
 1. Crie a chave de assinatura e guarde em lugar seguro:

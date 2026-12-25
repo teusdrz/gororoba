@@ -1,13 +1,14 @@
 import { Capacitor } from '@capacitor/core';
 import { SecureStorage } from '@aparajita/capacitor-secure-storage';
 
-export const SERVER: string = (import.meta.env.VITE_SERVER_URL as string | undefined) ?? 'http://localhost:8080';
+export const SERVER: string = (import.meta.env.VITE_SERVER_URL as string | undefined) ?? (import.meta.env.MODE === 'production' ? 'https://gororoba.onrender.com' : 'http://localhost:8080');
 export const TERMS_VERSION = '2026-12-24';
 
 export interface Tokens { accessToken: string; refreshToken: string; expiresIn: number; player: Account }
 export interface Account { id: string; username: string; friendCode: string }
 export interface Friend { id: string; username: string; level: number; look: string; status: 'friend' | 'sent' | 'received'; online: boolean; room: string | null }
 export interface Ticket { code: string; ticket: string }
+export interface PublicRoom { code: string; name: string; owner: string; players: number; capacity: number }
 export class ApiError extends Error { constructor(public status: number, message: string) { super(message); } }
 
 /**
@@ -68,7 +69,8 @@ export const api = {
   acceptFriend: (id: string) => call<void>('POST', `/api/friends/${id}/accept`),
   removeFriend: (id: string) => call<void>('DELETE', `/api/friends/${id}`),
   blockFriend: (id: string) => call<void>('POST', `/api/friends/${id}/block`),
-  room: (mode: 'private' | 'public') => call<Ticket>('POST', '/api/rooms', { mode }),
+  room: (mode: 'private' | 'public', name = '') => call<Ticket>('POST', '/api/rooms', { mode, name }),
+  rooms: () => call<PublicRoom[]>('GET', '/api/rooms'),
   join: (code: string) => call<Ticket>('POST', `/api/rooms/${encodeURIComponent(code)}/join`),
   quick: () => call<Ticket>('POST', '/api/rooms/quick'),
   joinFriend: (id: string) => call<Ticket>('POST', `/api/friends/${id}/join`),

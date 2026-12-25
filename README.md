@@ -37,7 +37,7 @@ Sem Docker, `./gradlew :server:app:bootRun` conecta ao PostgreSQL local. Para te
 
 ### Teste online gratuito
 
-Para um protótipo, publique `app/` no Vercel, a API Docker no Render Free e use PostgreSQL Free no Neon. O Render pode dormir após 15 minutos sem tráfego; o Neon Free escala a zero e tem limites de uso e armazenamento. As salas multiplayer ficam na memória e terminam quando a API reinicia. Não use esses planos para dados de produção.
+Para um protótipo, publique `app/` no Vercel, a API Docker no Render Free e use PostgreSQL Free no Neon. O build de produção usa `https://gororoba.onrender.com` por padrão; para outro domínio, defina `VITE_SERVER_URL` no Vercel e `ALLOWED_ORIGINS` no Render. O Render pode dormir após 15 minutos sem tráfego; o Neon Free escala a zero e tem limites de uso e armazenamento. As salas multiplayer ficam na memória e terminam quando a API reinicia. Não use esses planos para dados de produção.
 
 ## O que tem em cada pasta
 

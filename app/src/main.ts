@@ -50,7 +50,48 @@ function playMenu() {
   if (isGuest()) { enter(guest()); return; }
   const code = h('input', { type: 'text', maxlength: 5, placeholder: 'CÓDIGO', autocapitalize: 'characters', autocomplete: 'off', 'aria-label': 'Código do mundo', style: 'text-transform:uppercase;text-align:center;letter-spacing:.14em;font-weight:760;background:#fff' });
   const row = (icon: string, title: string, text: string, go: () => void) => h('button', { class: 'carta linha', style: 'width:100%;text-align:left;padding:16px 18px;gap:15px;border-radius:24px', onclick: go }, h('span', { class: 'redondo', style: 'background:var(--manga)' }, ico(icon)), h('div', { class: 'sp' }, h('h3', null, title), h('div', { class: 'sub', style: 'margin-top:2px' }, text)), ico('seta')); const arrow = (n: HTMLElement) => { const s = n.lastElementChild as SVGElement; s.setAttribute('width', '20'); s.setAttribute('height', '20'); return n; };
-  const v = modal('papel', h('div', { class: 'linha', style: 'margin-bottom:16px' }, h('h2', { class: 'sp' }, 'Onde vamos?'), h('button', { class: 'redondo', 'aria-label': 'Fechar', onclick: () => v.remove() }, ico('fechar'))), h('div', { class: 'pilha' }, arrow(row('mapa', 'Mundo aberto', 'Entra num mundo com vaga. Até 4 pessoas.', () => { v.remove(); void enterOnline(api.quick()); })), arrow(row('casa', 'Meu mundo', 'Só entra quem é seu amigo ou tem o código.', () => { v.remove(); void enterOnline(api.room('private')); })), h('form', { class: 'linha campo', style: 'margin-top:4px', onsubmit: (e: Event) => { e.preventDefault(); const c = code.value.trim().toUpperCase(); if (c.length === 5) { v.remove(); void enterOnline(api.join(c)); } else toast('O código tem 5 letras ou números'); } }, code, h('button', { class: 'b' }, 'Entrar'))));
+  const v = modal('papel', h('div', { class: 'linha', style: 'margin-bottom:16px' }, h('h2', { class: 'sp' }, 'Onde vamos?'), h('button', { class: 'redondo', 'aria-label': 'Fechar', onclick: () => v.remove() }, ico('fechar'))), h('div', { class: 'pilha' },
+    arrow(row('mapa', 'Mundo aberto', 'Entra num mundo com vaga. Até 4 pessoas.', () => { v.remove(); void enterOnline(api.quick()); })),
+    arrow(row('amigos', 'Salas públicas', 'Veja as salas abertas e entre com outras pessoas.', () => { v.remove(); publicRoomLobby(); })),
+    arrow(row('casa', 'Criar sala pública', 'Escolha um nome para outras pessoas encontrarem.', () => { v.remove(); createPublicRoom(); })),
+    arrow(row('casa', 'Meu mundo', 'Só entra quem é seu amigo ou tem o código.', () => { v.remove(); void enterOnline(api.room('private')); })),
+    h('form', { class: 'linha campo', style: 'margin-top:4px', onsubmit: (e: Event) => { e.preventDefault(); const c = code.value.trim().toUpperCase(); if (c.length === 5) { v.remove(); void enterOnline(api.join(c)); } else toast('O código tem 5 letras ou números'); } }, code, h('button', { class: 'b' }, 'Entrar'))));
+}
+
+function createPublicRoom() {
+  const name = h('input', { type: 'text', maxlength: 32, minlength: 3, required: true, placeholder: 'Ex.: Amigos do bairro', 'aria-label': 'Nome da sala', autocomplete: 'off' });
+  let v!: HTMLElement;
+  v = modal('papel', h('div', { class: 'linha', style: 'margin-bottom:16px' }, h('h2', { class: 'sp' }, 'Criar sala pública'), h('button', { class: 'redondo', 'aria-label': 'Fechar', onclick: () => v.remove() }, ico('fechar'))),
+    h('form', { class: 'pilha', onsubmit: (e: Event) => { e.preventDefault(); const clean = name.value.trim(); if (clean.length < 3) { toast('O nome precisa ter pelo menos 3 letras'); return; } v.remove(); void enterOnline(api.room('public', clean)); } },
+      h('label', { for: 'nome-sala', class: 'sub' }, 'Nome da sala (3 a 32 caracteres)'), name, h('button', { class: 'b cheio', style: 'margin-top:8px' }, 'Criar e entrar')));
+  name.id = 'nome-sala';
+  name.focus();
+}
+
+function publicRoomLobby() {
+  const list = h('div', { class: 'pilha' }, h('p', { class: 'sub' }, 'Carregando salas…'));
+  let v!: HTMLElement;
+  const refresh = h('button', { class: 'b min', onclick: () => void loadRooms() }, 'Atualizar');
+  v = modal('papel', h('div', { class: 'linha', style: 'margin-bottom:16px' }, h('h2', { class: 'sp' }, 'Salas públicas'), refresh, h('button', { class: 'redondo', 'aria-label': 'Fechar', onclick: () => v.remove() }, ico('fechar'))), list);
+  async function loadRooms() {
+    refresh.setAttribute('disabled', '');
+    list.replaceChildren(h('p', { class: 'sub' }, 'Carregando salas…'));
+    try {
+      const rooms = await api.rooms();
+      if (!rooms.length) {
+        list.replaceChildren(h('div', { class: 'carta v2', style: 'text-align:center' }, h('p', null, 'Ainda não há salas públicas abertas.'), h('button', { class: 'b', style: 'margin-top:12px', onclick: () => { v.remove(); createPublicRoom(); } }, 'Criar a primeira sala')));
+      } else {
+        list.replaceChildren(...rooms.map((room) => h('div', { class: 'carta v2', style: 'padding:14px 16px;border-radius:22px' },
+          h('div', { class: 'linha' }, h('h3', { class: 'sp' }, room.name), h('span', { class: 'chip' }, `${room.players}/${room.capacity}`)),
+          h('div', { class: 'linha', style: 'margin-top:8px;justify-content:space-between' }, h('span', { class: 'sub' }, `Criada por ${room.owner} · código ${room.code}`), h('button', { class: 'b min', onclick: () => { v.remove(); void enterOnline(api.join(room.code)); } }, 'Entrar')))));
+      }
+    } catch (e) {
+      list.replaceChildren(h('div', { class: 'carta v2' }, h('p', null, (e as Error).message), h('button', { class: 'b', style: 'margin-top:12px', onclick: () => void loadRooms() }, 'Tentar novamente')));
+    } finally {
+      refresh.removeAttribute('disabled');
+    }
+  }
+  void loadRooms();
 }
 
 // ---------- partida ----------

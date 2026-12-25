@@ -12,12 +12,13 @@ import java.util.concurrent.atomic.AtomicInteger
 interface Pipe { fun send(text: String); fun close(code: Int, reason: String) }
 
 data class TicketView(val code: String, val ticket: String)
+data class PublicRoomView(val code: String, val name: String, val owner: String, val players: Int, val capacity: Int)
 
 /**
  * Cada mundo roda em uma única thread por vez: comandos entram em fila e são aplicados
  * no passo seguinte. Isso elimina corrida de dados sem travas espalhadas.
  */
-class Room internal constructor(val code: String, val public: Boolean, val owner: String, private val hub: RoomHub, seed: Int) {
+class Room internal constructor(val code: String, val public: Boolean, val owner: String, val name: String, private val hub: RoomHub, seed: Int) {
     internal val world = World(hub.clock.millis(), seed)
     private val inbox = ConcurrentLinkedQueue<() -> Unit>()
     internal val pipes = ConcurrentHashMap<String, Pipe>()
@@ -86,13 +87,25 @@ class RoomHub(
     fun playerCount() = where.size
     fun roomOf(id: String): Room? = where[id]?.takeIf { !it.closed }
 
-    fun create(id: String, public: Boolean): TicketView { leaveOld(id, null); return seat(id, open(id, public)) }
+    fun create(id: String, public: Boolean, name: String = ""): TicketView {
+        val roomName = normalizeRoomName(name, public)
+        leaveOld(id, null)
+        return seat(id, open(id, public, roomName))
+    }
+
+    fun publicRooms(): List<PublicRoomView> = rooms.values.asSequence()
+        .filter { it.public && !it.closed && it.size < MAX_PLAYERS }
+        .sortedWith(compareByDescending<Room> { it.size }.thenBy { it.name.lowercase() })
+        .take(100)
+        .map { room -> PublicRoomView(room.code, room.name, accounts.byId(room.owner)?.username ?: "Jogador", room.size, MAX_PLAYERS) }
+        .toList()
+
     fun quick(id: String): TicketView {
         roomOf(id)?.takeIf { it.public }?.let { return seat(id, it) }
         leaveOld(id, null)
         val r = rooms.values.filter { it.public && !it.closed && it.size in 1 until MAX_PLAYERS && nobodyBlocked(id, it) }.maxByOrNull { it.size }
         if (r != null) try { return seat(id, r) } catch (_: Problem) { /* encheu agora: abre outro */ }
-        return seat(id, open(id, true))
+        return seat(id, open(id, true, "Mundo aberto"))
     }
     fun join(id: String, code: String): TicketView {
         val r = rooms[code.uppercase()]?.takeIf { !it.closed } ?: fail(404, "Não achei esse mundo. Confira o código.")
@@ -108,9 +121,16 @@ class RoomHub(
     private fun leaveOld(id: String, except: Room?) { val old = where[id]; if (old != null && old !== except && !old.closed) runIn(old) { old.dropNow(id) } }
     private fun runIn(r: Room, f: () -> Unit) { val d = CompletableFuture<Unit>(); r.later { try { f() } finally { d.complete(Unit) } }; try { d.get(3, TimeUnit.SECONDS) } catch (_: TimeoutException) { fail(503, "O mundo anterior ainda está fechando. Tente de novo.") } }
 
-    @Synchronized private fun open(owner: String, public: Boolean): Room {
+    private fun normalizeRoomName(name: String, public: Boolean): String {
+        val clean = name.trim()
+        if (clean.any(Char::isISOControl) || clean.length > 32) fail(400, "O nome da sala pode ter até 32 caracteres.")
+        if (public && clean.length < 3) fail(400, "Dê um nome com pelo menos 3 letras para a sala pública.")
+        return clean.ifEmpty { "Mundo privado" }
+    }
+
+    @Synchronized private fun open(owner: String, public: Boolean, name: String): Room {
         if (rooms.size >= maxRooms) fail(503, "Todos os mundos estão cheios. Tente em instantes.")
-        while (true) { val code = (1..5).map { "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[random.nextInt(31)] }.joinToString(""); if (rooms.containsKey(code)) continue; val r = Room(code, public, owner, this, random.nextInt()); rooms[code] = r; return r }
+        while (true) { val code = (1..5).map { "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[random.nextInt(31)] }.joinToString(""); if (rooms.containsKey(code)) continue; val r = Room(code, public, owner, name, this, random.nextInt()); rooms[code] = r; return r }
     }
 
     /** Reserva a cadeira e entrega um bilhete de uso único, que vale 30 segundos. */

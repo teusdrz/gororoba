@@ -26,10 +26,36 @@ class ServerTest {
     private fun field(json: String, k: String) = Regex("\"$k\":\"([^\"]*)\"").find(json)!!.groupValues[1]
     private fun signup(n: String) = call("POST", "/api/auth/register", """{"username":"$n","email":"$n@ex.com","password":"Macarrao!2026","birthDate":"2000-01-01","acceptTerms":true,"acceptPrivacy":true,"termsVersion":"2026-12-24"}""").also { assertEquals(200, it.statusCode(), it.body()) }.body()
 
-    @Test fun sem_token_nao_entra() { for (p in listOf("/api/profile", "/api/friends", "/api/me/export")) assertEquals(401, call("GET", p).statusCode(), p); assertEquals(401, call("GET", "/api/profile", token = "a.b.c").statusCode()) }
+    @Test fun sem_token_nao_entra() { for (p in listOf("/api/profile", "/api/friends", "/api/me/export", "/api/rooms")) assertEquals(401, call("GET", p).statusCode(), p); assertEquals(401, call("GET", "/api/profile", token = "a.b.c").statusCode()) }
     @Test fun paginas_legais_sao_publicas() { for (p in listOf("termos", "privacidade", "excluir-conta")) assertEquals(200, call("GET", "/legal/$p.html").statusCode(), p) }
     @Test fun corpo_gigante_e_recusado() = assertEquals(413, call("POST", "/api/auth/login", "x".repeat(20_000)).statusCode())
     @Test fun corpo_torto_da_erro_amigavel() { val r = call("POST", "/api/auth/login", "{oi"); assertEquals(400, r.statusCode()); assertFalse(r.body().contains("Exception")) }
+
+    @Test fun preflight_permite_o_frontend_publicado() {
+        val request = HttpRequest.newBuilder(URI("http://localhost:$port/api/auth/register"))
+            .header("Origin", "https://gororoba.vercel.app")
+            .header("Access-Control-Request-Method", "POST")
+            .header("Access-Control-Request-Headers", "content-type")
+            .method("OPTIONS", HttpRequest.BodyPublishers.noBody()).build()
+        val response = http.send(request, HttpResponse.BodyHandlers.ofString())
+        assertEquals("https://gororoba.vercel.app", response.headers().firstValue("Access-Control-Allow-Origin").orElse(null), "${request.headers().map()} ${response.statusCode()} ${response.body()} ${response.headers().map()}")
+    }
+
+    @Test fun salas_publicas_listam_nome_e_permitam_entrada() {
+        val owner = field(signup("salaowner"), "accessToken")
+        val opened = call("POST", "/api/rooms", """{"mode":"public","name":"Amigos do bairro"}""", owner)
+        assertEquals(200, opened.statusCode(), opened.body())
+        val code = field(opened.body(), "code")
+        val stranger = field(signup("salavisitante"), "accessToken")
+        val listed = call("GET", "/api/rooms", token = stranger)
+        assertEquals(200, listed.statusCode(), listed.body())
+        assertTrue(listed.body().contains("\"name\":\"Amigos do bairro\""))
+        assertTrue(listed.body().contains("\"code\":\"$code\""))
+        assertTrue(listed.body().contains("\"players\":1"))
+        val joined = call("POST", "/api/rooms/$code/join", token = stranger)
+        assertEquals(200, joined.statusCode(), joined.body())
+        assertTrue(call("GET", "/api/rooms", token = owner).body().contains("\"players\":2"))
+    }
 
     @Test fun do_cadastro_ate_a_partida() {
         val s = signup("spring1"); val t = field(s, "accessToken"); assertTrue(call("GET", "/api/profile", token = t).body().contains("\"level\":1")); assertTrue(call("POST", "/api/profile/actions", """{"action":"wear","arg":"corpo.gota"}""", t).body().contains("\"ok\":true"))

@@ -54,7 +54,7 @@ public class SecurityConfig {
 
     /** Só o próprio app pode chamar a API a partir de uma página. */
     @Bean
-    CorsConfigurationSource cors(@Value("${gororoba.allowed-origins}") List<String> origins) {
+    CorsConfigurationSource corsConfigurationSource(@Value("${gororoba.allowed-origins}") List<String> origins) {
         CorsConfiguration c = new CorsConfiguration();
         c.setAllowedOrigins(origins);
         c.setAllowedMethods(List.of("GET", "POST", "DELETE"));

@@ -28,7 +28,7 @@ data class ResetBody(@field:Size(max = 120) val email: String, @field:Size(max =
 data class PasswordBody(@field:Size(max = 128) val password: String)
 data class ActionBody(@field:Size(max = 20) val action: String, @field:Size(max = 40) val arg: String, @field:Size(max = 40) val arg2: String = "")
 data class FriendBody(@field:Size(max = 24) val who: String)
-data class RoomBody(@field:Size(max = 10) val mode: String)
+data class RoomBody(@field:Size(max = 10) val mode: String, @field:Size(max = 32) val name: String = "")
 
 @RestController
 @RequestMapping("/api/auth", produces = [JSON])
@@ -57,7 +57,8 @@ class PlayerController(private val accounts: AccountService, private val hub: Ro
     @PostMapping("/friends/{id}/block") fun block(@AuthenticationPrincipal me: String, @PathVariable id: String) = friends.block(me, id)
     @PostMapping("/friends/{id}/join") fun joinFriend(@AuthenticationPrincipal me: String, @PathVariable id: String) = Views.ticket(hub.joinFriend(me, id))
 
-    @PostMapping("/rooms") fun open(@AuthenticationPrincipal me: String, @Valid @RequestBody b: RoomBody) = Views.ticket(hub.create(me, b.mode == "public"))
+    @GetMapping("/rooms") fun rooms(@AuthenticationPrincipal me: String) = hub.publicRooms()
+    @PostMapping("/rooms") fun open(@AuthenticationPrincipal me: String, @Valid @RequestBody b: RoomBody) = Views.ticket(hub.create(me, b.mode == "public", b.name))
     @PostMapping("/rooms/quick") fun quick(@AuthenticationPrincipal me: String) = Views.ticket(hub.quick(me))
     @PostMapping("/rooms/{code}/join") fun join(@AuthenticationPrincipal me: String, @PathVariable code: String) = Views.ticket(hub.join(me, code))
 }

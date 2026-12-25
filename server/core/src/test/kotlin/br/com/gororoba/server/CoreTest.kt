@@ -74,6 +74,16 @@ class CoreTest {
         val box = Box(); assertNotNull(h.connect(t.ticket, box)); assertNull(h.connect(t.ticket, Box())); assertNull(h.connect("inventado", Box())); ts.forEach { assertNotNull(h.connect(it.ticket, Box())) }
         until { box.got.lastOrNull()?.let { s -> (1..4).all { "\"kiko$it\"" in s } } == true }
     }
+    @Test fun salas_publicas_nomeadas_aparecem_ate_encher_e_privadas_nao() {
+        val h = hub(); val ids = (1..5).map { new("sala$it") }
+        val public = h.create(ids[0], true, "  Galera do bairro  ")
+        h.create(ids[4], false)
+        assertEquals(listOf(PublicRoomView(public.code, "Galera do bairro", "sala1", 1, 4)), h.publicRooms())
+        assertEquals(400, status { h.create(ids[0], true, "  ") })
+        assertEquals(public.code, h.roomOf(ids[0])!!.code, "nome inválido não deve tirar o jogador da sala atual")
+        h.join(ids[1], public.code); h.join(ids[2], public.code); assertEquals(3, h.publicRooms().single().players)
+        h.join(ids[3], public.code); assertTrue(h.publicRooms().isEmpty(), "salas cheias não são listadas")
+    }
     @Test fun progresso_do_mundo_vai_para_o_banco_e_volta() {
         val h = hub(grace = 200); val id = new("lia"); val t = h.create(id, false); val c = h.connect(t.ticket, Box())!!; until { h.roomOf(id)!!.onProfile(id) { true }.get() == true }
         h.roomOf(id)!!.onProfile(id) { it.earn(500, "teste") }.get(); assertTrue(h.act(id, "upgrade", "vida", "").first.ok); assertFalse(h.act(id, "craft", "varal", "").first.ok); c.lost(); until { h.roomOf(id) == null }

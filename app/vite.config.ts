@@ -8,7 +8,7 @@ const seguranca = (server: string): Plugin => ({
 });
 
 export default defineConfig(({ mode }) => {
-  const server = loadEnv(mode, '.', 'VITE_').VITE_SERVER_URL ?? 'http://localhost:8080';
+  const server = loadEnv(mode, '.', 'VITE_').VITE_SERVER_URL ?? (mode === 'production' ? 'https://gororoba.onrender.com' : 'http://localhost:8080');
   if (mode === 'production' && process.env.LOJA && !server.startsWith('https://')) throw new Error('Para publicar, defina VITE_SERVER_URL com o endereço https do servidor.');
   return {
     base: './',
