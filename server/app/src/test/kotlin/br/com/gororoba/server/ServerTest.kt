@@ -77,6 +77,7 @@ class ServerTest {
         accounts.updatePassword(x.id, "h2"); assertEquals("h2", accounts.byId(x.id)!!.passwordHash)
 
         keys.save(RefreshKey("r1", x.id, "f1", now, false))
+        assertEquals(RefreshKey("r1", x.id, "f1", now, false), keys.find("r1"))
         assertTrue(keys.use("r1")); assertFalse(keys.use("r1")); keys.revokeFamily("f1"); assertNull(keys.find("r1"))
         keys.save(RefreshKey("r2", x.id, "f2", now, false))
 

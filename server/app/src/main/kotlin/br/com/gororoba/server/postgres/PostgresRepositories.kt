@@ -60,7 +60,7 @@ class PostgresKeys(private val jdbc: JdbcTemplate) : RefreshKeyRepository {
     override fun save(k: RefreshKey) {
         jdbc.update(
             """MERGE INTO refresh_keys AS target
-                USING (VALUES (?, ?, ?, ?, ?)) AS source (hash, player_id, family, expires_at, used)
+                USING (VALUES (?, ?, ?, CAST(? AS TIMESTAMP WITH TIME ZONE), ?)) AS source (hash, player_id, family, expires_at, used)
                 ON target.hash = source.hash
                 WHEN MATCHED THEN UPDATE SET player_id = source.player_id, family = source.family,
                     expires_at = source.expires_at, used = source.used
