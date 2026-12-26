@@ -157,15 +157,14 @@ export function guia(nav: Nav) {
 }
 
 // ---------- Ajustes ----------
-function get3d() { try { return localStorage.getItem('gororoba.3d') === '1'; } catch { return false; } }
-function set3d(on: boolean) { try { localStorage.setItem('gororoba.3d', on ? '1' : '0'); } catch {} document.getElementById('jogo')?.classList.toggle('modo3d', on); }
-set3d(get3d()); // aplica ao carregar
+export function getFP() { try { return localStorage.getItem('gororoba.fp') === '1'; } catch { return false; } }
+export function setFP(on: boolean) { try { localStorage.setItem('gororoba.fp', on ? '1' : '0'); } catch {} }
 export function ajustes(nav: Nav) {
   const vol = (label: string, get: () => number, set: (v: number) => void) => h('label', { class: 'campo' }, h('span', null, label), h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: String(get()), style: 'padding:0;height:44px;border:0;background:none;accent-color:#131313', oninput: (e: Event) => set(+(e.target as HTMLInputElement).value), onchange: () => sound.sfx('coin') }));
   const toggle = (label: string, get: () => boolean, set: (v: boolean) => void) => { const cb = h('input', { type: 'checkbox', checked: get() ? '' : undefined }); cb.addEventListener('change', () => { set(cb.checked); sound.sfx('click'); }); return h('label', { class: 'marca' }, cb, h('span', null, label)); };
   return frame('papel', 'Ajustes', nav, [
     h('div', { class: 'carta v4' }, h('h3', null, 'Som'), vol('Música', () => sound.musicVol, (v) => sound.volumes(v, sound.fxVol)), vol('Efeitos', () => sound.fxVol, (v) => sound.volumes(sound.musicVol, v))),
-    h('div', { class: 'carta v4', style: 'margin-top:12px' }, h('h3', null, 'Visual'), toggle('Vista 3D (perspectiva inclinada)', get3d, set3d)),
+    h('div', { class: 'carta v4', style: 'margin-top:12px' }, h('h3', null, 'Visual'), toggle('Primeira pessoa (câmera FPS)', getFP, (v) => { setFP(v); toast(v ? 'Primeira pessoa ativada — entre no mundo para ver' : 'Vista de cima restaurada'); })),
     h('div', { class: 'pilha', style: 'margin-top:12px' }, h('button', { class: 'b claro cheio', onclick: click(() => nav.open('guia')) }, 'Como jogar'), h('button', { class: 'b claro cheio', onclick: click(() => legal('termos')) }, 'Termos de uso'), h('button', { class: 'b claro cheio', onclick: click(() => legal('privacidade')) }, 'Política de privacidade')),
     isGuest() ? h('div', { class: 'carta v5 pilha', style: 'margin-top:12px' }, h('h3', null, 'Você está como visitante'), h('p', { class: 'sub' }, 'O progresso fica só neste aparelho.'), h('button', { class: 'b cheio', onclick: click(nav.login) }, 'Criar conta ou entrar'))
       : h('div', { class: 'pilha', style: 'margin-top:12px' }, h('button', { class: 'b claro cheio', onclick: async () => { try { const d = JSON.stringify(await api.exportData(), null, 2); const v = modal('v4', h('h2', null, 'Seus dados'), h('textarea', { readonly: '', style: 'width:100%;height:240px;margin:12px 0;border:0;background:#fff;border-radius:18px;padding:14px;font:500 12.5px/1.5 monospace;user-select:text;-webkit-user-select:text' }, d), h('div', { class: 'linha' }, h('button', { class: 'b claro sp', onclick: () => v.remove() }, 'Fechar'), h('button', { class: 'b sp', onclick: async () => { try { await navigator.clipboard.writeText(d); toast('Copiado'); } catch { toast('Selecione o texto para copiar'); } } }, 'Copiar'))); } catch (e) { toast((e as Error).message); } } }, 'Ver e copiar meus dados'), h('button', { class: 'b cheio', onclick: () => ask('Sair da conta?', 'Seu progresso fica salvo. É só entrar de novo.', 'Sair', nav.signOut) }, 'Sair da conta'),

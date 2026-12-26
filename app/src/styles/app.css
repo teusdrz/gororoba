@@ -6,7 +6,7 @@
 html,body{height:100%;overflow:hidden;background:var(--ceu);color:var(--ink);font:500 15.5px/1.4 var(--f);overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;padding:0;touch-action:manipulation}
 :focus-visible{outline:2.5px solid var(--uva);outline-offset:3px}
-#app,#jogo,#ui{position:fixed;inset:0}#jogo{background:#a9b35e}#jogo canvas{width:100%;height:100%;display:block;touch-action:none}#jogo.modo3d{perspective:900px;perspective-origin:50% 42%}#jogo.modo3d canvas{transform:rotateX(18deg) scale(1.06);transform-origin:50% 55%}#ui{pointer-events:none}#ui>*{pointer-events:auto}
+#app,#jogo,#ui{position:fixed;inset:0}#jogo{background:#a9b35e}#jogo canvas{width:100%;height:100%;display:block;touch-action:none}#ui{pointer-events:none}#ui>*{pointer-events:auto}
 .tela{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:calc(14px + var(--st)) 18px calc(28px + var(--sb));background-color:var(--papel);background-image:var(--topo);background-size:620px 760px;background-attachment:local}.tela::-webkit-scrollbar{display:none}
 .tela>.meio{max-width:520px;margin:0 auto}
 h1,h2,h3,.tit{font-weight:820;font-stretch:125%;letter-spacing:-.035em;line-height:1;text-wrap:balance}

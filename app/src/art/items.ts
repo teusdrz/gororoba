@@ -49,6 +49,14 @@ const tierColors: Record<Rarity, [string, string, string]> = {
   legendary: ['#a56b26', '#ffd34f', '#fff6a8'],
 };
 const weaponHash = (id: string) => [...id].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7);
+/** Slight per-weapon color shift so same-rarity weapons don't share exact colors. */
+const varyColor = (hex: string, s: number): string => {
+  const n = parseInt(hex.slice(1), 16);
+  const r = Math.max(0, Math.min(255, ((n >> 16) & 255) + ((s & 7) - 3) * 7));
+  const g = Math.max(0, Math.min(255, ((n >> 8) & 255) + (((s >> 3) & 7) - 3) * 6));
+  const b = Math.max(0, Math.min(255, (n & 255) + (((s >> 6) & 7) - 3) * 8));
+  return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+};
 
 /* ── Rarity-specific melee heads ── */
 const meleeCommon = (c: Ctx, v: number, body: string, accent: string, shineCol: string) => {
@@ -348,8 +356,18 @@ const rangedLegend = (c: Ctx, t: number, v: number, w: Weapon, body: string, acc
 };
 
 function generatedWeapon(c: Ctx, t: number, w: Weapon) {
-  const [body, accent, shineCol] = tierColors[w.rarity], seed = weaponHash(w.id), v = seed % 7, bob = Math.sin(t * 5 + v) * 1.2;
-  c.save(); c.rotate(bob * 0.008);
+  const baseCols = tierColors[w.rarity], seed = weaponHash(w.id), v = seed % 7;
+  // Per-weapon unique colors from hash
+  const body = varyColor(baseCols[0], seed >> 2);
+  const accent = varyColor(baseCols[1], seed >> 5);
+  const shineCol = baseCols[2];
+  // Per-weapon proportion variation
+  const sx = 0.94 + ((seed >> 8) & 7) / 55;
+  const sy = 0.94 + ((seed >> 11) & 7) / 55;
+
+  c.save();
+  c.rotate(Math.sin(t * 5 + v) * 1.2 * 0.008);
+  c.scale(sx, sy);
   const r = w.rarity;
 
   if (w.kind === 'melee') {
@@ -373,6 +391,13 @@ function generatedWeapon(c: Ctx, t: number, w: Weapon) {
     else if (r === 'epic') rangedEpic(c, t, v, w, body, accent, shineCol);
     else rangedLegend(c, t, v, w, body, accent, shineCol);
   }
+
+  // Per-weapon decorative marks (seed-driven)
+  const dec = (seed >> 14) & 7;
+  if (dec < 2) slab(c, 50 + v * 2, v % 2 ? -14 : 8, 7, 13, 2, accent, undefined, 2.4);
+  else if (dec < 4) { bolt(c, 55, -11, 2.6, shineCol); bolt(c, 65, 9, 2.6, shineCol); }
+  else if (dec < 6) shine(c, `M${46 + v * 3}-${10 + v} L${66 + v * 3}-${12 + v}`, 2.6);
+  else { for (const [ox, oy] of [[54, -6], [68, 4]] as const) ell(c, ox, oy, 2.5, 2.5, shineCol, 0); }
 
   // rarity-specific accent bolts
   if (r === 'common') { bolt(c, 24, v % 2 ? -5 : 5, 2, shineCol); }

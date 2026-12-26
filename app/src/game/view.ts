@@ -11,6 +11,7 @@ import { chest, coin, food, parts, weapons } from '../art/items';
 import { sound } from '../audio/audio';
 import { Floor, drawStill, isTall, stillShadow, visible, water, type Still } from './scene';
 import { Fx, up } from './fx';
+import { renderFP, FP_FOV } from './fp';
 
 export const DAY = 3 * 3600_000;
 const CH = 0.86; // tamanho dos personagens no mundo
@@ -37,6 +38,7 @@ export class GameView {
   frames = 0; slow = 0; cost = 0;
   /** Destino do tutorial: vale mais que o da missão. */
   hint: [number, number, number] | null = null;
+  get fpMode(): boolean { try { return localStorage.getItem('gororoba.fp') === '1'; } catch { return false; } }
 
   constructor(private cv: HTMLCanvasElement, public session: Session) {
     this.c = cv.getContext('2d', { alpha: false })!;
@@ -86,7 +88,13 @@ export class GameView {
 
   // ---------- toque: um dedo faz tudo ----------
   /** Tela para mundo projetado: X é o x do mundo; Y já vem achatado pela câmera. */
-  private at2(px: number, py: number) { return { X: (px - this.w / 2) / this.s + this.camX, Y: (py - this.mid()) / this.s + this.camY }; }
+  private at2(px: number, py: number) {
+    if (this.fpMode) {
+      const me = this.cur?.b.P.find((p) => p[0] === this.cur!.b.me.id);
+      if (me) { const a = me[5] + ((0.5 - px / this.w) * FP_FOV); const d = 180; return { X: me[2] + Math.cos(a) * d, Y: (me[3] + Math.sin(a) * d) * K }; }
+    }
+    return { X: (px - this.w / 2) / this.s + this.camX, Y: (py - this.mid()) / this.s + this.camY };
+  }
   private mid() { return this.h * 0.53; }
   private down = (e: PointerEvent) => { if (this.pointer) return; sound.unlock(); this.cv.setPointerCapture(e.pointerId); const r = this.cv.getBoundingClientRect(); const x = e.clientX - r.left, y = e.clientY - r.top; this.pointer = { x, y, x0: x, y0: y, t: performance.now(), id: e.pointerId, sent: 0, done: false }; };
   private move = (e: PointerEvent) => {
@@ -130,7 +138,12 @@ export class GameView {
   // ---------- quadro ----------
   private frame = (now: number) => {
     if (!this.running) return; this.raf = requestAnimationFrame(this.frame); const raw = (now - this.last) / 1000, dt = Math.min(0.05, raw); this.last = now; this.frames++; if (raw > 0.025) this.slow++;
-    this.hold(); if (!this.snaps.length) return; const t0 = performance.now(); this.index(); this.fx.step(dt); tone.shadow = 0.42; this.render(now / 1000, dt); tone.shadow = 1; if (this.snap) this.onHud(this.snap, nightness(this.snap.now)); this.cost += (performance.now() - t0 - this.cost) * 0.05;
+    this.hold(); if (!this.snaps.length) return; const t0 = performance.now(); this.index(); this.fx.step(dt);
+    if (this.fpMode) {
+      const { b } = this.cur!; const me = b.P.find((p) => p[0] === b.me.id);
+      if (me) { const [mx, my, mz] = this.at(me[0], 'P', me[2], me[3], me[4]); this.camX = mx; this.camY = my * K - mz; this.camReady = true; this.c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); renderFP(this.c, Math.round(this.w * this.dpr), Math.round(this.h * this.dpr), mx, my, mz, me[5], b, now / 1000, nightness(b.now), this.looks); }
+    } else { tone.shadow = 0.42; this.render(now / 1000, dt); tone.shadow = 1; }
+    if (this.snap) this.onHud(this.snap, nightness(this.snap.now)); this.cost += (performance.now() - t0 - this.cost) * 0.05;
     // Aparelho engasgando? Baixa a nitidez antes de baixar a fluidez.
     if (this.frames > 90) { if (raw > 0.024 && raw < 0.2) this.heavy++; else this.light++; if (this.heavy + this.light >= 150) { if (this.heavy > 70 && this.cap > 1) { this.cap = Math.max(1, Math.min(this.cap, devicePixelRatio || 1) - 0.35); this.resize(); } this.heavy = this.light = 0; } }
     if (this.frames % 300 === 0) for (const [k, m] of this.motion) if (this.frames - m.seen > 200) this.motion.delete(k);
