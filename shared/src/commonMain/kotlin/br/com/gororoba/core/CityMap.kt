@@ -7,8 +7,10 @@ import kotlin.math.min
 import kotlin.random.Random
 
 const val CELL = 50
-const val MAP_W = 24000
-const val MAP_H = 20000
+private const val CORE_MAP_W = 24000
+private const val CORE_MAP_H = 20000
+const val MAP_W = 34000
+const val MAP_H = 27000
 
 /** Chão: 0 mato, 1 estrada, 2 água, 3 plantação, 4 praça, 5 areia, 6 ponte. */
 object Ground { const val GRASS = 0; const val ROAD = 1; const val WATER = 2; const val FIELD = 3; const val PLAZA = 4; const val SAND = 5; const val BRIDGE = 6 }
@@ -32,7 +34,7 @@ class Waypoint(val x: Double, val y: Double, val z: Double, val move: Move, val 
 class CityMap(seed: Int = 2026) {
     val width = MAP_W.toDouble(); val height = MAP_H.toDouble()
     private val cols = MAP_W / CELL; private val rows = MAP_H / CELL
-    val districts = listOf(
+    val districts = ArrayList(listOf(
         District(0, "Vila Panela", 9000.0, 14600.0, 0, 16, 1..2, 0.34, listOf("casa", "casa", "celeiro"), listOf("redonda", "cipreste", "redonda", "arbusto"), listOf("poste", "placa", "banco", "barril", "carroca")),
         District(1, "Feira Livre", 15000.0, 14600.0, 0, 14, 1..2, 0.24, listOf("barraca", "casa", "loja"), listOf("redonda", "arbusto", "cipreste"), listOf("caixote", "barril", "carroca", "poste", "placa")),
         District(2, "Centro Frito", 9000.0, 5200.0, 2, 30, 2..3, 0.12, listOf("predio", "predio", "loja"), listOf("redonda", "seca", "arbusto"), listOf("carro", "poste", "hidrante", "banco", "placa")),
@@ -41,7 +43,7 @@ class CityMap(seed: Int = 2026) {
         District(5, "Morro do Queijo", 3000.0, 5000.0, 4, 11, 1..2, 0.56, listOf("casa", "celeiro"), listOf("redonda", "pinheiro", "cipreste", "pinheiro"), listOf("barril", "tora", "carroca", "placa")),
         District(6, "Shopping Mofo", 15000.0, 5200.0, 5, 16, 1..3, 0.42, listOf("loja", "predio"), listOf("salgueiro", "cogumelao", "arbusto", "seca"), listOf("carro", "caixote", "hidrante", "tambor")),
         District(7, "Fábrica Gororoba", 21000.0, 5200.0, 6, 20, 1..3, 0.14, listOf("fabrica", "fabrica", "predio"), listOf("seca", "seca", "arbusto"), listOf("tambor", "cano", "caixote", "poste")),
-    )
+    ))
     private val ground = ByteArray(cols * rows)
     private val blocked = BooleanArray(cols * rows)
     val buildings = ArrayList<Building>(); val things = ArrayList<Thing>(); val chests = ArrayList<Chest>(); val bases = ArrayList<Base>()
@@ -62,7 +64,8 @@ class CityMap(seed: Int = 2026) {
     }
     fun districtAt(x: Double, y: Double): Int {
         val wx = x + (noise(x, y, 1500.0, 5) - 0.5) * 1700; val wy = y + (noise(x, y, 1500.0, 6) - 0.5) * 1700; var best = 0; var bd = Double.MAX_VALUE
-        for (d in districts) { val q = hypot(wx - d.x, (wy - d.y) * 0.72); if (q < bd) { bd = q; best = d.id } }; return best
+        val count = if (x < CORE_MAP_W && y < CORE_MAP_H) 8 else districts.size
+        for (i in 0 until count) { val d = districts[i]; val q = hypot(wx - d.x, (wy - d.y) * 0.72); if (q < bd) { bd = q; best = d.id } }; return best
     }
     fun nearestBase(x: Double, y: Double) = bases.minByOrNull { hypot(it.x - x, it.y - y) }!!
 
@@ -132,7 +135,7 @@ class CityMap(seed: Int = 2026) {
         for (p in roads) for (k in 2 until p.size - 2) { if (r.nextInt(100) > 34) continue; val a = p[k]; val b = p[k + 1]; val l = hypot(b[0] - a[0], b[1] - a[1]); val side = if (r.nextBoolean()) 1 else -1; val x = a[0] - (b[1] - a[1]) / l * 165 * side; val y = a[1] + (b[0] - a[0]) / l * 165 * side; val i = ci(x, y); if (i < 0 || blocked[i] || (ground[i].toInt() != 0 && ground[i].toInt() != Ground.SAND)) continue; val d = districts[districtAt(x, y)]
             things += Thing(d.props[r.nextInt(d.props.size)], x, y, r.nextInt(6), 1.0); stamp(x, y - 10, 34.0) { blocked[it] = true }; if (r.nextInt(100) < 26) { val cx = x + 95; if (!isBlocked(cx, y) && groundAt(cx, y) != Ground.WATER) chest(cx, y, 0.0, if (r.nextBoolean()) "lixeira" else "caixa", 0) } }
         // Vegetação: mais fechada longe das estradas, com clareiras.
-        var gy = 90.0; while (gy < height) { var gx = 90.0; while (gx < width) {
+        var gy = 90.0; while (gy < CORE_MAP_H) { var gx = 90.0; while (gx < CORE_MAP_W) {
             val x = gx + r.nextInt(-72, 72); val y = gy + r.nextInt(-72, 72); gx += 156; val i = ci(x, y); if (i < 0 || blocked[i]) continue; val g = ground[i].toInt(); if (g != 0 && g != Ground.SAND) continue
             val d = districts[districtAt(x, y)]; val dens = d.trees * (0.25 + 1.5 * noise(x, y, 1100.0, 11)) * (if (g == Ground.SAND) 0.35 else 1.0); val q = r.nextDouble()
             if (q > dens) { if (q > 0.955) { things += Thing("pedra", x, y, r.nextInt(6), 0.7 + r.nextDouble() * 0.7); stamp(x, y - 8, 32.0) { blocked[it] = true } }; continue }
@@ -145,6 +148,64 @@ class CityMap(seed: Int = 2026) {
         // Nada nasce preso: praça livre em volta de cada base.
         for (b in bases) stamp(b.x, b.y, 300.0) { blocked[it] = false }
         for (b in bases) { rect(b.x - 210, b.y - 190, b.x - 60, b.y - 90) { blocked[it] = true }; stamp(b.x + 170, b.y - 60, 40.0) { blocked[it] = true } }
+        expandWorld(seed)
+    }
+    private fun expandWorld(seed: Int) {
+        val extras = listOf(
+            District(8, "Castelo do Caldeirão", 28400.0, 6500.0, 7, 18, 2..3, 0.08, listOf("castelo", "castelo", "predio"), listOf("arbusto", "cerejeira"), listOf("poste", "barril", "caixote")),
+            District(9, "Montanhas Geladas", 28600.0, 20500.0, 8, 14, 1..2, 0.14, listOf("celeiro", "casa"), listOf("pinheiro", "pinheiro", "seca"), listOf("tora", "caixote", "poste")),
+        )
+        districts.addAll(extras)
+        val npcs = listOf("parafuso", "marmita")
+        for (d in extras) {
+            bases += Base(d.id, d.x, d.y, "Base ${d.name}", npcs[d.id - 8])
+            stamp(d.x, d.y, 500.0) { ground[it] = Ground.PLAZA.toByte(); blocked[it] = false }
+        }
+        val links = listOf(7 to 8, 8 to 9, 9 to 4)
+        for ((i, pair) in links.withIndex()) {
+            val p = line(districts[pair.first].x, districts[pair.first].y, districts[pair.second].x, districts[pair.second].y, 620.0, 150 + i)
+            roads += p
+            for (k in 0 until p.size - 1) {
+                val a = p[k]; val b = p[k + 1]
+                for (q in 0..4) stamp(a[0] + (b[0] - a[0]) * q / 5, a[1] + (b[1] - a[1]) * q / 5, 96.0) {
+                    if (ground[it].toInt() != Ground.PLAZA) ground[it] = Ground.ROAD.toByte()
+                    blocked[it] = false
+                }
+            }
+        }
+        landmarks += Thing("castelo", extras[0].x + 250, extras[0].y - 520, 8, 1.0)
+        landmarks += Thing("pico", extras[1].x + 250, extras[1].y - 620, 9, 1.0)
+        for (d in extras) {
+            val r = Random(seed xor (d.id * 7919))
+            var made = 0; var tries = 0
+            while (made < d.houses && tries++ < d.houses * 20) {
+                val a = r.nextDouble() * 6.2832; val spread = r.nextInt(850, 2300).toDouble()
+                val w = if (d.id == 8 && made == 0) 800.0 else r.nextInt(6, 11) * 50.0
+                val dep = if (d.id == 8 && made == 0) 600.0 else r.nextInt(5, 8) * 50.0
+                val x = ((d.x + kotlin.math.cos(a) * spread) / 50).toInt() * 50.0
+                val y = ((d.y + kotlin.math.sin(a) * spread) / 50).toInt() * 50.0
+                if (x < CORE_MAP_W || y < 900 || x + w > MAP_W - 300 || y > MAP_H - 300) continue
+                if (buildings.any { x < it.x + it.w + 100 && x + w + 100 > it.x && y - dep - 120 < it.y && y + 120 > it.y - it.d }) continue
+                val style = if (d.id == 8 && made == 0) "castelo" else d.styles[r.nextInt(d.styles.size)]
+                val b = Building(buildings.size, d.id, x, y, w, dep, 60.0 + r.nextInt(d.floors.first, d.floors.last + 1) * 115, style, x + w * 0.75, r.nextInt(1000))
+                buildings += b; made++
+                rect(x, y - dep, x + w, y) { blocked[it] = true }
+                chest(x + w * 0.5, y - dep * 0.55, b.h, "bau", b.id + 1)
+                chest(x + w + 50, y + 50, 0.0, if (d.id == 8) "bau" else "armario", 0)
+            }
+            for (gy in (d.y - 3600).toInt()..(d.y + 3600).toInt() step 200) for (gx in (d.x - 3600).toInt()..(d.x + 3600).toInt() step 200) {
+                val x = gx + r.nextInt(-80, 80); val y = gy + r.nextInt(-80, 80)
+                if (x < CORE_MAP_W || x > MAP_W - 300 || y < 900 || y > MAP_H - 300 || hypot(x.toDouble() - d.x, y.toDouble() - d.y) < 650) continue
+                if ((roads.any { path -> path.any { hypot(it[0] - x, it[1] - y) < 250 } }) || isBlocked(x.toDouble(), y.toDouble())) continue
+                val kind = if (d.id == 9 && r.nextInt(100) < 34) "pedra" else d.flora[r.nextInt(d.flora.size)]
+                things += Thing(kind, x.toDouble(), y.toDouble(), r.nextInt(9), 0.9 + r.nextDouble() * 0.5)
+                stamp(x.toDouble(), y.toDouble(), 28.0) { blocked[it] = true }
+            }
+        }
+        for (i in 0..5) {
+            chest(extras[0].x + 900 + i * 120.0, extras[0].y + 650, 0.0, "bau", 0)
+            chest(extras[1].x + 850 + i * 130.0, extras[1].y + 700, 0.0, "bau", 0)
+        }
     }
     private fun chest(x: Double, y: Double, z: Double, kind: String, level: Int) { chests += Chest(chests.size, x, y, z, kind, level) }
 
@@ -195,7 +256,7 @@ class CityMap(seed: Int = 2026) {
     fun toJson(): String = json {
         n("w", MAP_W); n("h", MAP_H); n("cell", CELL)
         arr("districts", districts) { obj { n("id", it.id); s("name", it.name); n("x", it.x); n("y", it.y) } }
-        val sb = StringBuilder(); for (q in 0 until 100) for (c in 0 until 120) sb.append(districtAt(c * 200.0 + 100, q * 200.0 + 100)); s("regions", sb.toString())
+        val sb = StringBuilder(); for (q in 0 until MAP_H / 200) for (c in 0 until MAP_W / 200) sb.append(districtAt(c * 200.0 + 100, q * 200.0 + 100)); s("regions", sb.toString())
         val gs = StringBuilder(); for (q in 0 until rows step 2) for (c in 0 until cols step 2) gs.append(ground[q * cols + c].toInt()); s("ground", gs.toString())
         arr("roads", roads) { p -> list { p.forEach { v(it[0].toInt()); v(it[1].toInt()) } } }
         key("river"); list { river.forEach { v(it[0].toInt()); v(it[1].toInt()) } }; key("shore"); list { shore.forEach { v(it[0].toInt()); v(it[1].toInt()) } }

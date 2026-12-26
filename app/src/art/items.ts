@@ -1,4 +1,5 @@
 import { Ctx, INK, box, ell, eye, ink, line, p2, poly, shade, spark, star, svg, ticks, wedge } from './pen';
+import { catalog, type Rarity, type Weapon } from '../core';
 
 /** Armas. Origem na mão, apontando para a direita (+x). */
 type Draw = (c: Ctx, t: number) => void;
@@ -41,6 +42,49 @@ export const weapons: Record<string, Draw> = {
   varal: (c, t) => { stick(c, 92, '#8b94a8', 8, '#ffc53a'); for (const x of [14, 90]) { slab(c, x - 3, -28, 6, 28, 2, STEEL, undefined, 2.8); } const w = Math.sin(t * 5) * 1.5; svg(c, 'M14-25 Q52-19 90-25', null, 3); solid(c, `M20-23 L40-21 L${38 + w} 2 L${31 + w} -2 L${22 + w} 2Z`, '#d9434f', () => ticks(c, [23, -15, 38, -14, 23, -8, 38, -7], '#ffb0a8', 2.4), 2.8, 0, -3); solid(c, `M45-21 L59-21 L${58 + w} -3 L${66 + w} -3 L${65 + w} 4 L${46 + w} 4Z`, '#fbf6ea', () => box(c, 44, -21, 18, 6, 0, '#5fb0d4', 0), 2.8, 0, -3); solid(c, `M67-21 L85-23 L${84 + w} -1 L${68 + w} 0Z`, '#5fb0d4', () => { ell(c, 76, -11, 4, 4, '#ffc53a', 0); }, 2.8, 0, -3); for (const x of [24, 36, 52, 71, 81]) box(c, x - 1.5, -26, 4, 8, 1, WOOD, 1.8); if (Math.sin(t * 25) > 0) svg(c, 'M92-16 L109-7 L99-3 L116 12 L94 4 L103 0Z', '#fff36a', 2.6); },
 };
 
+const tierColors: Record<Rarity, [string, string, string]> = {
+  common: ['#9b7049', '#d2ad71', '#fff0bd'],
+  rare: ['#597c99', '#68c3e6', '#d8f6ff'],
+  epic: ['#8055a6', '#db72c7', '#ffe1ff'],
+  legendary: ['#a56b26', '#ffd34f', '#fff6a8'],
+};
+const weaponHash = (id: string) => [...id].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7);
+function generatedWeapon(c: Ctx, t: number, w: Weapon) {
+  const [body, accent, shineCol] = tierColors[w.rarity], seed = weaponHash(w.id), v = seed % 7, bob = Math.sin(t * 5 + v) * 1.2;
+  c.save(); c.rotate(bob * 0.008);
+  if (w.kind === 'melee') {
+    stick(c, 46 + v * 3, body, 8 + v % 3, accent);
+    if (v % 3 === 0) solid(c, 'M34-17 L73-21 L96-13 L101 0 L95 14 L72 20 L35 14Z', accent, () => { ticks(c, [55, -10, 87, -12, 57, 0, 90, 0, 55, 9, 87, 11], shineCol, 2.2); }, 3.4);
+    else if (v % 3 === 1) { slab(c, 48, -22, 38, 44, 9, accent, () => { star(c, 67, 0, 13, body, 6, 0.45, 2); ticks(c, [53, -14, 78, -14, 53, 14, 78, 14], shineCol, 2); }); }
+    else { solid(c, 'M39-12 L59-22 L91-14 L105 0 L91 14 L59 22 L39 12Z', body, () => { for (let i = 0; i < 4; i++) ticks(c, [55 + i * 10, -13, 61 + i * 10, -5], accent, 2.5); }, 3.4); }
+  } else if (w.kind === 'spin') {
+    grip(c, -8); slab(c, -17, -13, 43, 26, 7, body, () => { bolt(c, 2, 0, 4, accent); ticks(c, [-11, -7, 14, -7, -11, 7, 14, 7], shineCol, 2); });
+    c.save(); c.translate(64, 0); ell(c, 2, 3, 38, 35, INK, 0); ell(c, 0, 0, 34, 32, accent, 3.2); c.rotate(t * (6 + v)); for (let i = 0; i < 6 + v % 4; i++) { c.rotate((Math.PI * 2) / (6 + v % 4)); poly(c, [0, -5, 23, -15, 29, -7, 11, 4], body, 2.6); line(c, [10, -3, 25, -9], 1.8, shineCol); } ell(c, 0, 0, 10, 10, body, 3); ell(c, -2, -2, 3, 3, shineCol, 0); c.restore();
+  } else if (w.kind === 'boomerang') {
+    solid(c, 'M-6 2 Q11-26 39-30 Q54-32 64-20 Q51-23 42-15 Q34-7 26 1 Q44 12 62 8 Q49 25 32 25 Q8 25-6 2Z', body, () => { for (let i = 0; i < 4; i++) ticks(c, [2 + i * 7, -5 - i * 2, 23 + i * 5, -19 + i * 3], accent, 3); star(c, 39, 0, 8, shineCol, 4, 0.4, 0); }, 3.6);
+  } else {
+    grip(c, -8, body); slab(c, -18, -13, 43, 26, 7, accent, () => { box(c, -8, -8, 21, 16, 5, body, 2.4); bolt(c, 13, -7, 2.8, shineCol); bolt(c, 13, 7, 2.8, shineCol); });
+    if (w.kind === 'lob') {
+      solid(c, 'M18-13 L60-16 Q73-15 80-8 L102 0 L80 8 Q73 15 60 16 L18 13Z', body, () => { ell(c, 45, 0, 10, 10, accent, 2.4); for (const x of [34, 54]) box(c, x, -12, 4, 24, 1, shineCol, 1.6); }, 3.6);
+      poly(c, [17, -8, 3, -18, 8, -3], accent, 2.8); poly(c, [17, 8, 3, 18, 8, 3], accent, 2.8);
+    } else {
+      const barrel = w.kind === 'beam' ? 77 : w.kind === 'spread' ? 60 : 68;
+      solid(c, `M20-10 L${barrel} -8 L${barrel + 21} -13 L${barrel + 21} 13 L${barrel} 8 L20 10Z`, body, () => {
+        if (w.kind === 'beam') { for (let i = 0; i < 3; i++) { slab(c, 36 + i * 15, -12, 7, 24, 3, accent, undefined, 2); } ell(c, barrel + 18, 0, 7, 11, shineCol, 2); }
+        else if (w.kind === 'spread') { for (let i = 0; i < 3; i++) ell(c, barrel + 15, -6 + i * 6, 3.5, 3.5, accent, 1.6); }
+        else { ticks(c, [29, -5, barrel + 9, -5, 29, 5, barrel + 9, 5], accent, 2.4); bolt(c, 49, 0, 3, shineCol); }
+      }, 3.4);
+      if (w.kind === 'shot') trigger(c, 12);
+    }
+  }
+  for (let i = 0; i < 2 + v % 3; i++) bolt(c, 24 + i * 14, i % 2 ? -7 : 7, 2.2, shineCol);
+  if (w.rarity === 'epic' || w.rarity === 'legendary') {
+    c.globalAlpha = 0.75; spark(c, 91 + v, -21 - (v % 3) * 4, 5 + v % 3, shineCol, 1.8); c.globalAlpha = 1;
+  }
+  c.restore();
+}
+for (const w of catalog.weapons) if (!weapons[w.id]) weapons[w.id] = (c, t) => generatedWeapon(c, t, w);
+
 /** Peças para montar gambiarras, dentro de uma caixinha de 48x48 centrada. */
 export const parts: Record<string, Draw> = {
   cabo: (c) => { c.save(); c.rotate(-0.8); slab(c, -25, -4.5, 47, 9, 4, WOOD, () => ticks(c, [-18, -1, -6, -1, 0, 1, 10, 1], '#7f5226', 1.4)); slab(c, 15, -6, 10, 12, 3, '#d9434f'); c.restore(); },
@@ -57,6 +101,9 @@ export const parts: Record<string, Draw> = {
   gelo: (c) => { slab(c, -4, 8, 8, 19, 3, '#e0b27a', undefined, 3); solid(c, 'M-13-12 Q-13-24 0-24 Q13-24 13-12 L13 10 Q13 13 10 13 L-10 13 Q-13 13-13 10Z', '#6fc0e4', () => ticks(c, [-1, -16, -1, 6, 6, -16, 6, 6], '#3f8fb4', 2.2)); shine(c, 'M-8-14 L-8 1', 3); svg(c, 'M4-24 Q14-24 13-13 Q7-14 4-24Z', '#fbf6ea', 2.4); spark(c, -17, 12, 5, '#eafaff', 1.8); },
   pimenta: (c) => { solid(c, 'M-12-12 Q4-20 12-8 Q18 12-2 25 Q4 8-4 4 Q-14-2-12-12Z', '#d9434f', () => shine(c, 'M-4-10 Q6-10 8 0', 2.8)); svg(c, 'M-10-13 Q-8-20-17-25', null, 6); svg(c, 'M-10-13 Q-8-20-17-25', null, 2.8, '#6aa856'); solid(c, 'M-15-10 Q-15-18-6-18 Q3-18 1-12 Q-3-9-6-12 Q-10-7-15-10Z', '#6aa856', undefined, 2.8, 0, -2); },
   retalho: (c) => { solid(c, 'M-19-14 L-11-18 L-4-14 L5-18 L12-14 L19-17 L16-6 L19 3 L16 15 L6 13 L-3 18 L-10 13 L-18 15 L-15 2Z', '#e87aa8', () => { for (const [x, y] of [[-9, -7], [5, -8], [-4, 5], [10, 5]]) ell(c, x, y, 3, 3, '#fff1f6', 0); }); ticks(c, [-12, -12, -9, -12, -5, -11, -2, -11, 3, -12, 6, -12, -12, 10, -9, 10, 8, 9, 11, 9], INK, 1.6); },
+  engrenagem: (c) => { star(c, 0, 0, 25, '#8b94a8', 12, 0.78, 3.2); ell(c, 0, 0, 16, 16, '#c4ccd8', 2.8); ell(c, 0, 0, 8, 8, '#454b5e', 2.6); for (let i = 0; i < 6; i++) { const a = i * 1.047; line(c, [Math.cos(a) * 11, Math.sin(a) * 11, Math.cos(a) * 15, Math.sin(a) * 15], 2.2, '#fff'); } },
+  cristal: (c) => { solid(c, 'M0-26 L16-14 L22 4 L8 25 L-9 22 L-22 2 L-15-17Z', '#84cfe3', () => { poly(c, [0, -22, 3, 2, -17, 1], '#dff8ff', 1.4); poly(c, [0, -22, 17, -11, 3, 2], '#b6edf7', 1.4); poly(c, [-17, 1, 3, 2, 8, 21, -8, 18], '#4a9eb8', 1.8); poly(c, [3, 2, 18, 4, 8, 21], '#9ce0ee', 1.8); }, 3.2); spark(c, -16, -18, 5, '#fff', 1.8); },
+  gema: (c) => { solid(c, 'M-23-8 L-12-22 L13-22 L24-8 L0 24Z', '#edb83e', () => { poly(c, [-18, -8, -8, -17, 0, -8, -3, 15], '#fff0a8', 1.8); poly(c, [-3, -8, 8, -17, 19, -8, 1, 15], '#d86f78', 1.8); poly(c, [0, -8, 19, -8, 1, 15], '#8f63d8', 1.8); ticks(c, [-14, -19, 12, -19], '#fff6cf', 2); }, 3.2); star(c, 0, -25, 7, '#fff3b0', 4, 0.4, 0); },
 };
 
 /** Moedas: mordida, com olhinho, em três valores. O giro usa a escala horizontal. */

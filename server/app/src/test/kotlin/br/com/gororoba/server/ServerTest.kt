@@ -59,6 +59,55 @@ class ServerTest {
         assertTrue(call("GET", "/api/rooms", token = owner).body().contains("\"players\":2"))
     }
 
+    @Test fun dois_jogadores_autenticados_entram_na_mesma_partida_websocket() {
+        val owner = field(signup("duoowner"), "accessToken")
+        val guest = field(signup("duoguest"), "accessToken")
+        val room = call("POST", "/api/rooms", """{"mode":"public","name":"Dupla de teste"}""", owner)
+        assertEquals(200, room.statusCode(), room.body())
+        val code = field(room.body(), "code")
+        val joined = call("POST", "/api/rooms/$code/join", token = guest)
+        assertEquals(200, joined.statusCode(), joined.body())
+
+        fun connect(ticket: String): Pair<WebSocket, BlockingQueue<String>> {
+            val messages = LinkedBlockingQueue<String>()
+            val socket = http.newWebSocketBuilder().header("Origin", "http://localhost:5173")
+                .buildAsync(URI("ws://localhost:$port/ws/game?ticket=$ticket"), object : WebSocket.Listener {
+                    private val text = StringBuilder()
+                    override fun onOpen(webSocket: WebSocket) { webSocket.request(1) }
+                    override fun onText(webSocket: WebSocket, data: CharSequence, last: Boolean): CompletionStage<*>? {
+                        text.append(data)
+                        if (last) { messages.offer(text.toString()); text.clear() }
+                        webSocket.request(1)
+                        return null
+                    }
+                }).get(5, TimeUnit.SECONDS)
+            return socket to messages
+        }
+
+        val (first, ownerMessages) = connect(field(room.body(), "ticket"))
+        var second: WebSocket? = null
+        try {
+            val (secondSocket, guestMessages) = connect(field(joined.body(), "ticket"))
+            second = secondSocket
+            fun bothVisible(messages: BlockingQueue<String>) {
+                val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(8)
+                var combined = ""
+                while (System.nanoTime() < deadline) {
+                    combined += messages.poll(250, TimeUnit.MILLISECONDS) ?: continue
+                    if (combined.contains("duoowner") && combined.contains("duoguest")) return
+                }
+                fail("A mesma partida não mostrou os dois jogadores: $combined")
+            }
+            bothVisible(ownerMessages)
+            bothVisible(guestMessages)
+            first.sendText("mv:900:0", true).get(2, TimeUnit.SECONDS)
+            secondSocket.sendText("mv:1000:0", true).get(2, TimeUnit.SECONDS)
+        } finally {
+            first.sendClose(WebSocket.NORMAL_CLOSURE, "fim do teste")
+            second?.sendClose(WebSocket.NORMAL_CLOSURE, "fim do teste")
+        }
+    }
+
     @Test fun cadastro_reverte_conta_se_a_sessao_nao_puder_ser_salva() {
         jdbc.update("DELETE FROM refresh_keys")
         jdbc.execute("ALTER TABLE refresh_keys ADD CONSTRAINT fail_refresh_key_insert CHECK (used = TRUE)")

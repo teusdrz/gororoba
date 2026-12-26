@@ -7,13 +7,30 @@ const src = (f) => readFileSync(new URL(`../../src/art/${f}.ts`, import.meta.url
 const catalog = JSON.parse(catalogJson()), map = JSON.parse(mapJson());
 const items = src('items'), hero = src('hero'), foes = src('foes');
 
-test('toda arma, peça e poder do catálogo tem desenho', () => { for (const l of ['weapons', 'parts', 'powers']) for (const i of catalog[l]) assert.match(items, new RegExp(`\\n  ${i.id}: \\(`), `${l}: ${i.id}`); });
+test('todo item do catálogo tem desenho explícito ou gerado por tier', () => {
+  for (const l of ['parts', 'powers']) for (const i of catalog[l]) assert.match(items, new RegExp(`\\n  ${i.id}: \\(`), `${l}: ${i.id}`);
+  const generated = /for \(const w of catalog\.weapons\) if \(!weapons\[w\.id\]\) weapons\[w\.id\] = \(c, t\) => generatedWeapon\(c, t, w\)/.test(items);
+  for (const w of catalog.weapons) assert.ok(items.includes(`\n  ${w.id}: (`) || generated, `weapons: ${w.id}`);
+});
+test('catálogo tem exatamente cinquenta armas por raridade', () => {
+  assert.equal(catalog.weapons.length, 200);
+  for (const rarity of ['common', 'rare', 'epic', 'legendary']) assert.equal(catalog.weapons.filter((w) => w.rarity === rarity).length, 50, rarity);
+  assert.ok(catalog.parts.some((p) => p.id === 'engrenagem'));
+  assert.ok(catalog.parts.some((p) => p.id === 'cristal'));
+  assert.ok(catalog.parts.some((p) => p.id === 'gema'));
+  assert.ok(catalog.cosmetics.some((c) => c.rarity === 'legendary' && c.health > 0 && c.strength > 0));
+});
 test('todo inimigo tem desenho', () => { for (const e of catalog.enemies) assert.match(foes, new RegExp(`[ {]${e.id}: \\[`), e.id); });
 test('toda peça de visual tem desenho', () => {
   const plain = new Set(['olhos.normal', 'boca.sorriso', 'bota.branca']);
   for (const c of catalog.cosmetics) { const id = c.id.split('.')[1]; if (id === 'nenhum' || c.slot === 'cor' || plain.has(c.id)) continue; assert.ok(hero.includes(`case '${id}'`) || new RegExp(`\\n  ${id}: \\{ d:`).test(hero), c.id); }
 });
 test('existe bastante coisa para conquistar', () => { assert.ok(catalog.weapons.length >= 24); assert.ok(catalog.cosmetics.length >= 100); assert.ok(catalog.achievements.length >= 45); assert.ok(map.w * map.h >= 4e8, 'mundo aberto grande'); });
+test('novos biomas fazem parte do mapa renderizável', () => {
+  assert.ok(map.districts.some((d) => d.id === 8 && d.name.includes('Castelo')));
+  assert.ok(map.districts.some((d) => d.id === 9 && d.name.includes('Montanha')));
+  assert.ok(map.regions.includes('8') && map.regions.includes('9'));
+});
 test('tudo que existe no mapa sabe se desenhar', () => {
   const nature = src('nature'), build = src('build'), scene = readFileSync(new URL('../../src/game/scene.ts', import.meta.url), 'utf8');
   for (const k of map.kinds) assert.ok(new RegExp(`case '${k}'|\\n  ${k}: \\[|=== '${k}'`).test(nature + build + scene), k); for (const l of map.landmarks) assert.ok(build.includes(`case '${l[0]}'`), l[0]);

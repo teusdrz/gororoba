@@ -13,7 +13,7 @@ fun mapJson(): String = City.map.toJson()
 /** Caminho pelo mundo, para desenhar a trilha dourada: [x, y, x, y, ...]. */
 @JsExport
 @JsName("routeOf")
-fun routeOf(x1: Double, y1: Double, x2: Double, y2: Double): DoubleArray { val w = City.map.walk(x1, y1, x2, y2, 60000); val out = DoubleArray(w.size * 2); w.forEachIndexed { i, p -> out[i * 2] = p[0]; out[i * 2 + 1] = p[1] }; return out }
+fun routeOf(x1: Double, y1: Double, x2: Double, y2: Double): DoubleArray { val w = City.map.walk(x1, y1, x2, y2, 400_000); val out = DoubleArray(w.size * 2); w.forEachIndexed { i, p -> out[i * 2] = p[0]; out[i * 2 + 1] = p[1] }; return out }
 
 @JsExport
 @JsName("noiseAt")

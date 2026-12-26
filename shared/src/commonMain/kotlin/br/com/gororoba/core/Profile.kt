@@ -61,8 +61,9 @@ class Profile(
         return Catalog.powerById[id]?.takeIf { it.minLevel <= level }
     }
 
-    fun maxHp() = 100.0 + 9 * (level - 1) + 14 * this["upg:vida"]
-    fun power() = (1 + 0.045 * (level - 1)) * (1 + 0.10 * this["upg:forca"])
+    private fun outfit() = Catalog.cosmeticById[look("roupa")]
+    fun maxHp() = 100.0 + 9 * (level - 1) + 14 * this["upg:vida"] + (outfit()?.healthBonus ?: 0)
+    fun power() = (1 + 0.045 * (level - 1)) * (1 + 0.10 * this["upg:forca"]) * (1 + (outfit()?.strengthBonus ?: 0.0))
     fun weaponDamage(w: Weapon) = w.damage * (1 + 0.14 * (weaponLevel(w.id) - 1)) * power()
     fun speed() = 300.0 * (1 + 0.02 * this["upg:pernas"])
     fun crit() = 0.05 + 0.01 * this["upg:sorte"]

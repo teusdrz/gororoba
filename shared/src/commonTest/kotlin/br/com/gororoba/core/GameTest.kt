@@ -12,11 +12,59 @@ class GameTest {
     @Test fun mundo_e_sempre_igual_e_enorme() {
         val m = City.map; assertEquals(m.toJson(), CityMap().toJson())
         assertTrue(m.width * m.height > 400_000_000); assertTrue(m.buildings.size > 100); assertTrue(m.things.size > 4000); assertTrue(m.chests.size > 300)
+        assertTrue(m.districts.size >= 10)
+        assertTrue(m.districts[8].name.contains("Castelo")); assertTrue(m.districts[9].name.contains("Montanha"))
+    }
+
+    @Test fun catalogo_tem_cinquenta_armas_em_cada_raridade_e_roupas_com_bonus() {
+        assertEquals(200, Catalog.weapons.size)
+        for (rarity in Rarity.values()) assertEquals(50, Catalog.weapons.count { it.rarity == rarity }, rarity.name)
+        val p = Profile.fresh("roupa", "Rita"); rich(p)
+        val roupa = Catalog.cosmetics.filter { it.slot == "roupa" && (it.strengthBonus > 0 || it.healthBonus > 0) }.maxBy { it.strengthBonus + it.healthBonus }
+        val hp = p.maxHp(); val damage = p.weaponDamage(p.weapon())
+        assertTrue(Rules.act(p, "buy", roupa.id).ok)
+        assertTrue(Rules.act(p, "wear", roupa.id).ok)
+        assertEquals(hp + roupa.healthBonus, p.maxHp())
+        assertTrue(p.weaponDamage(p.weapon()) > damage)
+    }
+
+    @Test fun mini_chefe_da_recompensa_e_aparece_na_tensao() {
+        val w = World(noon); val p = Profile.fresh("mini", "Mina"); w.join(p)
+        val pl = w.players.getValue("mini"); val e = w.spawn("mini_pedra", 8, pl.x + 60, pl.y)
+        assertTrue(w.tension(pl) > 0)
+        e.hp = 1.0; w.command(pl.id, "atk:${e.id}:0"); w.tick(0.05, noon)
+        assertTrue(e.dead); assertEquals(1, p["stat:minibosses"])
+        assertTrue(w.pickups.any { it.kind.startsWith("part:") })
+    }
+
+    @Test fun diretor_libera_mini_chefe_a_partir_do_nivel_oito() {
+        fun hasMiniBoss(level: Int): Boolean {
+            val w = World(noon, level); val p = Profile.fresh("nivel$level", "Jogador")
+            p["level"] = level.toLong(); p["upg:vida"] = 100
+            w.join(p)
+            repeat(3200) { w.tick(0.05, (it + 1) * 50L) }
+            return w.enemies.any { it.k.brain == Brain.MINIBOSS }
+        }
+        assertFalse(hasMiniBoss(7))
+        assertTrue(hasMiniBoss(8))
+    }
+
+    @Test fun projetil_que_derrota_divisor_pode_criar_filhos_sem_interromper_iteracao() {
+        val w = World(noon); val p = Profile.fresh("split", "Sol"); w.join(p)
+        val pl = w.players.getValue("split"); val e = w.spawn("gelatina", 1, pl.x + 30, pl.y)
+        e.hp = 1.0
+        w.shots += Shot(999, "shot", pl.id, "estilingue", e.x, e.y, e.z + 50, 0.0, 0.0, 0.0, 0.3, 10.0, 0.0, Effect.NONE, false, e.id)
+        w.tick(0.05, noon)
+        assertTrue(e.dead)
+        assertTrue(w.enemies.any { it.k.id == "gelatininha" })
     }
 
     @Test fun toda_base_e_todo_telhado_tem_caminho_de_ida_e_volta() {
-        val m = City.map; val a = m.bases[0]
-        for (b in m.bases) { val w = m.walk(a.x, a.y + 100, b.x, b.y + 100, 400_000); assertTrue(hypot(w.last()[0] - b.x, w.last()[1] - b.y - 100) < 120, b.name) }
+        val m = City.map
+        for (a in m.bases) for (b in m.bases) {
+            val w = m.walk(a.x, a.y + 100, b.x, b.y + 100, 400_000)
+            assertTrue(hypot(w.last()[0] - b.x, w.last()[1] - b.y - 100) < 120, "${a.name} até ${b.name}")
+        }
         for (b in m.buildings) {
             val base = m.nearestBase(b.x, b.y); val up = m.path(0, base.x, base.y + 100, b.id + 1, b.x + b.w / 2, b.y - b.d / 2, 400_000)
             assertEquals(b.id + 1, up.last().level, "telhado ${b.id} (${b.style}) sem acesso")

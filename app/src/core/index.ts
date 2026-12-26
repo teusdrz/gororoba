@@ -3,11 +3,12 @@ import { catalogJson, mapJson, LocalWorld, routeOf } from './gororoba-core.mjs';
 import type { House } from '../art/build';
 
 export interface Part { id: string; name: string }
-export interface Weapon { id: string; name: string; desc: string; kind: string; dmg: number; cd: number; range: number; aoe: number; fx: string; lvl: number; price: number; recipe: Record<string, number> }
+export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
+export interface Weapon { id: string; name: string; desc: string; kind: string; rarity: Rarity; dmg: number; cd: number; range: number; aoe: number; fx: string; lvl: number; price: number; recipe: Record<string, number> }
 export interface Power { id: string; name: string; desc: string; lvl: number; cd: number }
 export interface Upgrade { id: string; name: string; desc: string; max: number }
-export interface Cosmetic { id: string; slot: string; name: string; price: number; cloth: number; lvl: number }
-export interface Enemy { id: string; name: string; h: number; w: number; boss: boolean; fly: boolean }
+export interface Cosmetic { id: string; slot: string; name: string; rarity: Rarity; strength: number; health: number; price: number; cloth: number; lvl: number }
+export interface Enemy { id: string; name: string; h: number; w: number; boss: boolean; miniboss: boolean; zombie: boolean; fly: boolean }
 export interface Achievement { id: string; stat: string; name: string; text: string }
 export interface Catalog { parts: Part[]; weapons: Weapon[]; powers: Power[]; upgrades: Upgrade[]; cosmetics: Cosmetic[]; enemies: Enemy[]; achievements: Achievement[] }
 /** Mundo visto de cima. `y` cresce para baixo (para perto da câmera) e `z` é a altura do telhado. */
@@ -16,7 +17,7 @@ export interface CityMap {
   buildings: House[]; kinds: string[]; things: [number, number, number, number, number][]; landmarks: [string, number, number][]; chests: [number, number, number, string][]; bases: { id: number; x: number; y: number; name: string; npc: string }[];
 }
 /** Cor de cada bairro no mapa e nos menus. */
-export const DISTRICT_COLOR = ['#9db25c', '#d2a63e', '#9a9d94', '#6fa7a8', '#d592a4', '#c9753a', '#7f97a8', '#a08672'];
+export const DISTRICT_COLOR = ['#9db25c', '#d2a63e', '#9a9d94', '#6fa7a8', '#d592a4', '#c9753a', '#7f97a8', '#a08672', '#9a8162', '#b6c8c8'];
 export interface Goal { kind: string; target: string; amount: number; text: string }
 export interface Mission { key: string; title: string; npc: string; intro: string; outro: string; coins: number; xp: number; strict: boolean; step: number; have: number; slot: number; goals: Goal[]; parts: Record<string, number> }
 export interface Profile {

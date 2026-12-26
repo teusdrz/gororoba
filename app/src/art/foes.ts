@@ -14,8 +14,9 @@ const lift = (p: FoePose) => (0.5 - 0.5 * Math.cos(phase(p) * 2)) * mv(p);
 const boots = (c: Ctx, p: FoePose, span: number, leg: string, boot: string, hip = -24, size = 1) => {
   const m = mv(p), ph = phase(p), f = 1 - 0.4 * (p.front ?? 0);
   for (const k of [-1, 1]) {
-    const a = -ph + (k > 0 ? Math.PI : 0), u = Math.max(0, Math.sin(a)), x = k * span * (1 - 0.35 * m) + Math.cos(a) * 15 * size * m * f, y = -u * u * (3 - 2 * u) * 11 * size * m, rot = (Math.cos(a - 0.9) * 0.4 * u - 0.05) * m;
-    limb(c, k * span * 0.8, hip, (k * span * 0.8 + x) / 2 + 3, hip / 2 + y * 0.4, x - 1, y - 12 * size, leg, 9.5 * size);
+    const a = -ph + (k > 0 ? Math.PI : 0), u = Math.max(0, Math.sin(a)), x = k * span * (1 - 0.35 * m) + Math.cos(a) * 19 * size * m * f, y = -u * u * (3 - 2 * u) * 14 * size * m, rot = (Math.cos(a - 0.9) * 0.48 * u - 0.05) * m;
+    const hx = k * span * 0.8, hy = hip, ax = x - 1, ay = y - 12 * size, kx = (hx + ax) / 2 + Math.cos(a) * 5 * size * m, ky = (hy + ay) / 2 - u * 5 * size * m;
+    limb(c, hx, hy, (hx + kx) / 2, (hy + ky) / 2, kx, ky, leg, 10 * size); ell(c, kx, ky, 4.8 * size, 4.8 * size, leg, 2.2); limb(c, kx, ky, (kx + ax) / 2 + 2 * size * m, (ky + ay) / 2, ax, ay, leg, 8.5 * size);
     c.save(); c.translate(x - 1, y - 1); c.rotate(rot); c.scale(size, size); svg(c, 'M-8.5-15 Q-9-18-6-18 L5.5-18 Q8-18 7.5-14 L8-11 Q20-11 21-3 Q21.5 2.5 17 2.5 L-8 2.5 Q-12 2.5-11-3Z', boot, 3.8); svg(c, 'M12-9.5 Q15-7 15-3.500 M-10-1.500 L20-1.500', null, 1.700, boot === INK || boot === '#2b2f45' ? '#7d86b4' : INK); c.restore();
   }
 };
@@ -158,10 +159,34 @@ const bolorrei: Foe = (c, p) => {
   angry(c, -22, -172, 22, 50, '#b8864a'); c.save(); c.translate(-46, -134); c.scale(2.200, 2.200); jaw(c, 0, 0, 43, 0.220 + w * 0.600); c.restore(); svg(c, 'M-45-222 Q-48-250-56-274 Q-38-266-25-248 Q-14-270 0-288 Q14-270 25-248 Q38-266 56-274 Q48-250 45-222 Q0-236-45-222Z', '#e8b93a', 5); svg(c, 'M-46-234 Q0-248 46-234', null, 3); for (const x of [-56, 0, 56]) { ell(c, x, x ? -279 : -293, 8, 8, x ? '#c23a45' : '#4fa3d1', 3.500); ell(c, x - 2.500, (x ? -279 : -293) - 2.500, 2.200, 2.200, '#fff', 0); } svg(c, 'M0-262 L8-252 L0-242 L-8-252Z', '#e3a0bf', 2.600);
   limb(c, -88, -110, -138, -90 - w * 60, -120, -56 - w * 106, '#c97a9c', 18); big(c, -120, -48 - w * 106, 1.900, w ? 0 : 2.900); c.restore();
 };
+const miniSerra: Foe = (c, p) => {
+  const w = p.state === 1 ? 1 : 0, spin = p.t * (p.state === 2 ? 18 : 6);
+  boots(c, p, 27, '#526b65', '#454b5e', -22, 1.1); c.save(); c.translate(0, -lift(p) * 4); c.rotate(-w * 0.12 + Math.sin(phase(p)) * 0.025 * mv(p));
+  limb(c, 32, -68, 55, -66 - w * 35, 54, -38 - w * 55, '#708b87', 12); big(c, 55, -34 - w * 55, 1.1, w ? 0 : 2.5);
+  limb(c, -32, -68, -55, -60 - w * 30, -52, -34 - w * 55, '#708b87', 12); big(c, -52, -30 - w * 55, 1.1, w ? 0 : 2.8);
+  svg(c, 'M-42-102 Q-40-130-20-132 L20-132 Q42-126 43-100 L38-40 Q0-28-38-40Z', '#7d9692', 4);
+  c.save(); c.translate(0, -112); c.rotate(spin); star(c, 0, 0, 37, '#8b94a8', 12, 0.82, 3); star(c, 0, 0, 25, '#c4ccd8', 8, 0.78, 2.4); ell(c, 0, 0, 13, 13, '#d9434f', 3); ell(c, 0, 0, 5, 5, '#454b5e', 2); c.restore();
+  box(c, -27, -84, 54, 35, 10, '#515968', 3.2); angry(c, -13, -72, 7, 25, '#e3b58a'); jaw(c, -6, -57, 21, w ? 0.8 : 0.18);
+  for (const x of [-25, 25]) { ell(c, x, -90, 4, 4, '#e0b23c', 2); ticks(c, [x - 3, -96, x + 3, -84], '#dfe5f0', 2); }
+  c.restore();
+};
+const miniPedra: Foe = (c, p) => {
+  const w = p.state === 1 ? 1 : 0, bob = Math.sin(phase(p)) * mv(p) * 3;
+  boots(c, p, 34, '#736b5b', '#454b5e', -20, 1.15); c.save(); c.translate(0, -lift(p) * 3 + bob); c.rotate(-w * 0.1);
+  limb(c, 37, -66, 62, -60 - w * 34, 59, -35 - w * 57, '#8d8778', 15); big(c, 60, -31 - w * 57, 1.35, w ? 0 : 2.7, '#847c6b');
+  limb(c, -37, -66, -64, -57 - w * 32, -60, -34 - w * 58, '#8d8778', 15); big(c, -61, -30 - w * 58, 1.35, w ? 0 : 2.9, '#847c6b');
+  const d = 'M-48-38 Q-58-70-44-99 L-32-137 L-12-126 L0-151 L18-126 L38-139 L48-100 Q59-68 48-38 Q25-25 0-29 Q-28-25-48-38Z';
+  svg(c, d, '#9c9381', 4.5); c.save(); c.clip(p2(d)); c.fillStyle = 'rgba(36,34,32,.24)'; c.beginPath(); c.ellipse(-46, -82, 19, 61, 0, 0, 7); c.fill();
+  for (const q of ['M-29-120 L-12-91 L-21-66', 'M22-123 L9-98 L20-78', 'M-42-57 L-19-71 L-2-49', 'M35-94 L20-83 L43-65']) svg(c, q, null, 3.4, '#655f54');
+  for (const [x, y] of [[-30, -111], [31, -88], [-35, -56], [26, -48]]) ell(c, x, y, 4, 3, '#d1c5aa', 1.5); c.restore();
+  angry(c, -16, -93, 8, 31, '#e8b343'); jaw(c, -9, -70, 28, w ? 0.78 : 0.12);
+  svg(c, 'M-13-147 L-8-130 L-20-117 M18-132 L11-114 L28-103', null, 4, '#d0c7b5');
+  c.restore();
+};
 
 const table: Record<string, [Foe, number]> = {
   zumbi: [zombie, 35], apressado: [runner, 31], bujao: [tank, 60], coxinha: [coxinha, 38], pastel: [pastel, 30], brigadeiro: [brigadeiro, 32], milho: [milho, 30], bule: [bule, 44], gelatina: [gelatina, 46], gelatininha: [(c, p) => { c.save(); c.scale(0.55, 0.55); gelatina(c, p); c.restore(); }, 26], jaca: [jaca, 54], olhudo: [olhudo, 34],
-  panelao: [panelao, 130], geladeira: [geladeira, 105], espaguete: [espaguete, 150], torradeira: [torradeira, 130], bolorrei: [bolorrei, 130],
+  panelao: [panelao, 130], geladeira: [geladeira, 105], espaguete: [espaguete, 150], torradeira: [torradeira, 130], bolorrei: [bolorrei, 130], mini_serra: [miniSerra, 94], mini_pedra: [miniPedra, 102],
 };
 export const foeIds = Object.keys(table);
 export function drawFoe(c: Ctx, id: string, p: FoePose, flyH = 0) {

@@ -58,6 +58,18 @@ export const songs = {
     ['bell', `a4 - - - - - d5 - - - c5 - a4 - - - | g4 - - - - - a4 - - - - - . . . . | f4 - - - - - a4 - - - c5 - d5 - - - | c5 - - - a4 - - - g4 - - - - - . . | a4 - - - - - d5 - - - e5 - f5 - - - | e5 - - - c5 - - - a4 - - - . . . . | a#4 - - - a4 - g4 - - - f4 - e4 - - - | d4 - - - - - - - . . . . . . . .`, 0.17],
     ['pluck', [Dm, Cc, 'c4+f4+a4', Cc, Dm, F, 'd4+g4+a#4', Dm].map((c) => { const [x, y, z] = c.split('+'); return `${x} . ${y} . ${z} . ${y} . ${x} . ${y} . ${z} . ${y} .`; }).join(' '), 0.1], ['bass', ['d2', 'c2', 'f2', 'c2', 'd2', 'f2', 'g1', 'd2'].map((n) => `${n} - - - - - - - . . ${n} - - - . .`).join(' '), 0.26], ['tri', rep('. . o . . . x .', 16), 0.03],
     ['zab', rep('x - - x - - . . x - - x - - . .', 8), 0.4, 0, 0.06, 0.26], ['slap', rep(SLP, 8), 0.11, 0, 0.18, 0.4], ['stab', chordHits([Dm, Cc, F, Cc, Dm, F, 'd4+g4+a#4', Dm]), 0.06, 0, 0.24, 0.46], ['kick', rep('x . . . x . . . x . . . x . . .', 8), 0.42, 0, 0.38, 0.6], ['fuzz', ['d2', 'c2', 'f2', 'c2', 'd2', 'f2', 'g1', 'd2'].map((n) => `${n} . ${n} . ${n} ${n} . ${n} . ${n} . ${n} ${n} . ${n} .`).join(' '), 0.1, 0, 0.42, 0.62]]),
+  castelo: song(78, 88, [
+    ['bass', bassLine(['d2/a2', 'a1/e2', 'd2/a2', 'c2/g2', 'a1/e2', 'd2/a2', 'c2/g2', 'd2/a2']), 0.23],
+    ['bell', `${rep('d4 - - - a4 - - - f4 - - - a4 - - -', 4)} ${rep('c4 - - - g4 - - - e4 - - - g4 - - -', 4)}`, 0.075],
+    ['pluck', chordHits([Dm, Dm, Cc, Dm, F, Cc, Dm, Dm]), 0.07],
+    ['tri', rep('. . . . o . . . . . . . o . . .', 8), 0.018],
+  ]),
+  montanhas: song(92, 102, [
+    ['bass', bassLine(['g1/d2', 'd2/a2', 'c2/g2', 'd2/a2', 'g1/d2', 'a1/e2', 'd2/a2', 'g1/d2']), 0.21],
+    ['pluck', `${rep('g3 - d4 - b3 - d4 - g3 - d4 - b3 - d4 -', 4)} ${rep('d4 - a4 - f#4 - a4 - d4 - a4 - f#4 - a4 -', 4)}`, 0.10],
+    ['bell', `${rep('. . d4 . . . a4 . . . b4 . . . a4 .', 4)} ${rep('. . g4 . . . d4 . . . e4 . . . d4 .', 4)}`, 0.065],
+    ['tri', rep('o . . . . . o .', 16), 0.025],
+  ]),
 };
 export type SongId = keyof typeof songs;
 
@@ -77,9 +89,9 @@ function play(ac: AC, out: AudioNode, inst: Inst, tok: string, t: number, dur: n
   if (inst === 'kick') { const o = osc(ac, out, 'sine', 160, t, 0.2, g); o.frequency.exponentialRampToValueAtTime(44, t + 0.09); return; }
   if (inst === 'slap') { hiss(ac, out, t, 0.055, g, 'bandpass', 2300, 1.4); return; }
   if (inst === 'snare') { hiss(ac, out, t, 0.14, g, 'highpass', 1500); osc(ac, out, 'triangle', 210, t, 0.09, g * 0.7); return; }
-  if (inst === 'tri') { const open = tok === 'x'; osc(ac, out, 'square', 5230, t, open ? 0.16 : 0.035, g * (open ? 1 : 0.55)); osc(ac, out, 'square', 7870, t, open ? 0.12 : 0.03, g * 0.5); return; }
+  if (inst === 'tri') { const open = tok === 'x'; osc(ac, out, 'square', 2620, t, open ? 0.16 : 0.035, g * (open ? 1 : 0.55)); osc(ac, out, 'square', 3920, t, open ? 0.12 : 0.03, g * 0.5); return; }
   for (const n of tok.split('+')) {
-    const f = hz(n) * 2 ** oct;
+    const f = hz(n) * 2 ** (oct - (inst === 'pife' ? 1 : 0));
     if (inst === 'sanfona') { const fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = Math.min(9000, f * 5); const v = ac.createGain(), d = Math.max(0.09, dur * 0.94); v.gain.setValueAtTime(0.0001, t); v.gain.linearRampToValueAtTime(g, t + 0.022); v.gain.setValueAtTime(g * 0.86, t + d * 0.7); v.gain.linearRampToValueAtTime(0.0001, t + d); fl.connect(v).connect(out); for (const [ty, de, k] of [['sawtooth', -9, 0.4], ['sawtooth', 9, 0.4], ['square', 0, 0.25]] as const) { const o = ac.createOscillator(), q = ac.createGain(); o.type = ty; o.frequency.value = f; o.detune.value = de; q.gain.value = k; o.connect(q).connect(fl); o.start(t); o.stop(t + d + 0.02); } }
     else if (inst === 'pife') { const d = Math.max(0.1, dur * 0.95), o = osc(ac, out, 'sine', f, t, d, g, 0.03, g * 0.25); const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = 6; lg.gain.value = f * 0.009; l.connect(lg).connect(o.frequency); l.start(t); l.stop(t + d); osc(ac, out, 'triangle', f * 2, t, d * 0.7, g * 0.14); hiss(ac, out, t, 0.05, g * 0.12, 'bandpass', f * 2, 3); }
     else if (inst === 'pluck') { osc(ac, out, 'triangle', f, t, Math.max(0.22, dur * 1.1), g, 0.003); osc(ac, out, 'square', f * 2, t, 0.07, g * 0.12, 0.002); }
@@ -103,7 +115,7 @@ export function fill(ac: AC, out: AudioNode, to: SongId, t: number, dur: number)
   else ['d4', 'f#4', 'a4', 'd5', 'f#5', 'a5'].forEach((n, i) => osc(ac, out, 'triangle', hz(n), t + (dur * i) / 7, 0.5, 0.12 - i * 0.01, 0.01));
 }
 
-export interface Mood { tense: number; hp: number; boss: boolean; down: boolean; night: number }
+export interface Mood { tense: number; hp: number; boss: boolean; down: boolean; night: number; region?: number }
 class Sound {
   private ac: AudioContext | null = null; private music!: GainNode; private fx!: GainNode; private wet!: BiquadFilterNode; private bus: GainNode | null = null; private song: SongId | null = null; private want: SongId = 'tema'; private i = 0; private next = 0; private filled = false;
   private level = 0; private goal = 0; private danger = 0; private down = false; private pulse = 0; private hold = 0; private fight = false; private playing = false;
@@ -114,7 +126,7 @@ class Sound {
     if (this.ac) { if (this.ac.state !== 'running') void this.ac.resume(); return; }
     const A = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext; if (!A) return;
     const ac = (this.ac = new A()); const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; comp.connect(ac.destination);
-    this.music = ac.createGain(); this.fx = ac.createGain(); this.wet = ac.createBiquadFilter(); this.wet.type = 'lowpass'; this.wet.frequency.value = 18000; this.wet.Q.value = 0.6; this.wet.connect(this.music); this.music.connect(comp); this.fx.connect(comp); this.volumes(this.musicVol, this.fxVol); window.setInterval(() => this.pump(), 60);
+    this.music = ac.createGain(); this.fx = ac.createGain(); this.wet = ac.createBiquadFilter(); this.wet.type = 'lowpass'; this.wet.frequency.value = 11000; this.wet.Q.value = 0.6; this.wet.connect(this.music); this.music.connect(comp); this.fx.connect(comp); this.volumes(this.musicVol, this.fxVol); window.setInterval(() => this.pump(), 60);
   }
   volumes(m: number, f: number) { this.musicVol = m; this.fxVol = f; if (this.ac) { this.music.gain.value = m * 0.95; this.fx.gain.value = f; } try { localStorage.setItem('gororoba.som', JSON.stringify({ m, f })); } catch { /* sem armazenamento */ } }
   /** Música fixa das telas (abertura e casa). */
@@ -124,7 +136,7 @@ class Sound {
     const now = performance.now(); if (!this.playing) { this.playing = true; this.level = 0; }
     // Entra na briga rápido, sai devagar: não fica trocando de música a cada zumbi.
     if (m.tense > 0.52 || m.boss) { this.fight = true; this.hold = now + 3800; } else if (this.fight && m.tense < 0.3 && now > this.hold) this.fight = false; else if (m.tense >= 0.3) this.hold = Math.max(this.hold, now + 1500);
-    this.want = m.boss ? 'chefe' : this.fight ? 'luta' : m.night > 0.5 ? 'noite' : 'aventura'; this.goal = this.fight ? Math.max(0, Math.min(1, (m.tense - 0.3) / 0.6)) : m.tense; this.down = m.down; this.danger = m.down ? 1 : Math.max(0, Math.min(1, (0.36 - m.hp) / 0.26));
+    this.want = m.boss ? 'chefe' : this.fight ? 'luta' : m.region === 8 ? 'castelo' : m.region === 9 ? 'montanhas' : m.night > 0.5 ? 'noite' : 'aventura'; this.goal = this.fight ? Math.max(0, Math.min(1, (m.tense - 0.3) / 0.6)) : m.tense; this.down = m.down; this.danger = m.down ? 1 : Math.max(0, Math.min(1, (0.36 - m.hp) / 0.26));
   }
   suspend(off: boolean) { if (this.ac) void (off ? this.ac.suspend() : this.ac.resume()); }
   /** Para os testes: o que está tocando agora. */
@@ -132,7 +144,7 @@ class Sound {
   private pump() {
     const ac = this.ac!; if (ac.state !== 'running') return; const t = ac.currentTime; this.level += (this.goal - this.level) * (this.goal > this.level ? 0.07 : 0.025);
     // Pouca vida: som abafado e coração. Caiu: quase só o coração.
-    this.wet.frequency.setTargetAtTime(this.down ? 420 : 18000 * Math.pow(0.055, this.danger), t, 0.25); if (this.danger > 0.02) { if (this.pulse < t) this.pulse = t + 0.02; if (this.pulse < t + 0.2) { const p = this.pulse, g = 0.35 + 0.4 * this.danger; for (const [d, k] of [[0, 1], [0.17, 0.7]]) osc(ac, this.music, 'sine', 74, p + d, 0.22, g * k, 0.008).frequency.exponentialRampToValueAtTime(38, p + d + 0.16); this.pulse += this.down ? 1.15 : 1 - 0.4 * this.danger; } }
+    this.wet.frequency.setTargetAtTime(this.down ? 420 : 11000 * Math.pow(0.055, this.danger), t, 0.25); if (this.danger > 0.02) { if (this.pulse < t) this.pulse = t + 0.02; if (this.pulse < t + 0.2) { const p = this.pulse, g = 0.35 + 0.4 * this.danger; for (const [d, k] of [[0, 1], [0.17, 0.7]]) osc(ac, this.music, 'sine', 74, p + d, 0.22, g * k, 0.008).frequency.exponentialRampToValueAtTime(38, p + d + 0.16); this.pulse += this.down ? 1.15 : 1 - 0.4 * this.danger; } }
     if (this.next < t - 0.3) this.next = t + 0.05;
     while (this.next < t + 0.22) {
       if (this.want !== this.song) { // espera a virada do compasso; nas telas troca na hora
@@ -151,6 +163,8 @@ class Sound {
       case 'swing': hiss(ac, o, t, 0.11, 0.17, 'bandpass', 900, 1.2, 2600); break;
       case 'shoot': slide('square', 720, 170, 0.09, 0.09); break;
       case 'hit': slide('triangle', 260, 90, 0.09, 0.32); hiss(ac, o, t, 0.05, 0.22, 'lowpass', 2600); break;
+      case 'zombie-hit': slide('triangle', 230 + (k % 4) * 18, 92, 0.15, 0.25); osc(ac, o, 'sine', 125, t, 0.12, 0.16); hiss(ac, o, t, 0.07, 0.13, 'lowpass', 780, 1, 260); break;
+      case 'zombie-die': slide('triangle', 420, 72, 0.38, 0.25); slide('sine', 600 + (k % 3) * 45, 170, 0.28, 0.12, 0.03); osc(ac, o, 'square', 145, t + 0.11, 0.17, 0.07); hiss(ac, o, t, 0.15, 0.12, 'bandpass', 500, 1, 180); break;
       case 'head': slide('triangle', 1180, 1500, 0.15, 0.24); osc(ac, o, 'sine', 2360, t, 0.28, 0.12); slide('sine', 300, 110, 0.1, 0.35); break;
       case 'clang': osc(ac, o, 'square', 620, t, 0.16, 0.09); osc(ac, o, 'triangle', 1370, t, 0.32, 0.16); osc(ac, o, 'sine', 2210, t, 0.4, 0.08); hiss(ac, o, t, 0.03, 0.2, 'highpass', 3200); break;
       case 'splat': hiss(ac, o, t, 0.17, 0.34, 'lowpass', 1500, 4, 220); slide('sine', 210, 60, 0.15, 0.32); break;

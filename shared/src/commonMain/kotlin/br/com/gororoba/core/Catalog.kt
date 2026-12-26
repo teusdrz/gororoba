@@ -4,13 +4,14 @@ package br.com.gororoba.core
 
 enum class WeaponKind { MELEE, SPIN, SHOT, LOB, BEAM, SPREAD, BOOMERANG }
 enum class Effect { NONE, FIRE, ICE, SHOCK, GOO }
+enum class Rarity { COMMON, RARE, EPIC, LEGENDARY }
 
 data class Part(val id: String, val name: String)
 
 data class Weapon(
     val id: String, val name: String, val desc: String, val kind: WeaponKind,
     val damage: Double, val cooldown: Double, val range: Double, val aoe: Double,
-    val effect: Effect, val minLevel: Int, val price: Int, val recipe: Map<String, Int>,
+    val effect: Effect, val rarity: Rarity, val minLevel: Int, val price: Int, val recipe: Map<String, Int>,
 )
 
 data class Power(val id: String, val name: String, val desc: String, val minLevel: Int, val cooldown: Double)
@@ -20,9 +21,10 @@ data class Upgrade(val id: String, val name: String, val desc: String, val baseC
 data class Cosmetic(
     val id: String, val slot: String, val name: String,
     val price: Int, val cloth: Int, val minLevel: Int,
+    val rarity: Rarity = Rarity.COMMON, val strengthBonus: Double = 0.0, val healthBonus: Int = 0,
 )
 
-enum class Brain { WALKER, RUNNER, TANK, CHARGER, FLYER, BOMBER, SHOOTER, SPLITTER, BOSS }
+enum class Brain { WALKER, RUNNER, TANK, CHARGER, FLYER, BOMBER, SHOOTER, SPLITTER, MINIBOSS, BOSS }
 
 data class EnemyKind(
     val id: String, val name: String, val zombie: Boolean, val brain: Brain,
@@ -39,15 +41,20 @@ object Catalog {
         Part("panela", "Panela"), Part("garrafa", "Garrafa PET"), Part("fogos", "Rojão"),
         Part("prego", "Pregos"), Part("ima", "Ímã"), Part("gelo", "Picolé eterno"),
         Part("pimenta", "Pimenta brava"), Part("retalho", "Retalho"),
+        Part("engrenagem", "Engrenagem antiga"), Part("cristal", "Cristal da montanha"), Part("gema", "Gema do castelo"),
     )
     val partIds = parts.map { it.id }
 
     private fun w(
         id: String, name: String, desc: String, kind: WeaponKind, dmg: Double, cd: Double, range: Double, aoe: Double,
         fx: Effect, lvl: Int, price: Int, vararg recipe: Pair<String, Int>,
-    ) = Weapon(id, name, desc, kind, dmg, cd, range, aoe, fx, lvl, price, mapOf(*recipe))
+    ) = Weapon(
+        id, name, desc, kind, dmg, cd, range, aoe, fx,
+        when { lvl <= 12 -> Rarity.COMMON; lvl <= 23 -> Rarity.RARE; lvl <= 38 -> Rarity.EPIC; else -> Rarity.LEGENDARY },
+        lvl, price, mapOf(*recipe),
+    )
 
-    val weapons = listOf(
+    private val originalWeapons = listOf(
         w("vassoura", "Vassoura", "Varreu, morreu.", WeaponKind.MELEE, 12.0, 0.50, 120.0, 0.0, Effect.NONE, 1, 0),
         w("frigideira", "Frigideira", "Faz pééééim na cabeça.", WeaponKind.MELEE, 20.0, 0.62, 112.0, 0.0, Effect.NONE, 1, 10, "panela" to 1, "cabo" to 1),
         w("estilingue", "Estilingue de Coxinha", "Salgado a 200 por hora.", WeaponKind.SHOT, 14.0, 0.48, 520.0, 0.0, Effect.NONE, 1, 15, "cabo" to 1, "mola" to 1),
@@ -73,6 +80,94 @@ object Catalog {
         w("espetao", "Espetão Flamejante", "Domingo é dia.", WeaponKind.MELEE, 88.0, 0.55, 185.0, 90.0, Effect.FIRE, 38, 880, "lamina" to 4, "pimenta" to 5, "cabo" to 3),
         w("varal", "Varal de Trovão", "Seca roupa e zumbi.", WeaponKind.BEAM, 70.0, 0.50, 720.0, 0.0, Effect.SHOCK, 45, 1200, "pilha" to 6, "cabo" to 4, "ima" to 4),
     )
+    private val roots = mapOf(
+        Rarity.COMMON to listOf("Cassetete", "Estilingue", "Pá", "Martelo", "Espeto", "Chinelo", "Cano", "Raquete", "Frigideira", "Ventilador"),
+        Rarity.RARE to listOf("Besta", "Tacape", "Lança", "Bumerangue", "Serrote", "Canhão", "Berrante", "Arpão", "Mangual", "Furadeira"),
+        Rarity.EPIC to listOf("Eletrocutor", "Triturador", "Lança-chamas", "Lança-gelo", "Canhão", "Serra", "Bumerangue", "Arpão", "Martelo", "Raio"),
+        Rarity.LEGENDARY to listOf("Exterminador", "Trovão", "Devorador", "Apocalipse", "Cetro", "Colosso", "Tempestade", "Cataclismo", "Lenda", "Rei"),
+    )
+    private val suffixes = mapOf(
+        Rarity.COMMON to listOf("de Lata", "de Feira", "do Quintal", "de Sucata", "Improvisado"),
+        Rarity.RARE to listOf("de Cobre", "da Oficina", "Congelado", "Elétrico", "da Madrugada"),
+        Rarity.EPIC to listOf("de Cristal", "do Vulcão", "Magnético", "Furioso", "da Tempestade"),
+        Rarity.LEGENDARY to listOf("do Fim", "do Rei", "Celestial", "Eterno", "do Apocalipse"),
+    )
+    private fun generatedWeapons(rarity: Rarity, count: Int): List<Weapon> {
+        val roots = roots.getValue(rarity); val suffixes = suffixes.getValue(rarity)
+        val materials = listOf("cabo", "lamina", "motor", "pilha", "fita", "mola", "panela", "garrafa", "fogos", "prego", "ima", "gelo", "pimenta")
+        val kinds = WeaponKind.values(); val effects = Effect.values()
+        return (0 until count).map { i ->
+            val tier = rarity.ordinal
+            val kind = kinds[(i * 3 + tier) % kinds.size]
+            val level = when (rarity) {
+                Rarity.COMMON -> 1 + i * 12 / count
+                Rarity.RARE -> 12 + i * 12 / count
+                Rarity.EPIC -> 25 + i * 15 / count
+                Rarity.LEGENDARY -> 40 + i * 18 / count
+            }
+            val baseDamage = when (rarity) {
+                Rarity.COMMON -> 18.0
+                Rarity.RARE -> 58.0
+                Rarity.EPIC -> 104.0
+                Rarity.LEGENDARY -> 158.0
+            }
+            val span = when (rarity) {
+                Rarity.COMMON -> 34.0
+                Rarity.RARE -> 46.0
+                Rarity.EPIC -> 58.0
+                Rarity.LEGENDARY -> 82.0
+            }
+            val first = materials[i % materials.size]
+            var second = materials[(i * 5 + 3) % materials.size]
+            if (first == second) second = materials[(i + 1) % materials.size]
+            val recipe = linkedMapOf(first to (1 + i % (tier + 2)), second to (1 + (i / 3) % (tier + 2)))
+            if (rarity == Rarity.RARE) recipe["engrenagem"] = 1 + i % 2
+            if (rarity == Rarity.EPIC) recipe["cristal"] = 1 + i % 2
+            if (rarity == Rarity.LEGENDARY) { recipe["cristal"] = 2 + i % 2; recipe["gema"] = 1 + i % 3 }
+            val kindName = kind.name.lowercase()
+            val range = when (kind) {
+                WeaponKind.MELEE -> 125.0 + (i % 4) * 12
+                WeaponKind.SPIN -> 175.0 + (i % 4) * 18
+                WeaponKind.SHOT -> 540.0 + (i % 5) * 28
+                WeaponKind.LOB -> 560.0 + (i % 5) * 30
+                WeaponKind.BEAM -> 650.0 + (i % 5) * 28
+                WeaponKind.SPREAD -> 330.0 + (i % 5) * 22
+                WeaponKind.BOOMERANG -> 500.0 + (i % 5) * 26
+            }
+            val aoe = when (kind) {
+                WeaponKind.SPIN -> range
+                WeaponKind.LOB -> 150.0 + tier * 24 + i % 4 * 10
+                else -> 0.0
+            }
+            Weapon(
+                id = "arma_${rarity.name.lowercase()}_${(i + 1).toString().padStart(2, '0')}",
+                name = "${roots[i % roots.size]} ${suffixes[i / roots.size]}",
+                desc = when (rarity) {
+                    Rarity.COMMON -> "Uma gambiarra honesta, feita para durar."
+                    Rarity.RARE -> "Peças melhores, alcance maior e um golpe mais certeiro."
+                    Rarity.EPIC -> "Uma obra de oficina rara, carregada de energia."
+                    Rarity.LEGENDARY -> "Uma relíquia difícil de montar, feita para virar história."
+                },
+                kind = kind, damage = baseDamage + span * i / count,
+                cooldown = when (kind) {
+                    WeaponKind.SPIN, WeaponKind.SPREAD -> 0.34 - tier * 0.025 + (i % 4) * 0.035
+                    WeaponKind.MELEE, WeaponKind.SHOT -> 0.52 - tier * 0.035 + (i % 5) * 0.055
+                    else -> 0.76 - tier * 0.04 + (i % 5) * 0.07
+                }.coerceAtLeast(0.24),
+                range = range, aoe = aoe, effect = effects[(i + tier) % effects.size], rarity = rarity,
+                minLevel = level,
+                price = when (rarity) {
+                    Rarity.COMMON -> 25 + i * 7
+                    Rarity.RARE -> 320 + i * 32
+                    Rarity.EPIC -> 1100 + i * 68
+                    Rarity.LEGENDARY -> 3000 + i * 180
+                },
+                recipe = recipe,
+            )
+        }
+    }
+    val weapons = originalWeapons + generatedWeapons(Rarity.COMMON, 36) + generatedWeapons(Rarity.RARE, 45) +
+        generatedWeapons(Rarity.EPIC, 46) + generatedWeapons(Rarity.LEGENDARY, 49)
     val weaponById = weapons.associateBy { it.id }
 
     val powers = listOf(
@@ -114,11 +209,34 @@ object Catalog {
         EnemyKind("espaguete", "Polvo de Espaguete", false, Brain.BOSS, 1000.0, 22.0, 80.0, 150.0, 260.0, 250.0, 50, 190),
         EnemyKind("torradeira", "Torratanque", false, Brain.BOSS, 1100.0, 26.0, 70.0, 140.0, 220.0, 240.0, 60, 220),
         EnemyKind("bolorrei", "Bolo Rei Zumbi", true, Brain.BOSS, 1300.0, 28.0, 56.0, 140.0, 300.0, 230.0, 80, 260),
+        EnemyKind("mini_serra", "Dona Serra", true, Brain.MINIBOSS, 300.0, 13.0, 68.0, 115.0, 180.0, 126.0, 18, 75),
+        EnemyKind("mini_pedra", "Pedregulho", false, Brain.MINIBOSS, 360.0, 15.0, 48.0, 125.0, 190.0, 150.0, 22, 90),
     )
     val enemyById = enemies.associateBy { it.id }
     val bosses = enemies.filter { it.brain == Brain.BOSS }.map { it.id }
 
-    private fun c(slot: String, id: String, name: String, price: Int, cloth: Int = 0, lvl: Int = 1) = Cosmetic("$slot.$id", slot, name, price, cloth, lvl)
+    private fun c(slot: String, id: String, name: String, price: Int, cloth: Int = 0, lvl: Int = 1): Cosmetic {
+        val rarity = if (slot != "roupa") Rarity.COMMON else when {
+            lvl < 6 -> Rarity.COMMON
+            lvl < 14 -> Rarity.RARE
+            lvl < 22 -> Rarity.EPIC
+            else -> Rarity.LEGENDARY
+        }
+        val bonus = slot == "roupa" && id != "nenhum" && id != "listrada"
+        val strength = if (!bonus) 0.0 else when (rarity) {
+            Rarity.COMMON -> 0.02
+            Rarity.RARE -> 0.05
+            Rarity.EPIC -> 0.09
+            Rarity.LEGENDARY -> 0.14
+        }
+        val health = if (!bonus) 0 else when (rarity) {
+            Rarity.COMMON -> 4
+            Rarity.RARE -> 10
+            Rarity.EPIC -> 20
+            Rarity.LEGENDARY -> 35
+        }
+        return Cosmetic("$slot.$id", slot, name, price, cloth, lvl, rarity, strength, health)
+    }
 
     val cosmetics = listOf(
         c("corpo", "feijao", "Feijão", 0), c("corpo", "gota", "Gota", 0), c("corpo", "ovo", "Ovo", 0), c("corpo", "pera", "Pera", 30),
@@ -178,6 +296,7 @@ object Catalog {
         Achievement("monstros", "stat:monstros", "Fome de Briga", "Derrote {n} monstros de comida", kills, 5),
         Achievement("cabeca", "stat:cabeca", "Na Moleira", "Acerte {n} golpes na cabeça", listOf(5L, 25, 75, 200, 500, 1200), 5),
         Achievement("chefes", "stat:chefes", "Peixe Grande", "Derrote {n} {chefão|chefões}", few, 20),
+        Achievement("minibosses", "stat:minibosses", "Caçador de Mini-chefes", "Derrote {n} mini-chefes", few, 15),
         Achievement("combo", "max:combo", "Combo Família", "Faça um combo de {n}", listOf(10L, 20, 35, 50, 80, 120), 10),
         Achievement("missoes", "stat:missoes", "Pau pra Toda Obra", "Complete {n} missões", listOf(3L, 10, 25, 60, 120, 250), 10),
         Achievement("amigos", "stat:missoes_amigos", "Bonde Unido", "Complete {n} {missão|missões} com amigos no mundo", few, 15),
@@ -186,12 +305,12 @@ object Catalog {
         Achievement("levanta", "stat:levantadas", "Levanta, Parceiro", "Levante um amigo caído {n} {vez|vezes}", few, 10),
         Achievement("bau", "stat:baus", "Fuçador", "Reviste {n} lugares", listOf(10L, 40, 100, 250, 500, 1000), 5),
         Achievement("pecas", "stat:pecas", "Acumulador", "Junte {n} peças", listOf(20L, 80, 200, 500, 1200, 3000), 5),
-        Achievement("inventor", "stat:armas", "Inventor de Rua", "Monte {n} {gambiarra|gambiarras}", listOf(1L, 3, 6, 10, 16, 23), 15),
+        Achievement("inventor", "stat:armas", "Inventor de Rua", "Monte {n} {gambiarra|gambiarras}", listOf(1L, 3, 6, 10, 16, 30, 50, 100, 150, 200), 15),
         Achievement("turbinar", "stat:turbinadas", "Mexe que Melhora", "Turbine armas {n} vezes", some, 10),
         Achievement("estilo", "stat:roupas", "Na Régua", "Tenha {n} peças de visual novas", listOf(3L, 8, 15, 30, 50, 70), 10),
         Achievement("telhado", "stat:telhados", "Gato de Telhado", "Suba em {n} telhados diferentes", listOf(3L, 10, 20, 35, 50, 65), 10),
         Achievement("andarilho", "stat:metros", "Perna pra que Te Quero", "Ande {n} metros", listOf(500L, 2000, 5000, 15000, 40000, 100000), 5),
-        Achievement("bairros", "stat:bairros", "Turista", "Conheça {n} bairros", listOf(2L, 4, 6, 8), 20),
+        Achievement("bairros", "stat:bairros", "Turista", "Conheça {n} bairros", listOf(2L, 4, 6, 8, 10), 20),
         Achievement("noite", "stat:noite", "Coruja", "Derrote {n} inimigos à noite", kills, 5),
         Achievement("poderes", "stat:poderes", "Superpoderoso", "Use poderes {n} vezes", listOf(10L, 40, 100, 250, 500, 1000), 5),
         Achievement("moedas", "stat:moedas", "Porquinho Cheio", "Junte {n} moedas no total", listOf(100L, 500, 1500, 5000, 15000, 50000), 10),
@@ -218,15 +337,15 @@ object Catalog {
         arr("parts", parts) { obj { s("id", it.id); s("name", it.name) } }
         arr("weapons", weapons) {
             obj {
-                s("id", it.id); s("name", it.name); s("desc", it.desc); s("kind", it.kind.name.lowercase()); n("dmg", it.damage)
+                s("id", it.id); s("name", it.name); s("desc", it.desc); s("kind", it.kind.name.lowercase()); s("rarity", it.rarity.name.lowercase()); n("dmg", it.damage)
                 n("cd", it.cooldown); n("range", it.range); n("aoe", it.aoe); s("fx", it.effect.name.lowercase()); n("lvl", it.minLevel); n("price", it.price)
                 key("recipe"); obj { it.recipe.forEach { (k, v) -> n(k, v) } }
             }
         }
         arr("powers", powers) { obj { s("id", it.id); s("name", it.name); s("desc", it.desc); n("lvl", it.minLevel); n("cd", it.cooldown) } }
         arr("upgrades", upgrades) { obj { s("id", it.id); s("name", it.name); s("desc", it.desc); n("max", it.max) } }
-        arr("cosmetics", cosmetics) { obj { s("id", it.id); s("slot", it.slot); s("name", it.name); n("price", it.price); n("cloth", it.cloth); n("lvl", it.minLevel) } }
-        arr("enemies", enemies) { obj { s("id", it.id); s("name", it.name); n("h", it.height); n("w", it.width); b("boss", it.brain == Brain.BOSS); b("fly", it.brain == Brain.FLYER) } }
+        arr("cosmetics", cosmetics) { obj { s("id", it.id); s("slot", it.slot); s("name", it.name); s("rarity", it.rarity.name.lowercase()); n("strength", it.strengthBonus); n("health", it.healthBonus); n("price", it.price); n("cloth", it.cloth); n("lvl", it.minLevel) } }
+        arr("enemies", enemies) { obj { s("id", it.id); s("name", it.name); n("h", it.height); n("w", it.width); b("boss", it.brain == Brain.BOSS); b("miniboss", it.brain == Brain.MINIBOSS); b("zombie", it.zombie); b("fly", it.brain == Brain.FLYER) } }
         arr("achievements", achievements) { obj { s("id", it.id); s("stat", it.stat); s("name", it.name); s("text", it.text) } }
     }
 }

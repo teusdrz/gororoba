@@ -49,7 +49,7 @@ export function ticks(c: Ctx, pts: number[], color = INK, lw = 1.7) { c.lineWidt
 export function glove(c: Ctx, x: number, y: number, a = 0, fill = '#fff') {
   c.save(); c.translate(x, y); c.rotate(a);
   svg(c, 'M-8 3 Q-11-5-5-8 Q-8-14-3-15.500 Q1-16 1.500-10 Q5-13.500 8-11 Q10.500-8.500 8.500-5.500 Q12-4 11 0 Q10 9 1 9.500 Q-6 9.500-8 3Z', fill, 3.8);
-  svg(c, 'M1.500-10 Q2-6.500.500-5 M8.500-5.500 Q6-5 4.500-3.200', null, 2.6); svg(c, 'M-7.500 5.500 Q-1 10.500 8 6', null, 2.4);
+  svg(c, 'M-4-10 Q-1-8-1-5 M1.500-10 Q2-6.500.500-5 M5-9 Q6.500-7 5-4 M8.500-5.500 Q6-5 4.500-3.200', null, 2.3); svg(c, 'M-7.500 5.500 Q-1 10.500 8 6', null, 2.4);
   c.restore();
 }
 /**

@@ -43,7 +43,7 @@ class Player(val p: Profile, var x: Double, var y: Double) {
 object Mod { const val NONE = 0; const val ARMOR = 1; const val FURY = 2; const val GIANT = 3 }
 
 class Enemy(val id: Int, val k: EnemyKind, val lvl: Int, var x: Double, var y: Double, var level: Int, val skin: Int, val mod: Int = 0) {
-    val size = if (mod == Mod.GIANT) 1.35 else 1.0
+    val size = if (mod == Mod.GIANT) 1.35 else if (k.brain == Brain.MINIBOSS) 1.18 else 1.0
     val height get() = k.height * size; val width get() = k.width * size
     var maxHp = k.hp * Balance.enemyHp(lvl) * (if (mod == Mod.GIANT) 2.3 else if (mod == Mod.FURY) 0.85 else 1.0); var hp = maxHp
     val dmg = k.damage * Balance.enemyDamage(lvl) * (if (mod == Mod.GIANT) 1.35 else 1.0)
@@ -72,8 +72,8 @@ class Zone(val owner: String, val x: Double, val y: Double, val z: Double, val r
  * Os números foram ajustados com a simulação de GameTest.equilibrio().
  */
 object Balance {
-    fun enemyHp(l: Int) = (1 + 0.24 * (l - 1)) * 1.026.pow((l - 1).coerceAtMost(120).toDouble())
-    fun enemyDamage(l: Int) = 1.1 + 0.15 * (l - 1)
+    fun enemyHp(l: Int) = (1 + 0.20 * (l - 1)) * 1.018.pow((l - 1).coerceAtMost(100).toDouble())
+    fun enemyDamage(l: Int) = 1.1 + 0.11 * (l - 1)
     fun enemySpeed(l: Int) = min(1.4, 1.05 + 0.012 * (l - 1))
     /** Chance de vir um inimigo especial. Começa no nível 4 e para em 40%. */
     fun special(l: Int) = ((l - 3) * 0.024).coerceIn(0.0, 0.40)
@@ -95,7 +95,7 @@ class World(var now: Long, seed: Int = 1) {
     private var ids = 1
     private fun next() = ids++
     var clock = 0.0
-    private var spawnT = 0.0; private var bossT = 420.0; private var hordeT = 240.0
+    private var spawnT = 0.0; private var miniBossT = 150.0; private var bossT = 420.0; private var hordeT = 240.0
     var horde: Horde? = null
     /*    * Mensagens de domínio para o servidor publicar. */
     val outbox = ArrayList<Triple<String, String, String>>()
@@ -317,7 +317,7 @@ class World(var now: Long, seed: Int = 1) {
         if (head) d *= 2.0
         if (crit) d *= 2.0
         e.hp -= d; e.hurt = 0.16; e.lastHit = pl.id; e.lastWeapon = w?.id ?: ""; pl.calm = 0.0
-        val big = e.k.brain == Brain.BOSS || e.k.brain == Brain.TANK || e.mod == Mod.GIANT
+        val big = e.k.brain == Brain.BOSS || e.k.brain == Brain.MINIBOSS || e.k.brain == Brain.TANK || e.mod == Mod.GIANT
         val a = atan2(e.y - pl.y, e.x - pl.x); val push = if (big) 40.0 else if (w?.id == "bumbo") 520.0 else 190.0; e.kx = cos(a) * push; e.ky = sin(a) * push
         if (!big && e.state == 1 && r.nextInt(3) == 0) { e.state = 0; e.cd = 0.5 }
         when (w?.effect) {
@@ -328,7 +328,7 @@ class World(var now: Long, seed: Int = 1) {
             else -> {}
         }
         if (head) { pl.p.add("stat:cabeca", 1); fire(pl, "head", "", 1) }
-        ev(e.x, e.y) { v("hit"); v(e.id); v(d.toInt().coerceAtLeast(1)); v((if (head) 1 else 0) + (if (crit) 2 else 0) + (if (block) 8 else 0)); v(e.x); v(e.y); v(e.z + e.height) }
+        ev(e.x, e.y) { v("hit"); v(e.id); v(d.toInt().coerceAtLeast(1)); v((if (head) 1 else 0) + (if (crit) 2 else 0) + (if (block) 8 else 0)); v(e.x); v(e.y); v(e.z + e.height); v(if (e.k.zombie) 1 else 0) }
         if (e.dead) kill(pl, e)
     }
 
@@ -337,19 +337,21 @@ class World(var now: Long, seed: Int = 1) {
 
     private fun kill(pl: Player, e: Enemy) {
         e.hp = 0.0
-        ev(e.x, e.y) { v("die"); v(e.id); v(e.k.id); v(e.x); v(e.y); v(e.z); v(pl.id); v(e.size) }
+        ev(e.x, e.y) { v("die"); v(e.id); v(e.k.id); v(e.x); v(e.y); v(e.z); v(pl.id); v(e.size); v(if (e.k.zombie) 1 else 0) }
         pl.combo++; pl.comboT = 4.5; pl.p.max("max:combo", pl.combo.toLong()); fire(pl, "combo", "", pl.combo)
         if (pl.combo % 10 == 0) { pl.p.earn((pl.combo / 10).toLong().coerceAtMost(20), "combo"); toast(pl.id, "combo", "Combo ${pl.combo}!") }
         val boss = e.k.brain == Brain.BOSS
+        val miniboss = e.k.brain == Brain.MINIBOSS
         if (e.k.brain == Brain.SPLITTER) repeat(2) { spawn("gelatininha", e.lvl, e.x + (it * 2 - 1) * 34, e.y, e.level) }
         if (e.lastWeapon != "") { pl.p.add("kill:${e.lastWeapon}", 1); fire(pl, "weaponkill", e.lastWeapon, 1) }
         val special = if (e.mod == Mod.NONE) 1.0 else 1.7
         // Quem está junto também ganha: matar em grupo nunca prejudica ninguém.
         for (o in players.values) {
-            if (!o.alive || dist(o.x, o.y, e.x, e.y) > (if (boss) 2600.0 else 1100.0)) continue
+            if (!o.alive || dist(o.x, o.y, e.x, e.y) > (if (boss || miniboss) 2600.0 else 1100.0)) continue
             o.p.add(if (e.k.zombie) "stat:zumbis" else "stat:monstros", 1)
             if (isNight(now)) o.p.add("stat:noite", 1)
             if (boss) { o.p.add("stat:chefes", 1); fire(o, "boss", e.k.id, 1) }
+            if (miniboss) { o.p.add("stat:minibosses", 1); fire(o, "miniboss", e.k.id, 1) }
             fire(o, "kill", "", 1); fire(o, if (e.k.zombie) "zombie" else "monster", "", 1); fire(o, "enemy", e.k.id, 1)
             val up = o.p.gainXp((e.k.xp * (1 + 0.09 * (e.lvl - 1)) * special * (if (o === pl) 1.0 else 0.7)).toLong().coerceAtLeast(1))
             if (up > 0) levelUp(o)
@@ -357,16 +359,32 @@ class World(var now: Long, seed: Int = 1) {
         if (e.hordeId != 0) horde?.takeIf { it.id == e.hordeId }?.let { it.left-- }
         val luck = pl.p["upg:sorte"] * 0.004 + (if (isNight(now)) 0.05 else 0.0); val fl = map.heightOf(e.level)
         val coins = (e.k.coins * (1 + 0.06 * (e.lvl - 1)) * special).toInt().coerceAtLeast(1)
-        if (boss || r.nextDouble() < 0.62 + luck) dropCoins(e.x, e.y, fl, coins)
+        if (boss || miniboss || r.nextDouble() < 0.62 + luck) dropCoins(e.x, e.y, fl, coins)
         if (boss) repeat(6) { drop(if (it < 4) "part:${Catalog.partIds[r.nextInt(13)]}" else "part:retalho", e.x, e.y, fl) }
+        else if (miniboss) {
+            repeat(3) { drop("part:${Catalog.partIds[r.nextInt(13)]}", e.x, e.y, fl) }
+            dropAreaPart(e.x, e.y, fl)
+            drop("part:retalho", e.x, e.y, fl)
+        }
         else {
             if (r.nextDouble() < 0.16 * special + luck) drop("part:${Catalog.partIds[r.nextInt(13)]}", e.x, e.y, fl)
+            if (r.nextDouble() < 0.35) dropAreaPart(e.x, e.y, fl)
             if (r.nextDouble() < 0.09) drop("part:retalho", e.x, e.y, fl)
             if (r.nextDouble() < 0.06) drop("food", e.x, e.y, fl)
         }
     }
 
     private fun levelUp(o: Player) { o.hp = o.p.maxHp(); ev(o.x, o.y) { v("level"); v(o.id); v(o.p.level) }; outbox += Triple("level_up", o.id, "${o.p.level}") }
+
+    private fun dropAreaPart(x: Double, y: Double, floor: Double) {
+        val district = map.districtAt(x, y)
+        val id = when (district) {
+            8 -> if (r.nextBoolean()) "engrenagem" else "gema"
+            9 -> "cristal"
+            else -> null
+        } ?: return
+        drop("part:$id", x, y, floor)
+    }
 
     private fun dropCoins(x: Double, y: Double, floor: Double, total: Int) {
         var left = total; var n = 0
@@ -401,10 +419,12 @@ class World(var now: Long, seed: Int = 1) {
         chestReady[c] = clock + 240
         pl.p.add("stat:baus", 1); fire(pl, "chest", "", 1)
         val good = ch.kind == "bau"
-        val lvl = pl.p.level + map.districts[map.districtAt(ch.x, ch.y)].delta
+        val district = map.districtAt(ch.x, ch.y)
+        val lvl = pl.p.level + map.districts[district].delta
         dropCoins(ch.x, ch.y + 10, ch.z, (if (good) 8 else 2) + r.nextInt(0, 3 + lvl / 3))
         repeat(if (good) 3 else 1 + r.nextInt(0, 2)) { drop("part:${Catalog.partIds[r.nextInt(13)]}", ch.x, ch.y + 10, ch.z) }
         if (good || r.nextInt(3) == 0) drop("part:retalho", ch.x, ch.y + 10, ch.z)
+        if (good) dropAreaPart(ch.x, ch.y, ch.z)
         if (ch.kind == "geladeira") drop("food", ch.x, ch.y + 10, ch.z)
         ev(ch.x, ch.y) { v("chest"); v(c); v(ch.x); v(ch.y); v(ch.z) }
     }
@@ -427,7 +447,7 @@ class World(var now: Long, seed: Int = 1) {
                 else { it.downT = -1.0; it.hp = it.p.maxHp() * 0.5; pl.p.add("stat:levantadas", 1); ev(it.x, it.y) { v("revive"); v(it.id); v(pl.id) } }
             }
             "pimenta" -> zones += Zone(pl.id, pl.x + cx * 180, pl.y + cy * 180, pl.z, 250.0, 4.0, 30 * m)
-            "ima" -> near(pl.x, pl.y, pl.z, 560.0).forEach { if (it.k.brain != Brain.BOSS) { val q = map.free(pl.x + cx * 95 + r.nextInt(-40, 40), pl.y + cy * 95 + r.nextInt(-40, 40)); if (it.level == 0 && pl.level == 0) { it.x = q[0]; it.y = q[1] } }; it.frozen = 2.0; strike(pl, it, 16 * m, false, null) }
+            "ima" -> near(pl.x, pl.y, pl.z, 560.0).forEach { if (it.k.brain != Brain.BOSS && it.k.brain != Brain.MINIBOSS) { val q = map.free(pl.x + cx * 95 + r.nextInt(-40, 40), pl.y + cy * 95 + r.nextInt(-40, 40)); if (it.level == 0 && pl.level == 0) { it.x = q[0]; it.y = q[1] } }; it.frozen = 2.0; strike(pl, it, 16 * m, false, null) }
             "gelatina" -> { val q = if (pl.level == 0) map.free(pl.x + cx * 90, pl.y + cy * 90) else map.clampRoof(pl.level, pl.x + cx * 90, pl.y + cy * 90); decoys += Decoy(pl.id, q[0], q[1], pl.z, 7.0) }
             "queijo" -> enemies.filter { !it.dead && dist(it.x, it.y, pl.x, pl.y) < 1100 && offLine(pl, it) < 90 + it.width * 0.4 }.forEach { strike(pl, it, 150 * m, false, null) }
         }
@@ -458,7 +478,7 @@ class World(var now: Long, seed: Int = 1) {
         val e = Enemy(next(), k, lvl.coerceAtLeast(1), q[0], q[1], level, r.nextInt(k.skins), mod); e.z = map.heightOf(level); e.hordeId = hordeId; enemies += e; return e
     }
     /** Sorteia uma variação forte. Chefões e pequenininhos ficam de fora. */
-    private fun mod(lvl: Int, kind: String): Int { val k = Catalog.enemyById.getValue(kind); if (k.brain == Brain.BOSS || k.brain == Brain.BOMBER || r.nextDouble() > Balance.special(lvl)) return 0; return when { lvl >= 12 && r.nextInt(100) < 22 -> Mod.GIANT; k.zombie && r.nextInt(100) < 55 -> Mod.ARMOR; else -> Mod.FURY } }
+    private fun mod(lvl: Int, kind: String): Int { val k = Catalog.enemyById.getValue(kind); if (k.brain == Brain.BOSS || k.brain == Brain.MINIBOSS || k.brain == Brain.BOMBER || r.nextDouble() > Balance.special(lvl)) return 0; return when { lvl >= 12 && r.nextInt(100) < 22 -> Mod.GIANT; k.zombie && r.nextInt(100) < 55 -> Mod.ARMOR; else -> Mod.FURY } }
 
     private fun slide(e: Enemy, dx: Double, dy: Double): Boolean {
         if (e.level > 0) { val c = map.clampRoof(e.level, e.x + dx, e.y + dy); e.x = c[0]; e.y = c[1]; return true }
@@ -483,13 +503,13 @@ class World(var now: Long, seed: Int = 1) {
         val foe = if (decoy != null) null else players.values.filter { it.alive && dist(it.x, it.y, e.x, e.y) < 850 }.minByOrNull { dist(it.x, it.y, e.x, e.y) + abs(it.z - e.z) }
         val tx = decoy?.x ?: foe?.x; val ty = decoy?.y ?: foe?.y; val tz = decoy?.z ?: foe?.z
         if (tx == null || ty == null || tz == null) return wander(e, dt)
-        val boss = e.k.brain == Brain.BOSS; val fly = e.k.brain == Brain.FLYER
+        val boss = e.k.brain == Brain.BOSS; val miniboss = e.k.brain == Brain.MINIBOSS; val fly = e.k.brain == Brain.FLYER
         val d = dist(tx, ty, e.x, e.y); val a = atan2(ty - e.y, tx - e.x)
 
         when (e.state) {
             1 -> { e.t -= dt; if (e.t <= 0) unleash(e, tx, ty, tz); return }
             2 -> { // investida
-                e.t -= dt; val v = if (boss) 430 else 520; slide(e, cos(e.ang) * v * dt, sin(e.ang) * v * dt); e.walking = true
+                e.t -= dt; val v = if (boss || miniboss) 430 else 520; slide(e, cos(e.ang) * v * dt, sin(e.ang) * v * dt); e.walking = true
                 for (pl in players.values) if (dist(pl.x, pl.y, e.x, e.y) < e.width * 0.5 + 30 && abs(pl.z - e.z) < 60) damage(pl, e.dmg)
                 if (e.t <= 0) { e.state = 0; e.cd = 1.6; e.frozen = 0.7 }
                 return
@@ -503,18 +523,18 @@ class World(var now: Long, seed: Int = 1) {
         }
         if (e.climbing) { followE(e, dt); return }
         val same = abs(tz - e.z) < 40
-        if (!same && e.k.brain != Brain.SHOOTER && !boss) {
+        if (!same && e.k.brain != Brain.SHOOTER && !boss && !miniboss) {
             // Sobe e desce atrás de você, mas devagar.
             if (foe != null && e.pathT <= 0 && !foe.climbing && !foe.falling) { e.path = if (d < 650) map.path(e.level, e.x, e.y, foe.level, foe.x, foe.y, 900) else emptyList(); e.step = 0; e.pathT = 1.4 + r.nextDouble() }
             if (e.path.isEmpty()) return wander(e, dt)
             followE(e, dt); return
         }
-        if (d <= e.k.range + (if (boss) 30 else 0) && (same || e.k.brain == Brain.SHOOTER)) {
+        if (d <= e.k.range + (if (boss || miniboss) 30 else 0) && (same || e.k.brain == Brain.SHOOTER)) {
             e.ang = a; e.path = emptyList()
-            if (e.cd <= 0) wind(e, when (e.k.brain) { Brain.TANK -> 0.7; Brain.BOSS -> 0.85; Brain.BOMBER -> 0.9; Brain.SHOOTER -> 0.7; else -> if (e.mod == Mod.FURY) 0.34 else 0.45 }, tx, ty, 0)
+            if (e.cd <= 0) wind(e, when (e.k.brain) { Brain.TANK -> 0.7; Brain.BOSS -> 0.85; Brain.MINIBOSS -> 0.72; Brain.BOMBER -> 0.9; Brain.SHOOTER -> 0.7; else -> if (e.mod == Mod.FURY) 0.34 else 0.45 }, tx, ty, 0)
             return
         }
-        if (same && (e.k.brain == Brain.CHARGER || boss) && d < 430 && d > 140 && e.cd <= 0 && r.nextDouble() < dt * 1.5) { e.ang = a; wind(e, 0.6, tx, ty, 1); return }
+        if (same && (e.k.brain == Brain.CHARGER || boss || miniboss) && d < 430 && d > 140 && e.cd <= 0 && r.nextDouble() < dt * 1.5) { e.ang = a; wind(e, 0.6, tx, ty, 1); return }
         if (boss && e.cd <= 0 && d in 200.0..900.0 && r.nextDouble() < dt * 0.9) { e.ang = a; wind(e, 0.7, tx, ty, 2); return }
         // Vai reto; se bater em algo, pede um caminho curto.
         e.walking = true
@@ -586,7 +606,7 @@ class World(var now: Long, seed: Int = 1) {
             val owner = players[s.owner]
             if (s.kind == "shot" || s.kind == "boom") {
                 if (owner == null) { s.life = -1.0; continue }
-                for (e in enemies) if (!e.dead && e.id !in s.hit && dist(e.x, e.y, s.x, s.y) < e.width * 0.5 + 26 && s.z > e.z - 20 && s.z < e.z + e.height + 40) {
+                for (e in enemies.toList()) if (!e.dead && e.id !in s.hit && dist(e.x, e.y, s.x, s.y) < e.width * 0.5 + 26 && s.z > e.z - 20 && s.z < e.z + e.height + 40) {
                     s.hit += e.id
                     strike(owner, e, s.dmg, s.head && e.id == s.target, Catalog.weaponById[s.weapon])
                     if (s.kind == "shot") { s.life = -1.0; break }
@@ -659,7 +679,7 @@ class World(var now: Long, seed: Int = 1) {
 
     private fun mix(district: Int): String {
         val v = r.nextInt(100)
-        val food = when (district) { 1 -> listOf("coxinha", "pastel", "coxinha"); 2 -> listOf("bule", "brigadeiro"); 3 -> listOf("milho", "gelatina", "pastel"); 4 -> listOf("brigadeiro", "olhudo", "gelatina"); 5 -> listOf("jaca", "coxinha", "bule"); 6 -> listOf("gelatina", "olhudo", "brigadeiro"); 7 -> listOf("olhudo", "jaca", "bule", "milho"); else -> listOf("coxinha") }
+        val food = when (district) { 1 -> listOf("coxinha", "pastel", "coxinha"); 2 -> listOf("bule", "brigadeiro"); 3 -> listOf("milho", "gelatina", "pastel"); 4 -> listOf("brigadeiro", "olhudo", "gelatina"); 5 -> listOf("jaca", "coxinha", "bule"); 6 -> listOf("gelatina", "olhudo", "brigadeiro"); 7 -> listOf("olhudo", "jaca", "bule", "milho"); 8 -> listOf("jaca", "bujao", "milho"); 9 -> listOf("pastel", "olhudo", "coxinha"); else -> listOf("coxinha") }
         return when { v < (if (district == 0) 78 else 46) -> "zumbi"; v < 62 -> "apressado"; v < 70 && district > 0 -> "bujao"; else -> food[r.nextInt(food.size)] }
     }
 
@@ -698,6 +718,27 @@ class World(var now: Long, seed: Int = 1) {
         for (pl in players.values) {
             val m = Missions.story(pl.p); val g = m.goals.getOrNull(pl.p["story:g"].toInt()) ?: continue
             if (g.kind == "boss" && enemies.none { it.k.id == g.target }) { val q = bossSpot(m); if (dist(pl.x, pl.y, q[0], q[1]) < 1500) boss(g.target, q[0], q[1]) }
+        }
+        miniBossT -= dt
+        if (miniBossT <= 0) {
+            miniBossT = 240.0
+            if (enemies.none { it.k.brain == Brain.MINIBOSS }) {
+                val eligible = players.values.filter { it.alive && it.p.level >= 8 }
+                if (eligible.isNotEmpty()) {
+                    val pl = eligible.elementAt(r.nextInt(eligible.size))
+                    val a = r.nextDouble() * 6.2832
+                    val x = pl.x + cos(a) * r.nextInt(1150, 1550)
+                    val y = pl.y + sin(a) * r.nextInt(1150, 1550)
+                    val q = map.free(x, y)
+                    val district = map.districtAt(q[0], q[1])
+                    val kind = when (district) { 8 -> "mini_pedra"; 9 -> "mini_serra"; else -> listOf("mini_pedra", "mini_serra")[r.nextInt(2)] }
+                    val base = map.nearestBase(q[0], q[1])
+                    if (dist(base.x, base.y, q[0], q[1]) >= BASE_R + 300 && map.groundAt(q[0], q[1]) != Ground.WATER) {
+                        spawn(kind, levelAt(q[0], q[1]), q[0], q[1])
+                        players.values.filter { it.alive && dist(it.x, it.y, q[0], q[1]) < 3200 }.forEach { toast(it.id, "miniboss", "${Catalog.enemyById.getValue(kind).name} apareceu!") }
+                    }
+                }
+            }
         }
         bossT -= dt
         if (bossT <= 0) { bossT = 480.0; if (enemies.none { it.k.brain == Brain.BOSS }) { val pl = players.values.elementAt(r.nextInt(players.size)); val a = r.nextDouble() * 6.28; boss(Catalog.bosses[r.nextInt(Catalog.bosses.size)], (pl.x + cos(a) * 1500).coerceIn(600.0, map.width - 600), (pl.y + sin(a) * 1500).coerceIn(600.0, map.height - 2600)) } }
@@ -765,7 +806,7 @@ class World(var now: Long, seed: Int = 1) {
     /** De 0 a 1: quanto a situação está apertada. É o que rege a música. */
     fun tension(me: Player): Double {
         var t = 0.0
-        for (e in enemies) { if (e.dead) continue; val d = dist(e.x, e.y, me.x, me.y); if (d < 800) t += (if (e.k.brain == Brain.BOSS) 0.55 else if (e.mod != 0 || e.k.brain == Brain.TANK) 0.13 else 0.085) * (1 - d / 900) }
+        for (e in enemies) { if (e.dead) continue; val d = dist(e.x, e.y, me.x, me.y); if (d < 800) t += (when { e.k.brain == Brain.BOSS -> 0.55; e.k.brain == Brain.MINIBOSS -> 0.36; e.mod != 0 || e.k.brain == Brain.TANK -> 0.13; else -> 0.085 }) * (1 - d / 900) }
         if (horde != null && dist(horde!!.x, horde!!.y, me.x, me.y) < 1600) t += 0.25
         return min(1.0, t + (if (me.alive) 0.25 * (1 - me.hp / me.p.maxHp()) * (if (t > 0.05) 1 else 0) else 0.3))
     }

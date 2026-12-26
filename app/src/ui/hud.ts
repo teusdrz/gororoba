@@ -1,5 +1,6 @@
 import { catalog, city, powerBy, enemyBy, type Mission, type Profile } from '../core';
 import { NPC } from '../art/npc';
+import { regionAt } from '../art/ground';
 import { sound } from '../audio/audio';
 import { DAY, EMOTES, GameView } from '../game/view';
 import { radar } from '../game/minimap';
@@ -43,11 +44,11 @@ export class Hud {
     this.n++; const pct = `${((100 * s.me.hp) / s.me.max).toFixed(1)}%`; if (this.heart.style.width !== pct) { this.heart.style.width = pct; this.hp.textContent = fmt(Math.max(0, Math.ceil(s.me.hp))); }
     this.pw.forEach((q, i) => { const left = s.me.pw[i]; const on = left > 0 && !!q.id; if (q.cd.hidden === on) { q.cd.hidden = !on; q.max = left; } if (on) { q.max = Math.max(q.max, left); q.cd.style.setProperty('--p', `${(100 * left) / q.max}%`); q.cd.textContent = String(Math.ceil(left)); } q.b.classList.toggle('cheia', !on && !!q.id); q.b.classList.toggle('pronto', !on && !!q.id && this.tut === 5); });
     if (s.me.combo > 1) { if (this.comboN !== s.me.combo) { this.comboN = s.me.combo; this.combo.hidden = false; this.combo.replaceChildren(h('b', null, `${s.me.combo}`), h('span', null, 'combo'), h('div', { class: 'bar' }, h('i'))); this.combo.classList.remove('pula'); void this.combo.offsetWidth; this.combo.classList.add('pula'); } const i = this.combo.querySelector('i'); if (i) i.style.width = `${100 * s.me.comboT}%`; } else if (!this.combo.hidden) { this.combo.hidden = true; this.comboN = 0; }
-    const me = s.P.find((p) => p[0] === s.me.id); const b = s.E.find((e) => enemyBy.get(e[1])?.boss); if (b) { if (this.boss.hidden || this.boss.dataset.id !== String(b[0])) { this.boss.hidden = false; this.boss.dataset.id = String(b[0]); this.boss.replaceChildren(enemyBy.get(b[1])!.name, h('div', { class: 'bar' }, h('i'))); } this.boss.querySelector('i')!.style.width = `${b[7] * 100}%`; } else if (!this.boss.hidden) this.boss.hidden = true;
-    if (me && this.n % 4 === 0) { const c = this.map.getContext('2d')!; c.setTransform(3, 0, 0, 3, 0, 0); c.clearRect(0, 0, 104, 104); const dots: [number, number, string, number][] = []; for (const e of s.E) dots.push([e[2], e[3], enemyBy.get(e[1])?.boss ? '#a066ff' : '#f0524e', enemyBy.get(e[1])?.boss ? 5 : 2.2]); for (const q of s.S) if (q[5] === '') dots.push([q[2], q[3], '#fff6c4', 3]); for (const q of s.P) if (q[0] !== s.me.id) { dots.push([q[2], q[3], '#fff', 4.6]); dots.push([q[2], q[3], '#2f9be0', 3.2]); } radar(c, 104, me[2], me[3], me[5], dots, s.me.goal); }
+    const me = s.P.find((p) => p[0] === s.me.id); const b = s.E.find((e) => enemyBy.get(e[1])?.boss); const mini = s.E.find((e) => enemyBy.get(e[1])?.miniboss); const threat = b ?? mini; if (threat) { if (this.boss.hidden || this.boss.dataset.id !== String(threat[0])) { this.boss.hidden = false; this.boss.dataset.id = String(threat[0]); this.boss.replaceChildren(enemyBy.get(threat[1])!.name, h('div', { class: 'bar' }, h('i'))); } this.boss.querySelector('i')!.style.width = `${threat[7] * 100}%`; } else if (!this.boss.hidden) this.boss.hidden = true;
+    if (me && this.n % 4 === 0) { const c = this.map.getContext('2d')!; c.setTransform(3, 0, 0, 3, 0, 0); c.clearRect(0, 0, 104, 104); const dots: [number, number, string, number][] = []; for (const e of s.E) { const kind = enemyBy.get(e[1]); dots.push([e[2], e[3], kind?.boss || kind?.miniboss ? '#a066ff' : '#f0524e', kind?.boss || kind?.miniboss ? 5 : 2.2]); } for (const q of s.S) if (q[5] === '') dots.push([q[2], q[3], '#fff6c4', 3]); for (const q of s.P) if (q[0] !== s.me.id) { dots.push([q[2], q[3], '#fff', 4.6]); dots.push([q[2], q[3], '#2f9be0', 3.2]); } radar(c, 104, me[2], me[3], me[5], dots, s.me.goal); }
     if (this.n % 60 === 1) this.hour(s.now, night);
     // A trilha acompanha o que está acontecendo com você: perigo, vida, chefão, queda e noite.
-    sound.mood({ tense: s.me.tense, hp: s.me.down >= 0 ? 0 : s.me.hp / s.me.max, boss: !!b, down: s.me.down >= 0, night });
+    sound.mood({ tense: s.me.tense, hp: s.me.down >= 0 ? 0 : s.me.hp / s.me.max, boss: !!b || !!mini, down: s.me.down >= 0, night, region: me ? regionAt(city, me[2], me[3]) : undefined });
     this.playT += 1 / 60; if (this.playT > this.nextRest) { this.nextRest += 60 * 60; toast('Você já joga faz um tempão. Que tal beber uma água?', 6000); }
   }
   /** Relógio do céu: sol ou lua, e um arco com o quanto falta para virar. */

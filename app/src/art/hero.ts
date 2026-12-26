@@ -278,7 +278,7 @@ export function drawHero(c: Ctx, l: Look, p: Pose) {
   if (up && st !== 'climb') hand();
   if (!two) { c.save(); frame(); arm(-ax + 5, ay, bh[0], bh[1], -8); glove(c, bh[0], bh[1], st === 'climb' || p.cheer ? 0 : 2.700); c.restore(); }
   for (const [f, k] of (mv > 0.300 && Math.cos(-ph) > 0 ? [[f2, 1], [f1, -1]] : [[f1, -1], [f2, 1]]) as [number[], number][]) {
-    const kx = k * 11 * (1 - 0.350 * mv * (1 - front)); const midx = (kx + f[0]) / 2 + 4 * mv * (1 - front), midy = -16 + f[1] * 0.500; limb(c, kx, -27 + bob * 0.700, midx, midy, f[0] - 1, f[1] - 13, legCol, 10.500);
+    const kx = k * 11 * (1 - 0.350 * mv * (1 - front)), hy = -27 + bob * 0.700; const midx = (kx + f[0]) / 2 + 4 * mv * (1 - front), midy = -16 + f[1] * 0.500, ax = f[0] - 1, ay = f[1] - 13; limb(c, kx, hy, (kx + midx) / 2, (hy + midy) / 2, midx, midy, legCol, 10.500); ell(c, midx, midy, 4.8, 4.8, legCol, 2.2); limb(c, midx, midy, (midx + ax) / 2 + Math.cos(ph) * 2 * mv, (midy + ay) / 2, ax, ay, legCol, 8.8);
     if (l.bota !== 'chinelo' && l.bota !== 'coturno' && l.bota !== 'galocha') { box(c, f[0] - 7.500, f[1] - 22, 13, 6, 2.500, '#fff', 2.600); }
     boot(c, l.bota, f[0] - 1, f[1] - 1, f[2], t);
   }
