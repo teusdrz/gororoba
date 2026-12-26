@@ -3,7 +3,7 @@
 :root{--ink:#131313;--papel:#f1efe8;--papel2:#e5e1d6;--cinza2:#d8d3c6;--fraco:#6f6b62;--tomate:#ff3f4b;--ceu:#17aefb;--limao:#55c257;--manga:#ffc52f;--chiclete:#ff86c8;--uva:#8f5bff;--menta:#4fd8bd;--laranja:#ff8b33;--cinza:#c9c5ba;--vidro:rgba(19,24,32,.62);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--f:'Archivo Variable','Arial Black',system-ui,sans-serif;--mola:cubic-bezier(.2,.9,.25,1.15)}
 [hidden]{display:none!important}
 *{box-sizing:border-box;margin:0;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:var(--ceu);color:var(--ink);font:500 15.5px/1.4 var(--f);overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-font-smoothing:antialiased}
+html,body{height:100%;overflow:hidden;background:var(--ceu);color:var(--ink);font:500 15.5px/1.4 var(--f);overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-font-smoothing:antialiased;touch-action:manipulation}
 button,input{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;padding:0;touch-action:manipulation}
 :focus-visible{outline:2.5px solid var(--uva);outline-offset:3px}
 #app,#jogo,#ui{position:fixed;inset:0}#jogo{background:#a9b35e}#jogo canvas{width:100%;height:100%;display:block;touch-action:none}#ui{pointer-events:none}#ui>*{pointer-events:auto}

@@ -343,13 +343,13 @@ object Catalog {
     )
     val premiums = listOf(
         Preset("chef", "Chef Raiz", "Fogão no peito, panela na cabeça e bom humor de feira.",
-            listOf("corpo.feijao","cor.menta","olhos.brilho","boca.bigode","cabelo.coque","chapeu.chef","oculos.nenhum","roupa.dolma","bota.coturno","costas.mochila"), 5000, 6),
+            listOf("corpo.feijao","cor.menta","olhos.brilho","boca.bigode","cabelo.coque","chapeu.chef","oculos.nenhum","roupa.dolma","bota.coturno","costas.mochila"), 50000, 8),
         Preset("cangaceiro", "Cangaceiro", "Chapéu de couro e alma de cabra da peste.",
-            listOf("corpo.cacto","cor.cacau","olhos.bravo","boca.presa","cabelo.moicano","chapeu.cangaco","oculos.sol","roupa.junina","bota.galocha","costas.capa"), 12000, 10),
+            listOf("corpo.cacto","cor.cacau","olhos.bravo","boca.presa","cabelo.moicano","chapeu.cangaco","oculos.sol","roupa.junina","bota.galocha","costas.capa"), 60000, 12),
         Preset("popstar", "Popstar", "Brilha no palco e na briga.",
-            listOf("corpo.pera","cor.chiclete","olhos.coracao","boca.batom","cabelo.cachos","chapeu.touca","oculos.estrela","roupa.carnaval","bota.patins","costas.asas"), 28000, 14),
+            listOf("corpo.pera","cor.chiclete","olhos.coracao","boca.batom","cabelo.cachos","chapeu.touca","oculos.estrela","roupa.carnaval","bota.patins","costas.asas"), 72000, 16),
         Preset("astronauta", "Astronauta", "Já foi pra lua e trouxe saudade.",
-            listOf("corpo.cogumelo","cor.nuvem","olhos.brilho","boca.reta","cabelo.nenhum","chapeu.astronauta","oculos.visor","roupa.espacial","bota.foguete","costas.jato"), 55000, 22),
+            listOf("corpo.cogumelo","cor.nuvem","olhos.brilho","boca.reta","cabelo.nenhum","chapeu.astronauta","oculos.visor","roupa.espacial","bota.foguete","costas.jato"), 85000, 22),
         Preset("monarca", "Monarca Lendário", "Coroa na cabeça e trono no coração.",
             listOf("corpo.estrela","cor.ouro","olhos.trio","boca.presa","cabelo.raio","chapeu.coroa","oculos.monoculo","roupa.armadura","bota.foguete","costas.cauda"), 100000, 30),
     )

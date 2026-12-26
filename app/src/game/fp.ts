@@ -42,6 +42,10 @@ function shadeHex(hex: string, k: number): string {
   const n = parseInt(hex.slice(1), 16);
   return `rgb(${Math.round(((n >> 16) & 255) * k)},${Math.round(((n >> 8) & 255) * k)},${Math.round((n & 255) * k)})`;
 }
+function lerpHex(a: string, b: string, t: number): string {
+  const an = parseInt(a.slice(1), 16), bn = parseInt(b.slice(1), 16);
+  return `rgb(${Math.round(((an >> 16) & 255) * (1 - t) + ((bn >> 16) & 255) * t)},${Math.round(((an >> 8) & 255) * (1 - t) + ((bn >> 8) & 255) * t)},${Math.round((an & 255) * (1 - t) + (bn & 255) * t)})`;
+}
 
 export function renderFP(
   c: Ctx, W: number, H: number,
@@ -50,10 +54,10 @@ export function renderFP(
 ) {
   const halfFov = FP_FOV / 2, proj = H * 0.85, horizon = H * 0.48, eyeH = pz + 50;
 
-  // ── Céu ──
+  // ── Céu ── vibrante de dia, atmosférico de noite
   const sky = c.createLinearGradient(0, 0, 0, horizon);
-  sky.addColorStop(0, night > 0.3 ? '#1a2a44' : '#4a7898');
-  sky.addColorStop(1, night > 0.3 ? '#3a5068' : '#98bed6');
+  sky.addColorStop(0, lerpHex('#1a94e8', '#0c1a32', night));
+  sky.addColorStop(1, lerpHex('#aad8f4', '#182e4a', night));
   c.fillStyle = sky; c.fillRect(0, 0, W, horizon);
 
   // ── Chão ──
@@ -87,7 +91,7 @@ export function renderFP(
     if (hitBld && minDist < 3000) {
       const wallBot = horizon + (eyeH / perp) * proj;
       const wallTop = horizon - ((hitBld.h - eyeH) / perp) * proj;
-      const shade = Math.max(0.25, 1 - minDist / 1200) * (hitSide ? 0.72 : 1) * (1 - night * 0.45);
+      const shade = Math.max(0.52, 1 - minDist / 2500) * (hitSide ? 0.84 : 1) * (1 - night * 0.28);
       // Parede
       c.fillStyle = shadeHex(WALL[hitBld.d]?.[hitBld.v % 3] ?? '#a09080', shade);
       c.fillRect(col * colW, Math.max(wallTop, 0), Math.ceil(colW), wallBot - Math.max(wallTop, 0));
@@ -129,11 +133,12 @@ export function renderFP(
     begin(c);
     if (b.kind === 'foe') {
       const e = b.ref as E;
-      drawFoe(c, e[1], { t, state: e[6], hurt: false, skin: e[9], moving: false });
+      drawFoe(c, e[1], { t, state: e[6], hurt: (e[10] & 1) > 0, skin: e[9], moving: e[6] <= 1, mv: 0.6, ph: t * 5, mod: e[11] });
     } else {
       const p = b.ref as P;
       let l = looks.get(p[10]); if (!l) { l = parseLook(p[10]); looks.set(p[10], l); }
-      drawHero(c, l, { t, state: 'idle' });
+      const st = (['idle', 'walk', 'climb', 'fall', 'dash', 'down'] as const)[p[6]] ?? 'idle';
+      drawHero(c, l, { t, state: st, mv: st === 'walk' ? 0.7 : undefined, ph: t * 4, weapon: p[9] });
     }
     c.restore();
   }
@@ -160,8 +165,8 @@ export function renderFP(
   c.moveTo(cx, cy + 5); c.lineTo(cx, cy + 15);
   c.stroke();
 
-  // ── Escuridão noturna ──
+  // ── Escuridão noturna ── azulado atmosférico, nunca preto
   if (night > 0.01) {
-    c.globalAlpha = night * 0.4; c.fillStyle = '#1a2244'; c.fillRect(0, 0, W, H); c.globalAlpha = 1;
+    c.globalAlpha = night * 0.22; c.fillStyle = '#102848'; c.fillRect(0, 0, W, H); c.globalAlpha = 1;
   }
 }

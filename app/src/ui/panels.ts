@@ -47,7 +47,7 @@ const slotName: Record<string, string> = { corpo: 'Corpo', cor: 'Cor', olhos: 'O
 const rarityName: Record<Weapon['rarity'], string> = { common: 'Comum', rare: 'Raro', epic: 'Épico', legendary: 'Lendário' };
 const rarityColor: Record<Weapon['rarity'], string> = { common: '#697786', rare: '#2385c7', epic: '#9551cf', legendary: '#c88718' };
 let slot = 'chapeu', trying: Cosmetic | null = null, ateTab: 'pecas' | 'personagens' = 'pecas';
-const lookWith = (base: string, c: Cosmetic | null) => { const l = base.split(','); if (c) l[SLOTS.indexOf(c.slot as (typeof SLOTS)[number])] = c.id.split('.')[1]; return l.join(','); };
+const lookWith = (base: string, c: Cosmetic | null) => { const l = base.split(','); if (c) { const i = SLOTS.indexOf(c.slot as (typeof SLOTS)[number]); const v = c.id.split('.')[1]; if (i >= 0 && v) l[i] = v; } return l.join(','); };
 export function atelie(nav: Nav) {
   trying = null;
   return live(() => { const p = S.profile!; const owns = (c: Cosmetic) => (!c.price && !c.cloth) || num(`own:${c.id}`) > 0; const cloth = num('part:retalho'); const t = trying; const cur = p.look.split(',');

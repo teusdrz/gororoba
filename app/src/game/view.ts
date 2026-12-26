@@ -32,7 +32,7 @@ export class GameView {
   private looks = new Map<string, Look>(); private motion = new Map<string, Motion>(); private corpses: Corpse[] = []; private floor = new Floor(); private roofA = new Map<number, number>();
   private pointer: { x: number; y: number; t: number; x0: number; y0: number; id: number; sent: number; done: boolean } | null = null;
   private trail: number[] = []; private trailKey = ''; private trailAt = 0; private vig: HTMLCanvasElement | null = null; private glow: HTMLCanvasElement | null = null;
-  private keys = new Set<string>(); private keyTurn = 0; private keySent = 0;
+  private keys = new Set<string>(); private keyTurn = 0; private keySent = 0; private fpYaw = 0;
   fx = new Fx(); snap: Snap | null = null; running = false; private last = 0; private coinRun = 0; private coinAt = 0; private heavy = 0; private light = 0;
   onNpc: (id: string) => void = () => {}; onEvent: (e: (string | number)[]) => void = () => {}; onHud: (s: Snap, night: number) => void = () => {};
   onInput: (kind: 'move' | 'attack' | 'head' | 'dash') => void = () => {};
@@ -45,9 +45,10 @@ export class GameView {
     this.c = cv.getContext('2d', { alpha: false })!;
     this.resize = this.resize.bind(this); addEventListener('resize', this.resize); this.resize();
     cv.addEventListener('pointerdown', this.down); cv.addEventListener('pointermove', this.move); cv.addEventListener('pointerup', this.up); cv.addEventListener('pointercancel', this.cancel);
+    cv.addEventListener('mousemove', this.fpMouse);
     addEventListener('keydown', this.keyDown); addEventListener('keyup', this.keyUp);
   }
-  destroy() { this.running = false; tone.shadow = 1; cancelAnimationFrame(this.raf); removeEventListener('resize', this.resize); removeEventListener('keydown', this.keyDown); removeEventListener('keyup', this.keyUp); this.cv.removeEventListener('pointerdown', this.down); this.cv.removeEventListener('pointermove', this.move); this.cv.removeEventListener('pointerup', this.up); this.cv.removeEventListener('pointercancel', this.cancel); this.keys.clear(); }
+  destroy() { this.running = false; tone.shadow = 1; cancelAnimationFrame(this.raf); removeEventListener('resize', this.resize); removeEventListener('keydown', this.keyDown); removeEventListener('keyup', this.keyUp); this.cv.removeEventListener('pointerdown', this.down); this.cv.removeEventListener('pointermove', this.move); this.cv.removeEventListener('pointerup', this.up); this.cv.removeEventListener('pointercancel', this.cancel); this.cv.removeEventListener('mousemove', this.fpMouse); if (document.pointerLockElement === this.cv) document.exitPointerLock(); this.keys.clear(); }
   start() { if (this.running) return; this.running = true; this.last = performance.now(); this.raf = requestAnimationFrame(this.frame); }
   pause() { this.running = false; tone.shadow = 1; cancelAnimationFrame(this.raf); }
   resize() {
@@ -93,17 +94,41 @@ export class GameView {
   private at2(px: number, py: number) {
     if (this.fpMode) {
       const me = this.cur?.b.P.find((p) => p[0] === this.cur!.b.me.id);
-      if (me) { const a = me[5] + ((0.5 - px / this.w) * FP_FOV); const d = 180; return { X: me[2] + Math.cos(a) * d, Y: (me[3] + Math.sin(a) * d) * K }; }
+      if (me) { const a = me[5] + this.keyTurn + this.fpYaw + ((0.5 - px / this.w) * FP_FOV); const d = 180; return { X: me[2] + Math.cos(a) * d, Y: (me[3] + Math.sin(a) * d) * K }; }
     }
     return { X: (px - this.w / 2) / this.s + this.camX, Y: (py - this.mid()) / this.s + this.camY };
   }
   private mid() { return this.h * 0.53; }
-  private down = (e: PointerEvent) => { if (this.pointer) return; sound.unlock(); this.cv.setPointerCapture(e.pointerId); const r = this.cv.getBoundingClientRect(); const x = e.clientX - r.left, y = e.clientY - r.top; this.pointer = { x, y, x0: x, y0: y, t: performance.now(), id: e.pointerId, sent: 0, done: false }; };
+  private fpMouse = (e: MouseEvent) => { if (this.fpMode && document.pointerLockElement === this.cv) this.fpYaw -= e.movementX * 0.003; };
+  private fpTap() {
+    const s = this.snap; if (!s) return;
+    const me = s.P.find((q) => q[0] === s.me.id); if (!me) return;
+    const facing = me[5] + this.keyTurn + this.fpYaw, dx = Math.cos(facing), dy = Math.sin(facing);
+    let best: E | null = null, bestDist = 450;
+    for (const e of s.E) { const ex = e[2] - me[2], ey = e[3] - me[3], dist = Math.hypot(ex, ey); if (dist < 20 || dist > bestDist) continue; if ((ex * dx + ey * dy) / dist < 0.3) continue; bestDist = dist; best = e; }
+    if (best) { this.session.send(`atk:${best[0]}:0`); this.onInput('attack'); sound.sfx('tap'); } else { this.session.send(`mv:${(me[2] + dx * 180).toFixed(0)}:${(me[3] + dy * 180).toFixed(0)}`); sound.sfx('tap'); this.onInput('move'); }
+  }
+  private down = (e: PointerEvent) => {
+    if (this.pointer) return; sound.unlock();
+    if (this.fpMode && e.pointerType === 'mouse' && !document.pointerLockElement) { this.cv.requestPointerLock(); return; }
+    this.cv.setPointerCapture(e.pointerId); const r = this.cv.getBoundingClientRect(); const x = e.clientX - r.left, y = e.clientY - r.top; this.pointer = { x, y, x0: x, y0: y, t: performance.now(), id: e.pointerId, sent: 0, done: false };
+  };
   private move = (e: PointerEvent) => {
-    const p = this.pointer; if (!p || p.id !== e.pointerId) return; const r = this.cv.getBoundingClientRect(); p.x = e.clientX - r.left; p.y = e.clientY - r.top; const dx = p.x - p.x0, dy = p.y - p.y0, d = Math.hypot(dx, dy);
+    const p = this.pointer; if (!p || p.id !== e.pointerId) return;
+    const r = this.cv.getBoundingClientRect(); const nx = e.clientX - r.left, ny = e.clientY - r.top;
+    if (this.fpMode && !document.pointerLockElement) {
+      const dx = nx - p.x; this.fpYaw -= dx * 0.005;
+      if (Math.hypot(nx - p.x0, ny - p.y0) > 15) p.done = true;
+      p.x = nx; p.y = ny; return;
+    }
+    p.x = nx; p.y = ny; const dx = p.x - p.x0, dy = p.y - p.y0, d = Math.hypot(dx, dy);
     if (!p.done && !p.sent && d > 46 && performance.now() - p.t < 260) { p.done = true; const y = dy / K, l = Math.hypot(dx, y); this.session.send(`dash:${(dx / l).toFixed(2)}:${(y / l).toFixed(2)}`); this.onInput('dash'); }
   };
-  private up = (e: PointerEvent) => { const p = this.pointer; if (!p || p.id !== e.pointerId) return; this.pointer = null; if (!p.done && !p.sent) this.tap(p.x0, p.y0); };
+  private up = (e: PointerEvent) => {
+    const p = this.pointer; if (!p || p.id !== e.pointerId) return; this.pointer = null;
+    if (this.fpMode && document.pointerLockElement === this.cv) { this.fpTap(); return; }
+    if (!p.done && !p.sent) { if (this.fpMode) this.fpTap(); else this.tap(p.x0, p.y0); }
+  };
   private cancel = () => { this.pointer = null; };
   private keyDown = (e: KeyboardEvent) => { if (e.repeat || (e.target as HTMLElement).tagName === 'INPUT') return; this.keys.add(e.code); };
   private keyUp = (e: KeyboardEvent) => { this.keys.delete(e.code); };
@@ -120,7 +145,7 @@ export class GameView {
       if (k.has('KeyA')) strafe = -1;
       if (k.has('KeyD')) strafe = 1;
       if (fwd || strafe) {
-        const a = me[5] + this.keyTurn, len = Math.hypot(fwd, strafe), d = 180;
+        const a = me[5] + this.keyTurn + this.fpYaw, len = Math.hypot(fwd, strafe), d = 180;
         const nf = fwd / len, ns = strafe / len;
         const wx = Math.cos(a) * nf + Math.cos(a + Math.PI / 2) * ns;
         const wy = Math.sin(a) * nf + Math.sin(a + Math.PI / 2) * ns;
@@ -140,7 +165,14 @@ export class GameView {
       }
     }
   }
-  private hold() { const p = this.pointer; if (!p || p.done) return; const t = performance.now(); if (t - p.t > 280 && t - p.sent > 160) { p.sent = t; const w = this.at2(p.x, p.y); this.go(w.X, w.Y, true); this.onInput('move'); } }
+  private hold() {
+    const p = this.pointer; if (!p || (!this.fpMode && p.done)) return;
+    const t = performance.now(); if (t - p.t > 280 && t - p.sent > 160) {
+      p.sent = t;
+      if (this.fpMode) { const s = this.snap; const me = s?.P.find((q) => q[0] === s!.me.id); if (me) { const a = me[5] + this.keyTurn + this.fpYaw; this.session.send(`mv:${(me[2] + Math.cos(a) * 180).toFixed(0)}:${(me[3] + Math.sin(a) * 180).toFixed(0)}`); this.onInput('move'); } }
+      else { const w = this.at2(p.x, p.y); this.go(w.X, w.Y, true); this.onInput('move'); }
+    }
+  }
   /** Descobre se o toque caiu no chão, na parede (vai para a porta) ou num telhado. */
   private go(X: number, Y: number, quiet = false) {
     let x = X, y = Y / K, z = 0; const mine = this.mineLevel();
@@ -178,7 +210,7 @@ export class GameView {
     this.hold(); this.keyMove(dt); if (!this.snaps.length) return; const t0 = performance.now(); this.index(); this.fx.step(dt);
     if (this.fpMode) {
       const { b } = this.cur!; const me = b.P.find((p) => p[0] === b.me.id);
-      if (me) { const [mx, my, mz] = this.at(me[0], 'P', me[2], me[3], me[4]); this.camX = mx; this.camY = my * K - mz; this.camReady = true; this.c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); renderFP(this.c, this.w, this.h, mx, my, mz, me[5] + this.keyTurn, b, now / 1000, nightness(b.now), this.looks); }
+      if (me) { const [mx, my, mz] = this.at(me[0], 'P', me[2], me[3], me[4]); this.camX = mx; this.camY = my * K - mz; this.camReady = true; this.c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); renderFP(this.c, this.w, this.h, mx, my, mz, me[5] + this.keyTurn + this.fpYaw, b, now / 1000, nightness(b.now), this.looks); }
     } else { tone.shadow = 0.42; this.render(now / 1000, dt); tone.shadow = 1; }
     if (this.snap) this.onHud(this.snap, nightness(this.snap.now)); this.cost += (performance.now() - t0 - this.cost) * 0.05;
     // Aparelho engasgando? Baixa a nitidez antes de baixar a fluidez.
