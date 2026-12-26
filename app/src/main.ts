@@ -135,3 +135,6 @@ async function boot() {
   opening(); if (Capacitor.isNativePlatform()) void SplashScreen.hide().catch(() => {});
 }
 void boot();
+
+// ── PWA Service Worker ──
+if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('./sw.js').catch(() => {});

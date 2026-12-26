@@ -4,7 +4,7 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
 /** No app de produção, a página só pode conversar com o seu servidor. */
 const seguranca = (server: string): Plugin => ({
   name: 'csp',
-  transformIndexHtml: () => [{ tag: 'meta', injectTo: 'head-prepend', attrs: { 'http-equiv': 'Content-Security-Policy', content: `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ${server} ${server.replace(/^http/, 'ws')}; object-src 'none'; base-uri 'none'; form-action 'none'` } }],
+  transformIndexHtml: () => [{ tag: 'meta', injectTo: 'head-prepend', attrs: { 'http-equiv': 'Content-Security-Policy', content: `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ${server} ${server.replace(/^http/, 'ws')}; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'` } }],
 });
 
 export default defineConfig(({ mode }) => {

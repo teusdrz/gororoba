@@ -1,0 +1,16 @@
+{
+  "name": "Gororoba",
+  "short_name": "Gororoba",
+  "description": "Jogo de sobrevivência contra zumbis com mundo aberto, armas malucas e multiplayer",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#12b2ff",
+  "theme_color": "#12b2ff",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "icon-144.png", "sizes": "144x144", "type": "image/png", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
