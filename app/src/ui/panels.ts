@@ -1,4 +1,4 @@
-import { achBy, boostCost, catalog, city, cosmeticBy, partBy, powerBy, type Cosmetic, type Mission, type Weapon, DISTRICT_COLOR } from '../core';
+import { achBy, boostCost, catalog, city, cosmeticBy, partBy, powerBy, type Cosmetic, type Mission, type Preset, type Weapon, DISTRICT_COLOR } from '../core';
 
 import { NPC } from '../art/npc';
 import { SLOTS } from '../art/hero';
@@ -46,17 +46,25 @@ export function treco(nav: Nav) {
 const slotName: Record<string, string> = { corpo: 'Corpo', cor: 'Cor', olhos: 'Olhos', boca: 'Boca', cabelo: 'Cabelo', chapeu: 'Chapéu', oculos: 'Óculos', roupa: 'Roupa', bota: 'Bota', costas: 'Costas' };
 const rarityName: Record<Weapon['rarity'], string> = { common: 'Comum', rare: 'Raro', epic: 'Épico', legendary: 'Lendário' };
 const rarityColor: Record<Weapon['rarity'], string> = { common: '#697786', rare: '#2385c7', epic: '#9551cf', legendary: '#c88718' };
-let slot = 'chapeu', trying: Cosmetic | null = null;
+let slot = 'chapeu', trying: Cosmetic | null = null, ateTab: 'pecas' | 'personagens' = 'pecas';
 const lookWith = (base: string, c: Cosmetic | null) => { const l = base.split(','); if (c) l[SLOTS.indexOf(c.slot as (typeof SLOTS)[number])] = c.id.split('.')[1]; return l.join(','); };
 export function atelie(nav: Nav) {
   trying = null;
   return live(() => { const p = S.profile!; const owns = (c: Cosmetic) => (!c.price && !c.cloth) || num(`own:${c.id}`) > 0; const cloth = num('part:retalho'); const t = trying; const cur = p.look.split(',');
+    const premiums = catalog.presets.filter((q) => q.price > 0);
+    const presetCard = (pr: Preset) => { const mine = num(`preset:${pr.id}`) > 0, lock = p.level < pr.lvl, on = mine && p.look === pr.look;
+      return h('button', { class: `carta ${on ? 'v2' : mine ? 'v4' : lock ? '' : ''}`, style: 'padding:12px;text-align:center;border-radius:24px', onclick: () => { sound.sfx('tap'); if (mine) void go('buypreset', pr.id); else if (!lock) { const v = modal('v4', h('div', { style: 'display:grid;place-items:center;height:240px' }, actor(pr.look, 320, 230, { cheer: true })), h('h2', { style: 'text-align:center' }, pr.name), h('p', { class: 'sub', style: 'text-align:center;margin:6px 0 16px' }, pr.desc), h('div', { class: 'linha' }, h('button', { class: 'b claro sp', onclick: () => v.remove() }, 'Voltar'), h('button', { class: 'b sp', disabled: p.coins < pr.price, onclick: async () => { v.remove(); await go('buypreset', pr.id); } }, 'Comprar', price(pr.price, 22)))); } } },
+        actor(pr.look, 100, 120, {}), h('b', { style: 'font-size:13px;display:block;margin-top:4px' }, pr.name),
+        mine ? h('span', { class: 'chip', style: 'background:var(--menta);font-size:11px' }, on ? 'Usando' : 'Usar') : lock ? h('span', { class: 'chip suave', style: 'font-size:11px' }, `Nível ${pr.lvl}`) : price(pr.price, 18)); };
     return frame('v5', 'Ateliê', nav, [
       h('div', { style: 'height:268px;position:sticky;top:58px;z-index:4;margin:-66px 0 0;pointer-events:none' }, h('div', { style: 'position:absolute;left:0;right:0;bottom:4px;display:grid;place-items:center' }, actor(lookWith(p.look, t), 260, 232, { cheer: !!t && owns(t) })), h('span', { class: 'peca', style: 'position:absolute;right:0;top:78px;background:#fff', title: 'Retalhos' }, pic('peca', 'retalho', 26), cloth), t ? h('span', { class: 'chip branco', style: 'position:absolute;left:0;top:80px;max-width:42%;overflow:hidden;text-overflow:ellipsis;display:block' }, t.name) : null,
         t && !owns(t) ? h('button', { class: 'b min', style: 'position:absolute;right:0;bottom:14px;pointer-events:auto;min-height:50px', disabled: p.level < t.lvl || p.coins < t.price || cloth < t.cloth, onclick: async () => { if (await act('buy', t.id)) { trying = null; redrawNow(); } } }, p.level < t.lvl ? `Nível ${t.lvl}` : ['Costurar', price(t.price, 20), t.cloth ? h('span', { class: 'preco' }, pic('peca', 'retalho', 22), t.cloth) : null]) : null),
-      tabs(SLOTS.map((s) => [s, slotName[s]] as [string, string]), slot, (s) => { slot = s; trying = null; }),
-      h('div', { class: 'g3' }, catalog.cosmetics.filter((c) => c.slot === slot).map((c) => { const mine = owns(c), on = !t && cur[SLOTS.indexOf(slot as 'cor')] === c.id.split('.')[1]; const lock = p.level < c.lvl;
-        return h('button', { class: `item ${on ? 'on' : t === c ? 'v2' : mine ? '' : lock ? 'fora' : ''}`, 'aria-label': `${c.name} — ${rarityName[c.rarity]}`, onclick: () => { sound.sfx('tap'); if (mine) { trying = null; void go('wear', c.id); } else { trying = c; redrawNow(); } } }, actor(lookWith(p.look, c), 94, 104, {}, 0.94), c.name, h('span', { class: 'chip branco', style: `font-size:11px;padding:3px 9px;background:${rarityColor[c.rarity]}` }, rarityName[c.rarity]), c.strength || c.health ? h('span', { class: 'sub', style: 'font-size:12px' }, [c.strength ? `+${Math.round(c.strength * 100)}% força` : '', c.health ? `+${c.health} vida` : ''].filter(Boolean).join(' · ')) : null, mine ? null : lock ? h('span', { class: 'chip suave', style: 'font-size:11.5px;padding:3px 9px' }, `Nível ${c.lvl}`) : h('span', { class: 'linha', style: 'gap:6px' }, price(c.price, 17), c.cloth ? h('span', { class: 'preco' }, pic('peca', 'retalho', 18), c.cloth) : null)); })),
+      tabs([['pecas', 'Peças'] as [string, string], ['personagens', 'Personagens']], ateTab, (s) => { ateTab = s as typeof ateTab; trying = null; }),
+      ateTab === 'personagens'
+        ? h('div', null, h('p', { class: 'sub', style: 'margin-bottom:12px' }, 'Visuais completos prontos para usar. Compre uma vez e vista quando quiser.'), h('div', { class: 'g3' }, premiums.map(presetCard)))
+        : h('div', null, tabs(SLOTS.map((s) => [s, slotName[s]] as [string, string]), slot, (s) => { slot = s; trying = null; }),
+          h('div', { class: 'g3' }, catalog.cosmetics.filter((c) => c.slot === slot).map((c) => { const mine = owns(c), on = !t && cur[SLOTS.indexOf(slot as 'cor')] === c.id.split('.')[1]; const lock = p.level < c.lvl;
+            return h('button', { class: `item ${on ? 'on' : t === c ? 'v2' : mine ? '' : lock ? 'fora' : ''}`, 'aria-label': `${c.name} — ${rarityName[c.rarity]}`, onclick: () => { sound.sfx('tap'); if (mine) { trying = null; void go('wear', c.id); } else { trying = c; redrawNow(); } } }, actor(lookWith(p.look, c), 94, 104, {}, 0.94), c.name, h('span', { class: 'chip branco', style: `font-size:11px;padding:3px 9px;background:${rarityColor[c.rarity]}` }, rarityName[c.rarity]), c.strength || c.health ? h('span', { class: 'sub', style: 'font-size:12px' }, [c.strength ? `+${Math.round(c.strength * 100)}% força` : '', c.health ? `+${c.health} vida` : ''].filter(Boolean).join(' · ')) : null, mine ? null : lock ? h('span', { class: 'chip suave', style: 'font-size:11.5px;padding:3px 9px' }, `Nível ${c.lvl}`) : h('span', { class: 'linha', style: 'gap:6px' }, price(c.price, 17), c.cloth ? h('span', { class: 'preco' }, pic('peca', 'retalho', 18), c.cloth) : null)); }))),
     ]); });
 }
 
@@ -149,10 +157,15 @@ export function guia(nav: Nav) {
 }
 
 // ---------- Ajustes ----------
+function get3d() { try { return localStorage.getItem('gororoba.3d') === '1'; } catch { return false; } }
+function set3d(on: boolean) { try { localStorage.setItem('gororoba.3d', on ? '1' : '0'); } catch {} document.getElementById('jogo')?.classList.toggle('modo3d', on); }
+set3d(get3d()); // aplica ao carregar
 export function ajustes(nav: Nav) {
   const vol = (label: string, get: () => number, set: (v: number) => void) => h('label', { class: 'campo' }, h('span', null, label), h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: String(get()), style: 'padding:0;height:44px;border:0;background:none;accent-color:#131313', oninput: (e: Event) => set(+(e.target as HTMLInputElement).value), onchange: () => sound.sfx('coin') }));
+  const toggle = (label: string, get: () => boolean, set: (v: boolean) => void) => { const cb = h('input', { type: 'checkbox', checked: get() ? '' : undefined }); cb.addEventListener('change', () => { set(cb.checked); sound.sfx('click'); }); return h('label', { class: 'marca' }, cb, h('span', null, label)); };
   return frame('papel', 'Ajustes', nav, [
     h('div', { class: 'carta v4' }, h('h3', null, 'Som'), vol('Música', () => sound.musicVol, (v) => sound.volumes(v, sound.fxVol)), vol('Efeitos', () => sound.fxVol, (v) => sound.volumes(sound.musicVol, v))),
+    h('div', { class: 'carta v4', style: 'margin-top:12px' }, h('h3', null, 'Visual'), toggle('Vista 3D (perspectiva inclinada)', get3d, set3d)),
     h('div', { class: 'pilha', style: 'margin-top:12px' }, h('button', { class: 'b claro cheio', onclick: click(() => nav.open('guia')) }, 'Como jogar'), h('button', { class: 'b claro cheio', onclick: click(() => legal('termos')) }, 'Termos de uso'), h('button', { class: 'b claro cheio', onclick: click(() => legal('privacidade')) }, 'Política de privacidade')),
     isGuest() ? h('div', { class: 'carta v5 pilha', style: 'margin-top:12px' }, h('h3', null, 'Você está como visitante'), h('p', { class: 'sub' }, 'O progresso fica só neste aparelho.'), h('button', { class: 'b cheio', onclick: click(nav.login) }, 'Criar conta ou entrar'))
       : h('div', { class: 'pilha', style: 'margin-top:12px' }, h('button', { class: 'b claro cheio', onclick: async () => { try { const d = JSON.stringify(await api.exportData(), null, 2); const v = modal('v4', h('h2', null, 'Seus dados'), h('textarea', { readonly: '', style: 'width:100%;height:240px;margin:12px 0;border:0;background:#fff;border-radius:18px;padding:14px;font:500 12.5px/1.5 monospace;user-select:text;-webkit-user-select:text' }, d), h('div', { class: 'linha' }, h('button', { class: 'b claro sp', onclick: () => v.remove() }, 'Fechar'), h('button', { class: 'b sp', onclick: async () => { try { await navigator.clipboard.writeText(d); toast('Copiado'); } catch { toast('Selecione o texto para copiar'); } } }, 'Copiar'))); } catch (e) { toast((e as Error).message); } } }, 'Ver e copiar meus dados'), h('button', { class: 'b cheio', onclick: () => ask('Sair da conta?', 'Seu progresso fica salvo. É só entrar de novo.', 'Sair', nav.signOut) }, 'Sair da conta'),

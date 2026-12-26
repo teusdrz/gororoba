@@ -263,8 +263,27 @@ export function drawHero(c: Ctx, l: Look, p: Pose) {
   c.save(); frame(); if (!up) back(c, l.costas, b, t, sway); if (!up) behind(c, l.corpo, col, t, sway); c.restore();
   const sl = sleeve[l.roupa]; const armW = 9.500;
   const arm = (sx: number, sy: number, hx: number, hy: number, bend: number) => {
-    const mx = (sx + hx) / 2 + bend, my = Math.max(sy, hy) + 7; limb(c, sx, sy, mx, my, hx, hy, col, armW); if (!sl) ell(c, sx, sy, armW * 0.62, armW * 0.62, col, 0);
-    if (sl) { const q = 0.550; const ex = sx + (mx - sx) * q + (hx - sx) * 0.200, ey = sy + (my - sy) * q + (hy - sy) * 0.120; limb(c, sx, sy, sx + (mx - sx) * q, sy + (my - sy) * q, ex, ey, sl, armW + 2.500); const a = Math.atan2(ey - sy, ex - sx) + 1.570; ticks(c, [ex - Math.cos(a) * 6, ey - Math.sin(a) * 6, ex + Math.cos(a) * 6, ey + Math.sin(a) * 6], INK, 2.200); }
+    // elbow point: midway biased toward the bend direction
+    const ex = (sx + hx) / 2 + bend, ey = Math.max(sy, hy) + 7;
+    // upper arm (shoulder → elbow)
+    const ua1x = sx + (ex - sx) * 0.4, ua1y = sy + (ey - sy) * 0.3;
+    limb(c, sx, sy, ua1x, ua1y, ex, ey, col, armW + 1);
+    // forearm (elbow → hand), slightly thinner
+    const fa1x = ex + (hx - ex) * 0.4, fa1y = ey + (hy - ey) * 0.35;
+    limb(c, ex, ey, fa1x, fa1y, hx, hy, col, armW - 0.8);
+    // elbow joint
+    ell(c, ex, ey, 5.5, 5.5, col, 2.4);
+    // shoulder ball
+    ell(c, sx, sy, armW * 0.72, armW * 0.72, col, 2.2);
+    if (!sl) ell(c, sx, sy, armW * 0.62, armW * 0.62, col, 0);
+    if (sl) {
+      const q = 0.55; const sex = sx + (ex - sx) * q, sey = sy + (ey - sy) * q;
+      limb(c, sx, sy, sx + (ex - sx) * 0.3, sy + (ey - sy) * 0.2, sex, sey, sl, armW + 2.5);
+      const a = Math.atan2(sey - sy, sex - sx) + 1.57;
+      ticks(c, [sex - Math.cos(a) * 6, sey - Math.sin(a) * 6, sex + Math.cos(a) * 6, sey + Math.sin(a) * 6], INK, 2.2);
+      // shoulder pad on sleeve
+      ell(c, sx, sy, armW * 0.8, armW * 0.7, sl, 2.4);
+    }
   };
   const ax = b.mid, ay = b.arm; const sw = Math.sin(ph + 0.500) * 15 * mv;
   let bh: number[]; if (st === 'climb') bh = [-14, ay - 34 + Math.sin(t * 9) * 14]; else if (p.cheer) bh = [-ax - 14, ay - 42 + Math.sin(t * 7) * 3]; else if (st === 'fall') bh = [-ax - 22, ay - 24]; else bh = [-ax - 9 + sw, ay + 24 - Math.abs(sw) * 0.350 + Math.sin(t * 2.200) * 0.800];
@@ -278,7 +297,18 @@ export function drawHero(c: Ctx, l: Look, p: Pose) {
   if (up && st !== 'climb') hand();
   if (!two) { c.save(); frame(); arm(-ax + 5, ay, bh[0], bh[1], -8); glove(c, bh[0], bh[1], st === 'climb' || p.cheer ? 0 : 2.700); c.restore(); }
   for (const [f, k] of (mv > 0.300 && Math.cos(-ph) > 0 ? [[f2, 1], [f1, -1]] : [[f1, -1], [f2, 1]]) as [number[], number][]) {
-    const kx = k * 11 * (1 - 0.350 * mv * (1 - front)), hy = -27 + bob * 0.700; const midx = (kx + f[0]) / 2 + 4 * mv * (1 - front), midy = -16 + f[1] * 0.500, ax = f[0] - 1, ay = f[1] - 13; limb(c, kx, hy, (kx + midx) / 2, (hy + midy) / 2, midx, midy, legCol, 10.500); ell(c, midx, midy, 4.8, 4.8, legCol, 2.2); limb(c, midx, midy, (midx + ax) / 2 + Math.cos(ph) * 2 * mv, (midy + ay) / 2, ax, ay, legCol, 8.8);
+    const kx = k * 11 * (1 - 0.350 * mv * (1 - front)), lhy = -27 + bob * 0.700;
+    const midx = (kx + f[0]) / 2 + 4 * mv * (1 - front), midy = -16 + f[1] * 0.500;
+    const ankx = f[0] - 1, anky = f[1] - 13;
+    // thigh (hip → knee) - wider at top
+    limb(c, kx, lhy, (kx + midx) / 2, (lhy + midy) / 2, midx, midy, legCol, 11);
+    // knee cap - visible joint
+    ell(c, midx, midy, 5.6, 5.6, legCol, 2.4);
+    ell(c, midx - 1, midy - 1, 2.2, 2.2, shade(legCol, 0.15), 0); // knee highlight
+    // shin (knee → ankle) - thinner, tapering
+    limb(c, midx, midy, (midx + ankx) / 2 + Math.cos(ph) * 2 * mv, (midy + anky) / 2, ankx, anky, legCol, 8.5);
+    // ankle joint
+    ell(c, ankx, anky, 4, 4, legCol, 1.8);
     if (l.bota !== 'chinelo' && l.bota !== 'coturno' && l.bota !== 'galocha') { box(c, f[0] - 7.500, f[1] - 22, 13, 6, 2.500, '#fff', 2.600); }
     boot(c, l.bota, f[0] - 1, f[1] - 1, f[2], t);
   }

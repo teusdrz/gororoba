@@ -49,38 +49,342 @@ const tierColors: Record<Rarity, [string, string, string]> = {
   legendary: ['#a56b26', '#ffd34f', '#fff6a8'],
 };
 const weaponHash = (id: string) => [...id].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7);
+
+/* ── Rarity-specific melee heads ── */
+const meleeCommon = (c: Ctx, v: number, body: string, accent: string, shineCol: string) => {
+  // crude improvised blades: bent metal, nails, rough edges
+  stick(c, 46 + v * 3, '#a08060', 9 + v % 2, '#8a6a44');
+  if (v % 3 === 0) { // bent pipe
+    solid(c, 'M38-10 Q52-12 68-8 Q78-4 82 0 Q78 6 68 10 Q52 14 38 12Z', body, () => ticks(c, [45, -4, 72, -6, 48, 4, 70, 6], shineCol, 2)); slab(c, 36, -13, 8, 26, 3, accent);
+  } else if (v % 3 === 1) { // plank with nails
+    slab(c, 36, -16, 52, 32, 4, '#a08060', () => { for (const [x, y] of [[44, -8], [56, 4], [68, -6], [76, 6]]) { poly(c, [x, y - 6, x + 2, y + 6, x - 2, y + 6], STEEL, 1.8); ell(c, x, y - 7, 3, 2, '#c9d0dc', 1.4); } ticks(c, [40, -10, 82, -10, 42, 10, 80, 10], '#6b4a2a', 2); });
+  } else { // rusty cleaver
+    solid(c, 'M38-6 L48-18 L88-20 L92-10 L92 14 L48 18 L38 6Z', body, () => { ticks(c, [52, -12, 84, -14, 54, 2, 86, 4, 56, 10, 82, 12], shade(body, -0.2), 2); }); slab(c, 36, -8, 8, 16, 3, accent);
+  }
+};
+const meleeRare = (c: Ctx, v: number, body: string, accent: string, shineCol: string) => {
+  // forged steel with engravings, guard, pommel
+  stick(c, 48 + v * 2, body, 8, accent);
+  slab(c, 32, -10, 10, 20, 4, accent, () => ticks(c, [35, -6, 35, 6], shineCol, 1.6)); // guard
+  if (v % 3 === 0) { // longsword with fuller
+    solid(c, 'M42-8 L80-12 L100-6 L104 0 L100 6 L80 12 L42 8Z', body, () => { line(c, [48, -2, 92, -4], 2, shineCol); line(c, [48, 2, 92, 4], 2, shineCol); ticks(c, [60, -9, 60, 9, 76, -10, 76, 10], accent, 2); }); shine(c, 'M50-6 L88-9', 2.4);
+  } else if (v % 3 === 1) { // war hammer
+    slab(c, 50, -24, 40, 48, 8, body, () => { box(c, 56, -18, 28, 36, 4, accent, 2.4); star(c, 70, 0, 10, shineCol, 4, 0.5, 2); ticks(c, [58, -14, 80, -14, 58, 14, 80, 14], shineCol, 1.8); }); bolt(c, 70, -20, 3, shineCol); bolt(c, 70, 20, 3, shineCol);
+  } else { // curved scimitar
+    solid(c, 'M40-6 Q60-24 90-20 Q104-14 106-2 Q104 4 96 8 Q68 16 42 8Z', body, () => { line(c, [46, -4, 94, -14], 2, shineCol); ticks(c, [56, -10, 56, 2, 72, -16, 72, -4, 88, -16, 88, -6], accent, 2.2); }); shine(c, 'M48-8 Q70-20 90-16', 2.6);
+  }
+};
+const meleeEpic = (c: Ctx, t: number, v: number, body: string, accent: string, shineCol: string) => {
+  // crystal-infused, energy veins, glowing runes
+  stick(c, 44 + v * 2, '#6a4a8a', 8, accent);
+  slab(c, 30, -12, 12, 24, 5, accent, () => { ell(c, 36, 0, 4, 4, shineCol, 0); }); // ornate guard
+  if (v % 3 === 0) { // crystal greatsword
+    solid(c, 'M42-10 L70-18 L102-14 L110 0 L102 14 L70 18 L42 10Z', body, () => {
+      poly(c, [50, -6, 70, -14, 68, 0], shineCol, 1.4); poly(c, [68, 0, 102, -10, 100, 4], accent, 1.4);
+      poly(c, [50, 6, 70, 14, 68, 0], shade(body, -0.15), 1.4);
+      for (const x of [56, 72, 88]) { const g = Math.sin(t * 4 + x * 0.1) * 0.3 + 0.7; c.globalAlpha = g; ell(c, x, 0, 3, 3, shineCol, 0); c.globalAlpha = 1; }
+    }); shine(c, 'M48-8 L96-11', 3, 'rgba(255,255,255,.9)');
+  } else if (v % 3 === 1) { // energy maul
+    slab(c, 48, -26, 44, 52, 10, body, () => {
+      for (let i = 0; i < 3; i++) { const a = Math.sin(t * 5 + i * 2) * 0.4 + 0.6; c.globalAlpha = a; star(c, 60 + i * 10, (i - 1) * 8, 7, shineCol, 5, 0.45, 0); c.globalAlpha = 1; }
+      ticks(c, [54, -20, 84, -20, 54, 20, 84, 20], accent, 2.4);
+    }); for (const y of [-26, 26]) bolt(c, 70, y, 3.5, shineCol);
+    // energy glow
+    c.globalAlpha = 0.35; ell(c, 70, 0, 28, 30, shineCol, 0); c.globalAlpha = 1;
+  } else { // twin-edge crystal blade
+    solid(c, 'M42-4 L58-20 L96-18 L108 0 L96 18 L58 20 L42 4Z', body, () => {
+      poly(c, [48, -4, 58, -16, 94, -14, 104, 0], accent, 1.4);
+      for (const [x, y] of [[60, -10], [76, -12], [92, -8], [60, 10], [76, 12], [92, 8]]) { const g = Math.sin(t * 3 + x * 0.08 + y * 0.1) * 0.4 + 0.6; c.globalAlpha = g; ell(c, x, y, 2.5, 2.5, shineCol, 0); c.globalAlpha = 1; }
+    }); shine(c, 'M50-12 L100-14', 2.8);
+  }
+};
+const meleeLegend = (c: Ctx, t: number, v: number, body: string, accent: string, shineCol: string) => {
+  // divine / infernal, ornate filigree, particle aura, gem pommel
+  slab(c, -16, -6, 30, 12, 5, '#3a2a1a', () => { // dark grip
+    for (const x of [-10, -4, 2, 8]) ticks(c, [x, -4, x, 4], accent, 1.6);
+  });
+  ell(c, -16, 0, 6, 6, accent, 2.8); ell(c, -16, 0, 3, 3, shineCol, 0); // gem pommel
+  // ornate guard with wings
+  solid(c, 'M14-18 Q24-26 34-20 L36-8 L36 8 L34 20 Q24 26 14 18Z', accent, () => {
+    ticks(c, [18, -14, 30, -16, 18, 14, 30, 16], shineCol, 2); ell(c, 25, 0, 5, 5, shineCol, 0);
+  });
+  if (v % 3 === 0) { // flame sword
+    solid(c, 'M36-8 L64-16 L98-14 L114-4 L118 0 L114 4 L98 14 L64 16 L36 8Z', body, () => {
+      // fire veins
+      for (let i = 0; i < 5; i++) { const x = 44 + i * 15, fl = Math.sin(t * 6 + i * 1.4) * 3; svg(c, `M${x} ${-6 + fl} Q${x + 7} ${fl} ${x + 14} ${-6 + fl}`, null, 2.4, shineCol); svg(c, `M${x} ${6 - fl} Q${x + 7} ${-fl} ${x + 14} ${6 - fl}`, null, 2.4, shineCol); }
+      line(c, [42, 0, 112, 0], 2, accent);
+    }); shine(c, 'M42-10 L108-11', 3.2);
+    // flame aura
+    c.globalAlpha = 0.3; for (let i = 0; i < 4; i++) { const fx = 50 + i * 18, fy = Math.sin(t * 8 + i) * 8 - 18; ell(c, fx, fy, 5 + i % 2 * 3, 7, shineCol, 0); } c.globalAlpha = 1;
+  } else if (v % 3 === 1) { // royal war-axe
+    solid(c, 'M36-6 L60-6 L60 6 L36 6Z', body, () => line(c, [38, 0, 58, 0], 2.4, shineCol)); // shaft
+    solid(c, 'M56-30 Q74-36 86-26 Q96-16 94-2 L60-2Z', body, () => {
+      poly(c, [60, -4, 74, -30, 86, -22], accent, 1.4); shine(c, 'M64-18 Q76-28 84-22', 2.4);
+    }); // top blade
+    solid(c, 'M56 30 Q74 36 86 26 Q96 16 94 2 L60 2Z', body, () => {
+      poly(c, [60, 4, 74, 30, 86, 22], accent, 1.4); shine(c, 'M64 18 Q76 28 84 22', 2.4);
+    }); // bottom blade
+    ell(c, 60, 0, 6, 6, accent, 3); ell(c, 60, 0, 3, 3, shineCol, 0); // center gem
+    // golden filigree
+    for (const s of [-1, 1]) { svg(c, `M62 ${s * 8} Q70 ${s * 14} 80 ${s * 20}`, null, 2, accent); svg(c, `M66 ${s * 10} Q72 ${s * 16} 78 ${s * 22}`, null, 1.2, shineCol); }
+  } else { // ethereal glaive
+    solid(c, 'M36-4 L80-4 L80 4 L36 4Z', accent); // long shaft
+    solid(c, 'M76-22 L108-24 L120-10 L122 0 L120 10 L108 24 L76 22Z', body, () => {
+      poly(c, [80, -18, 108, -20, 118, -6, 80, 0], shineCol, 1.2);
+      poly(c, [80, 0, 118, 6, 108, 20, 80, 18], shade(body, -0.18), 1.2);
+      for (const [x, y] of [[90, -10], [100, -14], [110, -6], [90, 10], [100, 14], [110, 6]]) { const g = Math.sin(t * 5 + x * 0.1 + y * 0.08) * 0.4 + 0.6; c.globalAlpha = g; ell(c, x, y, 2, 2, shineCol, 0); c.globalAlpha = 1; }
+    }); shine(c, 'M82-16 L116-18', 3);
+    // ethereal wisps
+    c.globalAlpha = 0.25; for (let i = 0; i < 3; i++) { const wx = 86 + i * 14, wy = Math.sin(t * 4 + i * 2.1) * 14; ell(c, wx, wy, 6, 4, shineCol, 0); } c.globalAlpha = 1;
+  }
+  // particle crown
+  c.globalAlpha = 0.6; for (let i = 0; i < 3; i++) { const px = 60 + i * 20, py = Math.sin(t * 6 + i * 2) * 16 - 24; spark(c, px, py, 4 + (i % 2) * 2, shineCol, 1.4); } c.globalAlpha = 1;
+};
+
+/* ── Rarity-specific spin heads ── */
+const spinCommon = (c: Ctx, t: number, v: number, body: string, accent: string, shineCol: string) => {
+  grip(c, -8); slab(c, -17, -11, 38, 22, 6, '#7a6a52', () => bolt(c, 2, 0, 3));
+  c.save(); c.translate(58, 0); ell(c, 2, 3, 30, 28, INK, 0); ell(c, 0, 0, 28, 26, body, 2.8);
+  c.rotate(t * 5); for (let i = 0; i < 4; i++) { c.rotate(Math.PI / 2); poly(c, [0, -4, 18, -10, 22, -4, 8, 3], accent, 2.2); } ell(c, 0, 0, 7, 7, body, 2.4); c.restore();
+};
+const spinRare = (c: Ctx, t: number, v: number, body: string, accent: string, shineCol: string) => {
+  grip(c, -8); slab(c, -17, -13, 43, 26, 7, body, () => { bolt(c, 2, 0, 4, accent); ticks(c, [-11, -7, 14, -7, -11, 7, 14, 7], shineCol, 2); });
+  c.save(); c.translate(64, 0); ell(c, 2, 3, 36, 33, INK, 0); ell(c, 0, 0, 34, 31, accent, 3.2);
+  c.rotate(t * (6 + v)); const n = 6 + v % 3; for (let i = 0; i < n; i++) { c.rotate((Math.PI * 2) / n); poly(c, [0, -5, 24, -14, 30, -6, 12, 4], body, 2.6); line(c, [10, -3, 26, -9], 1.8, shineCol); }
+  ell(c, 0, 0, 10, 10, body, 3); bolt(c, 0, 0, 4, shineCol); c.restore();
+};
+const spinEpic = (c: Ctx, t: number, v: number, body: string, accent: string, shineCol: string) => {
+  grip(c, -8); slab(c, -17, -14, 44, 28, 8, body, () => { ell(c, 4, 0, 6, 6, shineCol, 0); ticks(c, [-11, -8, 16, -8, -11, 8, 16, 8], accent, 2.4); });
+  c.save(); c.translate(66, 0);
+  // crystal ring
+  c.globalAlpha = 0.25; ell(c, 0, 0, 42, 40, shineCol, 0); c.globalAlpha = 1;
+  ell(c, 2, 3, 38, 36, INK, 0); ell(c, 0, 0, 36, 34, accent, 3.4);
+  c.rotate(t * (8 + v)); const n = 5 + v % 3; for (let i = 0; i < n; i++) { c.rotate((Math.PI * 2) / n);
+    solid(c, 'M0-6 L26-16 L34-8 L14 4Z', body, () => { const g = Math.sin(t * 5 + i * 1.5) * 0.3 + 0.7; c.globalAlpha = g; line(c, [8, -4, 28, -12], 2.4, shineCol); c.globalAlpha = 1; }, 2.4, 0, -2);
+  } ell(c, 0, 0, 10, 10, body, 3); ell(c, 0, 0, 5, 5, shineCol, 0);
+  for (let i = 0; i < 4; i++) { const a = t * 3 + i * 1.57, r = 20; c.globalAlpha = 0.5; spark(c, Math.cos(a) * r, Math.sin(a) * r, 3, shineCol, 1.2); c.globalAlpha = 1; }
+  c.restore();
+};
+const spinLegend = (c: Ctx, t: number, v: number, body: string, accent: string, shineCol: string) => {
+  // ornate grip with gem
+  solid(c, `M-8 2 L6 2 L2 23 Q-4 27 -11 22Z`, '#3a2a1a', () => ticks(c, [-7, 9, 3, 10, -8, 14, 2, 15], accent, 1.8));
+  ell(c, -1, 24, 4, 4, accent, 2); ell(c, -1, 24, 2, 2, shineCol, 0);
+  slab(c, -18, -16, 48, 32, 9, body, () => { for (const [x, y] of [[-10, -10], [8, -10], [-10, 10], [8, 10]]) bolt(c, x, y, 3, accent); ell(c, 6, 0, 7, 7, shineCol, 0); ticks(c, [-14, -4, 20, -4, -14, 4, 20, 4], accent, 2); });
+  c.save(); c.translate(68, 0);
+  // divine aura
+  c.globalAlpha = 0.18; ell(c, 0, 0, 52, 50, shineCol, 0); c.globalAlpha = 0.1; ell(c, 0, 0, 58, 56, accent, 0); c.globalAlpha = 1;
+  ell(c, 2, 3, 42, 40, INK, 0); ell(c, 0, 0, 40, 38, accent, 3.6);
+  // ornate ring
+  c.beginPath(); c.arc(0, 0, 36, 0, 7); ink(c, null, 2, body); c.beginPath(); c.arc(0, 0, 32, 0, 7); ink(c, null, 1.4, shineCol);
+  c.rotate(t * (10 + v)); const n = 8 + v % 3; for (let i = 0; i < n; i++) { c.rotate((Math.PI * 2) / n);
+    // elaborate blades with filigree
+    solid(c, 'M0-7 L22-18 L36-12 L40-4 L16 5Z', body, () => { line(c, [6, -5, 34, -10], 2, shineCol); const g = Math.sin(t * 6 + i * 1.2) * 0.3 + 0.7; c.globalAlpha = g; ell(c, 20, -8, 3, 3, shineCol, 0); c.globalAlpha = 1; }, 2.6, 0, -2);
+  } ell(c, 0, 0, 12, 12, body, 3.4); star(c, 0, 0, 8, accent, 6, 0.5, 2); ell(c, 0, 0, 4, 4, shineCol, 0);
+  // orbiting particles
+  for (let i = 0; i < 5; i++) { const a = t * 2.5 + i * 1.257, r = 44; c.globalAlpha = 0.65; spark(c, Math.cos(a) * r, Math.sin(a) * r, 4, shineCol, 1.6); c.globalAlpha = 1; }
+  c.restore();
+};
+
+/* ── Rarity-specific boomerang ── */
+const boomCommon = (c: Ctx, v: number, body: string, accent: string, shineCol: string) => {
+  // crude bent wood
+  solid(c, 'M-6 2 Q8-20 32-24 Q46-26 54-16 Q44-18 36-12 Q28-4 22 2 Q36 10 52 6 Q42 20 28 20 Q8 20-6 2Z', body, () => {
+    ticks(c, [6, -6, 24, -16, 10, 4, 36, -2, 32, 10, 46, 2], shade(body, -0.2), 2);
+  }, 3.2);
+};
+const boomRare = (c: Ctx, v: number, body: string, accent: string, shineCol: string) => {
+  // metal boomerang with engravings
+  solid(c, 'M-6 2 Q11-26 39-30 Q54-32 64-20 Q51-23 42-15 Q34-7 26 1 Q44 12 62 8 Q49 25 32 25 Q8 25-6 2Z', body, () => {
+    for (let i = 0; i < 4; i++) ticks(c, [2 + i * 7, -5 - i * 2, 23 + i * 5, -19 + i * 3], accent, 3);
+    line(c, [0, 0, 36, -22], 1.8, shineCol); line(c, [26, 2, 56, 4], 1.8, shineCol);
+  }, 3.6); bolt(c, 30, -14, 2.4, accent); bolt(c, 42, 6, 2.4, accent);
+};
+const boomEpic = (c: Ctx, t: number, v: number, body: string, accent: string, shineCol: string) => {
+  // crystal-tipped boomerang with energy trail
+  solid(c, 'M-8 2 Q10-28 42-32 Q58-34 70-22 Q56-26 46-16 Q36-8 28 1 Q48 14 68 8 Q54 28 36 28 Q10 28-8 2Z', body, () => {
+    poly(c, [0, -2, 20, -20, 40, -28, 30, -10], shineCol, 1.2);
+    poly(c, [28, 2, 48, 8, 60, 4, 42, -4], accent, 1.4);
+    for (const [x, y] of [[16, -14], [38, -24], [56, -16], [44, 10]]) { const g = Math.sin(t * 4 + x * 0.1) * 0.3 + 0.7; c.globalAlpha = g; ell(c, x, y, 2.5, 2.5, shineCol, 0); c.globalAlpha = 1; }
+  }, 3.8);
+  // crystal tips
+  solid(c, 'M66-22 L78-28 L74-16Z', shineCol, undefined, 2.4);
+  solid(c, 'M-8 0 L-18-6 L-12 8Z', shineCol, undefined, 2.4);
+};
+const boomLegend = (c: Ctx, t: number, v: number, body: string, accent: string, shineCol: string) => {
+  // divine winged boomerang with aura
+  c.globalAlpha = 0.15; ell(c, 30, -4, 48, 36, shineCol, 0); c.globalAlpha = 1;
+  solid(c, 'M-10 2 Q12-30 46-36 Q64-38 78-24 Q62-28 50-18 Q40-8 30 1 Q52 16 74 10 Q60 32 40 32 Q12 32-10 2Z', body, () => {
+    // filigree patterns
+    for (let i = 0; i < 6; i++) { const x = 4 + i * 10, y = -4 - i * 3; svg(c, `M${x} ${y} Q${x + 6} ${y - 6} ${x + 12} ${y - 2}`, null, 1.6, shineCol); }
+    poly(c, [0, -2, 24, -22, 46, -32, 36, -12], accent, 1.2);
+    // gems
+    for (const [x, y] of [[20, -16], [44, -28], [64, -18], [50, 8]]) { ell(c, x, y, 3.5, 3.5, accent, 2); ell(c, x, y, 2, 2, shineCol, 0); }
+  }, 4);
+  // wing extensions
+  solid(c, 'M74-24 L90-32 L86-18Z', accent, () => shine(c, 'M78-26 L86-28', 1.6), 2.6);
+  solid(c, 'M-10 0 L-24-8 L-16 10Z', accent, () => shine(c, 'M-14-2 L-20-4', 1.6), 2.6);
+  // orbiting sparks
+  for (let i = 0; i < 4; i++) { const a = t * 3 + i * 1.57, px = 30 + Math.cos(a) * 38, py = -4 + Math.sin(a) * 28; c.globalAlpha = 0.55; spark(c, px, py, 5, shineCol, 1.6); c.globalAlpha = 1; }
+};
+
+/* ── Rarity-specific ranged (shot/beam/spread/lob) ── */
+const rangedCommon = (c: Ctx, v: number, w: Weapon, body: string, accent: string, shineCol: string) => {
+  // improvised guns: pipe + tape + nails
+  grip(c, -8); slab(c, -18, -11, 38, 22, 6, '#7a6a52', () => box(c, -8, -6, 18, 12, 3, body, 2));
+  if (w.kind === 'lob') {
+    // rusty tube launcher
+    solid(c, 'M16-10 L52-12 Q62-10 66-4 L84 0 L66 4 Q62 10 52 12 L16 10Z', body, () => ticks(c, [24, -6, 58, -8, 24, 4, 58, 6], shade(body, -0.2), 2));
+    slab(c, 14, -14, 6, 28, 2, accent);
+  } else {
+    const barrel = w.kind === 'beam' ? 60 : w.kind === 'spread' ? 50 : 56;
+    solid(c, `M18-8 L${barrel}-6 L${barrel + 14}-10 L${barrel + 14} 10 L${barrel} 6 L18 8Z`, body, () => ticks(c, [24, -4, barrel + 6, -4, 24, 4, barrel + 6, 4], shade(body, -0.2), 2));
+    if (w.kind === 'spread') for (let i = 0; i < 3; i++) ell(c, barrel + 10, -4 + i * 4, 2.5, 2.5, accent, 1.4);
+    if (w.kind === 'shot') trigger(c, 10);
+  }
+};
+const rangedRare = (c: Ctx, v: number, w: Weapon, body: string, accent: string, shineCol: string) => {
+  // mechanical weapons with gears and sights
+  grip(c, -8, body); slab(c, -18, -13, 43, 26, 7, accent, () => { box(c, -8, -8, 21, 16, 5, body, 2.4); bolt(c, 13, -7, 2.8, shineCol); bolt(c, 13, 7, 2.8, shineCol); });
+  if (w.kind === 'lob') {
+    solid(c, 'M18-13 L60-16 Q73-15 80-8 L102 0 L80 8 Q73 15 60 16 L18 13Z', body, () => { ell(c, 45, 0, 10, 10, accent, 2.4); for (const x of [34, 54]) box(c, x, -12, 4, 24, 1, shineCol, 1.6); });
+    // sight
+    poly(c, [17, -8, 3, -18, 8, -3], accent, 2.8); poly(c, [17, 8, 3, 18, 8, 3], accent, 2.8);
+  } else {
+    const barrel = w.kind === 'beam' ? 77 : w.kind === 'spread' ? 60 : 68;
+    solid(c, `M20-10 L${barrel}-8 L${barrel + 21}-13 L${barrel + 21} 13 L${barrel} 8 L20 10Z`, body, () => {
+      if (w.kind === 'beam') { for (let i = 0; i < 3; i++) slab(c, 36 + i * 15, -12, 7, 24, 3, accent, undefined, 2); ell(c, barrel + 18, 0, 7, 11, shineCol, 2); }
+      else if (w.kind === 'spread') { for (let i = 0; i < 3; i++) ell(c, barrel + 15, -6 + i * 6, 3.5, 3.5, accent, 1.6); }
+      else { ticks(c, [29, -5, barrel + 9, -5, 29, 5, barrel + 9, 5], accent, 2.4); bolt(c, 49, 0, 3, shineCol); }
+    });
+    if (w.kind === 'shot') trigger(c, 12);
+    // scope
+    slab(c, 38, -22, 18, 8, 3, accent, () => ell(c, 47, -18, 3, 3, shineCol, 0));
+  }
+};
+const rangedEpic = (c: Ctx, t: number, v: number, w: Weapon, body: string, accent: string, shineCol: string) => {
+  // energy-infused weapons with crystal chambers
+  grip(c, -8, body);
+  slab(c, -18, -14, 46, 28, 8, accent, () => {
+    box(c, -8, -9, 24, 18, 5, body, 2.4);
+    // energy core
+    const g = Math.sin(t * 5) * 0.3 + 0.7; c.globalAlpha = g; ell(c, 4, 0, 6, 6, shineCol, 0); c.globalAlpha = 1;
+    bolt(c, 15, -8, 3, shineCol); bolt(c, 15, 8, 3, shineCol);
+  });
+  if (w.kind === 'lob') {
+    solid(c, 'M20-15 L64-18 Q78-16 86-8 L108 0 L86 8 Q78 16 64 18 L20 15Z', body, () => {
+      // crystal chamber
+      ell(c, 50, 0, 12, 12, accent, 2.6);
+      const g = Math.sin(t * 4) * 0.3 + 0.7; c.globalAlpha = g; ell(c, 50, 0, 7, 7, shineCol, 0); c.globalAlpha = 1;
+      for (const x of [36, 64]) box(c, x, -14, 5, 28, 1, shineCol, 1.8);
+      ticks(c, [74, -10, 98, -6, 74, 10, 98, 6], accent, 2);
+    });
+    // energy fins
+    poly(c, [18, -10, 4, -22, 10, -4], accent, 2.6); poly(c, [18, 10, 4, 22, 10, 4], accent, 2.6);
+    c.globalAlpha = 0.3; ell(c, 108, 0, 8, 10, shineCol, 0); c.globalAlpha = 1;
+  } else {
+    const barrel = w.kind === 'beam' ? 82 : w.kind === 'spread' ? 66 : 74;
+    solid(c, `M22-12 L${barrel}-10 L${barrel + 24}-15 L${barrel + 24} 15 L${barrel} 10 L22 12Z`, body, () => {
+      if (w.kind === 'beam') {
+        for (let i = 0; i < 3; i++) { slab(c, 40 + i * 16, -14, 8, 28, 3, accent, undefined, 2); const g = Math.sin(t * 5 + i) * 0.3 + 0.7; c.globalAlpha = g; ell(c, 44 + i * 16, 0, 3, 10, shineCol, 0); c.globalAlpha = 1; }
+        ell(c, barrel + 20, 0, 8, 13, shineCol, 2.4);
+      } else if (w.kind === 'spread') {
+        for (let i = 0; i < 4; i++) { ell(c, barrel + 16, -8 + i * 5, 4, 4, accent, 1.8); const g = Math.sin(t * 4 + i) * 0.2 + 0.8; c.globalAlpha = g; ell(c, barrel + 16, -8 + i * 5, 2, 2, shineCol, 0); c.globalAlpha = 1; }
+      } else {
+        ticks(c, [32, -6, barrel + 12, -6, 32, 6, barrel + 12, 6], accent, 2.6);
+        const g = Math.sin(t * 5) * 0.3 + 0.7; c.globalAlpha = g; ell(c, 54, 0, 5, 5, shineCol, 0); c.globalAlpha = 1;
+      }
+    });
+    if (w.kind === 'shot') trigger(c, 14);
+    // crystal scope
+    solid(c, 'M42-24 L62-28 L64-16 L44-14Z', accent, () => { ell(c, 53, -22, 4, 4, shineCol, 0); });
+  }
+};
+const rangedLegend = (c: Ctx, t: number, v: number, w: Weapon, body: string, accent: string, shineCol: string) => {
+  // divine / infernal weapons with auras and ornate filigree
+  // ornate grip
+  solid(c, `M-8 2 L8 2 L4 24 Q-2 28 -10 23Z`, '#3a2a1a', () => ticks(c, [-6, 9, 5, 10, -7, 15, 4, 16], accent, 1.8));
+  ell(c, -1, 25, 4, 4, accent, 2); ell(c, -1, 25, 2, 2, shineCol, 0);
+  slab(c, -20, -16, 50, 32, 9, body, () => {
+    box(c, -10, -10, 26, 20, 6, accent, 2.6);
+    // central gem
+    ell(c, 3, 0, 7, 7, shineCol, 0); star(c, 3, 0, 5, accent, 5, 0.4, 0);
+    for (const [x, y] of [[-14, -10], [18, -10], [-14, 10], [18, 10]]) bolt(c, x, y, 3.5, shineCol);
+  });
+  if (w.kind === 'lob') {
+    // ornate launcher with divine energy
+    solid(c, 'M24-17 L68-20 Q84-18 92-10 L116 0 L92 10 Q84 18 68 20 L24 17Z', body, () => {
+      // energy runes
+      for (let i = 0; i < 4; i++) { const x = 36 + i * 18, g = Math.sin(t * 5 + i * 1.4) * 0.35 + 0.65; c.globalAlpha = g; star(c, x, 0, 5, shineCol, 4, 0.4, 0); c.globalAlpha = 1; }
+      ell(c, 56, 0, 13, 13, accent, 2.8); ell(c, 56, 0, 8, 8, shineCol, 0);
+      for (const x of [38, 74]) box(c, x, -16, 5, 32, 1, shineCol, 1.8);
+    });
+    // divine wings
+    solid(c, 'M20, -12 Q8-28 14-6Z', accent, undefined, 2.6); solid(c, 'M20 12 Q8 28 14 6Z', accent, undefined, 2.6);
+    // aura
+    c.globalAlpha = 0.2; ell(c, 116, 0, 12, 14, shineCol, 0); c.globalAlpha = 1;
+  } else {
+    const barrel = w.kind === 'beam' ? 88 : w.kind === 'spread' ? 72 : 80;
+    // main barrel with filigree
+    solid(c, `M24-14 L${barrel}-12 L${barrel + 28}-17 L${barrel + 28} 17 L${barrel} 12 L24 14Z`, body, () => {
+      // ornate line work
+      svg(c, `M28-8 Q${barrel / 2 + 14}-14 ${barrel + 20}-10`, null, 1.8, shineCol);
+      svg(c, `M28 8 Q${barrel / 2 + 14} 14 ${barrel + 20} 10`, null, 1.8, shineCol);
+      if (w.kind === 'beam') {
+        for (let i = 0; i < 4; i++) { slab(c, 42 + i * 16, -16, 9, 32, 4, accent, undefined, 2.2); const g = Math.sin(t * 6 + i * 1.2) * 0.35 + 0.65; c.globalAlpha = g; ell(c, 46 + i * 16, 0, 4, 12, shineCol, 0); c.globalAlpha = 1; }
+        ell(c, barrel + 24, 0, 10, 15, shineCol, 2.6); c.globalAlpha = 0.4; ell(c, barrel + 24, 0, 14, 20, shineCol, 0); c.globalAlpha = 1;
+      } else if (w.kind === 'spread') {
+        for (let i = 0; i < 5; i++) { ell(c, barrel + 18, -10 + i * 5, 4.5, 4.5, accent, 2); const g = Math.sin(t * 4 + i * 1.1) * 0.3 + 0.7; c.globalAlpha = g; ell(c, barrel + 18, -10 + i * 5, 2.5, 2.5, shineCol, 0); c.globalAlpha = 1; }
+      } else {
+        ticks(c, [34, -8, barrel + 16, -8, 34, 8, barrel + 16, 8], accent, 2.8);
+        for (const x of [52, 70]) { const g = Math.sin(t * 5 + x * 0.1) * 0.3 + 0.7; c.globalAlpha = g; ell(c, x, 0, 4, 4, shineCol, 0); c.globalAlpha = 1; }
+      }
+    });
+    if (w.kind === 'shot') trigger(c, 16);
+    // divine scope with gem
+    solid(c, 'M46-28 L70-34 L72-18 L48-16Z', accent, () => { ell(c, 59, -26, 5, 5, shineCol, 0); star(c, 59, -26, 3.5, accent, 4, 0.4, 0); });
+  }
+  // particle aura
+  c.globalAlpha = 0.5; for (let i = 0; i < 4; i++) { const a = t * 3 + i * 1.57, px = 60 + Math.cos(a) * 36, py = Math.sin(a) * 24; spark(c, px, py, 5 + (i % 2) * 2, shineCol, 1.6); } c.globalAlpha = 1;
+};
+
 function generatedWeapon(c: Ctx, t: number, w: Weapon) {
   const [body, accent, shineCol] = tierColors[w.rarity], seed = weaponHash(w.id), v = seed % 7, bob = Math.sin(t * 5 + v) * 1.2;
   c.save(); c.rotate(bob * 0.008);
+  const r = w.rarity;
+
   if (w.kind === 'melee') {
-    stick(c, 46 + v * 3, body, 8 + v % 3, accent);
-    if (v % 3 === 0) solid(c, 'M34-17 L73-21 L96-13 L101 0 L95 14 L72 20 L35 14Z', accent, () => { ticks(c, [55, -10, 87, -12, 57, 0, 90, 0, 55, 9, 87, 11], shineCol, 2.2); }, 3.4);
-    else if (v % 3 === 1) { slab(c, 48, -22, 38, 44, 9, accent, () => { star(c, 67, 0, 13, body, 6, 0.45, 2); ticks(c, [53, -14, 78, -14, 53, 14, 78, 14], shineCol, 2); }); }
-    else { solid(c, 'M39-12 L59-22 L91-14 L105 0 L91 14 L59 22 L39 12Z', body, () => { for (let i = 0; i < 4; i++) ticks(c, [55 + i * 10, -13, 61 + i * 10, -5], accent, 2.5); }, 3.4); }
+    if (r === 'common') meleeCommon(c, v, body, accent, shineCol);
+    else if (r === 'rare') meleeRare(c, v, body, accent, shineCol);
+    else if (r === 'epic') meleeEpic(c, t, v, body, accent, shineCol);
+    else meleeLegend(c, t, v, body, accent, shineCol);
   } else if (w.kind === 'spin') {
-    grip(c, -8); slab(c, -17, -13, 43, 26, 7, body, () => { bolt(c, 2, 0, 4, accent); ticks(c, [-11, -7, 14, -7, -11, 7, 14, 7], shineCol, 2); });
-    c.save(); c.translate(64, 0); ell(c, 2, 3, 38, 35, INK, 0); ell(c, 0, 0, 34, 32, accent, 3.2); c.rotate(t * (6 + v)); for (let i = 0; i < 6 + v % 4; i++) { c.rotate((Math.PI * 2) / (6 + v % 4)); poly(c, [0, -5, 23, -15, 29, -7, 11, 4], body, 2.6); line(c, [10, -3, 25, -9], 1.8, shineCol); } ell(c, 0, 0, 10, 10, body, 3); ell(c, -2, -2, 3, 3, shineCol, 0); c.restore();
+    if (r === 'common') spinCommon(c, t, v, body, accent, shineCol);
+    else if (r === 'rare') spinRare(c, t, v, body, accent, shineCol);
+    else if (r === 'epic') spinEpic(c, t, v, body, accent, shineCol);
+    else spinLegend(c, t, v, body, accent, shineCol);
   } else if (w.kind === 'boomerang') {
-    solid(c, 'M-6 2 Q11-26 39-30 Q54-32 64-20 Q51-23 42-15 Q34-7 26 1 Q44 12 62 8 Q49 25 32 25 Q8 25-6 2Z', body, () => { for (let i = 0; i < 4; i++) ticks(c, [2 + i * 7, -5 - i * 2, 23 + i * 5, -19 + i * 3], accent, 3); star(c, 39, 0, 8, shineCol, 4, 0.4, 0); }, 3.6);
+    if (r === 'common') boomCommon(c, v, body, accent, shineCol);
+    else if (r === 'rare') boomRare(c, v, body, accent, shineCol);
+    else if (r === 'epic') boomEpic(c, t, v, body, accent, shineCol);
+    else boomLegend(c, t, v, body, accent, shineCol);
   } else {
-    grip(c, -8, body); slab(c, -18, -13, 43, 26, 7, accent, () => { box(c, -8, -8, 21, 16, 5, body, 2.4); bolt(c, 13, -7, 2.8, shineCol); bolt(c, 13, 7, 2.8, shineCol); });
-    if (w.kind === 'lob') {
-      solid(c, 'M18-13 L60-16 Q73-15 80-8 L102 0 L80 8 Q73 15 60 16 L18 13Z', body, () => { ell(c, 45, 0, 10, 10, accent, 2.4); for (const x of [34, 54]) box(c, x, -12, 4, 24, 1, shineCol, 1.6); }, 3.6);
-      poly(c, [17, -8, 3, -18, 8, -3], accent, 2.8); poly(c, [17, 8, 3, 18, 8, 3], accent, 2.8);
-    } else {
-      const barrel = w.kind === 'beam' ? 77 : w.kind === 'spread' ? 60 : 68;
-      solid(c, `M20-10 L${barrel} -8 L${barrel + 21} -13 L${barrel + 21} 13 L${barrel} 8 L20 10Z`, body, () => {
-        if (w.kind === 'beam') { for (let i = 0; i < 3; i++) { slab(c, 36 + i * 15, -12, 7, 24, 3, accent, undefined, 2); } ell(c, barrel + 18, 0, 7, 11, shineCol, 2); }
-        else if (w.kind === 'spread') { for (let i = 0; i < 3; i++) ell(c, barrel + 15, -6 + i * 6, 3.5, 3.5, accent, 1.6); }
-        else { ticks(c, [29, -5, barrel + 9, -5, 29, 5, barrel + 9, 5], accent, 2.4); bolt(c, 49, 0, 3, shineCol); }
-      }, 3.4);
-      if (w.kind === 'shot') trigger(c, 12);
-    }
+    if (r === 'common') rangedCommon(c, v, w, body, accent, shineCol);
+    else if (r === 'rare') rangedRare(c, v, w, body, accent, shineCol);
+    else if (r === 'epic') rangedEpic(c, t, v, w, body, accent, shineCol);
+    else rangedLegend(c, t, v, w, body, accent, shineCol);
   }
-  for (let i = 0; i < 2 + v % 3; i++) bolt(c, 24 + i * 14, i % 2 ? -7 : 7, 2.2, shineCol);
-  if (w.rarity === 'epic' || w.rarity === 'legendary') {
-    c.globalAlpha = 0.75; spark(c, 91 + v, -21 - (v % 3) * 4, 5 + v % 3, shineCol, 1.8); c.globalAlpha = 1;
+
+  // rarity-specific accent bolts
+  if (r === 'common') { bolt(c, 24, v % 2 ? -5 : 5, 2, shineCol); }
+  else if (r === 'rare') { for (let i = 0; i < 2; i++) bolt(c, 24 + i * 16, i % 2 ? -7 : 7, 2.4, shineCol); }
+  else if (r === 'epic') {
+    for (let i = 0; i < 3; i++) bolt(c, 22 + i * 14, i % 2 ? -8 : 8, 2.6, shineCol);
+    c.globalAlpha = 0.65; spark(c, 88 + v, -20 - (v % 3) * 4, 5 + v % 2, shineCol, 1.8); c.globalAlpha = 1;
+  } else {
+    for (let i = 0; i < 4; i++) bolt(c, 20 + i * 12, i % 2 ? -9 : 9, 2.8, shineCol);
+    c.globalAlpha = 0.75; spark(c, 92 + v, -22 - (v % 3) * 4, 6 + v % 3, shineCol, 2); spark(c, 85 - v, 20 + (v % 2) * 3, 5 + v % 2, shineCol, 1.6); c.globalAlpha = 1;
   }
+
   c.restore();
 }
 for (const w of catalog.weapons) if (!weapons[w.id]) weapons[w.id] = (c, t) => generatedWeapon(c, t, w);

@@ -32,6 +32,11 @@ data class EnemyKind(
     val height: Double, val width: Double, val coins: Int, val xp: Int, val skins: Int = 1,
 )
 
+data class Preset(
+    val id: String, val name: String, val desc: String,
+    val look: List<String>, val price: Int, val minLevel: Int,
+)
+
 data class Achievement(val id: String, val stat: String, val name: String, val text: String, val steps: List<Long>, val reward: Int)
 
 object Catalog {
@@ -323,6 +328,34 @@ object Catalog {
     }
     val achievementById = achievements.associateBy { it.id }
 
+    // ---------- personagens prontos ----------
+    val starters = listOf(
+        Preset("valentao", "Valentão", "Topete firme e cara de quem não leva desaforo.",
+            listOf("corpo.feijao","cor.tomate","olhos.bravo","boca.bico","cabelo.topete","chapeu.nenhum","oculos.nenhum","roupa.listrada","bota.tenis","costas.nenhum"), 0, 1),
+        Preset("tranquilo", "Tranquilo", "Calma que dá certo. Ou não, mas tá suave.",
+            listOf("corpo.gota","cor.ceu","olhos.sono","boca.reta","cabelo.franja","chapeu.nenhum","oculos.nenhum","roupa.nenhum","bota.branca","costas.nenhum"), 0, 1),
+        Preset("festeiro", "Festeiro", "Sorriso largo, chega dançando e sai correndo.",
+            listOf("corpo.ovo","cor.chiclete","olhos.normal","boca.sorriso","cabelo.nenhum","chapeu.nenhum","oculos.nenhum","roupa.listrada","bota.tenis","costas.nenhum"), 0, 1),
+        Preset("azedinho", "Azedinho", "Verde por fora, bravo por dentro.",
+            listOf("corpo.feijao","cor.limao","olhos.bravo","boca.reta","cabelo.topete","chapeu.nenhum","oculos.nenhum","roupa.nenhum","bota.tenis","costas.nenhum"), 0, 1),
+        Preset("fofura", "Fofura", "Cor de manga e coração mole.",
+            listOf("corpo.gota","cor.manga","olhos.normal","boca.sorriso","cabelo.franja","chapeu.nenhum","oculos.nenhum","roupa.listrada","bota.branca","costas.nenhum"), 0, 1),
+    )
+    val premiums = listOf(
+        Preset("chef", "Chef Raiz", "Fogão no peito, panela na cabeça e bom humor de feira.",
+            listOf("corpo.feijao","cor.menta","olhos.brilho","boca.bigode","cabelo.coque","chapeu.chef","oculos.nenhum","roupa.dolma","bota.coturno","costas.mochila"), 5000, 6),
+        Preset("cangaceiro", "Cangaceiro", "Chapéu de couro e alma de cabra da peste.",
+            listOf("corpo.cacto","cor.cacau","olhos.bravo","boca.presa","cabelo.moicano","chapeu.cangaco","oculos.sol","roupa.junina","bota.galocha","costas.capa"), 12000, 10),
+        Preset("popstar", "Popstar", "Brilha no palco e na briga.",
+            listOf("corpo.pera","cor.chiclete","olhos.coracao","boca.batom","cabelo.cachos","chapeu.touca","oculos.estrela","roupa.carnaval","bota.patins","costas.asas"), 28000, 14),
+        Preset("astronauta", "Astronauta", "Já foi pra lua e trouxe saudade.",
+            listOf("corpo.cogumelo","cor.nuvem","olhos.brilho","boca.reta","cabelo.nenhum","chapeu.astronauta","oculos.visor","roupa.espacial","bota.foguete","costas.jato"), 55000, 22),
+        Preset("monarca", "Monarca Lendário", "Coroa na cabeça e trono no coração.",
+            listOf("corpo.estrela","cor.ouro","olhos.trio","boca.presa","cabelo.raio","chapeu.coroa","oculos.monoculo","roupa.armadura","bota.foguete","costas.cauda"), 100000, 30),
+    )
+    val presets = starters + premiums
+    val presetById = presets.associateBy { it.id }
+
     /** Conquistas não têm fim: depois da lista, a meta dobra para sempre. */
     fun achievementTarget(a: Achievement, tier: Int): Long {
         if (tier < a.steps.size) return a.steps[tier]
@@ -347,5 +380,6 @@ object Catalog {
         arr("cosmetics", cosmetics) { obj { s("id", it.id); s("slot", it.slot); s("name", it.name); s("rarity", it.rarity.name.lowercase()); n("strength", it.strengthBonus); n("health", it.healthBonus); n("price", it.price); n("cloth", it.cloth); n("lvl", it.minLevel) } }
         arr("enemies", enemies) { obj { s("id", it.id); s("name", it.name); n("h", it.height); n("w", it.width); b("boss", it.brain == Brain.BOSS); b("miniboss", it.brain == Brain.MINIBOSS); b("zombie", it.zombie); b("fly", it.brain == Brain.FLYER) } }
         arr("achievements", achievements) { obj { s("id", it.id); s("stat", it.stat); s("name", it.name); s("text", it.text) } }
+        arr("presets", presets) { obj { s("id", it.id); s("name", it.name); s("desc", it.desc); n("price", it.price); n("lvl", it.minLevel); s("look", it.look.joinToString(",") { c -> c.substringAfter('.') }) } }
     }
 }

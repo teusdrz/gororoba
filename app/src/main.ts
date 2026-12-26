@@ -4,6 +4,7 @@ import { Capacitor } from '@capacitor/core';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { StatusBar } from '@capacitor/status-bar';
 import { sound } from './audio/audio';
+import { catalog } from './core';
 import { GameView } from './game/view';
 import { api, setOnSignedOut, type Ticket } from './net/api';
 import { OnlineSession, type Session } from './net/session';
@@ -11,7 +12,7 @@ import { auth } from './ui/auth';
 import { actor, fmt, h, ico, logo, modal, pic, poster, toast } from './ui/dom';
 import { Hud } from './ui/hud';
 import { ajustes, amigos, atelie, goalText, guia, mapa, missoes, oficina, treco, type Nav, type Panel } from './ui/panels';
-import { DEMO, guest, isGuest, loadProfile, S, setProfile, tierReady } from './ui/state';
+import { act, DEMO, guest, isGuest, loadProfile, S, setProfile, tierReady } from './ui/state';
 
 const ui = document.getElementById('ui')!, stage = document.getElementById('jogo')!, canvas = stage.querySelector('canvas')!;
 let view: GameView | null = null, hud: Hud | null = null, panel: HTMLElement | null = null, screen: HTMLElement | null = null; const stack: Panel[] = [];
@@ -28,7 +29,20 @@ function render() { panel?.remove(); panel = null; ui.querySelectorAll('.tela[da
 function opening() {
   sound.playSong('tema'); const cv = h('canvas', { 'aria-hidden': 'true' }); show(h('div', { class: 'abertura' }, h('h1', { style: 'position:absolute;opacity:0' }, 'Gororoba'), cv, h('div', { class: 'pe' }, h('button', { class: 'b cheio claro', onclick: click(async () => { if (S.profile && !isGuest()) home(); else showAuth(); }) }, 'Começar', ico('seta'))))); poster(cv);
 }
-function showAuth() { sound.playSong('tema'); show(auth({ back: opening, guest: () => { guest(); sound.sfx('click'); home(); }, done: (fresh) => void (async () => { try { await loadProfile(); home(); if (fresh) { openPanel('atelie'); toast('Primeiro, deixe seu treco com a sua cara', 4000); } } catch (e) { toast((e as Error).message); } })() }, 'criar')); }
+function showAuth() { sound.playSong('tema'); show(auth({ back: opening, guest: () => { guest(); sound.sfx('click'); home(); }, done: (fresh) => void (async () => { try { await loadProfile(); if (fresh) showPicker(); else home(); } catch (e) { toast((e as Error).message); } })() }, 'criar')); }
+function showPicker() {
+  const starters = catalog.presets.filter((p) => p.price === 0); let sel = 0;
+  const draw = () => {
+    const cards = starters.map((pr, i) => h('button', { class: `item ${i === sel ? 'on' : ''}`, style: 'padding:10px 6px 8px', onclick: () => { sound.sfx('tap'); sel = i; redraw(); } }, actor(pr.look, 108, 130), h('b', { style: 'font-size:14px' }, pr.name), h('div', { class: 'sub', style: 'font-size:12px;margin-top:2px' }, pr.desc)));
+    return h('section', { class: 'tela enter v5', style: '--fundo-topo:var(--chiclete)' }, h('div', { class: 'meio' },
+      h('div', { style: 'text-align:center;margin:34px 0 10px' }, logo(28), h('h1', { style: 'font-size:clamp(28px,8vw,40px);margin-top:12px' }, 'Escolha seu treco')),
+      h('div', { style: 'display:grid;place-items:center;height:260px' }, actor(starters[sel].look, 380, 240, { cheer: true })),
+      h('div', { class: 'g3', style: 'margin:12px 0' }, cards),
+      h('button', { class: 'b cheio', style: 'min-height:66px;font-size:20px;margin-top:8px', onclick: async () => { const ok = await act('buypreset', starters[sel].id); if (ok) { await loadProfile(); home(); toast('Visual aplicado! Mude quando quiser no Ateliê.', 3600); } } }, 'Começar com esse', ico('seta'))));
+  };
+  let el = draw(); const redraw = () => { const n = draw(); n.classList.remove('enter'); el.replaceWith(n); el = n; };
+  show(el);
+}
 async function signOut() { leave(true); await api.logout(); S.profile = null; showAuth(); }
 setOnSignedOut(() => { toast('Sua sessão terminou. Entre de novo.'); leave(true); S.profile = null; showAuth(); });
 

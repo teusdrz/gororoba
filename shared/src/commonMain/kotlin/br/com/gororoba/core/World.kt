@@ -677,10 +677,14 @@ class World(var now: Long, seed: Int = 1) {
 
     // ---------- diretor: mantém o mundo vivo ----------
 
-    private fun mix(district: Int): String {
+    private fun mix(district: Int, playerLevel: Int = 1): String {
         val v = r.nextInt(100)
         val food = when (district) { 1 -> listOf("coxinha", "pastel", "coxinha"); 2 -> listOf("bule", "brigadeiro"); 3 -> listOf("milho", "gelatina", "pastel"); 4 -> listOf("brigadeiro", "olhudo", "gelatina"); 5 -> listOf("jaca", "coxinha", "bule"); 6 -> listOf("gelatina", "olhudo", "brigadeiro"); 7 -> listOf("olhudo", "jaca", "bule", "milho"); 8 -> listOf("jaca", "bujao", "milho"); 9 -> listOf("pastel", "olhudo", "coxinha"); else -> listOf("coxinha") }
-        return when { v < (if (district == 0) 78 else 46) -> "zumbi"; v < 62 -> "apressado"; v < 70 && district > 0 -> "bujao"; else -> food[r.nextInt(food.size)] }
+        // Gradual mix: low levels see mostly zombies, higher levels see more specials
+        val zombieChance = if (district == 0) 78 else max(28, 50 - playerLevel)
+        val runnerChance = zombieChance + min(20, 10 + playerLevel)
+        val tankChance = if (district > 0 && playerLevel >= 5) runnerChance + min(12, playerLevel - 3) else runnerChance
+        return when { v < zombieChance -> "zumbi"; v < runnerChance -> "apressado"; v < tankChance -> "bujao"; else -> food[r.nextInt(food.size)] }
     }
 
     /** Força do lugar: acompanha quem está ali, o bairro e um pouco da história já vencida. */
@@ -703,7 +707,7 @@ class World(var now: Long, seed: Int = 1) {
                 val b = map.nearestBase(x, y)
                 if (x < 100 || y < 100 || x > map.width - 100 || y > map.height - 100 || dist(b.x, b.y, x, y) < BASE_R + 260 || map.groundAt(x, y) == Ground.WATER) continue
                 val d = map.districtAt(x, y); val roofs = map.buildings.filter { abs(it.x + it.w / 2 - x) < 500 && abs(it.y - y) < 500 }
-                val lv = if (roofs.isNotEmpty() && r.nextInt(100) < 14) roofs[r.nextInt(roofs.size)].id + 1 else 0; val kind = mix(d); val l = levelAt(x, y)
+                val lv = if (roofs.isNotEmpty() && r.nextInt(100) < 14) roofs[r.nextInt(roofs.size)].id + 1 else 0; val kind = mix(d, pl.p.level); val l = levelAt(x, y)
                 val n = if (kind == "zumbi" && lv == 0) r.nextInt(1, 4) else 1
                 repeat(n) { if (lv > 0) { val q = map.roof(lv); spawn(kind, l, q.x + q.w / 2, q.y - q.d / 2, lv, 0, mod(l, kind)) } else spawn(kind, l, x + it * 60, y + it * 22, 0, 0, mod(l, kind)) }
             }
@@ -721,9 +725,14 @@ class World(var now: Long, seed: Int = 1) {
         }
         miniBossT -= dt
         if (miniBossT <= 0) {
-            miniBossT = 240.0
-            if (enemies.none { it.k.brain == Brain.MINIBOSS }) {
-                val eligible = players.values.filter { it.alive && it.p.level >= 8 }
+            // Mini-boss cooldown scales with max player level: more frequent as players grow
+            val maxLvl = players.values.maxOfOrNull { it.p.level } ?: 1
+            miniBossT = max(90.0, 240.0 - maxLvl * 8.0)
+            val activeMiniBosses = enemies.count { it.k.brain == Brain.MINIBOSS && !it.dead }
+            // Allow up to 2 simultaneous mini-bosses at higher levels
+            val maxMini = if (maxLvl >= 15) 2 else 1
+            if (activeMiniBosses < maxMini) {
+                val eligible = players.values.filter { it.alive && it.p.level >= 5 }
                 if (eligible.isNotEmpty()) {
                     val pl = eligible.elementAt(r.nextInt(eligible.size))
                     val a = r.nextDouble() * 6.2832

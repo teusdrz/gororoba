@@ -94,6 +94,23 @@ class CityMap(seed: Int = 2026) {
         // Marcos: dá para saber onde você está só de olhar.
         val marks = listOf("arvorona" to (520 to -620), "tendona" to (-560 to -560), "fonte" to (0 to -720), "farol" to (-900 to 2100), "rodagigante" to (700 to -760), "moinho" to (620 to -640), "portal" to (-640 to -640), "caldeirao" to (640 to -800))
         marks.forEachIndexed { i, (k, o) -> val x = districts[i].x + o.first; val y = districts[i].y + o.second; val rr = if (k == "fonte") 150.0 else 190.0; stamp(x, y, 330.0) { if (ground[it].toInt() != Ground.WATER) ground[it] = Ground.PLAZA.toByte() }; stamp(x, y - rr * 0.35, rr) { blocked[it] = true }; landmarks += Thing(k, x, y, i, 1.0) }
+        // Additional landmarks for core districts: bridges, gazebos, statues, wells
+        val extraMarks = listOf(
+            Triple("ponte", districts[0].x + 2200, districts[0].y - 1200), // bridge near Vila Panela
+            Triple("coreto", districts[1].x - 400, districts[1].y + 600),  // gazebo at Feira Livre
+            Triple("estatua", districts[2].x + 300, districts[2].y + 500), // statue in Centro Frito
+            Triple("pocoartesiano", districts[5].x - 300, districts[5].y + 400), // well at Morro do Queijo
+            Triple("mirante", districts[4].x + 600, districts[4].y - 1000), // viewpoint at Parque Abacaxi
+            Triple("tanque", districts[7].x - 500, districts[7].y + 400), // tank at Fabrica Gororoba
+            Triple("torre", districts[6].x + 800, districts[6].y - 500), // tower at Shopping Mofo
+        )
+        for ((kind, mx, my) in extraMarks) {
+            val i = ci(mx, my); if (i < 0 || ground[i].toInt() == Ground.WATER) continue
+            stamp(mx, my, 180.0) { if (ground[it].toInt() != Ground.WATER) ground[it] = Ground.PLAZA.toByte() }
+            stamp(mx, my - 50, 100.0) { blocked[it] = true }
+            landmarks += Thing(kind, mx, my, landmarks.size, 0.85)
+            spots += doubleArrayOf(mx + 80, my + 80)
+        }
 
         // Plantações cercadas, com aberturas.
         for ((d, fx, fy) in listOf(Triple(0, 1700, 900), Triple(0, -2100, -1500), Triple(1, 1500, -1500), Triple(1, -1300, 1700), Triple(5, 1500, 1500), Triple(5, -700, -1900), Triple(4, -1500, 1400), Triple(0, 600, 2300))) {
@@ -173,8 +190,49 @@ class CityMap(seed: Int = 2026) {
                 }
             }
         }
+        // Castle district landmarks: main castle, watchtowers, garden fountain, drawbridge
         landmarks += Thing("castelo", extras[0].x + 250, extras[0].y - 520, 8, 1.0)
+        landmarks += Thing("torre", extras[0].x - 1200, extras[0].y - 300, 8, 0.8)
+        landmarks += Thing("torre", extras[0].x + 1700, extras[0].y - 300, 8, 0.8)
+        landmarks += Thing("fonte", extras[0].x + 250, extras[0].y + 600, 8, 0.9)
+        landmarks += Thing("portcullis", extras[0].x + 250, extras[0].y + 1200, 8, 1.0)
+        // Mountain district landmarks: peak, cave entrance, frozen lake, campfire
         landmarks += Thing("pico", extras[1].x + 250, extras[1].y - 620, 9, 1.0)
+        landmarks += Thing("caverna", extras[1].x - 900, extras[1].y + 300, 9, 1.0)
+        landmarks += Thing("lagogelado", extras[1].x + 1200, extras[1].y + 400, 9, 1.0)
+        landmarks += Thing("fogueira", extras[1].x - 400, extras[1].y + 900, 9, 0.8)
+        // Stamp plaza under new landmarks
+        for (lm in landmarks.filter { it.variant >= 8 }) {
+            stamp(lm.x, lm.y, if (lm.kind in listOf("torre", "fogueira")) 120.0 else 200.0) { if (ground[it].toInt() != Ground.WATER) ground[it] = Ground.PLAZA.toByte() }
+            stamp(lm.x, lm.y - 60, if (lm.kind in listOf("torre", "fogueira")) 80.0 else 140.0) { blocked[it] = true }
+        }
+        // Extra castle walls and ramparts between towers and castle
+        val cw = extras[0]
+        for (wy in listOf(cw.y - 1600, cw.y + 1600)) {
+            val wx1 = cw.x - 1600; val wx2 = cw.x + 2200
+            val wallRoad = line(wx1, wy, wx2, wy, 80.0, 200)
+            for (k in 0 until wallRoad.size - 1) { val a = wallRoad[k]; val b = wallRoad[k + 1]; for (q in 0..3) stamp(a[0] + (b[0] - a[0]) * q / 4, a[1] + (b[1] - a[1]) * q / 4, 44.0) { blocked[it] = true } }
+            things += Thing("muralha", wx1, wy, 0, (wx2 - wx1))
+        }
+        // Extra chests in castle corners and mountain caves
+        chest(cw.x - 1100, cw.y - 200, 0.0, "bau", 0)
+        chest(cw.x + 1600, cw.y - 200, 0.0, "bau", 0)
+        chest(extras[1].x - 850, extras[1].y + 350, 0.0, "bau", 0)
+        // Extra ruins and exploration spots in expanded world
+        val rexp = Random(seed xor 0x5E5E)
+        for (d in extras) for (ri in 0..3) {
+            val ang = rexp.nextDouble() * 6.2832; val dist = 1800 + rexp.nextDouble() * 1500
+            val rx = ((d.x + kotlin.math.cos(ang) * dist) / 50).toInt() * 50.0
+            val ry = ((d.y + kotlin.math.sin(ang) * dist) / 50).toInt() * 50.0
+            if (rx < CORE_MAP_W || rx > MAP_W - 400 || ry < 1000 || ry > MAP_H - 400) continue
+            if (isBlocked(rx, ry)) continue
+            val rw = rexp.nextInt(6, 10) * 50.0; val rh = rexp.nextInt(5, 8) * 50.0
+            rect(rx, ry, rx + rw, ry + rh) { ground[it] = Ground.PLAZA.toByte() }
+            things += Thing("muro", rx, ry + 50, 0, rw); things += Thing("muro", rx, ry + rh, 1, rh); things += Thing("muro", rx + rw - 50, ry + rh, 1, rh)
+            rect(rx, ry, rx + rw, ry + 50) { blocked[it] = true }; rect(rx, ry, rx + 50, ry + rh) { blocked[it] = true }; rect(rx + rw - 50, ry, rx + rw, ry + rh) { blocked[it] = true }
+            chest(rx + 95, ry + 105, 0.0, if (d.id == 8) "bau" else "armario", 0)
+            spots += doubleArrayOf(rx + rw / 2, ry + rh / 2)
+        }
         for (d in extras) {
             val r = Random(seed xor (d.id * 7919))
             var made = 0; var tries = 0

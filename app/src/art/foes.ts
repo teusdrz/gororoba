@@ -15,8 +15,16 @@ const boots = (c: Ctx, p: FoePose, span: number, leg: string, boot: string, hip 
   const m = mv(p), ph = phase(p), f = 1 - 0.4 * (p.front ?? 0);
   for (const k of [-1, 1]) {
     const a = -ph + (k > 0 ? Math.PI : 0), u = Math.max(0, Math.sin(a)), x = k * span * (1 - 0.35 * m) + Math.cos(a) * 19 * size * m * f, y = -u * u * (3 - 2 * u) * 14 * size * m, rot = (Math.cos(a - 0.9) * 0.48 * u - 0.05) * m;
-    const hx = k * span * 0.8, hy = hip, ax = x - 1, ay = y - 12 * size, kx = (hx + ax) / 2 + Math.cos(a) * 5 * size * m, ky = (hy + ay) / 2 - u * 5 * size * m;
-    limb(c, hx, hy, (hx + kx) / 2, (hy + ky) / 2, kx, ky, leg, 10 * size); ell(c, kx, ky, 4.8 * size, 4.8 * size, leg, 2.2); limb(c, kx, ky, (kx + ax) / 2 + 2 * size * m, (ky + ay) / 2, ax, ay, leg, 8.5 * size);
+    const hx = k * span * 0.8, hy = hip, ankx = x - 1, anky = y - 12 * size, kx = (hx + ankx) / 2 + Math.cos(a) * 5 * size * m, ky = (hy + anky) / 2 - u * 5 * size * m;
+    // thigh (hip → knee) - wider
+    limb(c, hx, hy, (hx + kx) / 2, (hy + ky) / 2, kx, ky, leg, 10.5 * size);
+    // knee cap with highlight
+    ell(c, kx, ky, 5.4 * size, 5.4 * size, leg, 2.4);
+    ell(c, kx - 0.8 * size, ky - 0.8 * size, 2 * size, 2 * size, shade(leg, 0.15), 0);
+    // shin (knee → ankle) - thinner
+    limb(c, kx, ky, (kx + ankx) / 2 + 2 * size * m, (ky + anky) / 2, ankx, anky, leg, 8 * size);
+    // ankle joint
+    ell(c, ankx, anky, 3.6 * size, 3.6 * size, leg, 1.8);
     c.save(); c.translate(x - 1, y - 1); c.rotate(rot); c.scale(size, size); svg(c, 'M-8.5-15 Q-9-18-6-18 L5.5-18 Q8-18 7.5-14 L8-11 Q20-11 21-3 Q21.5 2.5 17 2.5 L-8 2.5 Q-12 2.5-11-3Z', boot, 3.8); svg(c, 'M12-9.5 Q15-7 15-3.500 M-10-1.500 L20-1.500', null, 1.700, boot === INK || boot === '#2b2f45' ? '#7d86b4' : INK); c.restore();
   }
 };

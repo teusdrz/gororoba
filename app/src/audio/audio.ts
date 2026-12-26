@@ -89,16 +89,16 @@ function play(ac: AC, out: AudioNode, inst: Inst, tok: string, t: number, dur: n
   if (inst === 'kick') { const o = osc(ac, out, 'sine', 160, t, 0.2, g); o.frequency.exponentialRampToValueAtTime(44, t + 0.09); return; }
   if (inst === 'slap') { hiss(ac, out, t, 0.055, g, 'bandpass', 2300, 1.4); return; }
   if (inst === 'snare') { hiss(ac, out, t, 0.14, g, 'highpass', 1500); osc(ac, out, 'triangle', 210, t, 0.09, g * 0.7); return; }
-  if (inst === 'tri') { const open = tok === 'x'; osc(ac, out, 'square', 2620, t, open ? 0.16 : 0.035, g * (open ? 1 : 0.55)); osc(ac, out, 'square', 3920, t, open ? 0.12 : 0.03, g * 0.5); return; }
+  if (inst === 'tri') { const open = tok === 'x'; osc(ac, out, 'triangle', 1800, t, open ? 0.16 : 0.035, g * (open ? 1 : 0.55)); osc(ac, out, 'triangle', 2700, t, open ? 0.12 : 0.03, g * 0.45); return; }
   for (const n of tok.split('+')) {
     const f = hz(n) * 2 ** (oct - (inst === 'pife' ? 1 : 0));
-    if (inst === 'sanfona') { const fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = Math.min(9000, f * 5); const v = ac.createGain(), d = Math.max(0.09, dur * 0.94); v.gain.setValueAtTime(0.0001, t); v.gain.linearRampToValueAtTime(g, t + 0.022); v.gain.setValueAtTime(g * 0.86, t + d * 0.7); v.gain.linearRampToValueAtTime(0.0001, t + d); fl.connect(v).connect(out); for (const [ty, de, k] of [['sawtooth', -9, 0.4], ['sawtooth', 9, 0.4], ['square', 0, 0.25]] as const) { const o = ac.createOscillator(), q = ac.createGain(); o.type = ty; o.frequency.value = f; o.detune.value = de; q.gain.value = k; o.connect(q).connect(fl); o.start(t); o.stop(t + d + 0.02); } }
+    if (inst === 'sanfona') { const fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = Math.min(4200, f * 3); fl.Q.value = 0.7; const v = ac.createGain(), d = Math.max(0.09, dur * 0.94); v.gain.setValueAtTime(0.0001, t); v.gain.linearRampToValueAtTime(g, t + 0.028); v.gain.setValueAtTime(g * 0.88, t + d * 0.7); v.gain.linearRampToValueAtTime(0.0001, t + d); fl.connect(v).connect(out); for (const [ty, de, k] of [['triangle', -7, 0.48], ['triangle', 7, 0.48], ['sawtooth', 0, 0.15]] as const) { const o = ac.createOscillator(), q = ac.createGain(); o.type = ty; o.frequency.value = f; o.detune.value = de; q.gain.value = k; o.connect(q).connect(fl); o.start(t); o.stop(t + d + 0.02); } }
     else if (inst === 'pife') { const d = Math.max(0.1, dur * 0.95), o = osc(ac, out, 'sine', f, t, d, g, 0.03, g * 0.25); const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = 6; lg.gain.value = f * 0.009; l.connect(lg).connect(o.frequency); l.start(t); l.stop(t + d); osc(ac, out, 'triangle', f * 2, t, d * 0.7, g * 0.14); hiss(ac, out, t, 0.05, g * 0.12, 'bandpass', f * 2, 3); }
-    else if (inst === 'pluck') { osc(ac, out, 'triangle', f, t, Math.max(0.22, dur * 1.1), g, 0.003); osc(ac, out, 'square', f * 2, t, 0.07, g * 0.12, 0.002); }
-    else if (inst === 'stab') osc(ac, out, 'square', f, t, 0.1, g, 0.004);
+    else if (inst === 'pluck') { osc(ac, out, 'triangle', f, t, Math.max(0.22, dur * 1.1), g, 0.003); osc(ac, out, 'triangle', f * 2, t, 0.09, g * 0.1, 0.002); }
+    else if (inst === 'stab') { const sf = ac.createBiquadFilter(); sf.type = 'lowpass'; sf.frequency.value = Math.min(3600, f * 4); sf.Q.value = 0.5; sf.connect(out); osc(ac, sf, 'square', f, t, 0.1, g, 0.004); osc(ac, sf, 'triangle', f, t, 0.12, g * 0.3, 0.005); }
     else if (inst === 'bell') { osc(ac, out, 'sine', f, t, dur * 1.5 + 0.4, g, 0.006); osc(ac, out, 'sine', f * 3.01, t, 0.5, g * 0.2, 0.002); osc(ac, out, 'triangle', f / 2, t, dur, g * 0.3, 0.03); }
     else if (inst === 'bass') { osc(ac, out, 'triangle', f, t, Math.max(0.17, dur), g, 0.006); osc(ac, out, 'square', f, t, 0.08, g * 0.13); }
-    else if (inst === 'fuzz') { const fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.setValueAtTime(1300, t); fl.frequency.exponentialRampToValueAtTime(300, t + 0.14); fl.connect(out); osc(ac, fl, 'sawtooth', f, t, 0.16, g * 1.1); osc(ac, fl, 'square', f, t, 0.16, g * 0.6); }
+    else if (inst === 'fuzz') { const fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.setValueAtTime(900, t); fl.frequency.exponentialRampToValueAtTime(220, t + 0.14); fl.Q.value = 1.2; fl.connect(out); osc(ac, fl, 'sawtooth', f, t, 0.16, g * 0.8); osc(ac, fl, 'triangle', f, t, 0.16, g * 0.5); }
   }
 }
 
@@ -111,7 +111,7 @@ export function step(ac: AC, out: AudioNode, id: SongId, i: number, t: number, l
 }
 /** Virada antes de trocar de música: rufo subindo para a briga, arpejo de alívio na volta. */
 export function fill(ac: AC, out: AudioNode, to: SongId, t: number, dur: number) {
-  if (to === 'luta' || to === 'chefe') { const n = to === 'chefe' ? 12 : 8; for (let i = 0; i < n; i++) { const at = t + (dur * i) / n; hiss(ac, out, at, 0.07, 0.07 + (0.2 * i) / n, 'highpass', 1400); osc(ac, out, 'triangle', 180 + i * 9, at, 0.07, 0.06 + (0.14 * i) / n); } hiss(ac, out, t, dur, 0.09, 'bandpass', 400, 1.5, 4200); osc(ac, out, 'sine', 120, t + dur, 0.5, 0.6).frequency.exponentialRampToValueAtTime(34, t + dur + 0.4); if (to === 'chefe') for (const f of [73.4, 77.8, 146.8]) osc(ac, out, 'sawtooth', f, t + dur, 1.3, 0.1, 0.02); }
+  if (to === 'luta' || to === 'chefe') { const n = to === 'chefe' ? 12 : 8; for (let i = 0; i < n; i++) { const at = t + (dur * i) / n; hiss(ac, out, at, 0.07, 0.06 + (0.16 * i) / n, 'bandpass', 1000, 1.2, 2000); osc(ac, out, 'triangle', 180 + i * 9, at, 0.07, 0.06 + (0.12 * i) / n); } hiss(ac, out, t, dur, 0.08, 'bandpass', 400, 1.5, 3000); osc(ac, out, 'sine', 120, t + dur, 0.5, 0.55).frequency.exponentialRampToValueAtTime(34, t + dur + 0.4); if (to === 'chefe') for (const f of [73.4, 77.8, 146.8]) osc(ac, out, 'triangle', f, t + dur, 1.3, 0.09, 0.02); }
   else ['d4', 'f#4', 'a4', 'd5', 'f#5', 'a5'].forEach((n, i) => osc(ac, out, 'triangle', hz(n), t + (dur * i) / 7, 0.5, 0.12 - i * 0.01, 0.01));
 }
 
@@ -163,8 +163,18 @@ class Sound {
       case 'swing': hiss(ac, o, t, 0.11, 0.17, 'bandpass', 900, 1.2, 2600); break;
       case 'shoot': slide('square', 720, 170, 0.09, 0.09); break;
       case 'hit': slide('triangle', 260, 90, 0.09, 0.32); hiss(ac, o, t, 0.05, 0.22, 'lowpass', 2600); break;
-      case 'zombie-hit': slide('triangle', 230 + (k % 4) * 18, 92, 0.15, 0.25); osc(ac, o, 'sine', 125, t, 0.12, 0.16); hiss(ac, o, t, 0.07, 0.13, 'lowpass', 780, 1, 260); break;
-      case 'zombie-die': slide('triangle', 420, 72, 0.38, 0.25); slide('sine', 600 + (k % 3) * 45, 170, 0.28, 0.12, 0.03); osc(ac, o, 'square', 145, t + 0.11, 0.17, 0.07); hiss(ac, o, t, 0.15, 0.12, 'bandpass', 500, 1, 180); break;
+      case 'zombie-hit': { // cartoon bonk + squelch
+        const p = 340 + (k % 4) * 30; slide('sine', p, p * 1.6, 0.06, 0.28); slide('sine', p * 1.6, p * 0.5, 0.1, 0.18, 0.06);
+        hiss(ac, o, t + 0.02, 0.08, 0.2, 'lowpass', 1200, 3, 300); // squelch
+        osc(ac, o, 'triangle', 180, t, 0.07, 0.12); break; }
+      case 'zombie-die': { // cartoon deflate + splat + comic descending slide
+        const base = 520 + (k % 3) * 40;
+        const q = osc(ac, o, 'sine', base, t, 0.45, 0.22); q.frequency.setValueCurveAtTime(new Float32Array([base, base * 1.2, base * 0.6, base * 0.3, 80]), t, 0.42); // whimsical slide
+        slide('triangle', base * 0.7, 60, 0.3, 0.14, 0.08); // body thud
+        hiss(ac, o, t + 0.05, 0.12, 0.22, 'lowpass', 1800, 4, 200); // wet splat
+        osc(ac, o, 'sine', 90, t + 0.3, 0.2, 0.18); // comic thump on ground
+        slide('triangle', 1200, 400, 0.08, 0.06, 0.02); // little pop accent
+        break; }
       case 'head': slide('triangle', 1180, 1500, 0.15, 0.24); osc(ac, o, 'sine', 2360, t, 0.28, 0.12); slide('sine', 300, 110, 0.1, 0.35); break;
       case 'clang': osc(ac, o, 'square', 620, t, 0.16, 0.09); osc(ac, o, 'triangle', 1370, t, 0.32, 0.16); osc(ac, o, 'sine', 2210, t, 0.4, 0.08); hiss(ac, o, t, 0.03, 0.2, 'highpass', 3200); break;
       case 'splat': hiss(ac, o, t, 0.17, 0.34, 'lowpass', 1500, 4, 220); slide('sine', 210, 60, 0.15, 0.32); break;

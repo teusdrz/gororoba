@@ -184,6 +184,22 @@ object Rules {
                 if (!p.spend(5, "troca_bico")) return no("Faltam moedas")
                 Missions.nextJob(p, s); return Result(true, "Missão trocada")
             }
+            "buypreset" -> {
+                val pr = Catalog.presetById[arg] ?: return no("Personagem não existe")
+                if (p.level < pr.minLevel) return no("Liberado no nível ${pr.minLevel}")
+                if (pr.price > 0 && p["preset:${pr.id}"] > 0) return no("Você já tem este visual")
+                if (pr.price > 0 && !p.spend(pr.price.toLong(), "preset:${pr.id}")) return no("Faltam moedas")
+                if (pr.price > 0) p["preset:${pr.id}"] = 1
+                var unlocked = 0
+                for ((i, cosId) in pr.look.withIndex()) {
+                    val slot = Catalog.slots[i]
+                    val cos = Catalog.cosmeticById[cosId]
+                    if (cos != null && !p.owns(cos)) { p["own:$cosId"] = 1; unlocked++ }
+                    p.setText("look:$slot", cosId)
+                }
+                if (unlocked > 0) p.add("stat:roupas", unlocked.toLong())
+                return Result(true, if (pr.price > 0) "${pr.name} é seu!" else "")
+            }
             "tutorial" -> {
                 val step = arg.toLongOrNull() ?: return no("Passo inválido")
                 p.max("tut", step.coerceIn(0, 99)); return Result(true, "")

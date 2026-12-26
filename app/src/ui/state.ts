@@ -14,7 +14,7 @@ export const isGuest = () => !account;
 export function guest() { S.guest ??= new LocalSession(); S.guest.onProfile = setProfile; setProfile(S.guest.profile()); return S.guest; }
 export async function loadProfile() { setProfile((await api.profile()) as Profile); }
 
-const loud: Record<string, string> = { craft: 'craft', boost: 'craft', buy: 'level', upgrade: 'level', claim: 'mission', wear: 'click', weapon: 'click', power: 'click', swapjob: 'click' };
+const loud: Record<string, string> = { craft: 'craft', boost: 'craft', buy: 'level', buypreset: 'level', upgrade: 'level', claim: 'mission', wear: 'click', weapon: 'click', power: 'click', swapjob: 'click' };
 export async function act(action: string, arg: string, arg2 = '') {
   try {
     const r = S.session ? await S.session.act(action, arg, arg2) : isGuest() ? await guest().act(action, arg, arg2) : await api.act(action, arg, arg2).then((q) => { setProfile(q.profile as Profile); return q; });
