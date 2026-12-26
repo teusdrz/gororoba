@@ -179,7 +179,7 @@ class RoomHub(
 
     /** Ação do ateliê, da oficina etc. Se a pessoa está em um mundo, roda dentro dele; se não, direto no banco. */
     fun act(id: String, action: String, arg: String, arg2: String): Pair<Rules.Result, String> {
-        val live = roomOf(id)?.onProfile(id) { p -> Rules.act(p, action, arg, arg2) to p.toJson() }?.let { try { it.get(3, TimeUnit.SECONDS) } catch (_: TimeoutException) { null } }
+        val live = roomOf(id)?.onProfile(id) { p -> val r = Rules.act(p, action, arg, arg2); if (r.ok) persist(p); r to p.toJson() }?.let { try { it.get(3, TimeUnit.SECONDS) } catch (_: TimeoutException) { null } }
         if (live != null) return live
         synchronized(profileLocks[(id.hashCode() and 63)]) { val p = load(id); val r = Rules.act(p, action, arg, arg2); persist(p); flush(); return r to p.toJson() }
     }

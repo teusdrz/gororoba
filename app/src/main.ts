@@ -109,11 +109,18 @@ function publicRoomLobby() {
 }
 
 // ---------- partida ----------
-async function enterOnline(t: Promise<Ticket>) { try { enter(new OnlineSession(await t)); } catch (e) { sound.sfx('no'); toast((e as Error).message, 3600); } }
+async function enterOnline(t: Promise<Ticket>) {
+  const loading = h('div', { class: 'veu', style: 'z-index:30' }, h('div', { class: 'carta v2', style: 'text-align:center;padding:36px 28px;border-radius:34px;max-width:340px' },
+    h('div', { class: 'loading-spin', style: 'width:52px;height:52px;border:5px solid rgba(19,19,19,.15);border-top-color:#131313;border-radius:50%;margin:0 auto 20px;animation:gira .7s linear infinite' }),
+    h('h2', { style: 'font-size:22px' }, 'Entrando no mundo…'),
+    h('p', { class: 'sub', style: 'margin-top:8px' }, 'Preparando o jogo para você')));
+  ui.append(loading);
+  try { enter(new OnlineSession(await t)); } catch (e) { sound.sfx('no'); toast((e as Error).message, 3600); } finally { loading.remove(); }
+}
 function enter(s: Session) {
   leave(true); S.session = s; closePanel(true); screen?.remove(); screen = null; stage.hidden = false; view = new GameView(canvas, s); const v = view; if (import.meta.env.DEV) (window as unknown as { __gororoba: GameView }).__gororoba = view; let lost: HTMLElement | null = null;
   s.onProfile = setProfile; s.onSnap = (x) => v.push(x);
-  s.onStatus = (st, why) => { lost?.remove(); lost = null; if (st === 'retry') { lost = h('div', { class: 'veu' }, h('div', { class: 'carta v2', style: 'text-align:center' }, h('h2', null, 'Reconectando…'), h('p', { style: 'margin-top:8px' }, 'Seu progresso está salvo.'))); ui.append(lost); } else if (st === 'closed') { leave(); toast(why ?? 'Partida encerrada', 4000); } };
+  s.onStatus = (st, why) => { lost?.remove(); lost = null; if (st === 'retry') { lost = h('div', { class: 'veu' }, h('div', { class: 'carta v2', style: 'text-align:center' }, h('div', { class: 'loading-spin', style: 'width:40px;height:40px;border:4px solid rgba(19,19,19,.15);border-top-color:#131313;border-radius:50%;margin:0 auto 16px;animation:gira .7s linear infinite' }), h('h2', null, 'Reconectando…'), h('p', { style: 'margin-top:8px' }, 'Seu progresso está salvo.'))); ui.append(lost); } else if (st === 'closed') { leave(); toast(why ?? 'Partida encerrada', 4000); } };
   hud = new Hud(v, s, openPanel, pauseMenu); ui.append(hud.el); s.start(); v.start();
 }
 function pauseMenu() {
