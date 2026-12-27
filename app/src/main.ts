@@ -138,7 +138,7 @@ if (Capacitor.isNativePlatform()) { void StatusBar.hide().catch(() => {}); void 
 
 async function boot() {
   await Promise.race([document.fonts.load("900 40px 'Archivo Variable'", 'GOROROBA'), new Promise((r) => setTimeout(r, 1800))]);
-  if (!DEMO) { const a = await Promise.race([api.resume(), new Promise<null>((r) => setTimeout(() => r(null), 5000))]); if (a) try { await loadProfile(); } catch { /* entra pela tela de login */ } }
+  if (!DEMO) { api.wake(); const a = await Promise.race([api.resume(), new Promise<null>((r) => setTimeout(() => r(null), 5000))]); if (a) try { await loadProfile(); } catch { /* entra pela tela de login */ } }
   opening(); if (Capacitor.isNativePlatform()) void SplashScreen.hide().catch(() => {});
 }
 void boot();

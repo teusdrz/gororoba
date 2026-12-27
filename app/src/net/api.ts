@@ -30,7 +30,7 @@ export let onSignedOut: () => void = () => {};
 export const setOnSignedOut = (f: () => void) => { onSignedOut = f; };
 
 async function raw(method: string, path: string, body?: unknown): Promise<Response> {
-  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 12000);
+  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 30000);
   try {
     return await fetch(SERVER + path, { method, signal: ctl.signal, headers: { ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...(access ? { Authorization: `Bearer ${access}` } : {}) }, body: body !== undefined ? JSON.stringify(body) : undefined });
   } catch { throw new ApiError(0, 'Sem conexão com o servidor. Confira sua internet e tente de novo.'); } finally { clearTimeout(timer); }
@@ -56,6 +56,8 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
 }
 
 export const api = {
+  /** Envia um GET leve para acordar o servidor (Render free tier dorme). */
+  wake: () => { void fetch(SERVER, { method: 'HEAD' }).catch(() => {}); },
   resume: async () => { try { return (await renew()) ? account : null; } catch { return null; } },
   register: async (b: { username: string; email: string; password: string; birthDate: string; guardianEmail?: string; acceptTerms: boolean; acceptPrivacy: boolean }) => keep(await call<Tokens>('POST', '/api/auth/register', { ...b, termsVersion: TERMS_VERSION })),
   login: async (login: string, password: string) => keep(await call<Tokens>('POST', '/api/auth/login', { login, password })),

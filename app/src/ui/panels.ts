@@ -57,7 +57,7 @@ export function atelie(nav: Nav) {
         actor(pr.look, 100, 120, {}), h('b', { style: 'font-size:13px;display:block;margin-top:4px' }, pr.name),
         mine ? h('span', { class: 'chip', style: 'background:var(--menta);font-size:11px' }, on ? 'Usando' : 'Usar') : lock ? h('span', { class: 'chip suave', style: 'font-size:11px' }, `Nível ${pr.lvl}`) : price(pr.price, 18)); };
     return frame('v5', 'Ateliê', nav, [
-      h('div', { style: 'height:268px;position:sticky;top:58px;z-index:4;margin:-66px 0 0;pointer-events:none' }, h('div', { style: 'position:absolute;left:0;right:0;bottom:4px;display:grid;place-items:center' }, actor(lookWith(p.look, t), 260, 232, { cheer: !!t && owns(t) })), h('span', { class: 'peca', style: 'position:absolute;right:0;top:78px;background:#fff', title: 'Retalhos' }, pic('peca', 'retalho', 26), cloth), t ? h('span', { class: 'chip branco', style: 'position:absolute;left:0;top:80px;max-width:42%;overflow:hidden;text-overflow:ellipsis;display:block' }, t.name) : null,
+      h('div', { style: 'height:268px;margin:-66px 0 0;pointer-events:none' }, h('div', { style: 'position:absolute;left:0;right:0;bottom:4px;display:grid;place-items:center' }, actor(lookWith(p.look, t), 260, 232, { cheer: !!t && owns(t) })), h('span', { class: 'peca', style: 'position:absolute;right:0;top:78px;background:#fff', title: 'Retalhos' }, pic('peca', 'retalho', 26), cloth), t ? h('span', { class: 'chip branco', style: 'position:absolute;left:0;top:80px;max-width:42%;overflow:hidden;text-overflow:ellipsis;display:block' }, t.name) : null,
         t && !owns(t) ? h('button', { class: 'b min', style: 'position:absolute;right:0;bottom:14px;pointer-events:auto;min-height:50px', disabled: p.level < t.lvl || p.coins < t.price || cloth < t.cloth, onclick: async () => { if (await act('buy', t.id)) { trying = null; redrawNow(); } } }, p.level < t.lvl ? `Nível ${t.lvl}` : ['Costurar', price(t.price, 20), t.cloth ? h('span', { class: 'preco' }, pic('peca', 'retalho', 22), t.cloth) : null]) : null),
       tabs([['pecas', 'Peças'] as [string, string], ['personagens', 'Personagens']], ateTab, (s) => { ateTab = s as typeof ateTab; trying = null; }),
       ateTab === 'personagens'
@@ -70,7 +70,7 @@ export function atelie(nav: Nav) {
 
 // ---------- Oficina ----------
 const kindName: Record<string, string> = { melee: 'Pancada', spin: 'Giro', shot: 'Tiro', lob: 'Arremesso', beam: 'Raio', spread: 'Rajada', boomerang: 'Vai e volta' }; const fxName: Record<string, string> = { fire: 'Fogo', ice: 'Gelo', shock: 'Choque', goo: 'Gosma', none: '' };
-let shop: 'minhas' | 'montar' | 'pecas' = 'minhas'; let weaponRarity: Weapon['rarity'] | 'all' = 'common';
+let shop: 'minhas' | 'montar' | 'pecas' = 'minhas'; let weaponRarity: Weapon['rarity'] | 'all' = 'all';
 const need = (parts: Record<string, number>) => h('div', { class: 'pecas' }, Object.entries(parts).map(([k, q]) => { const have = num(`part:${k}`); return h('span', { class: `peca ${have < q ? 'falta' : ''}`, title: partBy.get(k)!.name }, pic('peca', k, 26), `${have}/${q}`); }));
 const cardCol = ['#ffc52f', '#17aefb', '#ff86c8', '#55c257', '#ff8b33', '#4fd8bd', '#ff3f4b']; const picked: Record<string, string> = {};
 /** Arma grande no cartão: a figura vaza pela borda, como em cartaz. */
