@@ -187,9 +187,11 @@ object Rules {
             "buypreset" -> {
                 val pr = Catalog.presetById[arg] ?: return no("Personagem não existe")
                 if (p.level < pr.minLevel) return no("Liberado no nível ${pr.minLevel}")
-                if (pr.price > 0 && p["preset:${pr.id}"] > 0) return no("Você já tem este visual")
-                if (pr.price > 0 && !p.spend(pr.price.toLong(), "preset:${pr.id}")) return no("Faltam moedas")
-                if (pr.price > 0) p["preset:${pr.id}"] = 1
+                val alreadyOwned = pr.price > 0 && p["preset:${pr.id}"] > 0
+                if (!alreadyOwned && pr.price > 0) {
+                    if (!p.spend(pr.price.toLong(), "preset:${pr.id}")) return no("Faltam moedas")
+                    p["preset:${pr.id}"] = 1
+                }
                 var unlocked = 0
                 for ((i, cosId) in pr.look.withIndex()) {
                     val slot = Catalog.slots[i]
@@ -198,7 +200,7 @@ object Rules {
                     p.setText("look:$slot", cosId)
                 }
                 if (unlocked > 0) p.add("stat:roupas", unlocked.toLong())
-                return Result(true, if (pr.price > 0) "${pr.name} é seu!" else "")
+                return Result(true, if (!alreadyOwned && pr.price > 0) "${pr.name} é seu!" else "")
             }
             "tutorial" -> {
                 val step = arg.toLongOrNull() ?: return no("Passo inválido")

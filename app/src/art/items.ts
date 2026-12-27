@@ -412,6 +412,99 @@ function generatedWeapon(c: Ctx, t: number, w: Weapon) {
 
   c.restore();
 }
+// ---------- Armas lendárias especiais (nível 120+) com efeitos extraordinários ----------
+weapons.cetro_apocalipse = (c, t) => {
+  // Cetro do Apocalipse — feixe de fogo divino
+  const glow = 0.5 + Math.sin(t * 3) * 0.3;
+  // grip
+  solid(c, 'M-10 3 L10 3 L6 28 Q0 34 -8 27Z', '#2a1a0e', () => { ticks(c, [-5, 10, 7, 11, -6, 18, 6, 19], '#ff6020', 2); });
+  ell(c, 0, 30, 5, 5, '#ff4020', 2.4); ell(c, 0, 30, 2.5, 2.5, '#ffe060', 0);
+  // main body — ornate dark metal with fire runes
+  slab(c, -18, -20, 50, 40, 10, '#1a1222', () => {
+    box(c, -8, -14, 30, 28, 7, '#3a1830', 2.8);
+    for (let i = 0; i < 3; i++) { const g = Math.sin(t * 5 + i * 2.1) * 0.4 + 0.6; c.globalAlpha = g; ell(c, 7 + i * 6, -8 + i * 8, 3.5, 3.5, '#ff5020', 0); c.globalAlpha = 1; }
+  });
+  // central fire gem
+  c.globalAlpha = glow; ell(c, 7, 0, 10, 10, '#ff3010', 0); c.globalAlpha = 1;
+  ell(c, 7, 0, 7, 7, '#ff6830', 3); star(c, 7, 0, 6, '#ffe060', 6, 0.35, 0);
+  // beam emitter with divine energy
+  solid(c, 'M28-16 L100-14 Q118-10 124 0 Q118 10 100 14 L28 16Z', '#2a1222', () => {
+    for (let i = 0; i < 5; i++) { slab(c, 38 + i * 15, -18, 8, 36, 3, '#5a1830', undefined, 2); const g = Math.sin(t * 6 + i * 1.3) * 0.4 + 0.6; c.globalAlpha = g; ell(c, 42 + i * 15, 0, 4, 14, '#ff4020', 0); c.globalAlpha = 1; }
+    svg(c, 'M34-10 Q70-18 112-8', null, 2, '#ff8040'); svg(c, 'M34 10 Q70 18 112 8', null, 2, '#ff8040');
+  });
+  // divine mouth glow
+  c.globalAlpha = 0.6 + Math.sin(t * 4) * 0.3; ell(c, 124, 0, 14, 18, '#ff3010', 0); c.globalAlpha = 0.3; ell(c, 124, 0, 20, 26, '#ff6020', 0); c.globalAlpha = 1;
+  // orbiting fire particles
+  for (let i = 0; i < 6; i++) { const a = t * 2.5 + i * 1.047, px = 65 + Math.cos(a) * 42, py = Math.sin(a) * 28; c.globalAlpha = 0.6 + Math.sin(t * 4 + i) * 0.3; spark(c, px, py, 5 + (i % 3), '#ff5020', 2); c.globalAlpha = 1; }
+  // smoke trail
+  for (let i = 0; i < 4; i++) { const age = (t * 1.5 + i * 0.8) % 3.2, px = 110 + age * 12, py = -10 + Math.sin(t * 2 + i * 1.5) * 8 - age * 6; c.globalAlpha = Math.max(0, 0.35 - age * 0.11); ell(c, px, py, 6 + age * 3, 5 + age * 2, '#ff8040', 0); c.globalAlpha = 1; }
+};
+
+weapons.martelo_trovao = (c, t) => {
+  // Martelo do Trovão Eterno — melee com AoE elétrico
+  const pulse = 0.5 + Math.sin(t * 4) * 0.3;
+  // handle with lightning engravings
+  stick(c, 56, '#3a3050');
+  box(c, -12, -7, 20, 14, 2, '#6040a0', 2.6);
+  // lightning bolts on handle
+  for (const y of [-3, 3]) { c.globalAlpha = pulse; svg(c, `M4 ${y} L12 ${y - 2} L8 ${y} L16 ${y + 2}`, null, 1.8, '#c0a0ff'); c.globalAlpha = 1; }
+  // massive hammer head
+  solid(c, 'M44-28 L102-32 Q118-30 120-18 L120 18 Q118 30 102 32 L44 28Z', '#4a3860', () => {
+    // electric crystal veins
+    box(c, 50, -22, 60, 44, 8, '#5a4878', 2.8);
+    for (let i = 0; i < 4; i++) { const g = Math.sin(t * 7 + i * 1.6) * 0.4 + 0.6; c.globalAlpha = g; ell(c, 60 + i * 13, 0, 5, 18, '#a080ff', 0); c.globalAlpha = 1; }
+    // central thunder crystal
+    star(c, 80, 0, 10, '#c0a0ff', 6, 0.4, 0);
+    ell(c, 80, 0, 6, 6, '#fff', 0);
+  });
+  // impact faces glow
+  c.globalAlpha = pulse * 0.7; ell(c, 44, 0, 6, 28, '#a080ff', 0); ell(c, 120, 0, 6, 28, '#a080ff', 0); c.globalAlpha = 1;
+  // electric arcs around head
+  for (let i = 0; i < 5; i++) {
+    const a = t * 3 + i * 1.257, px = 82 + Math.cos(a) * 46, py = Math.sin(a) * 38;
+    c.globalAlpha = 0.5 + Math.sin(t * 5 + i * 1.3) * 0.4;
+    const lx = px + Math.cos(a + 0.5) * 8, ly = py + Math.sin(a + 0.5) * 8;
+    svg(c, `M${px} ${py} L${(px + lx) / 2 + Math.sin(t * 8 + i) * 4} ${(py + ly) / 2} L${lx} ${ly}`, null, 2.2, '#c0a0ff');
+    spark(c, px, py, 4, '#d0b0ff', 1.6);
+    c.globalAlpha = 1;
+  }
+  // bright sparkle at top
+  c.globalAlpha = 0.4 + Math.sin(t * 3.5) * 0.3; star(c, 80, -32, 7, '#fff', 4, 0.5, t * 1.5); c.globalAlpha = 1;
+};
+
+weapons.furia_estrelas = (c, t) => {
+  // Fúria das Estrelas — spread de gelo cósmico
+  const shimmer = 0.5 + Math.sin(t * 2.5) * 0.3;
+  // crystalline grip
+  solid(c, 'M-8 2 L10 2 L6 26 Q0 30 -6 25Z', '#1a2a3a', () => { ticks(c, [-4, 8, 7, 9, -5, 16, 6, 17], '#40a0d0', 2); });
+  ell(c, 1, 27, 4, 4, '#60d0ff', 2.4);
+  // main body — icy crystal housing
+  slab(c, -16, -16, 44, 32, 8, '#1a2840', () => {
+    box(c, -8, -10, 28, 20, 5, '#203450', 2.6);
+    // ice crystals inside
+    for (let i = 0; i < 3; i++) { c.globalAlpha = 0.5 + Math.sin(t * 3 + i * 2) * 0.3; star(c, 2 + i * 8, -4 + i * 4, 4, '#80e0ff', 4, 0.4, t * 0.5 + i); c.globalAlpha = 1; }
+  });
+  // central frost gem
+  ell(c, 6, 0, 8, 8, '#40c0ff', 3); c.globalAlpha = shimmer; ell(c, 6, 0, 12, 12, '#80e0ff', 0); c.globalAlpha = 1;
+  star(c, 6, 0, 6, '#fff', 6, 0.35, t * 0.8);
+  // spread barrels — 5 crystalline tubes fanning out
+  const angles = [-0.35, -0.17, 0, 0.17, 0.35];
+  for (const a of angles) {
+    c.save(); c.rotate(a);
+    slab(c, 24, -6, 72, 12, 4, '#1a2840', () => {
+      svg(c, 'M30-3 Q54-5 88-2', null, 1.6, '#60d0ff'); svg(c, 'M30 3 Q54 5 88 2', null, 1.6, '#60d0ff');
+      const g = Math.sin(t * 5 + a * 10) * 0.35 + 0.65; c.globalAlpha = g; ell(c, 56, 0, 3, 8, '#80e0ff', 0); c.globalAlpha = 1;
+    });
+    // muzzle glow
+    c.globalAlpha = 0.4 + Math.sin(t * 4 + a * 8) * 0.3; ell(c, 96, 0, 6, 8, '#60d0ff', 0); c.globalAlpha = 1;
+    c.restore();
+  }
+  // orbiting ice crystals
+  for (let i = 0; i < 7; i++) { const a = t * 1.8 + i * 0.898, px = 56 + Math.cos(a) * 40, py = Math.sin(a) * 30; c.globalAlpha = 0.4 + Math.sin(t * 3 + i) * 0.3; star(c, px, py, 4 + (i % 2) * 2, '#80e0ff', 4, 0.5, a); c.globalAlpha = 1; }
+  // frost sparkle aura
+  for (let i = 0; i < 4; i++) { const age = (t * 1.2 + i * 0.9) % 2.8, px = 70 + Math.cos(t + i * 1.5) * 20, py = -20 + Math.sin(t * 1.5 + i) * 15 - age * 5; c.globalAlpha = Math.max(0, 0.4 - age * 0.14); ell(c, px, py, 4 + age * 2, 3 + age * 1.5, '#a0e8ff', 0); c.globalAlpha = 1; }
+};
+
 for (const w of catalog.weapons) if (!weapons[w.id]) weapons[w.id] = (c, t) => generatedWeapon(c, t, w);
 
 /** Peças para montar gambiarras, dentro de uma caixinha de 48x48 centrada. */

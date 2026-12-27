@@ -84,6 +84,10 @@ object Catalog {
         w("berrante", "Berrante Elétrico", "O gado zumbi que lute.", WeaponKind.SPREAD, 62.0, 0.65, 360.0, 0.0, Effect.SHOCK, 34, 760, "pilha" to 4, "mola" to 3, "ima" to 2),
         w("espetao", "Espetão Flamejante", "Domingo é dia.", WeaponKind.MELEE, 88.0, 0.55, 185.0, 90.0, Effect.FIRE, 38, 880, "lamina" to 4, "pimenta" to 5, "cabo" to 3),
         w("varal", "Varal de Trovão", "Seca roupa e zumbi.", WeaponKind.BEAM, 70.0, 0.50, 720.0, 0.0, Effect.SHOCK, 45, 1200, "pilha" to 6, "cabo" to 4, "ima" to 4),
+        // Armas especiais lendárias — nível 120+, partes raras e visuais extraordinários
+        w("cetro_apocalipse", "Cetro do Apocalipse", "Quem segura sente o fim do mundo na palma da mão.", WeaponKind.BEAM, 280.0, 0.48, 780.0, 0.0, Effect.FIRE, 120, 8000, "gema" to 5, "cristal" to 4, "pilha" to 6, "pimenta" to 4),
+        w("martelo_trovao", "Martelo do Trovão Eterno", "Cada pancada ecoa por sete quarteirões.", WeaponKind.MELEE, 320.0, 0.70, 200.0, 180.0, Effect.SHOCK, 120, 9500, "gema" to 5, "cristal" to 5, "panela" to 4, "ima" to 6),
+        w("furia_estrelas", "Fúria das Estrelas", "Congela até a esperança dos inimigos.", WeaponKind.SPREAD, 180.0, 0.28, 400.0, 0.0, Effect.ICE, 120, 11000, "gema" to 6, "cristal" to 5, "gelo" to 8, "fogos" to 4),
     )
     private val roots = mapOf(
         Rarity.COMMON to listOf("Cassetete", "Estilingue", "Pá", "Martelo", "Espeto", "Chinelo", "Cano", "Raquete", "Frigideira", "Ventilador"),
@@ -353,12 +357,24 @@ object Catalog {
     val premiums = listOf(
         Preset("chef", "Chef Raiz", "Fogão no peito, panela na cabeça e bom humor de feira.",
             listOf("corpo.feijao","cor.menta","olhos.brilho","boca.bigode","cabelo.coque","chapeu.chef","oculos.nenhum","roupa.dolma","bota.coturno","costas.mochila"), 50000, 8),
+        Preset("pirata", "Pirata do Mangue", "Um olho só, bota no pé e tesouro no bolso.",
+            listOf("corpo.polvinho","cor.cacau","olhos.ciclope","boca.presa","cabelo.black","chapeu.palha","oculos.nenhum","roupa.colete","bota.galocha","costas.mochila"), 55000, 7),
+        Preset("ninja", "Ninja das Sombras", "Sumiu e voltou com a panela na cabeça.",
+            listOf("corpo.cacto","cor.noite","olhos.bravo","boca.reta","cabelo.nenhum","chapeu.panela","oculos.visor","roupa.heroi","bota.coturno","costas.capa"), 62000, 11),
         Preset("cangaceiro", "Cangaceiro", "Chapéu de couro e alma de cabra da peste.",
             listOf("corpo.cacto","cor.cacau","olhos.bravo","boca.presa","cabelo.moicano","chapeu.cangaco","oculos.sol","roupa.junina","bota.galocha","costas.capa"), 60000, 12),
+        Preset("palhaco", "Palhaço Maluco", "Riso nervoso, sapato enorme e um cone na cabeça.",
+            listOf("corpo.ovo","cor.chiclete","olhos.estrabico","boca.lingua","cabelo.macarrao","chapeu.cone","oculos.coracao","roupa.carnaval","bota.palhaco","costas.guardasol"), 68000, 14),
         Preset("popstar", "Popstar", "Brilha no palco e na briga.",
             listOf("corpo.pera","cor.chiclete","olhos.coracao","boca.batom","cabelo.cachos","chapeu.touca","oculos.estrela","roupa.carnaval","bota.patins","costas.asas"), 72000, 16),
+        Preset("punk", "Punk Rock", "Moicano, atitude e um violão nas costas.",
+            listOf("corpo.morcego","cor.uva","olhos.bravo","boca.dentes","cabelo.moicano","chapeu.antena","oculos.sol","roupa.heroi","bota.patins","costas.violao"), 75000, 18),
+        Preset("mergulhador", "Mergulhador Abissal", "Desce fundo e traz de volta coisas que ninguém queria.",
+            listOf("corpo.caracol","cor.menta","olhos.brilho","boca.bico","cabelo.nenhum","chapeu.astronauta","oculos.mergulho","roupa.espacial","bota.foguete","costas.jato"), 80000, 20),
         Preset("astronauta", "Astronauta", "Já foi pra lua e trouxe saudade.",
             listOf("corpo.cogumelo","cor.nuvem","olhos.brilho","boca.reta","cabelo.nenhum","chapeu.astronauta","oculos.visor","roupa.espacial","bota.foguete","costas.jato"), 85000, 22),
+        Preset("dragao", "Dragão Urbano", "Chifre de rua, cauda de beco e fogo nos olhos.",
+            listOf("corpo.vulcao","cor.tomate","olhos.trio","boca.presa","cabelo.raio","chapeu.chifres","oculos.nenhum","roupa.armadura","bota.foguete","costas.cauda"), 92000, 25),
         Preset("monarca", "Monarca Lendário", "Coroa na cabeça e trono no coração.",
             listOf("corpo.estrela","cor.ouro","olhos.trio","boca.presa","cabelo.raio","chapeu.coroa","oculos.monoculo","roupa.armadura","bota.foguete","costas.cauda"), 100000, 30),
     )

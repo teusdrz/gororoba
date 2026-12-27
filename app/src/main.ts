@@ -121,7 +121,7 @@ function enter(s: Session) {
   leave(true); S.session = s; closePanel(true); screen?.remove(); screen = null; stage.hidden = false; view = new GameView(canvas, s); const v = view; if (import.meta.env.DEV) (window as unknown as { __gororoba: GameView }).__gororoba = view; let lost: HTMLElement | null = null;
   s.onProfile = setProfile; s.onSnap = (x) => v.push(x);
   s.onStatus = (st, why) => { lost?.remove(); lost = null; if (st === 'retry') { lost = h('div', { class: 'veu' }, h('div', { class: 'carta v2', style: 'text-align:center' }, h('div', { class: 'loading-spin', style: 'width:40px;height:40px;border:4px solid rgba(19,19,19,.15);border-top-color:#131313;border-radius:50%;margin:0 auto 16px;animation:gira .7s linear infinite' }), h('h2', null, 'Reconectando…'), h('p', { style: 'margin-top:8px' }, 'Seu progresso está salvo.'))); ui.append(lost); } else if (st === 'closed') { leave(); toast(why ?? 'Partida encerrada', 4000); } };
-  hud = new Hud(v, s, openPanel, pauseMenu); ui.append(hud.el); s.start(); v.start();
+  hud = new Hud(v, s, openPanel, pauseMenu, () => leave()); ui.append(hud.el); s.start(); v.start();
 }
 function pauseMenu() {
   const online = S.session?.online; const v = modal('papel', h('div', { class: 'linha', style: 'margin-bottom:16px' }, h('h2', { class: 'sp' }, 'Menu'), h('button', { class: 'redondo', 'aria-label': 'Fechar', onclick: () => v.remove() }, ico('fechar'))),
