@@ -11,6 +11,7 @@ import { chest, coin, food, parts, weapons } from '../art/items';
 import { sound } from '../audio/audio';
 import { Floor, drawStill, isTall, stillShadow, visible, water, type Still } from './scene';
 import { Fx, up } from './fx';
+import { TERR_CELL, TERR_COLORS, TERR_BORDER } from './territory';
 
 export const DAY = 3 * 3600_000;
 const CH = 0.86; // tamanho dos personagens no mundo
@@ -74,6 +75,7 @@ export class GameView {
       case 'chest': fx.stars(n(2), up(n(3), n(4)) + 50, 6); sound.sfx('chest'); break;
       case 'ouch': fx.text(n(3), up(n(4), n(5)), `-${n(2)}`, '#f0625c', 27); if (e[1] === me) { fx.shake = Math.min(11, fx.shake + 6); sound.sfx('ouch'); } break;
       case 'dodge': fx.text(n(2), up(n(3), n(4)) + 80, 'LISO!', '#9fe0c8', 29); fx.stars(n(2), up(n(3), n(4)) + 40, 6); sound.sfx('dodge'); break;
+      case 'conquest': { const p = who(e[1]); if (p) { const y = up(p[3], p[4]); fx.wave(p[2], y, 300, '#f6d04a'); fx.stars(p[2], y + 60, 14); fx.text(p[2], y + 120, 'TERRITÓRIO!', '#f6d04a', 34); } if (e[1] === me) sound.sfx('mission'); break; }
       case 'dash': sound.sfx('dash'); break;
       case 'level': { const p = who(e[1]); if (p) { const y = up(p[3], p[4]); fx.stars(p[2], y + 70, 16); fx.wave(p[2], y, 170, '#f6d04a'); fx.text(p[2], y + 140, 'NÍVEL ' + n(2), '#f6d04a', 38); } if (e[1] === me) sound.sfx('level'); break; }
       case 'down': sound.sfx('down'); break;
@@ -180,7 +182,9 @@ export class GameView {
     const hw = this.w / 2 / this.s, top = this.mid() / this.s, bot = (this.h - this.mid()) / this.s; this.camX = Math.max(hw, Math.min(city.w - hw, this.camX)); this.camY = Math.max(top, Math.min(city.h * K - bot, this.camY));
     const night = nightness(b.now), L = this.camX - hw, R = this.camX + hw, T = this.camY - top, B = this.camY + bot; // T e B já achatados
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); const sh = this.fx.shake; c.translate(this.w / 2 + (Math.random() - 0.5) * sh, this.mid() + (Math.random() - 0.5) * sh); c.scale(this.s, this.s); c.translate(-this.camX, -this.camY); begin(c);
-    this.floor.draw(c, L - 8, (T - 8) / K, R + 8, (B + 8) / K, Math.cos(me[5]) * mm.mv, Math.sin(me[5]) * mm.mv); water(c, L, T / K, R, B / K, t); begin(c);
+    this.floor.draw(c, L - 8, (T - 8) / K, R + 8, (B + 8) / K, Math.cos(me[5]) * mm.mv, Math.sin(me[5]) * mm.mv); water(c, L, T / K, R, B / K, t);
+    if (b.T && b.tc) { const pidMap = new Map(b.P.map((p, i) => [p[0], i])); const tc = b.tc; for (const [pid, cells] of b.T) { const ci = pidMap.get(pid) ?? -1; if (ci < 0) continue; c.fillStyle = TERR_COLORS[ci % TERR_COLORS.length]; for (const idx of cells) { const cx = (idx % tc) * TERR_CELL, cy = Math.floor(idx / tc) * TERR_CELL; if (cx + TERR_CELL < L - 50 || cx > R + 50 || (cy + TERR_CELL) * K < T - 50 || cy * K > B + 50) continue; c.fillRect(cx, cy * K, TERR_CELL, TERR_CELL * K); } c.strokeStyle = TERR_BORDER[ci % TERR_BORDER.length]; c.lineWidth = 2; for (const idx of cells) { const cx = (idx % tc) * TERR_CELL, cy = Math.floor(idx / tc) * TERR_CELL; if (cx + TERR_CELL < L - 50 || cx > R + 50 || (cy + TERR_CELL) * K < T - 50 || cy * K > B + 50) continue; c.strokeRect(cx, cy * K, TERR_CELL, TERR_CELL * K); } } }
+    begin(c);
     this.guide(c, b, mx, my, mz, t); this.fx.draw(c, true);
 
     // ---------- junta tudo que fica em pé e ordena pela distância da câmera ----------

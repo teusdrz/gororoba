@@ -16,6 +16,7 @@ const val DAY_MS = 3 * 60 * 60 * 1000L
 fun isNight(now: Long) = (now / DAY_MS) % 2 == 1L
 
 const val MAX_PLAYERS = 12
+const val TERR_CELL = 400
 private const val VIEW_X = 1250.0
 private const val VIEW_Y = 1500.0
 private const val BASE_R = 330.0
@@ -30,7 +31,7 @@ class Player(val p: Profile, var x: Double, var y: Double) {
     var dashT = 0.0; var dashCd = 0.0; var dashA = 0.0; var hurtT = 0.0; var dodged = false
     var downT = -1.0; var reviveT = 0.0
     val powerCd = doubleArrayOf(0.0, 0.0); var turbo = 0.0; var bubble = 0.0
-    var combo = 0; var comboT = 0.0; var pvpTarget = ""; var pvpHead = false; var pvpCd = 0.0
+    var combo = 0; var comboT = 0.0; var pvpTarget = ""; var pvpHead = false; var pvpCd = 0.0; var pvpKills = 0
     var chestT = 0.0; var chest = -1
     var emote = 0; var emoteT = 0.0
     var walked = 0.0; var lastRoof = -1; var calm = 0.0
@@ -99,6 +100,10 @@ class World(var now: Long, seed: Int = 1) {
     var horde: Horde? = null
     /*    * Mensagens de domínio para o servidor publicar. */
     val outbox = ArrayList<Triple<String, String, String>>()
+    // Território: cada célula de 400×400 pode pertencer a um jogador.
+    private val terrCols = MAP_W / TERR_CELL + 1
+    private val terrRows = MAP_H / TERR_CELL + 1
+    val territory = HashMap<Int, String>()
 
     class Horde(val id: Int, val x: Double, val y: Double, var wave: Int, var left: Int, val here: MutableSet<String> = HashSet())
     private class Ev(val x: Double, val y: Double, val to: String?, val write: JsonWriter.() -> Unit)
@@ -189,6 +194,8 @@ class World(var now: Long, seed: Int = 1) {
         decoys.forEach { it.life -= dt }; decoys.removeAll { it.life <= 0 }
         enemies.removeAll { it.dead || (it.k.brain != Brain.BOSS && players.values.none { p -> dist(p.x, p.y, it.x, it.y) < 2100 }) }
         director(dt)
+        // Território de quem saiu decai devagar.
+        if (clock.toLong() % 10 == 0L && territory.isNotEmpty()) { val present = players.keys; val iter = territory.entries.iterator(); var rem = 0; while (iter.hasNext() && rem < 3) { val (_, o) = iter.next(); if (o !in present) { iter.remove(); rem++ } } }
     }
 
     // ---------- jogador ----------
@@ -330,7 +337,12 @@ class World(var now: Long, seed: Int = 1) {
         if (crit) dmg *= 1.5
         if (target.bubble > 0) { dmg = 0.0 }
         if (target.dashT > 0) { target.dodged = true; ev(target.x, target.y) { v("dodge"); v(target.x); v(target.y); v(target.z) }; return }
+        val hpBefore = target.hp
         target.hp = max(1.0, target.hp - dmg); target.hurtT = 0.18; target.calm = 0.0
+        if (hpBefore > 1.0 && target.hp <= 1.0) {
+            pl.pvpKills++; breakTerritory(target.x, target.y, target.id)
+            ev(pl.x, pl.y) { v("conquest"); v(pl.id); v(target.id) }
+        }
         val push = 160.0; val a = atan2(target.y - pl.y, target.x - pl.x)
         // knockback: push the target using shove
         val pushX = cos(a) * push; val pushY = sin(a) * push
@@ -339,6 +351,24 @@ class World(var now: Long, seed: Int = 1) {
         }
         ev(target.x, target.y) { v("ouch"); v(target.id); v(dmg.toInt().coerceAtLeast(1)); v(target.x); v(target.y); v(target.z) }
         ev(pl.x, pl.y) { v("atk"); v(pl.id); v(w.id); v(target.x); v(target.y); v(target.z + 50) }
+    }
+
+    // ---------- território ----------
+    private fun claimTerritory(x: Double, y: Double, id: String) {
+        val pl = players[id] ?: return; if (pl.pvpKills < 1) return
+        val cx = (x / TERR_CELL).toInt(); val cy = (y / TERR_CELL).toInt()
+        for (dy in -1..1) for (dx in -1..1) { val nx = cx + dx; val ny = cy + dy
+            if (nx < 0 || ny < 0 || nx >= terrCols || ny >= terrRows) continue
+            val idx = ny * terrCols + nx; val owner = territory[idx]
+            if (owner == null || owner == id) territory[idx] = id
+        }
+    }
+    private fun breakTerritory(x: Double, y: Double, victimId: String) {
+        val cx = (x / TERR_CELL).toInt(); val cy = (y / TERR_CELL).toInt()
+        for (dy in -5..5) for (dx in -5..5) { val nx = cx + dx; val ny = cy + dy
+            if (nx < 0 || ny < 0 || nx >= terrCols || ny >= terrRows) continue
+            val idx = ny * terrCols + nx; if (territory[idx] == victimId) territory.remove(idx)
+        }
     }
 
     private fun near(x: Double, y: Double, z: Double, rad: Double) = enemies.filter { !it.dead && dist(it.x, it.y, x, y) < rad + it.width * 0.4 && abs(it.z - z) < 130 }
@@ -406,6 +436,7 @@ class World(var now: Long, seed: Int = 1) {
             if (r.nextDouble() < 0.09) drop("part:retalho", e.x, e.y, fl)
             if (r.nextDouble() < 0.06) drop("food", e.x, e.y, fl)
         }
+        claimTerritory(e.x, e.y, pl.id)
     }
 
     private fun levelUp(o: Player) { o.hp = o.p.maxHp(); ev(o.x, o.y) { v("level"); v(o.id); v(o.p.level) }; outbox += Triple("level_up", o.id, "${o.p.level}") }
@@ -901,6 +932,8 @@ class World(var now: Long, seed: Int = 1) {
         arr("O", map.chests.filter { see(it.x, it.y) && chestReady[it.id] > clock }) { v(it.id) }
         arr("X", enemies.filter { !it.dead && it.k.brain == Brain.BOSS }) { list { v(it.x); v(it.y); v(it.k.id) } }
         arr("ev", events.filter { (it.to == null && see(it.x, it.y)) || it.to == me.id }) { e -> list { e.write(this) } }
+        if (territory.isNotEmpty()) { val byOwner = territory.entries.groupBy({ it.value }) { it.key }; key("T"); list { for ((pid, cells) in byOwner) { list { v(pid); list { for (ci in cells) v(ci) } } } } }
+        n("tc", terrCols)
         if (withProfile) { key("profile"); raw(me.p.toJson()) }
       } }
 

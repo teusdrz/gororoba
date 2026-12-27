@@ -2,6 +2,7 @@ import { city } from '../core';
 import { SOIL, regionAt } from '../art/ground';
 import { hex, mix } from '../art/paint';
 import type { Ctx } from '../art/pen';
+import { TERR_CELL, TERR_COLORS } from './territory';
 
 /** Mapa inteiro pintado uma vez: serve para o radar redondo e para a tela de mapa. */
 const W = 960, H = 800, q = W / city.w; let base: HTMLCanvasElement | null = null;
@@ -17,8 +18,9 @@ export function mapImage() {
   return (base = cv);
 }
 /** Radar: um recorte do mapa em volta de você. */
-export function radar(c: Ctx, size: number, x: number, y: number, ang: number, dots: [number, number, string, number][], goal?: [number, number, number]) {
+export function radar(c: Ctx, size: number, x: number, y: number, ang: number, dots: [number, number, string, number][], goal?: [number, number, number], terr?: [string, number[]][], tc?: number, pids?: string[]) {
   const r = size / 2, span = 2700, k = size / span; c.save(); c.beginPath(); c.arc(r, r, r - 1, 0, 7); c.clip(); c.fillStyle = '#5f97a4'; c.fillRect(0, 0, size, size); c.drawImage(mapImage(), (x - span / 2) * q, (y - span / 2) * q, span * q, span * q, 0, 0, size, size); c.fillStyle = 'rgba(20,30,40,.12)'; c.fillRect(0, 0, size, size);
+  if (terr && tc && pids) { const pidMap = new Map(pids.map((p, i) => [p, i])); for (const [pid, cells] of terr) { const ci = pidMap.get(pid) ?? -1; if (ci < 0) continue; c.fillStyle = TERR_COLORS[ci % TERR_COLORS.length]; for (const idx of cells) { const cx = (idx % tc) * TERR_CELL, cy = Math.floor(idx / tc) * TERR_CELL; c.fillRect(r + (cx - x) * k, r + (cy - y) * k, TERR_CELL * k, TERR_CELL * k); } } }
   for (const b of city.bases) { const X = r + (b.x - x) * k, Y = r + (b.y - y) * k; if (Math.hypot(X - r, Y - r) > r) continue; c.fillStyle = '#fff'; c.beginPath(); c.arc(X, Y, 5, 0, 7); c.fill(); c.fillStyle = '#c4434c'; c.beginPath(); c.moveTo(X, Y - 3.5); c.lineTo(X + 3.5, Y + 2.5); c.lineTo(X - 3.5, Y + 2.5); c.fill(); }
   for (const [dx, dy, col, s] of dots) { c.fillStyle = col; c.beginPath(); c.arc(r + (dx - x) * k, r + (dy - y) * k, s, 0, 7); c.fill(); }
   if (goal) { let X = (goal[0] - x) * k, Y = (goal[1] - y) * k; const d = Math.hypot(X, Y), m = r - 9; if (d > m) { X *= m / d; Y *= m / d; } c.save(); c.translate(r + X, r + Y); c.rotate(0.785); c.fillStyle = '#fff'; c.fillRect(-5.500, -5.500, 11, 11); c.fillStyle = '#e8a72e'; c.fillRect(-3.800, -3.800, 7.600, 7.600); c.restore(); }
