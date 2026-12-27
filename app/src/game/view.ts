@@ -22,7 +22,7 @@ export const EMOTES = ['', 'Bora!', 'Socorro!', 'Valeu!', 'Vem cá!', 'Haha!', '
 export function nightness(now: number) { const p = (now % (2 * DAY)) / DAY; const m = 10 / 180; if (p < m / 2) return 0.5 - p / m; if (p < 1 - m / 2) return 0; if (p < 1 + m / 2) return (p - 1 + m / 2) / m; if (p < 2 - m / 2) return 1; return 1 - (p - 2 + m / 2) / m; }
 
 /** Movimento suavizado de cada personagem: virar, começar e parar de andar nunca é seco. */
-interface Motion { x: number; y: number; z: number; turn: number; dir: number; mv: number; ph: number; up: boolean; still: number; attacks: number; at: number; dur: number; dust: number; seen: number; front: number; sq: number }
+interface Motion { x: number; y: number; z: number; turn: number; dir: number; mv: number; ph: number; up: boolean; still: number; attacks: number; at: number; dur: number; dust: number; seen: number; front: number; sq: number; born: number }
 interface Corpse { id: string; x: number; y: number; z: number; t: number; dir: number; skin: number; k: number }
 interface Item { y: number; draw: () => void }
 
@@ -157,7 +157,7 @@ export class GameView {
   private at(id: string | number, kind: string, x: number, y: number, z: number): [number, number, number] { const p = this.idx[kind]?.get(id); if (!p || !this.cur || Math.abs(p[0] - x) + Math.abs(p[1] - y) > 500) return [x, y, z]; const k = this.cur.k; return [p[0] + (x - p[0]) * k, p[1] + (y - p[1]) * k, p[2] + (z - p[2]) * k]; }
   private mot(key: string, x: number, y: number, z: number, ang: number, dt: number, step = 0.078): Motion {
     let m = this.motion.get(key); const cs = Math.cos(ang), sn = Math.sin(ang);
-    if (!m) { m = { x, y, z, turn: cs < 0 ? -1 : 1, dir: cs < 0 ? -1 : 1, mv: 0, ph: Math.random() * 6, up: false, still: 1, attacks: -1, at: 0, dur: 0.28, dust: 0, seen: 0, front: 0, sq: 0 }; this.motion.set(key, m); }
+    if (!m) { m = { x, y, z, turn: cs < 0 ? -1 : 1, dir: cs < 0 ? -1 : 1, mv: 0, ph: Math.random() * 6, up: false, still: 1, attacks: -1, at: 0, dur: 0.28, dust: 0, seen: 0, front: 0, sq: 0, born: performance.now() / 1000 }; this.motion.set(key, m); }
     const d = Math.hypot(x - m.x, y - m.y); if (dt > 0 && d > 400) { m.x = x; m.y = y; } const v = dt > 0 ? Math.min(600, d / dt) : 0; const go = v > 14; m.mv += ((go ? Math.min(1, 0.35 + v / 170) : 0) - m.mv) * Math.min(1, dt * (go ? 9 : 7)); if (go) { m.still = 0; m.ph += Math.min(d * step, 14.5 * dt); } else { m.still += dt; if (m.mv > 0.05) m.ph += dt * 5 * m.mv; }
     if (go) { if (Math.abs(cs) > 0.2) m.dir = cs < 0 ? -1 : 1; if (sn < -0.62) m.up = true; else if (sn > -0.42) m.up = false; } else if (m.still > 0.55) m.up = false;
     m.front += ((go ? Math.abs(sn) : 0.35) - m.front) * Math.min(1, dt * 6); m.turn += (m.dir - m.turn) * Math.min(1, dt * 13); if (Math.abs(m.dir - m.turn) < 0.02) m.turn = m.dir; if (dt > 0) { m.x = x; m.y = y; m.z = z; } m.seen = this.frames; return m;
@@ -183,7 +183,7 @@ export class GameView {
     const night = nightness(b.now), L = this.camX - hw, R = this.camX + hw, T = this.camY - top, B = this.camY + bot; // T e B já achatados
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); const sh = this.fx.shake; c.translate(this.w / 2 + (Math.random() - 0.5) * sh, this.mid() + (Math.random() - 0.5) * sh); c.scale(this.s, this.s); c.translate(-this.camX, -this.camY); begin(c);
     this.floor.draw(c, L - 8, (T - 8) / K, R + 8, (B + 8) / K, Math.cos(me[5]) * mm.mv, Math.sin(me[5]) * mm.mv); water(c, L, T / K, R, B / K, t);
-    if (b.T && b.tc) { const pidMap = new Map(b.P.map((p, i) => [p[0], i])); const tc = b.tc; for (const [pid, cells] of b.T) { const ci = pidMap.get(pid) ?? -1; if (ci < 0) continue; c.fillStyle = TERR_COLORS[ci % TERR_COLORS.length]; for (const idx of cells) { const cx = (idx % tc) * TERR_CELL, cy = Math.floor(idx / tc) * TERR_CELL; if (cx + TERR_CELL < L - 50 || cx > R + 50 || (cy + TERR_CELL) * K < T - 50 || cy * K > B + 50) continue; c.fillRect(cx, cy * K, TERR_CELL, TERR_CELL * K); } c.strokeStyle = TERR_BORDER[ci % TERR_BORDER.length]; c.lineWidth = 2; for (const idx of cells) { const cx = (idx % tc) * TERR_CELL, cy = Math.floor(idx / tc) * TERR_CELL; if (cx + TERR_CELL < L - 50 || cx > R + 50 || (cy + TERR_CELL) * K < T - 50 || cy * K > B + 50) continue; c.strokeRect(cx, cy * K, TERR_CELL, TERR_CELL * K); } } }
+    if (b.T && b.tc) { const pidMap = new Map(b.P.map((p, i) => [p[0], i])); const tc = b.tc; const hr = TERR_CELL * 0.62, pulse = 1 + Math.sin(t * 1.8) * 0.04; for (const [pid, cells] of b.T) { const ci = pidMap.get(pid) ?? -1; if (ci < 0) continue; c.fillStyle = TERR_COLORS[ci % TERR_COLORS.length]; c.beginPath(); for (const idx of cells) { const cx = (idx % tc) * TERR_CELL + TERR_CELL / 2, cy = Math.floor(idx / tc) * TERR_CELL + TERR_CELL / 2; if (cx < L - TERR_CELL || cx > R + TERR_CELL || cy * K < T - TERR_CELL || cy * K > B + TERR_CELL) continue; c.moveTo(cx + hr * pulse, cy * K); c.arc(cx, cy * K, hr * pulse, 0, 6.283); } c.fill(); c.strokeStyle = TERR_BORDER[ci % TERR_BORDER.length]; c.lineWidth = 3; c.stroke(); } }
     begin(c);
     this.guide(c, b, mx, my, mz, t); this.fx.draw(c, true);
 
@@ -253,7 +253,7 @@ export class GameView {
 
   // ---------- personagens ----------
   private foe(c: Ctx, e: E, x: number, Y: number, m: Motion, t: number, target: number) {
-    const k = enemyBy.get(e[1])!, g = CH * (e[11] === 3 ? 1.35 : 1), H = k.h * g, W = k.w * g; c.save(); c.translate(x, Y);
+    const k = enemyBy.get(e[1])!, g = CH * (e[11] === 3 ? 1.35 : 1), H = k.h * g, W = k.w * g; const age = t - m.born, spawn = Math.min(1, age / 0.45); c.save(); c.translate(x, Y); if (spawn < 1) { const sc = 0.3 + 0.7 * spawn * (2 - spawn); c.globalAlpha = spawn; c.translate(0, (1 - sc) * H * 0.5); c.scale(1, sc); }
     if (e[0] === target) { c.beginPath(); c.ellipse(0, 2, W * 0.72, W * 0.34, 0, 0, 7); c.lineWidth = 6; c.strokeStyle = 'rgba(30,10,20,.45)'; c.stroke(); c.lineWidth = 3.4; c.strokeStyle = '#ff7a6e'; c.stroke(); }
     if (e[11] === 2) { c.globalAlpha = 0.22 + Math.sin(t * 7) * 0.06; ell(c, 0, 2, W * 0.95, W * 0.46, '#d9434f', 0); c.globalAlpha = 1; }
     c.save(); c.scale(this.flip(m) * g, g); if (e[10] & 1) { c.translate(-4, 0); c.scale(1.06, 0.95); } drawFoe(c, e[1], { t: t + (e[0] % 50) * 0.37, state: e[6], hurt: (e[10] & 1) > 0, skin: e[9], moving: m.mv > 0.1, mv: e[6] === 3 ? 0 : m.mv, ph: m.ph, up: m.up && e[6] === 0 ? 1 : 0, front: m.front, mod: e[11], armor: (e[10] & 8) > 0 }, k.fly ? 60 : 0); c.restore();

@@ -74,12 +74,12 @@ class Zone(val owner: String, val x: Double, val y: Double, val z: Double, val r
  */
 object Balance {
     fun enemyHp(l: Int) = (1 + 0.20 * (l - 1)) * 1.018.pow((l - 1).coerceAtMost(100).toDouble())
-    fun enemyDamage(l: Int) = 1.1 + 0.11 * (l - 1)
+    fun enemyDamage(l: Int) = 1.1 + 0.12 * (l - 1)
     fun enemySpeed(l: Int) = min(1.4, 1.05 + 0.012 * (l - 1))
     /** Chance de vir um inimigo especial. Começa no nível 4 e para em 40%. */
     fun special(l: Int) = ((l - 3) * 0.024).coerceIn(0.0, 0.40)
     /** Quantos inimigos cercam um jogador. */
-    fun crowd(l: Int, tide: Double, night: Boolean) = ((7.5 + 6.5 * tide + min(8.0, l * 0.3)) * (if (night) 1.35 else 1.0)).toInt()
+    fun crowd(l: Int, tide: Double, night: Boolean) = ((5.0 + 4.0 * tide + min(5.0, l * 0.18)) * (if (night) 1.25 else 1.0)).toInt()
 }
 
 /**
@@ -763,7 +763,7 @@ class World(var now: Long, seed: Int = 1) {
         if (players.isEmpty()) return
         spawnT -= dt
         if (spawnT <= 0) {
-            spawnT = 0.5
+            spawnT = 1.2
             for (pl in players.values) {
                 val tide = 0.5 + 0.5 * sin(clock / 26 + pl.x / 4000)
                 if (enemies.size > 100 || enemies.count { dist(it.x, it.y, pl.x, pl.y) < 1300 } >= Balance.crowd(pl.p.level, tide, isNight(now))) continue
@@ -848,8 +848,8 @@ class World(var now: Long, seed: Int = 1) {
         val q = map.free(x0, y0); val x = q[0]; val y = q[1]
         val e = spawn(kind, levelAt(x, y) + 1, x, y)
         val n = players.values.count { dist(it.x, it.y, x, y) < 3000 }.coerceAtLeast(1)
-        // Chefão cresce com o grupo, para continuar sendo desafio em 4.
-        e.maxHp *= 1 + 0.65 * (n - 1); e.hp = e.maxHp
+        // Chefão cresce com o grupo e é realmente forte.
+        e.maxHp *= (1.8 + 0.7 * (n - 1)); e.hp = e.maxHp
         players.values.forEach { toast(it.id, "boss", e.k.name, map.districts[map.districtAt(x, y)].name) }
     }
 

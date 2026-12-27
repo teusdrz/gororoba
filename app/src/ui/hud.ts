@@ -36,6 +36,7 @@ export class Hud {
     this.lvl.textContent = String(p.level); this.xp.style.width = `${(100 * p.xp) / p.xpNext}%`; this.coins.textContent = fmt(p.coins); const m = p.story, g = goalText(m); const k = `${m.key}${m.step}${m.have}`;
     if (k !== this.last) { this.last = k; this.goal.replaceChildren(h('b', null, m.title), h('span', null, `${g.text} (${Math.min(m.have, g.amount)}/${g.amount})`)); }
     if (p.look !== this.faceKey) { this.faceKey = p.look; const a = actor(p.look, 96, 112, { lookX: 0.25, lookY: 0.05, noShadow: true }); this.face.replaceChildren(a); }
+    const prestige = p.level >= 45 ? 'gold' : p.level >= 35 ? 'silver' : p.level >= 25 ? 'bronze' : ''; this.lvl.parentElement!.className = `retrato ${prestige}`; this.lvl.className = `lv ${prestige}`;
     p.powers.forEach((id, i) => { const q = this.pw[i]; if (q.id === id) return; q.id = id; q.b.replaceChildren(id ? pic('poder', id, i ? 42 : 54) : ico('cadeado', 2), q.cd); q.b.disabled = !id; q.b.style.width = q.b.style.height = i ? '60px' : '78px'; });
     const can = catalog.weapons.some((w) => w.id !== 'vassoura' && !num(`wpn:${w.id}`) && p.level >= w.lvl && p.coins >= w.price && Object.entries(w.recipe).every(([a, b]) => num(`part:${a}`) >= b)); const sk = p.weapon + can; if (sk !== this.shopKey) { this.shopKey = sk; this.shop.replaceChildren(pic('arma', p.weapon, 44)); this.shop.classList.toggle('chama', can); }
   }
