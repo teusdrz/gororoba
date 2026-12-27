@@ -264,6 +264,112 @@ class CityMap(seed: Int = 2026) {
             chest(extras[0].x + 900 + i * 120.0, extras[0].y + 650, 0.0, "bau", 0)
             chest(extras[1].x + 850 + i * 130.0, extras[1].y + 700, 0.0, "bau", 0)
         }
+
+        // ---- Novos distritos: Cratera Viva, Jardim Proibido, Cemitério dos Temperos ----
+        val extras2 = listOf(
+            District(10, "Cratera Viva", 28400.0, 13500.0, 9, 12, 1..2, 0.06, listOf("fabrica", "casa"), listOf("seca", "seca", "arbusto"), listOf("tambor", "cano", "barril")),
+            District(11, "Jardim Proibido", 10000.0, 23500.0, 7, 14, 1..2, 0.52, listOf("tenda", "casa", "loja"), listOf("cerejeira", "cogumelao", "salgueiro", "arbusto"), listOf("banco", "caixote", "barril")),
+            District(12, "Cemitério dos Temperos", 20000.0, 23500.0, 10, 10, 1..2, 0.38, listOf("casa", "celeiro"), listOf("cipreste", "seca", "cipreste", "arbusto"), listOf("tambor", "barril", "caixote", "poste")),
+        )
+        districts.addAll(extras2)
+        val npcs2 = listOf("linha", "bipe", "parafuso")
+        for (d in extras2) {
+            bases += Base(d.id, d.x, d.y, "Base ${d.name}", npcs2[d.id - 10])
+            stamp(d.x, d.y, 500.0) { ground[it] = Ground.PLAZA.toByte(); blocked[it] = false }
+        }
+        val links2 = listOf(8 to 10, 10 to 9, 0 to 11, 1 to 12, 11 to 12, 4 to 12)
+        for ((i, pair) in links2.withIndex()) {
+            val p = line(districts[pair.first].x, districts[pair.first].y, districts[pair.second].x, districts[pair.second].y, 620.0, 170 + i)
+            roads += p
+            for (k in 0 until p.size - 1) {
+                val a = p[k]; val b = p[k + 1]
+                for (q in 0..4) stamp(a[0] + (b[0] - a[0]) * q / 5, a[1] + (b[1] - a[1]) * q / 5, 96.0) {
+                    if (ground[it].toInt() != Ground.PLAZA) ground[it] = Ground.ROAD.toByte()
+                    blocked[it] = false
+                }
+            }
+        }
+        // Cratera Viva: vulcão, poça de lava, forja antiga, pilares de obsidiana
+        landmarks += Thing("vulcao", extras2[0].x + 300, extras2[0].y - 600, 10, 1.0)
+        landmarks += Thing("fogueira", extras2[0].x - 800, extras2[0].y + 200, 10, 1.2)
+        landmarks += Thing("caldeirao", extras2[0].x + 1200, extras2[0].y + 300, 10, 1.0)
+        landmarks += Thing("torre", extras2[0].x - 1400, extras2[0].y - 400, 10, 0.9)
+        // Jardim Proibido: cristal, árvore encantada, portal místico, fonte
+        landmarks += Thing("cristal", extras2[1].x + 400, extras2[1].y - 500, 11, 1.0)
+        landmarks += Thing("arvorona", extras2[1].x - 900, extras2[1].y - 300, 11, 1.1)
+        landmarks += Thing("portal", extras2[1].x + 1300, extras2[1].y + 400, 11, 1.0)
+        landmarks += Thing("fonte", extras2[1].x - 400, extras2[1].y + 700, 11, 0.9)
+        // Cemitério dos Temperos: altar, capela, estátuas, cripta
+        landmarks += Thing("altar", extras2[2].x + 300, extras2[2].y - 500, 12, 1.0)
+        landmarks += Thing("capelavelha", extras2[2].x - 800, extras2[2].y - 200, 12, 1.0)
+        landmarks += Thing("estatua", extras2[2].x + 1100, extras2[2].y + 300, 12, 0.9)
+        landmarks += Thing("estatua", extras2[2].x - 1200, extras2[2].y + 400, 12, 0.85)
+        landmarks += Thing("portcullis", extras2[2].x + 300, extras2[2].y + 800, 12, 1.0)
+        for (lm in landmarks.filter { it.variant >= 10 }) {
+            stamp(lm.x, lm.y, if (lm.kind in listOf("torre", "fogueira", "estatua")) 120.0 else 200.0) { if (ground[it].toInt() != Ground.WATER) ground[it] = Ground.PLAZA.toByte() }
+            stamp(lm.x, lm.y - 60, if (lm.kind in listOf("torre", "fogueira", "estatua")) 80.0 else 140.0) { blocked[it] = true }
+        }
+        // Muralhas do cemitério
+        val cem = extras2[2]
+        for (wy in listOf(cem.y - 1400, cem.y + 1400)) {
+            val wx1 = cem.x - 1500; val wx2 = cem.x + 1500
+            val wallRoad = line(wx1, wy, wx2, wy, 60.0, 220)
+            for (k in 0 until wallRoad.size - 1) { val a = wallRoad[k]; val b = wallRoad[k + 1]; for (q in 0..3) stamp(a[0] + (b[0] - a[0]) * q / 4, a[1] + (b[1] - a[1]) * q / 4, 44.0) { blocked[it] = true } }
+            things += Thing("muralha", wx1, wy, 0, (wx2 - wx1))
+        }
+        // Prédios, ruínas, vegetação e baús dos novos distritos
+        val rexp2 = Random(seed xor 0xBEEF)
+        for (d in extras2) {
+            for (ri in 0..4) {
+                val ang = rexp2.nextDouble() * 6.2832; val dist = 1600 + rexp2.nextDouble() * 1800
+                val rx = ((d.x + kotlin.math.cos(ang) * dist) / 50).toInt() * 50.0
+                val ry = ((d.y + kotlin.math.sin(ang) * dist) / 50).toInt() * 50.0
+                if (rx < 400 || rx > MAP_W - 400 || ry < 1000 || ry > MAP_H - 400) continue
+                if (isBlocked(rx, ry)) continue
+                val rw = rexp2.nextInt(6, 10) * 50.0; val rh = rexp2.nextInt(5, 8) * 50.0
+                rect(rx, ry, rx + rw, ry + rh) { ground[it] = Ground.PLAZA.toByte() }
+                things += Thing("muro", rx, ry + 50, 0, rw); things += Thing("muro", rx, ry + rh, 1, rh); things += Thing("muro", rx + rw - 50, ry + rh, 1, rh)
+                rect(rx, ry, rx + rw, ry + 50) { blocked[it] = true }; rect(rx, ry, rx + 50, ry + rh) { blocked[it] = true }; rect(rx + rw - 50, ry, rx + rw, ry + rh) { blocked[it] = true }
+                chest(rx + 95, ry + 105, 0.0, if (d.id == 12) "armario" else "bau", 0)
+                spots += doubleArrayOf(rx + rw / 2, ry + rh / 2)
+            }
+            var made = 0; var tries = 0
+            while (made < d.houses && tries++ < d.houses * 20) {
+                val a = rexp2.nextDouble() * 6.2832; val spread = rexp2.nextInt(850, 2300).toDouble()
+                val w = rexp2.nextInt(6, 11) * 50.0; val dep = rexp2.nextInt(5, 8) * 50.0
+                val x = ((d.x + kotlin.math.cos(a) * spread) / 50).toInt() * 50.0
+                val y = ((d.y + kotlin.math.sin(a) * spread) / 50).toInt() * 50.0
+                if (x < 400 || y < 900 || x + w > MAP_W - 300 || y > MAP_H - 300) continue
+                if (buildings.any { x < it.x + it.w + 100 && x + w + 100 > it.x && y - dep - 120 < it.y && y + 120 > it.y - it.d }) continue
+                val style = d.styles[rexp2.nextInt(d.styles.size)]
+                val b = Building(buildings.size, d.id, x, y, w, dep, 60.0 + rexp2.nextInt(d.floors.first, d.floors.last + 1) * 115, style, x + w * 0.75, rexp2.nextInt(1000))
+                buildings += b; made++
+                rect(x, y - dep, x + w, y) { blocked[it] = true }
+                chest(x + w * 0.5, y - dep * 0.55, b.h, "bau", b.id + 1)
+                chest(x + w + 50, y + 50, 0.0, if (rexp2.nextBoolean()) "lixeira" else "caixa", 0)
+            }
+            for (gy in (d.y - 3200).toInt()..(d.y + 3200).toInt() step 200) for (gx in (d.x - 3200).toInt()..(d.x + 3200).toInt() step 200) {
+                val x = gx + rexp2.nextInt(-80, 80); val y = gy + rexp2.nextInt(-80, 80)
+                if (x < 400 || x > MAP_W - 300 || y < 900 || y > MAP_H - 300 || hypot(x.toDouble() - d.x, y.toDouble() - d.y) < 650) continue
+                if ((roads.any { path -> path.any { hypot(it[0] - x, it[1] - y) < 250 } }) || isBlocked(x.toDouble(), y.toDouble())) continue
+                val kind = if (d.id == 10 && rexp2.nextInt(100) < 40) "pedra" else d.flora[rexp2.nextInt(d.flora.size)]
+                things += Thing(kind, x.toDouble(), y.toDouble(), rexp2.nextInt(9), 0.9 + rexp2.nextDouble() * 0.5)
+                stamp(x.toDouble(), y.toDouble(), 28.0) { blocked[it] = true }
+            }
+            for (i in 0..4) chest(d.x + 800 + i * 120.0, d.y + 650, 0.0, "bau", 0)
+        }
+        // Trilhas secretas dos novos distritos
+        for (d in extras2) for (k in 0 until 3) {
+            val ang = (k * 120 + rexp2.nextInt(20, 80)); val rad = ang * 0.0174533; val len = rexp2.nextInt(1800, 3000)
+            val x2 = (d.x + kotlin.math.cos(rad) * len).coerceIn(500.0, width - 500)
+            val y2 = (d.y + kotlin.math.sin(rad) * len * 1.15).coerceIn(500.0, height - 700)
+            if (groundAt(x2, y2) == Ground.WATER) continue
+            roads += line(d.x, d.y, x2, y2, 380.0, 200 + d.id * 5 + k)
+            spots += doubleArrayOf(x2, y2)
+        }
+        for (p in roads.takeLast(9)) for (k in 0 until p.size - 1) { val a = p[k]; val b = p[k + 1]; for (q in 0..3) { val x = a[0] + (b[0] - a[0]) * q / 4; val y = a[1] + (b[1] - a[1]) * q / 4; stamp(x, y, 92.0) { if (ground[it].toInt() != Ground.WATER && ground[it].toInt() != Ground.PLAZA) ground[it] = Ground.ROAD.toByte() } } }
+        for (b in bases.filter { it.id >= 10 }) stamp(b.x, b.y, 300.0) { blocked[it] = false }
+        for (b in bases.filter { it.id >= 10 }) { rect(b.x - 210, b.y - 190, b.x - 60, b.y - 90) { blocked[it] = true }; stamp(b.x + 170, b.y - 60, 40.0) { blocked[it] = true } }
     }
     private fun chest(x: Double, y: Double, z: Double, kind: String, level: Int) { chests += Chest(chests.size, x, y, z, kind, level) }
 

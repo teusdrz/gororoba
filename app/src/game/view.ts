@@ -11,7 +11,6 @@ import { chest, coin, food, parts, weapons } from '../art/items';
 import { sound } from '../audio/audio';
 import { Floor, drawStill, isTall, stillShadow, visible, water, type Still } from './scene';
 import { Fx, up } from './fx';
-import { renderFP, FP_FOV } from './fp';
 
 export const DAY = 3 * 3600_000;
 const CH = 0.86; // tamanho dos personagens no mundo
@@ -32,23 +31,21 @@ export class GameView {
   private looks = new Map<string, Look>(); private motion = new Map<string, Motion>(); private corpses: Corpse[] = []; private floor = new Floor(); private roofA = new Map<number, number>();
   private pointer: { x: number; y: number; t: number; x0: number; y0: number; id: number; sent: number; done: boolean } | null = null;
   private trail: number[] = []; private trailKey = ''; private trailAt = 0; private vig: HTMLCanvasElement | null = null; private glow: HTMLCanvasElement | null = null;
-  private keys = new Set<string>(); private keyTurn = 0; private keySent = 0; private fpYaw = 0;
+  private keys = new Set<string>(); private keySent = 0;
   fx = new Fx(); snap: Snap | null = null; running = false; private last = 0; private coinRun = 0; private coinAt = 0; private heavy = 0; private light = 0;
   onNpc: (id: string) => void = () => {}; onEvent: (e: (string | number)[]) => void = () => {}; onHud: (s: Snap, night: number) => void = () => {};
   onInput: (kind: 'move' | 'attack' | 'head' | 'dash') => void = () => {};
   frames = 0; slow = 0; cost = 0;
   /** Destino do tutorial: vale mais que o da missão. */
   hint: [number, number, number] | null = null;
-  get fpMode(): boolean { try { return localStorage.getItem('gororoba.fp') === '1'; } catch { return false; } }
 
   constructor(private cv: HTMLCanvasElement, public session: Session) {
     this.c = cv.getContext('2d', { alpha: false })!;
     this.resize = this.resize.bind(this); addEventListener('resize', this.resize); this.resize();
     cv.addEventListener('pointerdown', this.down); cv.addEventListener('pointermove', this.move); cv.addEventListener('pointerup', this.up); cv.addEventListener('pointercancel', this.cancel);
-    cv.addEventListener('mousemove', this.fpMouse);
     addEventListener('keydown', this.keyDown); addEventListener('keyup', this.keyUp);
   }
-  destroy() { this.running = false; tone.shadow = 1; cancelAnimationFrame(this.raf); removeEventListener('resize', this.resize); removeEventListener('keydown', this.keyDown); removeEventListener('keyup', this.keyUp); this.cv.removeEventListener('pointerdown', this.down); this.cv.removeEventListener('pointermove', this.move); this.cv.removeEventListener('pointerup', this.up); this.cv.removeEventListener('pointercancel', this.cancel); this.cv.removeEventListener('mousemove', this.fpMouse); if (document.pointerLockElement === this.cv) document.exitPointerLock(); this.keys.clear(); }
+  destroy() { this.running = false; tone.shadow = 1; cancelAnimationFrame(this.raf); removeEventListener('resize', this.resize); removeEventListener('keydown', this.keyDown); removeEventListener('keyup', this.keyUp); this.cv.removeEventListener('pointerdown', this.down); this.cv.removeEventListener('pointermove', this.move); this.cv.removeEventListener('pointerup', this.up); this.cv.removeEventListener('pointercancel', this.cancel); this.keys.clear(); }
   start() { if (this.running) return; this.running = true; this.last = performance.now(); this.raf = requestAnimationFrame(this.frame); }
   pause() { this.running = false; tone.shadow = 1; cancelAnimationFrame(this.raf); }
   resize() {
@@ -92,42 +89,22 @@ export class GameView {
   // ---------- toque: um dedo faz tudo ----------
   /** Tela para mundo projetado: X é o x do mundo; Y já vem achatado pela câmera. */
   private at2(px: number, py: number) {
-    if (this.fpMode) {
-      const me = this.cur?.b.P.find((p) => p[0] === this.cur!.b.me.id);
-      if (me) { const a = me[5] + this.keyTurn + this.fpYaw + ((0.5 - px / this.w) * FP_FOV); const d = 180; return { X: me[2] + Math.cos(a) * d, Y: (me[3] + Math.sin(a) * d) * K }; }
-    }
     return { X: (px - this.w / 2) / this.s + this.camX, Y: (py - this.mid()) / this.s + this.camY };
   }
   private mid() { return this.h * 0.53; }
-  private fpMouse = (e: MouseEvent) => { if (this.fpMode && document.pointerLockElement === this.cv) this.fpYaw -= e.movementX * 0.003; };
-  private fpTap() {
-    const s = this.snap; if (!s) return;
-    const me = s.P.find((q) => q[0] === s.me.id); if (!me) return;
-    const facing = me[5] + this.keyTurn + this.fpYaw, dx = Math.cos(facing), dy = Math.sin(facing);
-    let best: E | null = null, bestDist = 450;
-    for (const e of s.E) { const ex = e[2] - me[2], ey = e[3] - me[3], dist = Math.hypot(ex, ey); if (dist < 20 || dist > bestDist) continue; if ((ex * dx + ey * dy) / dist < 0.3) continue; bestDist = dist; best = e; }
-    if (best) { this.session.send(`atk:${best[0]}:0`); this.onInput('attack'); sound.sfx('tap'); } else { this.session.send(`mv:${(me[2] + dx * 180).toFixed(0)}:${(me[3] + dy * 180).toFixed(0)}`); sound.sfx('tap'); this.onInput('move'); }
-  }
   private down = (e: PointerEvent) => {
     if (this.pointer) return; sound.unlock();
-    if (this.fpMode && e.pointerType === 'mouse' && !document.pointerLockElement) { this.cv.requestPointerLock(); return; }
     this.cv.setPointerCapture(e.pointerId); const r = this.cv.getBoundingClientRect(); const x = e.clientX - r.left, y = e.clientY - r.top; this.pointer = { x, y, x0: x, y0: y, t: performance.now(), id: e.pointerId, sent: 0, done: false };
   };
   private move = (e: PointerEvent) => {
     const p = this.pointer; if (!p || p.id !== e.pointerId) return;
     const r = this.cv.getBoundingClientRect(); const nx = e.clientX - r.left, ny = e.clientY - r.top;
-    if (this.fpMode && !document.pointerLockElement) {
-      const dx = nx - p.x; this.fpYaw -= dx * 0.005;
-      if (Math.hypot(nx - p.x0, ny - p.y0) > 15) p.done = true;
-      p.x = nx; p.y = ny; return;
-    }
     p.x = nx; p.y = ny; const dx = p.x - p.x0, dy = p.y - p.y0, d = Math.hypot(dx, dy);
     if (!p.done && !p.sent && d > 46 && performance.now() - p.t < 260) { p.done = true; const y = dy / K, l = Math.hypot(dx, y); this.session.send(`dash:${(dx / l).toFixed(2)}:${(y / l).toFixed(2)}`); this.onInput('dash'); }
   };
   private up = (e: PointerEvent) => {
     const p = this.pointer; if (!p || p.id !== e.pointerId) return; this.pointer = null;
-    if (this.fpMode && document.pointerLockElement === this.cv) { this.fpTap(); return; }
-    if (!p.done && !p.sent) { if (this.fpMode) this.fpTap(); else this.tap(p.x0, p.y0); }
+    if (!p.done && !p.sent) this.tap(p.x0, p.y0);
   };
   private cancel = () => { this.pointer = null; };
   private keyDown = (e: KeyboardEvent) => { if (e.repeat || (e.target as HTMLElement).tagName === 'INPUT') return; this.keys.add(e.code); };
@@ -135,42 +112,21 @@ export class GameView {
   private keyMove(dt: number) {
     const k = this.keys; if (!k.size || !this.snap) return;
     const me = this.snap.P.find((q) => q[0] === this.snap!.me.id); if (!me) return;
-    if (this.fpMode) {
-      // FP: Q/ArrowLeft turn left, E/ArrowRight turn right; W/S forward/back, A/D strafe
-      if (k.has('KeyQ') || k.has('ArrowLeft')) this.keyTurn += 2.5 * dt;
-      if (k.has('KeyE') || k.has('ArrowRight')) this.keyTurn -= 2.5 * dt;
-      let fwd = 0, strafe = 0;
-      if (k.has('KeyW') || k.has('ArrowUp')) fwd = 1;
-      if (k.has('KeyS') || k.has('ArrowDown')) fwd = -1;
-      if (k.has('KeyA')) strafe = -1;
-      if (k.has('KeyD')) strafe = 1;
-      if (fwd || strafe) {
-        const a = me[5] + this.keyTurn + this.fpYaw, len = Math.hypot(fwd, strafe), d = 180;
-        const nf = fwd / len, ns = strafe / len;
-        const wx = Math.cos(a) * nf + Math.cos(a + Math.PI / 2) * ns;
-        const wy = Math.sin(a) * nf + Math.sin(a + Math.PI / 2) * ns;
-        const t = performance.now();
-        if (t - this.keySent > 140) { this.keySent = t; this.session.send(`mv:${(me[2] + wx * d).toFixed(0)}:${(me[3] + wy * d).toFixed(0)}`); }
-      }
-    } else {
-      // Top-down: WASD/arrows move in screen directions
-      let dx = 0, dy = 0;
-      if (k.has('KeyW') || k.has('ArrowUp')) dy = -1;
-      if (k.has('KeyS') || k.has('ArrowDown')) dy = 1;
-      if (k.has('KeyA') || k.has('ArrowLeft')) dx = -1;
-      if (k.has('KeyD') || k.has('ArrowRight')) dx = 1;
-      if (dx || dy) {
-        const len = Math.hypot(dx, dy), d = 200, t = performance.now();
-        if (t - this.keySent > 140) { this.keySent = t; this.session.send(`mv:${(me[2] + (dx / len) * d).toFixed(0)}:${(me[3] + (dy / len) * d).toFixed(0)}`); }
-      }
+    let dx = 0, dy = 0;
+    if (k.has('KeyW') || k.has('ArrowUp')) dy = -1;
+    if (k.has('KeyS') || k.has('ArrowDown')) dy = 1;
+    if (k.has('KeyA') || k.has('ArrowLeft')) dx = -1;
+    if (k.has('KeyD') || k.has('ArrowRight')) dx = 1;
+    if (dx || dy) {
+      const len = Math.hypot(dx, dy), d = 200, t = performance.now();
+      if (t - this.keySent > 140) { this.keySent = t; this.session.send(`mv:${(me[2] + (dx / len) * d).toFixed(0)}:${(me[3] + (dy / len) * d).toFixed(0)}`); }
     }
   }
   private hold() {
-    const p = this.pointer; if (!p || (!this.fpMode && p.done)) return;
+    const p = this.pointer; if (!p || p.done) return;
     const t = performance.now(); if (t - p.t > 280 && t - p.sent > 160) {
       p.sent = t;
-      if (this.fpMode) { const s = this.snap; const me = s?.P.find((q) => q[0] === s!.me.id); if (me) { const a = me[5] + this.keyTurn + this.fpYaw; this.session.send(`mv:${(me[2] + Math.cos(a) * 180).toFixed(0)}:${(me[3] + Math.sin(a) * 180).toFixed(0)}`); this.onInput('move'); } }
-      else { const w = this.at2(p.x, p.y); this.go(w.X, w.Y, true); this.onInput('move'); }
+      const w = this.at2(p.x, p.y); this.go(w.X, w.Y, true); this.onInput('move');
     }
   }
   /** Descobre se o toque caiu no chão, na parede (vai para a porta) ou num telhado. */
@@ -186,6 +142,8 @@ export class GameView {
     const s = this.snap; if (!s) return; const w = this.at2(px, py); let best: E | null = null, score = 1e9, bh = 0, by = 0, bx = 0;
     for (const q of s.E) { const [x, y, z] = this.at(q[0], 'E', q[2], q[3], q[4]); const k = enemyBy.get(q[1])!, g = (q[11] === 3 ? 1.35 : 1) * CH, h = k.h * g; const foot = y * K - z, dx = Math.abs(w.X - x), dy = foot - w.Y; const pad = 24 / this.s; if (dx < (k.w * g) / 2 + pad && dy > -pad && dy < h + pad) { const d = dx + Math.abs(dy - h / 2) * 0.4; if (d < score) { score = d; best = q; bh = h; by = foot; bx = x; } } }
     if (best) { const head = by - w.Y > bh * 0.58; this.session.send(`atk:${best[0]}:${head ? 1 : 0}`); this.fx.tapMark(bx, -by, head ? '#f6d04a' : '#f0625c'); sound.sfx('tap'); this.onInput(head ? 'head' : 'attack'); return; }
+    // PvP: tap on another player to attack them
+    for (const p of s.P) { if (p[0] === s.me.id) continue; const [x, y, z] = this.at(p[0], 'P', p[2], p[3], p[4]); const foot = y * K - z, dx = Math.abs(w.X - x), dy = foot - w.Y; if (dx < 42 && dy > -20 && dy < 140) { const head = dy > 80; this.session.send(`pvp:${p[0]}:${head ? 1 : 0}`); this.fx.tapMark(x, -foot, head ? '#f6d04a' : '#ff6a5e'); sound.sfx('tap'); this.onInput(head ? 'head' : 'attack'); return; } }
     for (const b of city.bases) if (Math.abs(w.X - b.x) < 60 && b.y * K - w.Y > -16 && b.y * K - w.Y < 150) { const me = s.P.find((q) => q[0] === s.me.id); if (me && Math.hypot(me[2] - b.x, me[3] - b.y) < 460) { this.onNpc(b.npc); return; } }
     this.go(w.X, w.Y); sound.sfx('tap'); this.onInput('move');
   }
@@ -198,9 +156,9 @@ export class GameView {
   private mot(key: string, x: number, y: number, z: number, ang: number, dt: number, step = 0.078): Motion {
     let m = this.motion.get(key); const cs = Math.cos(ang), sn = Math.sin(ang);
     if (!m) { m = { x, y, z, turn: cs < 0 ? -1 : 1, dir: cs < 0 ? -1 : 1, mv: 0, ph: Math.random() * 6, up: false, still: 1, attacks: -1, at: 0, dur: 0.28, dust: 0, seen: 0, front: 0, sq: 0 }; this.motion.set(key, m); }
-    const d = Math.hypot(x - m.x, y - m.y); if (d > 400) { m.x = x; m.y = y; } const v = dt > 0 ? Math.min(600, d / dt) : 0; const go = v > 14; m.mv += ((go ? Math.min(1, 0.35 + v / 170) : 0) - m.mv) * Math.min(1, dt * (go ? 9 : 7)); if (go) { m.still = 0; m.ph += Math.min(d * step, 14.5 * dt); } else { m.still += dt; if (m.mv > 0.05) m.ph += dt * 5 * m.mv; }
+    const d = Math.hypot(x - m.x, y - m.y); if (dt > 0 && d > 400) { m.x = x; m.y = y; } const v = dt > 0 ? Math.min(600, d / dt) : 0; const go = v > 14; m.mv += ((go ? Math.min(1, 0.35 + v / 170) : 0) - m.mv) * Math.min(1, dt * (go ? 9 : 7)); if (go) { m.still = 0; m.ph += Math.min(d * step, 14.5 * dt); } else { m.still += dt; if (m.mv > 0.05) m.ph += dt * 5 * m.mv; }
     if (go) { if (Math.abs(cs) > 0.2) m.dir = cs < 0 ? -1 : 1; if (sn < -0.62) m.up = true; else if (sn > -0.42) m.up = false; } else if (m.still > 0.55) m.up = false;
-    m.front += ((go ? Math.abs(sn) : 0.35) - m.front) * Math.min(1, dt * 6); m.turn += (m.dir - m.turn) * Math.min(1, dt * 13); if (Math.abs(m.dir - m.turn) < 0.02) m.turn = m.dir; m.x = x; m.y = y; m.z = z; m.seen = this.frames; return m;
+    m.front += ((go ? Math.abs(sn) : 0.35) - m.front) * Math.min(1, dt * 6); m.turn += (m.dir - m.turn) * Math.min(1, dt * 13); if (Math.abs(m.dir - m.turn) < 0.02) m.turn = m.dir; if (dt > 0) { m.x = x; m.y = y; m.z = z; } m.seen = this.frames; return m;
   }
   private flip(m: Motion) { const a = Math.abs(m.turn); return (m.turn < 0 ? -1 : 1) * (0.3 + 0.7 * a); }
 
@@ -208,10 +166,7 @@ export class GameView {
   private frame = (now: number) => {
     if (!this.running) return; this.raf = requestAnimationFrame(this.frame); const raw = (now - this.last) / 1000, dt = Math.min(0.05, raw); this.last = now; this.frames++; if (raw > 0.025) this.slow++;
     this.hold(); this.keyMove(dt); if (!this.snaps.length) return; const t0 = performance.now(); this.index(); this.fx.step(dt);
-    if (this.fpMode) {
-      const { b } = this.cur!; const me = b.P.find((p) => p[0] === b.me.id);
-      if (me) { const [mx, my, mz] = this.at(me[0], 'P', me[2], me[3], me[4]); this.camX = mx; this.camY = my * K - mz; this.camReady = true; this.c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); renderFP(this.c, this.w, this.h, mx, my, mz, me[5] + this.keyTurn + this.fpYaw, b, now / 1000, nightness(b.now), this.looks); }
-    } else { tone.shadow = 0.42; this.render(now / 1000, dt); tone.shadow = 1; }
+    tone.shadow = 0.42; this.render(now / 1000, dt); tone.shadow = 1;
     if (this.snap) this.onHud(this.snap, nightness(this.snap.now)); this.cost += (performance.now() - t0 - this.cost) * 0.05;
     // Aparelho engasgando? Baixa a nitidez antes de baixar a fluidez.
     if (this.frames > 90) { if (raw > 0.024 && raw < 0.2) this.heavy++; else this.light++; if (this.heavy + this.light >= 150) { if (this.heavy > 70 && this.cap > 1) { this.cap = Math.max(1, Math.min(this.cap, devicePixelRatio || 1) - 0.35); this.resize(); } this.heavy = this.light = 0; } }

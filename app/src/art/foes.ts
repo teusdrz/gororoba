@@ -192,9 +192,154 @@ const miniPedra: Foe = (c, p) => {
   c.restore();
 };
 
+// --- New high-level bosses ---
+const dragaoBeterraba: Foe = (c, p) => {
+  const w = p.state === 1 ? 1 : 0, flap = Math.sin(p.t * 4) * 0.3;
+  boots(c, p, 56, '#6a1a3a', '#2b2f45', -38, 1.8); c.save(); c.translate(0, -lift(p) * 6); c.rotate(-w * 0.12 + Math.sin(p.t * 1.6) * 0.015);
+  // Wings
+  for (const k of [-1, 1]) { c.save(); c.translate(k * 80, -200); c.rotate(k * (0.3 + flap)); svg(c, `M0 0 Q${k * 50} -60 ${k * 120} -40 Q${k * 100} 0 ${k * 60} 20 Q${k * 30} 30 0 20Z`, '#a8244a', 4); svg(c, `M${k * 20} 0 Q${k * 50} -30 ${k * 80} -20`, null, 2, '#d84a6a'); c.restore(); }
+  limb(c, 90, -140, 140, -140 - w * 60, 130, -90 - w * 100, '#8a1a3a', 20); big(c, 130, -82 - w * 100, 2, w ? 0 : 2.6);
+  // Body
+  const d = 'M-80-100 Q-100-200-50-260 Q0-290 50-260 Q100-200 80-100 Q60-60 0-60 Q-60-60-80-100Z'; svg(c, d, '#8a1a3a', 5);
+  c.save(); c.clip(p2(d)); c.fillStyle = 'rgba(40,0,20,.2)'; c.beginPath(); c.ellipse(-76, -160, 24, 100, 0, 0, 7); c.fill();
+  // Beet texture
+  for (let i = 0; i < 8; i++) { const y = -260 + i * 26; svg(c, `M-60 ${y} Q0 ${y - 8} 60 ${y}`, null, 2, '#6a0a2a'); }
+  c.restore(); svg(c, d, null, 5);
+  // Head spikes (beet leaves)
+  for (const [x, a] of [[-30, -0.3], [-10, -0.1], [10, 0.1], [30, 0.3]] as const) { c.save(); c.translate(x, -270); c.rotate(a); svg(c, 'M0 0 Q-8-30-4-56 Q0-62 4-56 Q8-30 0 0Z', '#4a9448', 3); svg(c, 'M0-10 L0-50', null, 1.5, '#6ab060'); c.restore(); }
+  // Face
+  angry(c, -20, -190, 20, 44, '#6a0a2a'); c.save(); c.translate(-38, -150); c.scale(2.4, 2.4); jaw(c, 0, 0, 38, 0.25 + w * 0.7); c.restore();
+  // Fire breath hint
+  if (w) for (let i = 0; i < 5; i++) { const k = (p.t * 2 + i * 0.2) % 1; c.globalAlpha = (1 - k) * 0.8; ell(c, 70 + k * 50, -170 + Math.sin(i) * 20, 12 + k * 8, 10 + k * 6, i % 2 ? '#f0a05a' : '#e0523a', 2); } c.globalAlpha = 1;
+  limb(c, -90, -140, -140, -120 - w * 60, -120, -76 - w * 110, '#8a1a3a', 20); big(c, -120, -68 - w * 110, 2, w ? 0 : 2.9);
+  // Tail
+  svg(c, 'M0-70 Q-30-50-70-55 Q-100-60-120-45 Q-130-38-125-30', '#6a1a3a', 8); svg(c, 'M-120-45 Q-130-38-125-30', null, 4, '#a8244a');
+  c.restore();
+};
+const cogumeloCos: Foe = (c, p) => {
+  const w = p.state === 1 ? 1 : 0, pulse = Math.sin(p.t * 3);
+  boots(c, p, 40, '#d4c8e8', '#7a6aaa', -30, 1.5); c.save(); c.translate(0, -lift(p) * 5 + pulse * 2); c.rotate(-w * 0.1 + Math.sin(p.t * 1.4) * 0.012);
+  limb(c, 72, -120, 110, -110 - w * 50, 105, -70 - w * 90, '#c4b8dc', 16); big(c, 105, -62 - w * 90, 1.8, w ? 0 : 2.5, '#d4c8e8');
+  // Stem
+  svg(c, 'M-50-80 Q-56-150-40-180 L40-180 Q56-150 50-80 Q30-60 0-62 Q-30-60-50-80Z', '#e8e0f4', 4);
+  // Cap
+  svg(c, 'M-90-180 Q-100-260-30-290 Q0-300 30-290 Q100-260 90-180 Q0-170-90-180Z', '#7a3ad0', 5);
+  c.save(); c.clip(p2('M-90-180 Q-100-260-30-290 Q0-300 30-290 Q100-260 90-180 Q0-170-90-180Z'));
+  // Cosmic stars on cap
+  for (let i = 0; i < 12; i++) { const sx = -70 + (i * 53) % 140, sy = -280 + (i * 37) % 100; star(c, sx, sy, 3 + i % 3, '#fff', 4, 0.5, 1.5); }
+  // Nebula swirls
+  for (const [x, y, r] of [[-50, -240, 20], [30, -250, 18], [-10, -220, 15]] as const) { c.globalAlpha = 0.3; ell(c, x, y, r, r * 0.7, '#e070d0', 0); c.globalAlpha = 1; }
+  c.restore(); svg(c, 'M-70-184 Q-74-220-50-240', null, 4, '#c8a0f0');
+  // Spore glow
+  for (let i = 0; i < 6; i++) { const a = p.t * 0.8 + i * 1.05, r = 100 + Math.sin(p.t + i) * 10; c.globalAlpha = 0.3 + Math.sin(p.t * 2 + i) * 0.2; ell(c, Math.cos(a) * r * 0.5, -180 + Math.sin(a) * r * 0.3, 5, 5, '#e0a0ff', 1.5); } c.globalAlpha = 1;
+  angry(c, -18, -144, 18, 40, '#c4b8dc'); c.save(); c.translate(-34, -108); c.scale(2, 2); jaw(c, 0, 0, 36, 0.2 + w * 0.6); c.restore();
+  limb(c, -72, -120, -112, -100 - w * 50, -100, -64 - w * 90, '#c4b8dc', 16); big(c, -100, -56 - w * 90, 1.8, w ? 0 : 2.8, '#d4c8e8');
+  c.restore();
+};
+const vulcaoVivo: Foe = (c, p) => {
+  const w = p.state === 1 ? 1 : 0, rumble = Math.sin(p.t * 8) * (w ? 3 : 1);
+  boots(c, p, 60, '#4a3020', '#2b2f45', -40, 1.9); c.save(); c.translate(rumble, -lift(p) * 5); c.rotate(-w * 0.08);
+  limb(c, 100, -160, 155, -150 - w * 60, 145, -100 - w * 100, '#6a4030', 22); big(c, 145, -92 - w * 100, 2.2, w ? 0 : 2.6, '#8a4a2a');
+  // Mountain body
+  const d = 'M-120-60 Q-130-180-80-280 L-30-340 Q0-360 30-340 L80-280 Q130-180 120-60 Q60-30 0-34 Q-60-30-120-60Z';
+  svg(c, d, '#5a3828', 5); c.save(); c.clip(p2(d));
+  c.fillStyle = 'rgba(20,10,0,.2)'; c.beginPath(); c.ellipse(-110, -160, 30, 120, 0, 0, 7); c.fill();
+  // Lava veins
+  for (const q of ['M-80-100 Q-40-150 10-120 Q50-100 80-130', 'M-70-200 Q-20-180 30-210 Q60-230 90-190', 'M-60-60 Q-20-80 20-55 Q50-40 90-70']) svg(c, q, null, 4, '#e0603a');
+  c.restore();
+  // Crater top with lava
+  svg(c, 'M-40-340 Q0-360 40-340 L30-310 Q0-300-30-310Z', '#3a2018', 4);
+  for (let i = 0; i < 3; i++) { const k = (p.t * 0.5 + i * 0.33) % 1; ell(c, -10 + i * 10, -340 - k * 30, 6 + k * 4, 6 + k * 4, '#ff6a30', 2); }
+  // Eyes glow in cracks
+  angry(c, -24, -220, 24, 52, '#c0603a'); c.save(); c.translate(-48, -170); c.scale(2.5, 2.5); jaw(c, 0, 0, 44, 0.15 + w * 0.6); c.restore();
+  limb(c, -100, -160, -155, -130 - w * 60, -135, -86 - w * 110, '#6a4030', 22); big(c, -135, -78 - w * 110, 2.2, w ? 0 : 2.9, '#8a4a2a');
+  c.restore();
+};
+const leviatadoQueijo: Foe = (c, p) => {
+  const w = p.state === 1 ? 1 : 0;
+  boots(c, p, 62, '#c8a030', '#8a6a10', -42, 2); c.save(); c.translate(0, -lift(p) * 5); c.rotate(-w * 0.1 + Math.sin(p.t * 1.2) * 0.01);
+  limb(c, 110, -180, 165, -170 - w * 60, 155, -110 - w * 100, '#d8b040', 24); big(c, 155, -102 - w * 100, 2.3, w ? 0 : 2.6, '#e8c060');
+  // Cheese body
+  const d = 'M-110-80 Q-120-240-60-320 Q0-370 60-320 Q120-240 110-80 Q70-50 0-54 Q-70-50-110-80Z';
+  svg(c, d, '#e8c060', 5); c.save(); c.clip(p2(d));
+  c.fillStyle = 'rgba(100,60,0,.15)'; c.beginPath(); c.ellipse(-100, -180, 28, 120, 0, 0, 7); c.fill();
+  // Cheese holes
+  for (const [x, y, r] of [[-60, -120, 18], [40, -150, 14], [-20, -200, 12], [60, -240, 10], [-50, -280, 8], [30, -100, 16], [-80, -180, 10]] as const) {
+    ell(c, x, y, r, r * 0.8, '#c89a20', 2.5); ell(c, x - 2, y - 2, r * 0.4, r * 0.3, '#fff8d0', 0);
+  }
+  c.restore();
+  // Melted drip tentacles
+  for (let i = 0; i < 5; i++) { const x = -80 + i * 40, len = 20 + Math.sin(p.t + i) * 10; svg(c, `M${x} -60 Q${x + 5} ${-60 + len} ${x + 10} -60`, '#e8c060', 8); }
+  angry(c, -26, -240, 26, 56, '#b08020'); c.save(); c.translate(-52, -190); c.scale(2.6, 2.6); jaw(c, 0, 0, 44, 0.2 + w * 0.65); c.restore();
+  limb(c, -110, -180, -165, -150 - w * 60, -145, -96 - w * 110, '#d8b040', 24); big(c, -145, -88 - w * 110, 2.3, w ? 0 : 2.9, '#e8c060');
+  c.restore();
+};
+const reiMalagueta: Foe = (c, p) => {
+  const w = p.state === 1 ? 1 : 0, blaze = Math.sin(p.t * 6) * 2;
+  boots(c, p, 66, '#6a1a0a', '#2b2f45', -44, 2.1); c.save(); c.translate(blaze, -lift(p) * 6); c.rotate(-w * 0.1);
+  limb(c, 115, -200, 170, -190 - w * 60, 160, -120 - w * 100, '#8a2a10', 26); big(c, 160, -112 - w * 100, 2.4, w ? 0 : 2.6, '#d04020');
+  // Pepper body
+  const d = 'M-90-80 Q-110-240-50-360 Q0-410 50-360 Q110-240 90-80 Q50-50 0-55 Q-50-50-90-80Z';
+  svg(c, d, '#d04020', 5); c.save(); c.clip(p2(d));
+  c.fillStyle = 'rgba(60,0,0,.2)'; c.beginPath(); c.ellipse(-84, -200, 24, 140, 0, 0, 7); c.fill();
+  // Flame patterns
+  for (const q of ['M-60-150 Q-30-180 10-140 Q40-110 70-150', 'M-50-250 Q0-220 50-260', 'M-40-80 Q0-100 40-75']) svg(c, q, null, 3, '#ff8030');
+  c.restore();
+  // Crown of fire
+  for (let i = 0; i < 7; i++) { const x = -42 + i * 14, h = 20 + Math.sin(p.t * 8 + i * 1.2) * 8;
+    svg(c, `M${x} -370 Q${x + 3} ${-370 - h} ${x + 7} -370`, '#ff6a20', 5);
+    svg(c, `M${x + 2} -370 Q${x + 4} ${-370 - h + 4} ${x + 5} -370`, null, 2, '#ffa040');
+  }
+  // Stem crown
+  svg(c, 'M-20-370 Q0-390 20-370 Q10-375 0-380 Q-10-375-20-370Z', '#3a8030', 3);
+  angry(c, -28, -260, 28, 60, '#8a1a0a'); c.save(); c.translate(-56, -200); c.scale(2.8, 2.8); jaw(c, 0, 0, 46, 0.2 + w * 0.7); c.restore();
+  // Aura: permanent heat shimmer
+  for (let i = 0; i < 8; i++) { const k = (p.t * 1.5 + i * 0.125) % 1; c.globalAlpha = (1 - k) * 0.4; ell(c, (i % 2 ? 1 : -1) * (40 + k * 60), -200 + Math.sin(i) * 60, 10 + k * 14, 8 + k * 10, '#ff4a20', 2); } c.globalAlpha = 1;
+  limb(c, -115, -200, -170, -170 - w * 60, -150, -106 - w * 110, '#8a2a10', 26); big(c, -150, -98 - w * 110, 2.4, w ? 0 : 2.9, '#d04020');
+  c.restore();
+};
+// New mini-bosses
+const miniCristal: Foe = (c, p) => {
+  const w = p.state === 1 ? 1 : 0, sparkle = Math.sin(p.t * 5);
+  boots(c, p, 30, '#a0b8d8', '#7090c0', -24, 1.2); c.save(); c.translate(0, -lift(p) * 4); c.rotate(-w * 0.12);
+  limb(c, 36, -74, 60, -68 - w * 36, 58, -40 - w * 58, '#90a8d0', 13); big(c, 59, -36 - w * 58, 1.2, w ? 0 : 2.6, '#c0d0f0');
+  limb(c, -36, -74, -62, -64 - w * 34, -58, -38 - w * 58, '#90a8d0', 13); big(c, -59, -34 - w * 58, 1.2, w ? 0 : 2.8, '#c0d0f0');
+  // Crystal body
+  poly(c, [-40, -40, -50, -100, -30, -150, 0, -170, 30, -150, 50, -100, 40, -40, 0, -30], '#b0c8e8', 4);
+  c.save(); c.beginPath(); c.moveTo(-40, -40); c.lineTo(-50, -100); c.lineTo(-30, -150); c.lineTo(0, -170); c.lineTo(30, -150); c.lineTo(50, -100); c.lineTo(40, -40); c.lineTo(0, -30); c.closePath(); c.clip();
+  // Crystal facets
+  for (const q of ['M-50-100 L0-80 L-30-150', 'M0-80 L50-100 L30-150', 'M-50-100 L0-80 L40-40', 'M0-170 L-30-150 L30-150']) svg(c, q, null, 1.5, '#d0e0ff');
+  c.fillStyle = 'rgba(255,255,255,.15)'; c.fillRect(-10, -170, 20, 140);
+  c.restore();
+  // Sparkles
+  for (let i = 0; i < 4; i++) { const a = p.t * 1.2 + i * 1.57, r = 50 + sparkle * 5;
+    if (Math.sin(p.t * 3 + i * 2) > 0.3) star(c, Math.cos(a) * r * 0.5, -100 + Math.sin(a) * r * 0.4, 4, '#fff', 4, 0.5, 1.5); }
+  angry(c, -14, -110, 8, 28, '#8098c0'); jaw(c, -8, -86, 24, w ? 0.7 : 0.15);
+  c.restore();
+};
+const miniLava: Foe = (c, p) => {
+  const w = p.state === 1 ? 1 : 0, bob = Math.sin(p.t * 4) * 2;
+  boots(c, p, 26, '#4a2010', '#2b2f45', -22, 1.1); c.save(); c.translate(bob * 0.3, -lift(p) * 4); c.rotate(-w * 0.1);
+  limb(c, 34, -68, 56, -62 - w * 34, 52, -36 - w * 56, '#8a3a10', 12); big(c, 53, -32 - w * 56, 1.15, w ? 0 : 2.5, '#d05a20');
+  limb(c, -34, -68, -58, -58 - w * 32, -54, -34 - w * 56, '#8a3a10', 12); big(c, -55, -30 - w * 56, 1.15, w ? 0 : 2.8, '#d05a20');
+  // Lava blob body
+  const d = 'M-44-36 Q-54-80-38-120 Q-20-148 0-148 Q20-148 38-120 Q54-80 44-36 Q30-24 0-26 Q-30-24-44-36Z';
+  svg(c, d, '#c04a18', 4); c.save(); c.clip(p2(d));
+  c.fillStyle = 'rgba(255,100,20,.3)'; c.beginPath(); c.ellipse(0, -80, 30, 50, 0, 0, 7); c.fill();
+  // Lava glow veins
+  for (const q of ['M-30-60 Q0-80 30-55', 'M-20-100 Q0-120 20-95', 'M-25-40 Q0-50 25-38']) svg(c, q, null, 3, '#ff8030');
+  c.restore();
+  // Dripping lava drops
+  for (let i = 0; i < 3; i++) { const k = (p.t + i * 0.33) % 1, x = -20 + i * 20; if (k < 0.6) ell(c, x, -26 + k * 30, 4, 4 + k * 3, '#ff6a20', 2); }
+  angry(c, -12, -104, 8, 26, '#ff8040'); jaw(c, -8, -82, 22, w ? 0.75 : 0.12);
+  c.restore();
+};
+
 const table: Record<string, [Foe, number]> = {
   zumbi: [zombie, 35], apressado: [runner, 31], bujao: [tank, 60], coxinha: [coxinha, 38], pastel: [pastel, 30], brigadeiro: [brigadeiro, 32], milho: [milho, 30], bule: [bule, 44], gelatina: [gelatina, 46], gelatininha: [(c, p) => { c.save(); c.scale(0.55, 0.55); gelatina(c, p); c.restore(); }, 26], jaca: [jaca, 54], olhudo: [olhudo, 34],
-  panelao: [panelao, 130], geladeira: [geladeira, 105], espaguete: [espaguete, 150], torradeira: [torradeira, 130], bolorrei: [bolorrei, 130], mini_serra: [miniSerra, 94], mini_pedra: [miniPedra, 102],
+  panelao: [panelao, 130], geladeira: [geladeira, 105], espaguete: [espaguete, 150], torradeira: [torradeira, 130], bolorrei: [bolorrei, 130],
+  dragaobeterraba: [dragaoBeterraba, 180], cogumelocosmico: [cogumeloCos, 160], vulcaovivo: [vulcaoVivo, 200], leviatadoqueijo: [leviatadoQueijo, 210], reimalagueta: [reiMalagueta, 230],
+  mini_serra: [miniSerra, 94], mini_pedra: [miniPedra, 102], mini_cristal: [miniCristal, 110], mini_lava: [miniLava, 100],
 };
 export const foeIds = Object.keys(table);
 export function drawFoe(c: Ctx, id: string, p: FoePose, flyH = 0) {

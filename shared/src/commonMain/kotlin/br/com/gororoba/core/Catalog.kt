@@ -214,6 +214,15 @@ object Catalog {
         EnemyKind("espaguete", "Polvo de Espaguete", false, Brain.BOSS, 1000.0, 22.0, 80.0, 150.0, 260.0, 250.0, 50, 190),
         EnemyKind("torradeira", "Torratanque", false, Brain.BOSS, 1100.0, 26.0, 70.0, 140.0, 220.0, 240.0, 60, 220),
         EnemyKind("bolorrei", "Bolo Rei Zumbi", true, Brain.BOSS, 1300.0, 28.0, 56.0, 140.0, 300.0, 230.0, 80, 260),
+        // High-level bosses (level 50+, 100+)
+        EnemyKind("dragaobeterraba", "Dragão de Beterraba", false, Brain.BOSS, 2800.0, 42.0, 48.0, 180.0, 380.0, 320.0, 150, 500),
+        EnemyKind("cogumelocosmico", "Cogumelo Cósmico", false, Brain.BOSS, 2200.0, 36.0, 55.0, 160.0, 340.0, 290.0, 120, 400),
+        EnemyKind("vulcaovivo", "Vulcão Vivo", false, Brain.BOSS, 3500.0, 50.0, 40.0, 200.0, 420.0, 380.0, 200, 650),
+        EnemyKind("leviatadoqueijo", "Leviatã do Queijo", false, Brain.BOSS, 4000.0, 55.0, 35.0, 220.0, 450.0, 400.0, 250, 800),
+        EnemyKind("reimalagueta", "Rei Malagueta Infernal", false, Brain.BOSS, 5000.0, 65.0, 30.0, 240.0, 500.0, 420.0, 350, 1000),
+        // New mini-bosses for high-level areas
+        EnemyKind("mini_cristal", "Golem de Cristal", false, Brain.MINIBOSS, 600.0, 22.0, 42.0, 135.0, 220.0, 180.0, 35, 140),
+        EnemyKind("mini_lava", "Lava Ambulante", false, Brain.MINIBOSS, 500.0, 25.0, 60.0, 120.0, 170.0, 140.0, 30, 120),
         EnemyKind("mini_serra", "Dona Serra", true, Brain.MINIBOSS, 300.0, 13.0, 68.0, 115.0, 180.0, 126.0, 18, 75),
         EnemyKind("mini_pedra", "Pedregulho", false, Brain.MINIBOSS, 360.0, 15.0, 48.0, 125.0, 190.0, 150.0, 22, 90),
     )

@@ -137,7 +137,7 @@ class RoomHub(
     private fun seat(id: String, r: Room): TicketView {
         synchronized(r) {
             if (r.closed) fail(404, "Esse mundo acabou de fechar.")
-            if (!r.seats.containsKey(id) && r.seats.size >= MAX_PLAYERS) fail(409, "Esse mundo já tem 4 pessoas.")
+            if (!r.seats.containsKey(id) && r.seats.size >= MAX_PLAYERS) fail(409, "Esse mundo já tem 12 pessoas.")
             r.seats[id] = clock.millis(); r.emptySince = clock.millis()
         }
         where[id] = r

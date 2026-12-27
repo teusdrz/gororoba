@@ -15,7 +15,7 @@ const val DAY_MS = 3 * 60 * 60 * 1000L
 /** 3 horas reais de dia, 3 de noite. */
 fun isNight(now: Long) = (now / DAY_MS) % 2 == 1L
 
-const val MAX_PLAYERS = 4
+const val MAX_PLAYERS = 12
 private const val VIEW_X = 1250.0
 private const val VIEW_Y = 1500.0
 private const val BASE_R = 330.0
@@ -30,7 +30,7 @@ class Player(val p: Profile, var x: Double, var y: Double) {
     var dashT = 0.0; var dashCd = 0.0; var dashA = 0.0; var hurtT = 0.0; var dodged = false
     var downT = -1.0; var reviveT = 0.0
     val powerCd = doubleArrayOf(0.0, 0.0); var turbo = 0.0; var bubble = 0.0
-    var combo = 0; var comboT = 0.0
+    var combo = 0; var comboT = 0.0; var pvpTarget = ""; var pvpHead = false; var pvpCd = 0.0
     var chestT = 0.0; var chest = -1
     var emote = 0; var emoteT = 0.0
     var walked = 0.0; var lastRoof = -1; var calm = 0.0
@@ -82,7 +82,7 @@ object Balance {
 }
 
 /**
- * Um mundo com até 4 jogadores. É "autoritativo": o app só manda intenções (toquei aqui,
+ * Um mundo com até 12 jogadores. É "autoritativo": o app só manda intenções (toquei aqui,
  * bate nesse) e quem decide dano, moeda e item é esta classe, rodando no servidor.
  */
 class World(var now: Long, seed: Int = 1) {
@@ -128,7 +128,7 @@ class World(var now: Long, seed: Int = 1) {
 
     // ---------- comandos do jogador ----------
 
-    /** `mv:x:y[:z]`, `atk:id:cabeça`, `dash:dx:dy`, `pw:0|1`, `emo:n`, `trip:base`. Entrada inválida é ignorada. */
+    /** `mv:x:y[:z]`, `atk:id:cabeça`, `dash:dx:dy`, `pw:0|1`, `emo:n`, `trip:base`, `pvp:id:cabeça`. Entrada inválida é ignorada. */
     fun command(id: String, cmd: String) {
         val pl = players[id] ?: return
         if (cmd.length > 64) return
@@ -148,6 +148,11 @@ class World(var now: Long, seed: Int = 1) {
                 val dx = num(a, 1) ?: return; val dy = num(a, 2) ?: 0.0; if (abs(dx) + abs(dy) < 0.01) return
                 pl.dashA = atan2(dy, dx); pl.ang = pl.dashA; pl.dashT = 0.24; pl.dashCd = 1.1; pl.dodged = false; pl.path = emptyList(); pl.moving = false
                 ev(pl.x, pl.y) { v("dash"); v(pl.id) }
+            }
+            "pvp" -> {
+                val target = players[a.getOrNull(1) ?: return]
+                if (target == null || target === pl || !target.alive) return
+                pl.pvpTarget = target.id; pl.pvpHead = a.getOrNull(2) == "1"
             }
             "pw" -> usePower(pl, if (a.getOrNull(1) == "1") 1 else 0)
             "trip" -> {
@@ -190,7 +195,7 @@ class World(var now: Long, seed: Int = 1) {
 
     private fun stepPlayer(pl: Player, dt: Double) {
         val p = pl.p
-        pl.cd -= dt; pl.attackT -= dt; pl.dashCd -= dt; pl.hurtT -= dt; pl.turbo -= dt; pl.bubble -= dt; pl.emoteT -= dt; pl.calm += dt
+        pl.cd -= dt; pl.attackT -= dt; pl.dashCd -= dt; pl.hurtT -= dt; pl.turbo -= dt; pl.bubble -= dt; pl.emoteT -= dt; pl.calm += dt; pl.pvpCd -= dt
         for (i in 0..1) pl.powerCd[i] = max(0.0, pl.powerCd[i] - dt)
         if (pl.combo > 0) { pl.comboT -= dt; if (pl.comboT <= 0) pl.combo = 0 }
         if (!pl.alive) {
@@ -215,7 +220,7 @@ class World(var now: Long, seed: Int = 1) {
         val bx = pl.x; val by = pl.y
         val speed = p.speed() * (if (pl.turbo > 0) 1.55 else 1.0)
         if (pl.dashT > 0) { pl.dashT -= dt; shove(pl, cos(pl.dashA) * 980 * dt, sin(pl.dashA) * 980 * dt) } else follow(pl, speed, dt)
-        fight(pl)
+        fight(pl); fightPvp(pl)
 
         pl.walked += dist(pl.x, pl.y, bx, by)
         if (pl.walked > 100) { p.add("stat:metros", (pl.walked / 100).toLong()); pl.walked %= 100.0 }
@@ -305,6 +310,35 @@ class World(var now: Long, seed: Int = 1) {
             WeaponKind.LOB -> { val time = 0.62; val g = 1900.0
                 shots += Shot(next(), "lob", pl.id, w.id, hx, hy, hz, (t.x - hx) / time, (t.y - hy) / time, (t.z + 20 - hz) / time + g * time / 2, time, dmg, w.aoe, w.effect, head, t.id) }
         }
+    }
+
+    /** PvP: jogador pode bater em outro jogador. Dano reduzido, sem matar (mínimo 1 HP). */
+    private fun fightPvp(pl: Player) {
+        val tid = pl.pvpTarget; if (tid.isEmpty()) return
+        val target = players[tid]; if (target == null || target === pl || !target.alive) { pl.pvpTarget = ""; return }
+        val w = pl.p.weapon(); val d2 = dist(pl.x, pl.y, target.x, target.y)
+        if (d2 > w.range + 60 || abs(pl.z - target.z) > 130) return
+        if (pl.pvpCd > 0) return
+        pl.pvpCd = w.cooldown * 1.4 // PvP is slower than PvE
+        pl.ang = atan2(target.y - pl.y, target.x - pl.x)
+        pl.attackT = min(0.28, w.cooldown); pl.attacks++
+        val head = pl.pvpHead && d2 < 150
+        val base = pl.p.weaponDamage(w) * 0.35 // PvP deals 35% damage
+        val crit = r.nextDouble() < pl.p.crit()
+        var dmg = base * (0.92 + r.nextDouble() * 0.16)
+        if (head) dmg *= 1.5
+        if (crit) dmg *= 1.5
+        if (target.bubble > 0) { dmg = 0.0 }
+        if (target.dashT > 0) { target.dodged = true; ev(target.x, target.y) { v("dodge"); v(target.x); v(target.y); v(target.z) }; return }
+        target.hp = max(1.0, target.hp - dmg); target.hurtT = 0.18; target.calm = 0.0
+        val push = 160.0; val a = atan2(target.y - pl.y, target.x - pl.x)
+        // knockback: push the target using shove
+        val pushX = cos(a) * push; val pushY = sin(a) * push
+        if (target.level == 0 && !target.climbing && !target.falling) {
+            if (!map.isBlocked(target.x + pushX * 0.02, target.y + pushY * 0.02)) { target.x += pushX * 0.02; target.y += pushY * 0.02 }
+        }
+        ev(target.x, target.y) { v("ouch"); v(target.id); v(dmg.toInt().coerceAtLeast(1)); v(target.x); v(target.y); v(target.z) }
+        ev(pl.x, pl.y) { v("atk"); v(pl.id); v(w.id); v(target.x); v(target.y); v(target.z + 50) }
     }
 
     private fun near(x: Double, y: Double, z: Double, rad: Double) = enemies.filter { !it.dead && dist(it.x, it.y, x, y) < rad + it.width * 0.4 && abs(it.z - z) < 130 }
@@ -740,7 +774,12 @@ class World(var now: Long, seed: Int = 1) {
                     val y = pl.y + sin(a) * r.nextInt(1150, 1550)
                     val q = map.free(x, y)
                     val district = map.districtAt(q[0], q[1])
-                    val kind = when (district) { 8 -> "mini_pedra"; 9 -> "mini_serra"; else -> listOf("mini_pedra", "mini_serra")[r.nextInt(2)] }
+                    val kind = when {
+                        district == 8 -> if (maxLvl >= 25) "mini_cristal" else "mini_pedra"
+                        district == 9 -> if (maxLvl >= 25) "mini_lava" else "mini_serra"
+                        maxLvl >= 30 -> listOf("mini_pedra", "mini_serra", "mini_cristal", "mini_lava")[r.nextInt(4)]
+                        else -> listOf("mini_pedra", "mini_serra")[r.nextInt(2)]
+                    }
                     val base = map.nearestBase(q[0], q[1])
                     if (dist(base.x, base.y, q[0], q[1]) >= BASE_R + 300 && map.groundAt(q[0], q[1]) != Ground.WATER) {
                         spawn(kind, levelAt(q[0], q[1]), q[0], q[1])
@@ -750,7 +789,21 @@ class World(var now: Long, seed: Int = 1) {
             }
         }
         bossT -= dt
-        if (bossT <= 0) { bossT = 480.0; if (enemies.none { it.k.brain == Brain.BOSS }) { val pl = players.values.elementAt(r.nextInt(players.size)); val a = r.nextDouble() * 6.28; boss(Catalog.bosses[r.nextInt(Catalog.bosses.size)], (pl.x + cos(a) * 1500).coerceIn(600.0, map.width - 600), (pl.y + sin(a) * 1500).coerceIn(600.0, map.height - 2600)) } }
+        if (bossT <= 0) { bossT = 480.0; if (enemies.none { it.k.brain == Brain.BOSS }) {
+            val pl = players.values.elementAt(r.nextInt(players.size)); val a = r.nextDouble() * 6.28
+            val bx = (pl.x + cos(a) * 1500).coerceIn(600.0, map.width - 600); val by = (pl.y + sin(a) * 1500).coerceIn(600.0, map.height - 2600)
+            val lvl = levelAt(bx, by); val maxLvl = players.values.maxOfOrNull { it.p.level } ?: 1
+            // Pick a boss appropriate to the area level
+            val kind = when {
+                maxLvl >= 80 && lvl >= 40 && r.nextInt(3) == 0 -> "reimalagueta"
+                maxLvl >= 60 && lvl >= 30 && r.nextInt(3) == 0 -> "leviatadoqueijo"
+                maxLvl >= 45 && lvl >= 25 && r.nextInt(3) == 0 -> "vulcaovivo"
+                maxLvl >= 30 && lvl >= 18 && r.nextInt(2) == 0 -> "cogumelocosmico"
+                maxLvl >= 20 && lvl >= 12 && r.nextInt(2) == 0 -> "dragaobeterraba"
+                else -> Catalog.bosses[r.nextInt(Catalog.bosses.size)]
+            }
+            boss(kind, bx, by)
+        } }
         hordes(dt)
     }
 
