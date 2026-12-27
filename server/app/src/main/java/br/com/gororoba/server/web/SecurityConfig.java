@@ -39,7 +39,7 @@ public class SecurityConfig {
                 .referrerPolicy(Customizer.withDefaults())
                 .httpStrictTransportSecurity(t -> t.includeSubDomains(true).maxAgeInSeconds(31536000)))
             .authorizeHttpRequests(a -> a
-                .requestMatchers(HttpMethod.POST, "/api/auth/**", "/api/webhook/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/auth/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/legal/**", "/ws/game", "/actuator/health/**", "/actuator/prometheus").permitAll()
                 .requestMatchers("/api/**").authenticated()
                 .anyRequest().denyAll())

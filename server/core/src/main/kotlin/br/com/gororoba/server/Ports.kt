@@ -60,21 +60,6 @@ interface FriendRepository {
     fun to(id: String): Map<String, Tie>
 }
 
-enum class PurchaseStatus { PENDING, APPROVED, REJECTED, CREDITED }
-data class Purchase(
-    val id: String, val playerId: String, val shopItemId: String, val centavos: Int,
-    val status: PurchaseStatus, val mpPaymentId: Long?, val mpStatus: String?,
-    val pixQr: String?, val pixCode: String?, val createdAt: Instant, val paidAt: Instant?, val credited: Boolean,
-)
-interface PurchaseRepository {
-    fun save(p: Purchase)
-    fun byId(id: String): Purchase?
-    fun byMpPayment(mpId: Long): Purchase?
-    fun updateStatus(id: String, status: PurchaseStatus, mpStatus: String?, paidAt: Instant?)
-    fun markCredited(id: String)
-    fun pendingByPlayer(playerId: String): List<Purchase>
-}
-
 data class DomainEvent(val type: String, val playerId: String, val detail: String, val at: Instant)
 fun interface EventPublisher { fun publish(e: DomainEvent) }
 interface Mailer { fun resetCode(email: String, username: String, code: String); fun guardianNotice(email: String, username: String) }

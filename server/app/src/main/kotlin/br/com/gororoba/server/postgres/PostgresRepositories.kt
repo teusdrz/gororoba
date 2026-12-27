@@ -148,34 +148,6 @@ class PostgresProgress(private val jdbc: JdbcTemplate, private val transactions:
     }
 }
 
-class PostgresPurchases(private val jdbc: JdbcTemplate) : PurchaseRepository {
-    private fun row(rs: ResultSet) = Purchase(
-        rs.getString("id"), rs.getString("player_id"), rs.getString("shop_item_id"), rs.getInt("centavos"),
-        PurchaseStatus.valueOf(rs.getString("status")), rs.getObject("mp_payment_id")?.let { (it as Number).toLong() },
-        rs.getString("mp_status"), rs.getString("pix_qr"), rs.getString("pix_code"),
-        rs.getTimestamp("created_at").toInstant(), rs.getTimestamp("paid_at")?.toInstant(), rs.getBoolean("credited"),
-    )
-    override fun save(p: Purchase) {
-        jdbc.update(
-            """INSERT INTO purchases (id, player_id, shop_item_id, centavos, status, mp_payment_id, mp_status, pix_qr, pix_code, created_at, paid_at, credited)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-            p.id, p.playerId, p.shopItemId, p.centavos, p.status.name, p.mpPaymentId, p.mpStatus, p.pixQr, p.pixCode, Timestamp.from(p.createdAt), p.paidAt?.let { Timestamp.from(it) }, p.credited,
-        )
-    }
-    override fun byId(id: String) = jdbc.query("SELECT * FROM purchases WHERE id = ?", { rs, _ -> row(rs) }, id).firstOrNull()
-    override fun byMpPayment(mpId: Long) = jdbc.query("SELECT * FROM purchases WHERE mp_payment_id = ?", { rs, _ -> row(rs) }, mpId).firstOrNull()
-    override fun updateStatus(id: String, status: PurchaseStatus, mpStatus: String?, paidAt: java.time.Instant?) {
-        jdbc.update("UPDATE purchases SET status = ?, mp_status = ?, paid_at = ? WHERE id = ?", status.name, mpStatus, paidAt?.let { Timestamp.from(it) }, id)
-    }
-    override fun markCredited(id: String) {
-        jdbc.update("UPDATE purchases SET credited = TRUE, status = ? WHERE id = ?", PurchaseStatus.CREDITED.name, id)
-    }
-    override fun pendingByPlayer(playerId: String) = jdbc.query(
-        "SELECT * FROM purchases WHERE player_id = ? AND status = 'PENDING' ORDER BY created_at DESC LIMIT 10",
-        { rs, _ -> row(rs) }, playerId,
-    )
-}
-
 class PostgresFriends(private val jdbc: JdbcTemplate) : FriendRepository {
     override fun get(from: String, to: String) = jdbc.query(
         "SELECT state FROM friend_ties WHERE from_player = ? AND to_player = ?",

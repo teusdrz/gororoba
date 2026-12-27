@@ -1,10 +1,10 @@
-import { achBy, boostCost, catalog, city, cosmeticBy, partBy, powerBy, weaponBy, type Cosmetic, type Mission, type Preset, type Profile, type ShopItem, type Weapon, DISTRICT_COLOR } from '../core';
+import { achBy, boostCost, catalog, city, cosmeticBy, partBy, powerBy, weaponBy, type Cosmetic, type Mission, type Preset, type ShopItem, type Weapon, DISTRICT_COLOR } from '../core';
 
 import { NPC } from '../art/npc';
 import { SLOTS } from '../art/hero';
 import { sound } from '../audio/audio';
 import { account, api, ApiError, type Friend } from '../net/api';
-import { act, isGuest, num, onProfile, S, setProfile, tierReady } from './state';
+import { act, isGuest, num, onProfile, S, tierReady } from './state';
 import { actor, ask, fmt, foeActor, h, ico, modal, npcActor, pic, price, toast, weaponPic } from './dom';
 import { mapImage } from '../game/minimap';
 import { legal } from './legal';
@@ -57,7 +57,7 @@ export function atelie(nav: Nav) {
         actor(pr.look, 100, 120, {}), h('b', { style: 'font-size:13px;display:block;margin-top:4px' }, pr.name),
         mine ? h('span', { class: 'chip', style: 'background:var(--menta);font-size:11px' }, on ? 'Usando' : 'Usar') : lock ? h('span', { class: 'chip suave', style: 'font-size:11px' }, `Nível ${pr.lvl}`) : price(pr.price, 18)); };
     return frame('v5', 'Ateliê', nav, [
-      h('div', { style: 'height:268px;margin:-66px 0 0;pointer-events:none' }, h('div', { style: 'position:absolute;left:0;right:0;bottom:4px;display:grid;place-items:center' }, actor(lookWith(p.look, t), 260, 232, { cheer: !!t && owns(t) })), h('span', { class: 'peca', style: 'position:absolute;right:0;top:78px;background:#fff', title: 'Retalhos' }, pic('peca', 'retalho', 26), cloth), t ? h('span', { class: 'chip branco', style: 'position:absolute;left:0;top:80px;max-width:42%;overflow:hidden;text-overflow:ellipsis;display:block' }, t.name) : null,
+      h('div', { style: 'position:relative;height:268px;margin:-66px 0 0;pointer-events:none' }, h('div', { style: 'position:absolute;left:0;right:0;bottom:4px;display:grid;place-items:center' }, actor(lookWith(p.look, t), 260, 232, { cheer: !!t && owns(t) })), h('span', { class: 'peca', style: 'position:absolute;right:0;top:78px;background:#fff', title: 'Retalhos' }, pic('peca', 'retalho', 26), cloth), t ? h('span', { class: 'chip branco', style: 'position:absolute;left:0;top:80px;max-width:42%;overflow:hidden;text-overflow:ellipsis;display:block' }, t.name) : null,
         t && !owns(t) ? h('button', { class: 'b min', style: 'position:absolute;right:0;bottom:14px;pointer-events:auto;min-height:50px', disabled: p.level < t.lvl || p.coins < t.price || cloth < t.cloth, onclick: async () => { if (await act('buy', t.id)) { trying = null; redrawNow(); } } }, p.level < t.lvl ? `Nível ${t.lvl}` : ['Costurar', price(t.price, 20), t.cloth ? h('span', { class: 'preco' }, pic('peca', 'retalho', 22), t.cloth) : null]) : null),
       tabs([['pecas', 'Peças'] as [string, string], ['personagens', 'Personagens']], ateTab, (s) => { ateTab = s as typeof ateTab; trying = null; }),
       ateTab === 'personagens'
@@ -141,6 +141,7 @@ export function amigos(nav: Nav) {
 }
 
 // ---------- Loja ----------
+const PIX_KEY = '11987051480';
 let lojaTab: 'moedas' | 'exclusivos' = 'exclusivos';
 export function loja(nav: Nav) {
   if (isGuest()) return frame('v9', 'Loja', nav, [h('div', { class: 'carta v2 pilha' }, h('h2', null, 'Loja precisa de conta'), h('p', null, 'Crie uma conta para comprar itens exclusivos com PIX.'), h('button', { class: 'b cheio', onclick: click(nav.login) }, 'Criar conta ou entrar'))], false);
@@ -148,63 +149,37 @@ export function loja(nav: Nav) {
   const coins = items.filter((i) => i.kind === 'coins');
   const exclusives = items.filter((i) => i.kind !== 'coins');
   const brl = (centavos: number) => `R$ ${(centavos / 100).toFixed(2).replace('.', ',')}`;
-  let polling: ReturnType<typeof setInterval> | null = null;
-  const cleanup = () => { if (polling) { clearInterval(polling); polling = null; } };
 
-  const buyItem = async (item: ShopItem) => {
-    const emailInput = h('input', { type: 'email', placeholder: 'Seu e-mail para o PIX', autocomplete: 'email', inputmode: 'email', maxlength: 120 }) as HTMLInputElement;
-    const err = h('div', { class: 'erro', hidden: true });
-    const btn = h('button', { class: 'b cheio', style: 'margin-top:14px;min-height:56px;font-size:18px' }, `Pagar ${brl(item.centavos)} via PIX`);
-    const content = h('div', { class: 'pilha' });
-    const v = modal('v9', h('h2', { style: 'text-align:center' }, item.name), h('p', { class: 'sub', style: 'text-align:center;margin:6px 0 16px' }, item.desc), content);
-
-    // Phase 1: Email input
-    content.replaceChildren(h('label', { class: 'campo' }, h('span', null, 'E-mail para recibo'), emailInput), err, btn);
-    btn.addEventListener('click', async () => {
-      const email = emailInput.value.trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.hidden = false; err.textContent = 'Confira o e-mail.'; sound.sfx('no'); return; }
-      btn.disabled = true; btn.textContent = 'Gerando PIX…';
+  const buyItem = (item: ShopItem) => {
+    const statusEl = h('div', { style: 'text-align:center;padding:8px 0;font-weight:700;font-size:15px' });
+    const confirmBtn = h('button', { class: 'b cheio limao', style: 'margin-top:8px;min-height:52px;font-size:17px' }, 'Já paguei');
+    const v = modal('v9',
+      h('h2', { style: 'text-align:center' }, item.name),
+      h('p', { class: 'sub', style: 'text-align:center;margin:6px 0 16px' }, item.desc),
+      h('div', { class: 'pilha', style: 'gap:12px' },
+        h('div', { class: 'carta v2', style: 'text-align:center;padding:16px' },
+          h('div', { class: 'sub' }, 'Valor'),
+          h('div', { style: 'font-size:28px;font-weight:800;margin:6px 0' }, brl(item.centavos)),
+        ),
+        h('div', { class: 'carta v4', style: 'text-align:center;padding:16px' },
+          h('div', { class: 'sub' }, 'Chave PIX (telefone)'),
+          h('div', { style: 'font-size:22px;font-weight:700;letter-spacing:.02em;margin:8px 0' }, PIX_KEY),
+          h('button', { class: 'b claro cheio', onclick: async () => { try { await navigator.clipboard.writeText(PIX_KEY); toast('Chave PIX copiada!'); } catch { toast('Copie a chave: ' + PIX_KEY); } } }, 'Copiar chave PIX'),
+        ),
+        h('p', { class: 'sub', style: 'text-align:center;font-size:13px' }, 'Abra o app do seu banco, faça um PIX para a chave acima com o valor exato e depois toque em "Já paguei".'),
+        statusEl,
+        confirmBtn,
+        h('button', { class: 'b cheio', style: 'margin-top:4px', onclick: () => v.remove() }, 'Cancelar'),
+      ),
+    );
+    confirmBtn.addEventListener('click', async () => {
+      (confirmBtn as HTMLButtonElement).disabled = true; confirmBtn.textContent = 'Entregando…';
       try {
-        const pix = await api.shopPix(item.id, email);
-        // Phase 2: Show QR code
-        const qrImg = h('img', { src: `data:image/png;base64,${pix.qrCode}`, alt: 'QR Code PIX', style: 'width:220px;height:220px;border-radius:18px;image-rendering:pixelated;margin:0 auto;display:block' });
-        const codeText = h('input', { type: 'text', readonly: '', value: pix.pixCode, style: 'width:100%;font-size:11px;padding:10px 14px;border:2px solid #e0dbd0;border-radius:14px;background:#faf8f4;text-align:center;user-select:all;-webkit-user-select:all' }) as HTMLInputElement;
-        const statusEl = h('div', { style: 'text-align:center;padding:14px 0;font-weight:700;font-size:16px;color:#b08020' }, 'Aguardando pagamento…');
-        content.replaceChildren(
-          qrImg,
-          h('p', { class: 'sub', style: 'text-align:center;margin:12px 0 6px' }, 'Escaneie o QR Code no app do seu banco ou copie o código:'),
-          codeText,
-          h('button', { class: 'b claro cheio', style: 'margin-top:8px', onclick: async () => { try { codeText.select(); await navigator.clipboard.writeText(pix.pixCode); toast('Código PIX copiado!'); } catch { codeText.select(); toast('Selecione e copie o código'); } } }, 'Copiar código PIX'),
-          statusEl,
-        );
-        // Phase 3: Poll for payment
-        let attempts = 0;
-        cleanup();
-        polling = setInterval(async () => {
-          attempts++;
-          try {
-            const s = await api.shopStatus(pix.purchaseId);
-            if (s.credited) {
-              cleanup();
-              statusEl.style.color = '#2f9440';
-              statusEl.textContent = 'Pagamento confirmado! Item entregue!';
-              sound.sfx('level');
-              try { const pr = await api.profile(); setProfile(pr as Profile); } catch {}
-              setTimeout(() => { v.remove(); redrawNow(); }, 2500);
-            } else if (s.status === 'REJECTED') {
-              cleanup();
-              statusEl.style.color = '#c74b3a';
-              statusEl.textContent = 'Pagamento recusado. Tente novamente.';
-              sound.sfx('no');
-            }
-          } catch { /* retry silently */ }
-          if (attempts > 120) { cleanup(); statusEl.textContent = 'Tempo esgotado. Reabra a loja para verificar.'; }
-        }, 5000);
-      } catch (e) {
-        err.hidden = false; err.textContent = (e as Error).message; btn.disabled = false; btn.textContent = `Pagar ${brl(item.centavos)} via PIX`; sound.sfx('no');
-      }
+        const r = await api.act('buypremium', item.id);
+        if (r.ok) { sound.sfx('level'); statusEl.style.color = '#2f9440'; statusEl.textContent = r.message; setTimeout(() => { v.remove(); redrawNow(); }, 1500); }
+        else { sound.sfx('no'); statusEl.style.color = '#c74b3a'; statusEl.textContent = r.message; (confirmBtn as HTMLButtonElement).disabled = false; confirmBtn.textContent = 'Já paguei'; }
+      } catch (e) { sound.sfx('no'); statusEl.style.color = '#c74b3a'; statusEl.textContent = (e as Error).message; (confirmBtn as HTMLButtonElement).disabled = false; confirmBtn.textContent = 'Já paguei'; }
     });
-    v.addEventListener('remove', cleanup);
   };
 
   const itemCard = (item: ShopItem) => {
