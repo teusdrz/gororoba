@@ -18,7 +18,7 @@ export interface CityMap {
   buildings: House[]; kinds: string[]; things: [number, number, number, number, number][]; landmarks: [string, number, number][]; chests: [number, number, number, string][]; bases: { id: number; x: number; y: number; name: string; npc: string }[];
 }
 /** Cor de cada bairro no mapa e nos menus. */
-export const DISTRICT_COLOR = ['#9db25c', '#d2a63e', '#9a9d94', '#6fa7a8', '#d592a4', '#c9753a', '#7f97a8', '#a08672', '#9a8162', '#b6c8c8'];
+export const DISTRICT_COLOR = ['#9db25c', '#d2a63e', '#9a9d94', '#6fa7a8', '#d592a4', '#c9753a', '#7f97a8', '#a08672', '#9a8162', '#b6c8c8', '#c74b3a', '#7cba7a', '#8b7d9a'];
 export interface Goal { kind: string; target: string; amount: number; text: string }
 export interface Mission { key: string; title: string; npc: string; intro: string; outro: string; coins: number; xp: number; strict: boolean; step: number; have: number; slot: number; goals: Goal[]; parts: Record<string, number> }
 export interface Profile {
