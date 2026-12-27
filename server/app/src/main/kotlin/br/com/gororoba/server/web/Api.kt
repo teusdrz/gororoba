@@ -21,7 +21,7 @@ import java.time.LocalDate
 
 private const val JSON = MediaType.APPLICATION_JSON_VALUE
 
-data class RegisterBody(@field:Size(max = 16) val username: String, @field:Size(max = 120) val email: String, @field:Size(max = 128) val password: String, val birthDate: LocalDate, @field:Size(max = 120) val guardianEmail: String?, val acceptTerms: Boolean, val acceptPrivacy: Boolean, @field:Size(max = 20) val termsVersion: String)
+data class RegisterBody(@field:Size(max = 16) val username: String, @field:Size(max = 120) val email: String, @field:Size(max = 128) val password: String, val birthDate: LocalDate? = null, @field:Size(max = 120) val guardianEmail: String? = null, val acceptTerms: Boolean, val acceptPrivacy: Boolean, @field:Size(max = 20) val termsVersion: String)
 data class LoginBody(@field:Size(max = 120) val login: String, @field:Size(max = 128) val password: String)
 data class RefreshBody(@field:Size(max = 128) val refreshToken: String)
 data class ForgotBody(@field:Size(max = 120) val email: String)

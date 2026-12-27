@@ -12,7 +12,7 @@ import { auth } from './ui/auth';
 import { actor, fmt, h, ico, logo, modal, pic, poster, toast } from './ui/dom';
 import { Hud } from './ui/hud';
 import { ajustes, amigos, atelie, goalText, guia, loja, mapa, missoes, oficina, treco, type Nav, type Panel } from './ui/panels';
-import { act, DEMO, guest, isGuest, loadProfile, S, setProfile, tierReady } from './ui/state';
+import { act, DEMO, loadProfile, S, setProfile, tierReady } from './ui/state';
 
 const ui = document.getElementById('ui')!, stage = document.getElementById('jogo')!, canvas = stage.querySelector('canvas')!;
 let view: GameView | null = null, hud: Hud | null = null, panel: HTMLElement | null = null, screen: HTMLElement | null = null; const stack: Panel[] = [];
@@ -27,9 +27,9 @@ function render() { panel?.remove(); panel = null; ui.querySelectorAll('.tela[da
 
 // ---------- telas ----------
 function opening() {
-  sound.playSong('tema'); const cv = h('canvas', { 'aria-hidden': 'true' }); show(h('div', { class: 'abertura' }, h('h1', { style: 'position:absolute;opacity:0' }, 'Gororoba'), cv, h('div', { class: 'pe' }, h('button', { class: 'b cheio claro', onclick: click(async () => { if (S.profile && !isGuest()) home(); else showAuth(); }) }, 'Começar', ico('seta'))))); poster(cv);
+  sound.playSong('tema'); const cv = h('canvas', { 'aria-hidden': 'true' }); show(h('div', { class: 'abertura' }, h('h1', { style: 'position:absolute;opacity:0' }, 'Gororoba'), cv, h('div', { class: 'pe' }, h('button', { class: 'b cheio claro', onclick: click(async () => { if (S.profile) home(); else showAuth(); }) }, 'Começar', ico('seta'))))); poster(cv);
 }
-function showAuth() { sound.playSong('tema'); show(auth({ back: opening, guest: () => { guest(); sound.sfx('click'); home(); }, done: (fresh) => void (async () => { try { await loadProfile(); if (fresh) showPicker(); else home(); } catch (e) { toast((e as Error).message); } })() }, 'criar')); }
+function showAuth() { sound.playSong('tema'); show(auth({ back: opening, done: (fresh) => void (async () => { try { await loadProfile(); if (fresh) showPicker(); else home(); } catch (e) { toast((e as Error).message); } })() }, 'criar')); }
 function showPicker() {
   const starters = catalog.presets.filter((p) => p.price === 0); let sel = 0;
   const draw = () => {
@@ -61,7 +61,6 @@ function home() {
 }
 
 function playMenu() {
-  if (isGuest()) { enter(guest()); return; }
   const code = h('input', { type: 'text', maxlength: 5, placeholder: 'CÓDIGO', autocapitalize: 'characters', autocomplete: 'off', 'aria-label': 'Código do mundo', style: 'text-transform:uppercase;text-align:center;letter-spacing:.14em;font-weight:760;background:#fff' });
   const row = (icon: string, title: string, text: string, go: () => void) => h('button', { class: 'carta linha', style: 'width:100%;text-align:left;padding:16px 18px;gap:15px;border-radius:24px', onclick: go }, h('span', { class: 'redondo', style: 'background:var(--manga)' }, ico(icon)), h('div', { class: 'sp' }, h('h3', null, title), h('div', { class: 'sub', style: 'margin-top:2px' }, text)), ico('seta')); const arrow = (n: HTMLElement) => { const s = n.lastElementChild as SVGElement; s.setAttribute('width', '20'); s.setAttribute('height', '20'); return n; };
   const v = modal('papel', h('div', { class: 'linha', style: 'margin-bottom:16px' }, h('h2', { class: 'sp' }, 'Onde vamos?'), h('button', { class: 'redondo', 'aria-label': 'Fechar', onclick: () => v.remove() }, ico('fechar'))), h('div', { class: 'pilha' },
@@ -128,7 +127,7 @@ function pauseMenu() {
     online ? h('div', { class: 'carta v2', style: 'margin-bottom:10px;padding:14px 18px;border-radius:24px' }, h('div', { class: 'sub' }, 'Chame o bonde com o código'), h('div', { class: 'linha' }, h('div', { class: 'tit sp', style: 'font-size:32px;letter-spacing:.05em' }, S.session!.code), h('button', { class: 'b min', onclick: async () => { try { await navigator.clipboard.writeText(S.session!.code); toast('Código copiado'); } catch { toast('Anote o código da tela'); } } }, 'Copiar'))) : null,
     h('div', { class: 'lista' }, ([['treco', 'Meu treco', 'treco'], ['atelie', 'Ateliê', 'roupa'], ['oficina', 'Oficina', 'arma'], ['missoes', 'Missões', 'missao'], ['mapa', 'Mapa', 'mapa'], ['amigos', 'Amigos', 'amigos'], ['guia', 'Como jogar', 'ajuda'], ['ajustes', 'Ajustes', 'ajuste']] as [Panel, string, string][]).map(([p, n, i]) => h('button', { onclick: () => { sound.sfx('click'); v.remove(); openPanel(p); } }, ico(i, 2), n))), h('button', { class: 'b cheio', style: 'margin-top:12px', onclick: () => { v.remove(); leave(); } }, 'Sair do mundo', ico('sair'))); v.style.zIndex = '9';
 }
-function leave(silent = false) { if (!view) return; view.destroy(); view = null; hud?.destroy(); hud = null; const s = S.session!; s.onStatus = () => {}; s.stop(); S.session = null; stage.hidden = true; ui.querySelectorAll('.veu').forEach((n) => n.remove()); closePanel(true); if (!silent) { if (!isGuest()) void loadProfile().then(home, home); else { guest(); home(); } } }
+function leave(silent = false) { if (!view) return; view.destroy(); view = null; hud?.destroy(); hud = null; const s = S.session!; s.onStatus = () => {}; s.stop(); S.session = null; stage.hidden = true; ui.querySelectorAll('.veu').forEach((n) => n.remove()); closePanel(true); if (!silent) void loadProfile().then(home, home); }
 
 // ---------- ciclo de vida ----------
 addEventListener('pointerdown', () => sound.unlock(), { passive: true });

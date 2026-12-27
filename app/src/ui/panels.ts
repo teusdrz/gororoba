@@ -4,7 +4,7 @@ import { NPC } from '../art/npc';
 import { SLOTS } from '../art/hero';
 import { sound } from '../audio/audio';
 import { account, api, ApiError, type Friend } from '../net/api';
-import { act, isGuest, num, onProfile, S, tierReady } from './state';
+import { act, num, onProfile, S, tierReady } from './state';
 import { actor, ask, fmt, foeActor, h, ico, modal, npcActor, pic, price, toast, weaponPic } from './dom';
 import { mapImage } from '../game/minimap';
 import { legal } from './legal';
@@ -125,7 +125,6 @@ export function mapa(nav: Nav, where: () => Where | null) {
 // ---------- Amigos ----------
 let ftab: 'amigos' | 'ranking' = 'amigos';
 export function amigos(nav: Nav) {
-  if (isGuest()) return frame('papel', 'Amigos', nav, [h('div', { class: 'carta v2 pilha' }, h('h2', null, 'Jogar junto precisa de conta'), h('p', null, 'Com uma conta você adiciona amigos, entra no mundo deles e guarda o progresso na nuvem.'), h('button', { class: 'b cheio', onclick: click(nav.login) }, 'Criar conta ou entrar'))], false);
   const list = h('div', { class: 'pilha' }, h('p', { class: 'sub' }, 'Carregando…'));
   const load = async () => { try {
     if (ftab === 'ranking') { const r = await api.ranking(); list.replaceChildren(...r.map((q, i) => h('div', { class: `carta linha ${q.me ? 'v2' : 'v4'}`, style: 'padding:6px 14px 6px 8px' }, actor(q.look, 62, 68), h('div', { class: 'sp' }, h('h3', null, `${i + 1}. ${q.username}`), h('div', { class: 'sub' }, `Nível ${q.level}, ${fmt(q.kills)} derrotados`))))); return; }
@@ -141,10 +140,10 @@ export function amigos(nav: Nav) {
 }
 
 // ---------- Loja ----------
-const PIX_KEY = '11987051480';
+const PIX_KEY: string = (import.meta.env.VITE_PIX_KEY as string | undefined) ?? '';
 let lojaTab: 'moedas' | 'exclusivos' = 'exclusivos';
 export function loja(nav: Nav) {
-  if (isGuest()) return frame('v9', 'Loja', nav, [h('div', { class: 'carta v2 pilha' }, h('h2', null, 'Loja precisa de conta'), h('p', null, 'Crie uma conta para comprar itens exclusivos com PIX.'), h('button', { class: 'b cheio', onclick: click(nav.login) }, 'Criar conta ou entrar'))], false);
+  if (!PIX_KEY) return frame('v9', 'Loja', nav, [h('div', { class: 'carta v2 pilha' }, h('h2', null, 'Loja em breve'), h('p', null, 'A loja ainda não está disponível.'))], false);
   const items = catalog.shop;
   const coins = items.filter((i) => i.kind === 'coins');
   const exclusives = items.filter((i) => i.kind !== 'coins');
@@ -231,8 +230,7 @@ export function ajustes(nav: Nav) {
   return frame('papel', 'Ajustes', nav, [
     h('div', { class: 'carta v4' }, h('h3', null, 'Som'), vol('Música', () => sound.musicVol, (v) => sound.volumes(v, sound.fxVol)), vol('Efeitos', () => sound.fxVol, (v) => sound.volumes(sound.musicVol, v))),
     h('div', { class: 'pilha', style: 'margin-top:12px' }, h('button', { class: 'b claro cheio', onclick: click(() => nav.open('guia')) }, 'Como jogar'), h('button', { class: 'b claro cheio', onclick: click(() => legal('termos')) }, 'Termos de uso'), h('button', { class: 'b claro cheio', onclick: click(() => legal('privacidade')) }, 'Política de privacidade')),
-    isGuest() ? h('div', { class: 'carta v5 pilha', style: 'margin-top:12px' }, h('h3', null, 'Você está como visitante'), h('p', { class: 'sub' }, 'O progresso fica só neste aparelho.'), h('button', { class: 'b cheio', onclick: click(nav.login) }, 'Criar conta ou entrar'))
-      : h('div', { class: 'pilha', style: 'margin-top:12px' }, h('button', { class: 'b claro cheio', onclick: async () => { try { const d = JSON.stringify(await api.exportData(), null, 2); const v = modal('v4', h('h2', null, 'Seus dados'), h('textarea', { readonly: '', style: 'width:100%;height:240px;margin:12px 0;border:0;background:#fff;border-radius:18px;padding:14px;font:500 12.5px/1.5 monospace;user-select:text;-webkit-user-select:text' }, d), h('div', { class: 'linha' }, h('button', { class: 'b claro sp', onclick: () => v.remove() }, 'Fechar'), h('button', { class: 'b sp', onclick: async () => { try { await navigator.clipboard.writeText(d); toast('Copiado'); } catch { toast('Selecione o texto para copiar'); } } }, 'Copiar'))); } catch (e) { toast((e as Error).message); } } }, 'Ver e copiar meus dados'), h('button', { class: 'b cheio', onclick: () => ask('Sair da conta?', 'Seu progresso fica salvo. É só entrar de novo.', 'Sair', nav.signOut) }, 'Sair da conta'),
+    h('div', { class: 'pilha', style: 'margin-top:12px' }, h('button', { class: 'b claro cheio', onclick: async () => { try { const d = JSON.stringify(await api.exportData(), null, 2); const v = modal('v4', h('h2', null, 'Seus dados'), h('textarea', { readonly: '', style: 'width:100%;height:240px;margin:12px 0;border:0;background:#fff;border-radius:18px;padding:14px;font:500 12.5px/1.5 monospace;user-select:text;-webkit-user-select:text' }, d), h('div', { class: 'linha' }, h('button', { class: 'b claro sp', onclick: () => v.remove() }, 'Fechar'), h('button', { class: 'b sp', onclick: async () => { try { await navigator.clipboard.writeText(d); toast('Copiado'); } catch { toast('Selecione o texto para copiar'); } } }, 'Copiar'))); } catch (e) { toast((e as Error).message); } } }, 'Ver e copiar meus dados'), h('button', { class: 'b cheio', onclick: () => ask('Sair da conta?', 'Seu progresso fica salvo. É só entrar de novo.', 'Sair', nav.signOut) }, 'Sair da conta'),
         h('button', { class: 'link', onclick: () => { const pw = h('input', { type: 'password', autocomplete: 'current-password', 'aria-label': 'Senha' }); const err = h('div', { class: 'erro', hidden: true }); const v = modal('v0', h('h2', null, 'Apagar minha conta'), h('p', { style: 'margin-top:8px' }, 'Isso apaga personagem, moedas, amigos e dados pessoais para sempre. Não dá para desfazer.'), h('label', { class: 'campo' }, h('span', null, 'Digite sua senha para confirmar'), pw), err, h('div', { class: 'linha', style: 'margin-top:16px' }, h('button', { class: 'b claro sp', onclick: () => v.remove() }, 'Voltar'), h('button', { class: 'b sp', onclick: async () => { try { await api.deleteAccount(pw.value); v.remove(); toast('Conta apagada'); nav.signOut(); } catch (e) { err.hidden = false; err.textContent = (e as Error).message; } } }, 'Apagar'))); } }, 'Apagar minha conta')),
   ], false);
 }

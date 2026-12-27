@@ -59,7 +59,7 @@ export const api = {
   /** Envia um GET leve para acordar o servidor (Render free tier dorme). */
   wake: () => { void fetch(SERVER, { method: 'HEAD' }).catch(() => {}); },
   resume: async () => { try { return (await renew()) ? account : null; } catch { return null; } },
-  register: async (b: { username: string; email: string; password: string; birthDate: string; guardianEmail?: string; acceptTerms: boolean; acceptPrivacy: boolean }) => keep(await call<Tokens>('POST', '/api/auth/register', { ...b, termsVersion: TERMS_VERSION })),
+  register: async (b: { username: string; email: string; password: string; acceptTerms: boolean; acceptPrivacy: boolean }) => keep(await call<Tokens>('POST', '/api/auth/register', { ...b, termsVersion: TERMS_VERSION })),
   login: async (login: string, password: string) => keep(await call<Tokens>('POST', '/api/auth/login', { login, password })),
   logout: async () => { const rt = await vault.get(); access = null; account = null; await vault.set(null); if (rt) try { await raw('POST', '/api/auth/logout', { refreshToken: rt }); } catch { /* já saiu daqui */ } },
   forgot: (email: string) => call<void>('POST', '/api/auth/forgot', { email }),

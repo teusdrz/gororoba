@@ -59,7 +59,7 @@ class DevServer(private val port: Int, mailLog: (String) -> Unit = ::println, ha
     private fun route(r: Req, ip: String): String {
         val p = r.path.removePrefix("/api/").split('/')
         if (p[0] == "auth") return when (p[1]) {
-            "register" -> Views.session(accounts.register(Registration(r.s("username"), r.s("email"), r.s("password"), try { LocalDate.parse(r.s("birthDate")) } catch (_: Exception) { fail(400, "Confira a data de nascimento.") }, r.s("guardianEmail").ifEmpty { null }, r.b("acceptTerms"), r.b("acceptPrivacy"), r.s("termsVersion")), ip))
+            "register" -> { val bd = r.s("birthDate"); Views.session(accounts.register(Registration(r.s("username"), r.s("email"), r.s("password"), if (bd.isNotBlank()) try { LocalDate.parse(bd) } catch (_: Exception) { null } else null, r.s("guardianEmail").ifEmpty { null }, r.b("acceptTerms"), r.b("acceptPrivacy"), r.s("termsVersion")), ip)) }
             "login" -> Views.session(accounts.login(r.s("login"), r.s("password"), ip))
             "refresh" -> Views.session(accounts.refresh(r.s("refreshToken"), ip))
             "logout" -> { accounts.logout(r.s("refreshToken")); "" }

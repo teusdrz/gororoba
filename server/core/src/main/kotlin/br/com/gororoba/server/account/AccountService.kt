@@ -15,7 +15,7 @@ import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
 data class Registration(
-    val username: String, val email: String, val password: String, val birthDate: LocalDate, val guardianEmail: String?,
+    val username: String, val email: String, val password: String, val birthDate: LocalDate? = null, val guardianEmail: String? = null,
     val acceptTerms: Boolean, val acceptPrivacy: Boolean, val termsVersion: String,
 )
 data class Session(val accessToken: String, val refreshToken: String, val expiresIn: Long, val account: Account)
@@ -46,15 +46,17 @@ class AccountService(
         if (!r.acceptTerms || !r.acceptPrivacy) fail(400, "Para criar a conta, aceite os Termos e a Política de Privacidade.")
         if (r.termsVersion != TERMS_VERSION) fail(409, "Os Termos mudaram. Atualize o jogo e tente de novo.")
         val today = LocalDate.now(clock)
-        if (r.birthDate.isAfter(today) || r.birthDate.year < 1900) fail(400, "Confira a data de nascimento.")
-        val age = Period.between(r.birthDate, today).years
-        if (age < 12) fail(403, "Contas são para maiores de 12 anos.")
+        val age = if (r.birthDate != null) {
+            if (r.birthDate.isAfter(today) || r.birthDate.year < 1900) fail(400, "Confira a data de nascimento.")
+            Period.between(r.birthDate, today).years
+        } else null
+        if (age != null && age < 12) fail(403, "Contas são para maiores de 12 anos.")
         val guardian = r.guardianEmail?.trim()?.lowercase()
-        if (age < 18 && (guardian == null || !emailOk(guardian) || guardian == email)) fail(400, "Precisamos do e-mail do seu responsável, diferente do seu.")
+        if (age != null && age < 18 && (guardian == null || !emailOk(guardian) || guardian == email)) fail(400, "Precisamos do e-mail do seu responsável, diferente do seu.")
+        val band = if (age != null && age < 18) AgeBand.TEEN else AgeBand.ADULT
         val now = clock.instant(); val hash = hasher.hash(r.password.toCharArray())
         repeat(6) {
-            // Guardamos a faixa de idade, nunca a data de nascimento.
-            val a = Account(UUID.randomUUID().toString(), name, email, hash, code(7), if (age < 18) AgeBand.TEEN else AgeBand.ADULT, if (age < 18) guardian else null, now, TERMS_VERSION, now)
+            val a = Account(UUID.randomUUID().toString(), name, email, hash, code(7), band, if (band == AgeBand.TEEN) guardian else null, now, TERMS_VERSION, now)
             when (accounts.create(a)) {
                 null -> {
                     val session = open(a, UUID.randomUUID().toString())
@@ -136,6 +138,8 @@ class AccountService(
     private fun checkPassword(p: String, name: String, email: String) {
         if (p.length < 10) fail(400, "A senha precisa ter pelo menos 10 caracteres.")
         if (p.length > 128) fail(400, "A senha pode ter no máximo 128 caracteres.")
+        if (!p.any { it.isUpperCase() }) fail(400, "A senha precisa ter pelo menos uma letra maiúscula.")
+        if (!p.any { it.isDigit() }) fail(400, "A senha precisa ter pelo menos um número.")
         val low = p.lowercase()
         if (low.contains(name.lowercase()) || low.contains(email.substringBefore('@')) || low in COMMON || p.toSet().size < 4) fail(400, "Essa senha é fácil de adivinhar. Escolha outra.")
     }
