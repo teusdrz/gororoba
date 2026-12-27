@@ -5,6 +5,7 @@ import br.com.gororoba.server.events.*
 import br.com.gororoba.server.play.RoomHub
 import br.com.gororoba.server.postgres.*
 import br.com.gororoba.server.security.*
+import br.com.gororoba.server.shop.ShopService
 import br.com.gororoba.server.social.FriendService
 import io.micrometer.core.instrument.MeterRegistry
 import org.slf4j.LoggerFactory
@@ -53,5 +54,7 @@ class Wiring(private val env: Environment) {
         meters.gauge("gororoba.mundos", hub) { it.roomCount().toDouble() }; meters.gauge("gororoba.jogadores", hub) { it.playerCount().toDouble() }
         return hub
     }
+    @Bean fun purchaseRepository(jdbc: JdbcTemplate): PurchaseRepository = PostgresPurchases(jdbc)
+    @Bean fun shopService(purchases: PurchaseRepository, hub: RoomHub, clock: Clock, @Value("\${gororoba.mp-access-token}") mpToken: String) = ShopService(purchases, hub, clock, mpToken)
     @Bean fun friendService(a: AccountRepository, f: FriendRepository, p: ProgressRepository, h: RoomHub, c: Clock) = FriendService(a, f, p, h, c)
 }

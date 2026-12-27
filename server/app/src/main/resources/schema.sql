@@ -49,3 +49,20 @@ CREATE TABLE IF NOT EXISTS friend_ties (
     CHECK (from_player <> to_player)
 );
 CREATE INDEX IF NOT EXISTS friend_ties_to_idx ON friend_ties(to_player);
+
+CREATE TABLE IF NOT EXISTS purchases (
+    id VARCHAR(36) PRIMARY KEY,
+    player_id VARCHAR(36) NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    shop_item_id VARCHAR(40) NOT NULL,
+    centavos INT NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    mp_payment_id BIGINT,
+    mp_status VARCHAR(30),
+    pix_qr TEXT,
+    pix_code TEXT,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    paid_at TIMESTAMP WITH TIME ZONE,
+    credited BOOLEAN NOT NULL DEFAULT FALSE
+);
+CREATE INDEX IF NOT EXISTS purchases_player_idx ON purchases(player_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS purchases_mp_idx ON purchases(mp_payment_id);

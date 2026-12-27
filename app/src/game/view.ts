@@ -31,7 +31,7 @@ export class GameView {
   private snaps: { at: number; s: Snap }[] = []; private camX = 0; private camY = 0; private camReady = false; private ahead = [0, 0];
   private looks = new Map<string, Look>(); private motion = new Map<string, Motion>(); private corpses: Corpse[] = []; private floor = new Floor(); private roofA = new Map<number, number>();
   private pointer: { x: number; y: number; t: number; x0: number; y0: number; id: number; sent: number; done: boolean } | null = null;
-  private trail: number[] = []; private trailKey = ''; private trailAt = 0; private vig: HTMLCanvasElement | null = null; private glow: HTMLCanvasElement | null = null;
+  private trail: number[] = []; private trailKey = ''; private trailAt = 0; private vig: HTMLCanvasElement | null = null; private glow: HTMLCanvasElement | null = null; private grain: HTMLCanvasElement | null = null; private shadowGrad: HTMLCanvasElement | null = null;
   private keys = new Set<string>(); private keySent = 0;
   fx = new Fx(); snap: Snap | null = null; running = false; private last = 0; private coinRun = 0; private coinAt = 0; private heavy = 0; private light = 0;
   onNpc: (id: string) => void = () => {}; onEvent: (e: (string | number)[]) => void = () => {}; onHud: (s: Snap, night: number) => void = () => {};
@@ -198,7 +198,7 @@ export class GameView {
     for (const q of city.buildings) {
       const f = q.y * K, rt = f - q.h - q.dep * K; if (q.x > R + 70 || q.x + q.w < L - 70 || rt - 100 > B || f < T - 30) continue;
       const hide = onRoof?.id !== q.id && my < q.y - 6 && mx > q.x - 26 && mx < q.x + q.w + 26 && mySy > rt - 12 && mySy < f; let a = this.roofA.get(q.id) ?? 1; a += ((hide ? 0.3 : 1) - a) * Math.min(1, dt * 9); this.roofA.set(q.id, a);
-      put2(q.y, () => { if (a < 0.99) c.globalAlpha = a; put(c, house(q), q.x, f); c.globalAlpha = 1; });
+      put2(q.y, () => { if (a < 0.99) c.globalAlpha = a; put(c, house(q), q.x, f); c.globalAlpha = 1; /* AO: darken at building base */ c.globalAlpha = 0.14 * a; const ag = c.createLinearGradient(q.x, f - 8, q.x, f + 14); ag.addColorStop(0, 'rgba(18,22,30,.6)'); ag.addColorStop(1, 'rgba(18,22,30,0)'); c.fillStyle = ag; c.fillRect(q.x - 6, f - 8, q.w + 12, 22); c.globalAlpha = 1; });
     }
     /** Quem está num telhado é desenhado logo depois da casa. */
     const depth = (x: number, y: number, z: number, st = 0) => { if (z < 30) return y; const r = this.roofOf(x, y); return r ? r.y + (st ? 30 : 1 + (y - r.y + r.dep) / 2000) : y; };
@@ -218,7 +218,10 @@ export class GameView {
 
     // ---------- luz: noite azulada (nunca preta), lampiões e borda macia ----------
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); if (night > 0.01) { c.globalCompositeOperation = 'multiply'; c.fillStyle = mix('#ffffff', '#acb7ea', night); c.fillRect(0, 0, this.w, this.h); c.globalCompositeOperation = 'source-over'; c.setTransform(this.dpr * this.s, 0, 0, this.dpr * this.s, this.dpr * (this.w / 2 - this.camX * this.s), this.dpr * (this.mid() - this.camY * this.s)); this.lights(c, L, T, R, B, night, mx, mySy, t); c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); }
-    if (!this.vig) this.vig = this.makeVig(); c.drawImage(this.vig, 0, 0, this.w, this.h); const hp = b.me.hp / b.me.max; if (hp < 0.35 && b.me.hp > 0) { c.globalAlpha = (0.35 - hp) * (1.1 + Math.sin(t * 5.5) * 0.5); c.strokeStyle = '#c4303c'; c.lineWidth = 26; c.strokeRect(0, 0, this.w, this.h); c.globalAlpha = 1; }
+    if (!this.vig) this.vig = this.makeVig(); c.drawImage(this.vig, 0, 0, this.w, this.h);
+    // Procedural noise grain overlay — adds roughness/texture
+    if (!this.grain) this.grain = this.makeGrain(); c.globalCompositeOperation = 'overlay'; const gSz = 128; for (let gy = 0; gy < this.h; gy += gSz) for (let gx = 0; gx < this.w; gx += gSz) c.drawImage(this.grain, gx, gy); c.globalCompositeOperation = 'source-over';
+    const hp = b.me.hp / b.me.max; if (hp < 0.35 && b.me.hp > 0) { c.globalAlpha = (0.35 - hp) * (1.1 + Math.sin(t * 5.5) * 0.5); c.strokeStyle = '#c4303c'; c.lineWidth = 26; c.strokeRect(0, 0, this.w, this.h); c.globalAlpha = 1; }
     this.pointers(c, b, mx, my, t);
   }
 
@@ -250,10 +253,17 @@ export class GameView {
     c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
   }
   private makeVig() { const cv = document.createElement('canvas'); cv.width = 180; cv.height = Math.round((180 * this.h) / this.w); const q = cv.getContext('2d')!, w = cv.width, h = cv.height; q.scale(w / 100, h / 100); const r = q.createRadialGradient(50, 48, 34, 50, 50, 76); r.addColorStop(0, 'rgba(24,34,44,0)'); r.addColorStop(0.6, 'rgba(24,34,44,.10)'); r.addColorStop(1, 'rgba(20,28,40,.46)'); q.fillStyle = r; q.fillRect(0, 0, 100, 100); return cv; }
+  /** Procedural noise grain texture — adds roughness/texture to the scene. */
+  private makeGrain() { const sz = 128, cv = document.createElement('canvas'); cv.width = cv.height = sz; const q = cv.getContext('2d')!, d = q.createImageData(sz, sz); let s = 91731; for (let i = 0; i < d.data.length; i += 4) { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; const v = (s >>> 0) & 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 18; } q.putImageData(d, 0, 0); return cv; }
+  /** Soft radial gradient shadow for entities (cached). */
+  private makeShadow() { const sz = 64, cv = document.createElement('canvas'); cv.width = sz; cv.height = Math.round(sz * 0.5); const q = cv.getContext('2d')!, g = q.createRadialGradient(sz / 2, cv.height / 2, 0, sz / 2, cv.height / 2, sz / 2); g.addColorStop(0, 'rgba(18,22,30,.38)'); g.addColorStop(0.5, 'rgba(18,22,30,.22)'); g.addColorStop(1, 'rgba(18,22,30,0)'); q.fillStyle = g; q.fillRect(0, 0, sz, cv.height); return cv; }
+  /** Draw a soft elliptical shadow at world position. */
+  private softShadow(c: Ctx, x: number, y: number, w: number, h: number) { if (!this.shadowGrad) this.shadowGrad = this.makeShadow(); c.drawImage(this.shadowGrad, x - w, y - h, w * 2, h * 2); }
 
   // ---------- personagens ----------
   private foe(c: Ctx, e: E, x: number, Y: number, m: Motion, t: number, target: number) {
     const k = enemyBy.get(e[1])!, g = CH * (e[11] === 3 ? 1.35 : 1), H = k.h * g, W = k.w * g; const age = t - m.born, spawn = Math.min(1, age / 0.45); c.save(); c.translate(x, Y); if (spawn < 1) { const sc = 0.3 + 0.7 * spawn * (2 - spawn); c.globalAlpha = spawn; c.translate(0, (1 - sc) * H * 0.5); c.scale(1, sc); }
+    this.softShadow(c, 2, 3, W * 0.52, W * 0.24);
     if (e[0] === target) { c.beginPath(); c.ellipse(0, 2, W * 0.72, W * 0.34, 0, 0, 7); c.lineWidth = 6; c.strokeStyle = 'rgba(30,10,20,.45)'; c.stroke(); c.lineWidth = 3.4; c.strokeStyle = '#ff7a6e'; c.stroke(); }
     if (e[11] === 2) { c.globalAlpha = 0.22 + Math.sin(t * 7) * 0.06; ell(c, 0, 2, W * 0.95, W * 0.46, '#d9434f', 0); c.globalAlpha = 1; }
     c.save(); c.scale(this.flip(m) * g, g); if (e[10] & 1) { c.translate(-4, 0); c.scale(1.06, 0.95); } drawFoe(c, e[1], { t: t + (e[0] % 50) * 0.37, state: e[6], hurt: (e[10] & 1) > 0, skin: e[9], moving: m.mv > 0.1, mv: e[6] === 3 ? 0 : m.mv, ph: m.ph, up: m.up && e[6] === 0 ? 1 : 0, front: m.front, mod: e[11], armor: (e[10] & 8) > 0 }, k.fly ? 60 : 0); c.restore();
@@ -268,7 +278,7 @@ export class GameView {
     let l = this.looks.get(p[10]); if (!l) { l = parseLook(p[10]); this.looks.set(p[10], l); }
     if (m.attacks < 0) m.attacks = p[11]; if (m.attacks !== p[11]) { m.attacks = p[11]; m.dur = Math.min(0.34, (weaponBy.get(p[9])?.cd ?? 0.4) * 0.95); m.at = m.dur; } m.at = Math.max(0, m.at - dt);
     const st = (['idle', 'walk', 'climb', 'fall', 'dash', 'down'] as const)[p[6]] ?? 'idle'; if ((st === 'walk' || st === 'dash') && p[4] < 30 && (m.dust += dt) > (st === 'dash' ? 0.03 : 0.24)) { m.dust = 0; this.fx.dust(x, -Y, Math.cos(p[5]), Math.sin(p[5]), mix(SOIL[regionAt(city, p[2], p[3])][2], '#ffffff', 0.2)); }
-    c.save(); c.translate(x, Y); if (mine) { c.beginPath(); c.ellipse(2, 1, 40, 17, 0, 0, 7); c.lineWidth = 2.600; c.strokeStyle = 'rgba(255,248,225,.75)'; c.stroke(); }
+    c.save(); c.translate(x, Y); this.softShadow(c, 2, 3, 36, 14); if (mine) { c.beginPath(); c.ellipse(2, 1, 40, 17, 0, 0, 7); c.lineWidth = 2.600; c.strokeStyle = 'rgba(255,248,225,.75)'; c.stroke(); }
     const f = this.flip(m), pose = { t: t + (p[0].length % 7) * 0.3, state: st, mv: st === 'walk' || st === 'idle' ? m.mv : undefined, ph: m.ph, up: m.up && st !== 'down' ? 1 : 0, front: m.front } as const; const look = m.mv > 0.2 ? [0.42, Math.sin(p[5]) * 0.35] : [0.3 + Math.sin(t * 0.6 + p[8]) * 0.2, Math.sin(t * 0.37 + p[8]) * 0.18];
     c.save(); c.scale(f * CH, CH); if (p[12] & 2) for (const [q, a] of [[-30, 0.14], [-16, 0.24]]) { c.globalAlpha = a; c.save(); c.translate(q, 0); drawHero(c, l, { ...pose, noShadow: true }); c.restore(); } c.globalAlpha = 1;
     drawHero(c, l, { ...pose, lookX: look[0], lookY: look[1], attack: m.at / m.dur, weapon: p[9], ranged: isRanged(p[9]), blink: Math.max(0, Math.sin(t * 0.8 + p[8]) - 0.975) * 40, hurt: (p[12] & 4) > 0 && Math.sin(t * 50) > 0.2 }); c.restore();

@@ -53,7 +53,7 @@ export class LocalSession implements Session {
 export class OnlineSession implements Session {
   readonly online = true; code: string;
   onSnap: Session['onSnap'] = nothing; onProfile: Session['onProfile'] = nothing; onStatus: Session['onStatus'] = nothing;
-  private ws: WebSocket | null = null; private dead = false; private tries = 0; private heard = 0; private busy = false; private watch = 0;
+  private ws: WebSocket | null = null; private dead = false; private tries = 0; private heard = 0; private busy = false; private watch = 0; private actGuard = 0;
   constructor(private ticket: Ticket) { this.code = ticket.code; }
   start() { this.open(); clearInterval(this.watch); this.watch = window.setInterval(() => this.check(), 1000); }
   /** Rede que morre em silêncio não avisa: 4 s sem notícia do servidor já conta como queda. */
@@ -62,7 +62,7 @@ export class OnlineSession implements Session {
     this.heard = performance.now() + 2000;
     const ws = new WebSocket(`${SERVER.replace(/^http/, 'ws')}/ws/game?ticket=${encodeURIComponent(this.ticket.ticket)}`); this.ws = ws;
     ws.onopen = () => { this.heard = performance.now(); this.onStatus('open'); };
-    ws.onmessage = (m) => { if (this.ws !== ws) return; this.heard = performance.now(); this.tries = 0; const s = JSON.parse(m.data as string) as Snap; if (s.profile) this.onProfile(s.profile); this.onSnap(s); };
+    ws.onmessage = (m) => { if (this.ws !== ws) return; this.heard = performance.now(); this.tries = 0; const s = JSON.parse(m.data as string) as Snap; if (s.profile && performance.now() - this.actGuard > 1200) this.onProfile(s.profile); this.onSnap(s); };
     ws.onclose = (e) => { if (this.dead || this.ws !== ws) return; if (e.code === 4001) { this.dead = true; this.onStatus('closed', 'Sua conta entrou em outro aparelho.'); return; } void this.retry(); };
   }
   private async retry() {
@@ -78,5 +78,5 @@ export class OnlineSession implements Session {
   }
   stop() { this.dead = true; clearInterval(this.watch); this.send('bye'); this.ws?.close(1000); }
   send(cmd: string) { if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(cmd); }
-  async act(action: string, arg: string, arg2 = '') { const r = await api.act(action, arg, arg2); this.onProfile(r.profile as Profile); return r; }
+  async act(action: string, arg: string, arg2 = '') { const r = await api.act(action, arg, arg2); this.actGuard = performance.now(); this.onProfile(r.profile as Profile); return r; }
 }

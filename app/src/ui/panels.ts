@@ -1,15 +1,15 @@
-import { achBy, boostCost, catalog, city, cosmeticBy, partBy, powerBy, type Cosmetic, type Mission, type Preset, type Weapon, DISTRICT_COLOR } from '../core';
+import { achBy, boostCost, catalog, city, cosmeticBy, partBy, powerBy, weaponBy, type Cosmetic, type Mission, type Preset, type Profile, type ShopItem, type Weapon, DISTRICT_COLOR } from '../core';
 
 import { NPC } from '../art/npc';
 import { SLOTS } from '../art/hero';
 import { sound } from '../audio/audio';
 import { account, api, ApiError, type Friend } from '../net/api';
-import { act, isGuest, num, onProfile, S, tierReady } from './state';
+import { act, isGuest, num, onProfile, S, setProfile, tierReady } from './state';
 import { actor, ask, fmt, foeActor, h, ico, modal, npcActor, pic, price, toast, weaponPic } from './dom';
 import { mapImage } from '../game/minimap';
 import { legal } from './legal';
 
-export type Panel = 'treco' | 'atelie' | 'oficina' | 'missoes' | 'amigos' | 'ajustes' | 'guia' | 'mapa';
+export type Panel = 'treco' | 'atelie' | 'oficina' | 'missoes' | 'amigos' | 'ajustes' | 'guia' | 'mapa' | 'loja';
 export interface Nav { close: () => void; open: (p: Panel) => void; joinTicket: (t: Promise<{ code: string; ticket: string }>) => void; signOut: () => void; trip: (id: number) => void; login: () => void; inGame: () => boolean }
 const click = (f: () => void) => () => { sound.sfx('click'); f(); };
 
@@ -138,6 +138,100 @@ export function amigos(nav: Nav) {
     h('div', { class: 'carta v2' }, h('div', { class: 'sub' }, 'Seu código'), h('div', { class: 'linha' }, h('div', { class: 'tit sp', style: 'font-size:30px;letter-spacing:.01em' }, account?.friendCode ?? ''), h('button', { class: 'b min', onclick: async () => { try { await navigator.clipboard.writeText(account?.friendCode ?? ''); toast('Código copiado'); } catch { toast('Anote o código que está na tela'); } } }, ico('copia'), 'Copiar'))),
     h('form', { class: 'linha campo', onsubmit: (e: Event) => { e.preventDefault(); const v = input.value.trim(); if (v) { input.value = ''; void run(api.addFriend(v).then((r) => toast(r.message))); } } }, input, h('button', { class: 'b', style: 'padding:0 18px', 'aria-label': 'Adicionar amigo' }, ico('mais'))),
     h('div', { style: 'height:14px' }), tabs([['amigos', 'Amigos'], ['ranking', 'Ranking']], ftab, (t) => { ftab = t; void load(); }), list], false));
+}
+
+// ---------- Loja ----------
+let lojaTab: 'moedas' | 'exclusivos' = 'exclusivos';
+export function loja(nav: Nav) {
+  if (isGuest()) return frame('v9', 'Loja', nav, [h('div', { class: 'carta v2 pilha' }, h('h2', null, 'Loja precisa de conta'), h('p', null, 'Crie uma conta para comprar itens exclusivos com PIX.'), h('button', { class: 'b cheio', onclick: click(nav.login) }, 'Criar conta ou entrar'))], false);
+  const items = catalog.shop;
+  const coins = items.filter((i) => i.kind === 'coins');
+  const exclusives = items.filter((i) => i.kind !== 'coins');
+  const brl = (centavos: number) => `R$ ${(centavos / 100).toFixed(2).replace('.', ',')}`;
+  let polling: ReturnType<typeof setInterval> | null = null;
+  const cleanup = () => { if (polling) { clearInterval(polling); polling = null; } };
+
+  const buyItem = async (item: ShopItem) => {
+    const emailInput = h('input', { type: 'email', placeholder: 'Seu e-mail para o PIX', autocomplete: 'email', inputmode: 'email', maxlength: 120 }) as HTMLInputElement;
+    const err = h('div', { class: 'erro', hidden: true });
+    const btn = h('button', { class: 'b cheio', style: 'margin-top:14px;min-height:56px;font-size:18px' }, `Pagar ${brl(item.centavos)} via PIX`);
+    const content = h('div', { class: 'pilha' });
+    const v = modal('v9', h('h2', { style: 'text-align:center' }, item.name), h('p', { class: 'sub', style: 'text-align:center;margin:6px 0 16px' }, item.desc), content);
+
+    // Phase 1: Email input
+    content.replaceChildren(h('label', { class: 'campo' }, h('span', null, 'E-mail para recibo'), emailInput), err, btn);
+    btn.addEventListener('click', async () => {
+      const email = emailInput.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.hidden = false; err.textContent = 'Confira o e-mail.'; sound.sfx('no'); return; }
+      btn.disabled = true; btn.textContent = 'Gerando PIX…';
+      try {
+        const pix = await api.shopPix(item.id, email);
+        // Phase 2: Show QR code
+        const qrImg = h('img', { src: `data:image/png;base64,${pix.qrCode}`, alt: 'QR Code PIX', style: 'width:220px;height:220px;border-radius:18px;image-rendering:pixelated;margin:0 auto;display:block' });
+        const codeText = h('input', { type: 'text', readonly: '', value: pix.pixCode, style: 'width:100%;font-size:11px;padding:10px 14px;border:2px solid #e0dbd0;border-radius:14px;background:#faf8f4;text-align:center;user-select:all;-webkit-user-select:all' }) as HTMLInputElement;
+        const statusEl = h('div', { style: 'text-align:center;padding:14px 0;font-weight:700;font-size:16px;color:#b08020' }, 'Aguardando pagamento…');
+        content.replaceChildren(
+          qrImg,
+          h('p', { class: 'sub', style: 'text-align:center;margin:12px 0 6px' }, 'Escaneie o QR Code no app do seu banco ou copie o código:'),
+          codeText,
+          h('button', { class: 'b claro cheio', style: 'margin-top:8px', onclick: async () => { try { codeText.select(); await navigator.clipboard.writeText(pix.pixCode); toast('Código PIX copiado!'); } catch { codeText.select(); toast('Selecione e copie o código'); } } }, 'Copiar código PIX'),
+          statusEl,
+        );
+        // Phase 3: Poll for payment
+        let attempts = 0;
+        cleanup();
+        polling = setInterval(async () => {
+          attempts++;
+          try {
+            const s = await api.shopStatus(pix.purchaseId);
+            if (s.credited) {
+              cleanup();
+              statusEl.style.color = '#2f9440';
+              statusEl.textContent = 'Pagamento confirmado! Item entregue!';
+              sound.sfx('level');
+              try { const pr = await api.profile(); setProfile(pr as Profile); } catch {}
+              setTimeout(() => { v.remove(); redrawNow(); }, 2500);
+            } else if (s.status === 'REJECTED') {
+              cleanup();
+              statusEl.style.color = '#c74b3a';
+              statusEl.textContent = 'Pagamento recusado. Tente novamente.';
+              sound.sfx('no');
+            }
+          } catch { /* retry silently */ }
+          if (attempts > 120) { cleanup(); statusEl.textContent = 'Tempo esgotado. Reabra a loja para verificar.'; }
+        }, 5000);
+      } catch (e) {
+        err.hidden = false; err.textContent = (e as Error).message; btn.disabled = false; btn.textContent = `Pagar ${brl(item.centavos)} via PIX`; sound.sfx('no');
+      }
+    });
+    v.addEventListener('remove', cleanup);
+  };
+
+  const itemCard = (item: ShopItem) => {
+    const cosmetic = item.cosmeticId ? cosmeticBy.get(item.cosmeticId) : null;
+    const weapon = item.weaponId ? weaponBy.get(item.weaponId) : null;
+    const owned = cosmetic ? num(`own:${cosmetic.id}`) > 0 : weapon ? num(`wpn:${weapon.id}`) > 0 : false;
+    return h('button', { class: `carta ${owned ? 'v8' : 'v4'}`, style: 'padding:14px;text-align:center;border-radius:24px', onclick: () => { sound.sfx('tap'); if (!owned) buyItem(item); else toast('Você já tem este item!'); } },
+      cosmetic ? actor(lookWith(S.profile!.look, cosmetic), 100, 120, {}) : weapon ? weaponPic(weapon.id, 100, 120) : h('div', { style: 'font-size:40px;line-height:100px' }, item.kind === 'coins' ? pic('moeda', 1, 60) : ''),
+      h('b', { style: 'font-size:14px;display:block;margin-top:4px' }, item.name),
+      h('div', { class: 'sub', style: 'font-size:12px;margin:4px 0;min-height:30px' }, item.desc),
+      owned ? h('span', { class: 'chip', style: 'background:var(--menta);font-size:12px' }, 'Comprado')
+        : h('span', { class: 'chip', style: 'background:var(--manga);color:#131313;font-size:13px;font-weight:700' }, brl(item.centavos)),
+    );
+  };
+  const coinCard = (item: ShopItem) => h('button', { class: 'carta v4', style: 'padding:16px;border-radius:24px', onclick: () => { sound.sfx('tap'); buyItem(item); } },
+    h('div', { style: 'display:flex;align-items:center;gap:10px;justify-content:center' }, pic('moeda', 1, 36), h('b', { style: 'font-size:22px' }, fmt(item.coins))),
+    h('div', { class: 'sub', style: 'margin:6px 0 10px' }, item.desc),
+    h('span', { class: 'chip', style: 'background:var(--manga);color:#131313;font-size:14px;font-weight:700;padding:6px 18px' }, brl(item.centavos)),
+  );
+
+  return live(() => frame('v9', 'Loja', nav, [
+    h('p', { class: 'sub', style: 'margin-bottom:12px;text-align:center' }, 'Itens exclusivos via PIX. Comprou, é seu para sempre.'),
+    tabs([['exclusivos', 'Exclusivos'], ['moedas', 'Moedas']], lojaTab, (s) => { lojaTab = s as typeof lojaTab; }),
+    lojaTab === 'moedas'
+      ? h('div', { style: 'display:grid;grid-template-columns:repeat(2,1fr);gap:12px' }, coins.map(coinCard))
+      : h('div', { class: 'g3' }, exclusives.map(itemCard)),
+  ]));
 }
 
 // ---------- Guia ----------

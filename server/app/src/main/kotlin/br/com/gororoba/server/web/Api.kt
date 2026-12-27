@@ -3,6 +3,7 @@ package br.com.gororoba.server.web
 import br.com.gororoba.server.*
 import br.com.gororoba.server.account.*
 import br.com.gororoba.server.play.*
+import br.com.gororoba.server.shop.ShopService
 import br.com.gororoba.server.social.FriendService
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.validation.Valid
@@ -30,6 +31,7 @@ data class PasswordBody(@field:Size(max = 128) val password: String)
 data class ActionBody(@field:Size(max = 20) val action: String, @field:Size(max = 40) val arg: String, @field:Size(max = 40) val arg2: String = "")
 data class FriendBody(@field:Size(max = 24) val who: String)
 data class RoomBody(@field:Size(max = 10) val mode: String, @field:Size(max = 32) val name: String = "")
+data class PixBody(@field:Size(max = 40) val itemId: String, @field:Size(max = 120) val email: String)
 
 @RestController
 @RequestMapping("/api/auth", produces = [JSON])
@@ -62,6 +64,37 @@ class PlayerController(private val accounts: AccountService, private val hub: Ro
     @PostMapping("/rooms") fun open(@AuthenticationPrincipal me: String, @Valid @RequestBody b: RoomBody) = Views.ticket(hub.create(me, b.mode == "public", b.name))
     @PostMapping("/rooms/quick") fun quick(@AuthenticationPrincipal me: String) = Views.ticket(hub.quick(me))
     @PostMapping("/rooms/{code}/join") fun join(@AuthenticationPrincipal me: String, @PathVariable code: String) = Views.ticket(hub.join(me, code))
+}
+
+@RestController
+@RequestMapping("/api/shop", produces = [JSON])
+class ShopController(private val shop: ShopService) {
+    @PostMapping("/pix") fun pix(@AuthenticationPrincipal me: String, @Valid @RequestBody b: PixBody): String {
+        val r = shop.createPix(me, b.itemId, b.email)
+        return br.com.gororoba.core.json { s("purchaseId", r.purchaseId); s("qrCode", r.qrCode); s("pixCode", r.pixCode); n("centavos", r.centavos) }
+    }
+    @GetMapping("/status/{id}") fun status(@AuthenticationPrincipal me: String, @PathVariable id: String): String {
+        val p = shop.status(id, me)
+        return br.com.gororoba.core.json { s("id", p.id); s("status", p.status.name); s("item", p.shopItemId); b("credited", p.credited) }
+    }
+}
+
+/** Webhook público do Mercado Pago — sem autenticação. */
+@RestController
+@RequestMapping("/api/webhook", produces = [JSON])
+class WebhookController(private val shop: ShopService) {
+    private val log = LoggerFactory.getLogger(javaClass)
+    @PostMapping("/mp") fun mp(@RequestBody body: Map<String, Any?>): ResponseEntity<String> {
+        try {
+            val type = body["type"]?.toString() ?: body["topic"]?.toString()
+            if (type == "payment") {
+                val data = body["data"] as? Map<*, *>
+                val mpId = (data?.get("id") ?: body["id"])?.toString()?.toLongOrNull()
+                if (mpId != null) shop.handleWebhook(mpId)
+            }
+        } catch (e: Exception) { log.warn("webhook mp: {}", e.message) }
+        return ResponseEntity.ok(Views.message("ok"))
+    }
 }
 
 /** Erros sempre com mensagem amigável e sem detalhe interno. */

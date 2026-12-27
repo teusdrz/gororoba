@@ -79,4 +79,6 @@ export const api = {
   ranking: () => call<{ username: string; level: number; look: string; kills: number; me: boolean }[]>('GET', '/api/ranking'),
   exportData: () => call<unknown>('GET', '/api/me/export'),
   deleteAccount: async (password: string) => { await call<void>('DELETE', '/api/me', { password }); access = null; account = null; await vault.set(null); },
+  shopPix: (itemId: string, email: string) => call<{ purchaseId: string; qrCode: string; pixCode: string; centavos: number }>('POST', '/api/shop/pix', { itemId, email }),
+  shopStatus: (purchaseId: string) => call<{ id: string; status: string; item: string; credited: boolean }>('GET', `/api/shop/status/${encodeURIComponent(purchaseId)}`),
 };

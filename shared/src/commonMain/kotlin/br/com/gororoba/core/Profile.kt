@@ -50,7 +50,7 @@ class Profile(
         return up
     }
 
-    fun weapon(): Weapon = Catalog.weaponById[text("weapon", "vassoura")]?.takeIf { hasWeapon(it.id) } ?: Catalog.weapons[0]
+    fun weapon(): Weapon = Catalog.allWeaponById[text("weapon", "vassoura")]?.takeIf { hasWeapon(it.id) } ?: Catalog.weapons[0]
     fun hasWeapon(id: String) = id == "vassoura" || this["wpn:$id"] > 0
     fun weaponLevel(id: String) = this["wpn:$id"].toInt().coerceAtLeast(1)
     fun owns(c: Cosmetic) = (c.price == 0 && c.cloth == 0) || this["own:${c.id}"] > 0
@@ -61,7 +61,7 @@ class Profile(
         return Catalog.powerById[id]?.takeIf { it.minLevel <= level }
     }
 
-    private fun outfit() = Catalog.cosmeticById[look("roupa")]
+    private fun outfit() = Catalog.allCosmeticById[look("roupa")]
     fun maxHp() = 100.0 + 9 * (level - 1) + 14 * this["upg:vida"] + (outfit()?.healthBonus ?: 0)
     fun power() = (1 + 0.045 * (level - 1)) * (1 + 0.10 * this["upg:forca"]) * (1 + (outfit()?.strengthBonus ?: 0.0))
     fun weaponDamage(w: Weapon) = w.damage * (1 + 0.14 * (weaponLevel(w.id) - 1)) * power()
@@ -116,7 +116,7 @@ object Rules {
     fun act(p: Profile, action: String, arg: String, arg2: String = ""): Result {
         when (action) {
             "craft" -> {
-                val w = Catalog.weaponById[arg] ?: return no("Essa arma não existe")
+                val w = Catalog.allWeaponById[arg] ?: return no("Essa arma não existe")
                 if (p.hasWeapon(w.id)) return no("Você já tem essa")
                 if (p.level < w.minLevel) return no("Liberada no nível ${w.minLevel}")
                 if (!hasParts(p, w.recipe)) return no("Faltam peças")
@@ -127,7 +127,7 @@ object Rules {
                 return Result(true, "${w.name} pronta!")
             }
             "boost" -> {
-                val w = Catalog.weaponById[arg] ?: return no("Essa arma não existe")
+                val w = Catalog.allWeaponById[arg] ?: return no("Essa arma não existe")
                 if (!p.hasWeapon(w.id)) return no("Monte essa arma primeiro")
                 val lvl = p.weaponLevel(w.id)
                 val parts = weaponUpParts(w, lvl)
@@ -138,11 +138,11 @@ object Rules {
                 return Result(true, "${w.name} nível ${lvl + 1}!")
             }
             "weapon" -> {
-                if (Catalog.weaponById[arg] == null || !p.hasWeapon(arg)) return no("Você não tem essa arma")
+                if (Catalog.allWeaponById[arg] == null || !p.hasWeapon(arg)) return no("Você não tem essa arma")
                 p.setText("weapon", arg); return Result(true, "")
             }
             "buy" -> {
-                val c = Catalog.cosmeticById[arg] ?: return no("Isso não existe")
+                val c = Catalog.allCosmeticById[arg] ?: return no("Isso não existe")
                 if (p.owns(c)) return no("Você já tem")
                 if (p.level < c.minLevel) return no("Liberado no nível ${c.minLevel}")
                 if (p["part:retalho"] < c.cloth) return no("Faltam retalhos")
@@ -152,7 +152,7 @@ object Rules {
                 return Result(true, "${c.name} é seu!")
             }
             "wear" -> {
-                val c = Catalog.cosmeticById[arg] ?: return no("Isso não existe")
+                val c = Catalog.allCosmeticById[arg] ?: return no("Isso não existe")
                 if (!p.owns(c)) return no("Você ainda não tem")
                 p.setText("look:${c.slot}", c.id); return Result(true, "")
             }
@@ -195,12 +195,30 @@ object Rules {
                 var unlocked = 0
                 for ((i, cosId) in pr.look.withIndex()) {
                     val slot = Catalog.slots[i]
-                    val cos = Catalog.cosmeticById[cosId]
+                    val cos = Catalog.allCosmeticById[cosId]
                     if (cos != null && !p.owns(cos)) { p["own:$cosId"] = 1; unlocked++ }
                     p.setText("look:$slot", cosId)
                 }
                 if (unlocked > 0) p.add("stat:roupas", unlocked.toLong())
                 return Result(true, if (!alreadyOwned && pr.price > 0) "${pr.name} é seu!" else "")
+            }
+            "buypremium" -> {
+                val item = Catalog.shopById[arg] ?: return no("Item não existe")
+                when (item.kind) {
+                    "coins" -> p.earn(item.coins, "loja:${item.id}")
+                    "cosmetic" -> {
+                        val c = Catalog.allCosmeticById[item.cosmeticId] ?: return no("Cosmético não existe")
+                        if (!p.owns(c)) { p["own:${c.id}"] = 1; p.add("stat:roupas", 1) }
+                        p.setText("look:${c.slot}", c.id)
+                    }
+                    "weapon" -> {
+                        val w = Catalog.allWeaponById[item.weaponId] ?: return no("Arma não existe")
+                        if (!p.hasWeapon(w.id)) { p["wpn:${w.id}"] = 1; p.add("stat:armas", 1) }
+                        p.setText("weapon", w.id)
+                    }
+                    else -> return no("Tipo desconhecido")
+                }
+                return Result(true, "${item.name} entregue!")
             }
             "tutorial" -> {
                 val step = arg.toLongOrNull() ?: return no("Passo inválido")

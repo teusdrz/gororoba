@@ -39,6 +39,17 @@ data class Preset(
 
 data class Achievement(val id: String, val stat: String, val name: String, val text: String, val steps: List<Long>, val reward: Int)
 
+/** Item comprado com dinheiro de verdade. `centavos` é o preço em centavos de Real. */
+data class ShopItem(
+    val id: String, val name: String, val desc: String,
+    val kind: String, // "coins", "cosmetic", "weapon", "preset"
+    val centavos: Int,
+    val coins: Long = 0, // para kind=coins
+    val cosmeticId: String = "", // para kind=cosmetic
+    val weaponId: String = "", // para kind=weapon
+    val presetId: String = "", // para kind=preset
+)
+
 object Catalog {
     val parts = listOf(
         Part("cabo", "Cabo de vassoura"), Part("lamina", "Lâmina"), Part("motor", "Motor de ventilador"),
@@ -381,6 +392,50 @@ object Catalog {
     val presets = starters + premiums
     val presetById = presets.associateBy { it.id }
 
+    // ---------- loja premium (dinheiro real via PIX) ----------
+    /** Roupas exclusivas premium — só compra com dinheiro real. */
+    val premiumCosmetics = listOf(
+        Cosmetic("roupa.samurai", "roupa", "Samurai Dourado", 0, 0, 1, Rarity.LEGENDARY, 0.18, 50),
+        Cosmetic("roupa.galaxia", "roupa", "Traje Galáxia", 0, 0, 1, Rarity.LEGENDARY, 0.16, 45),
+        Cosmetic("chapeu.dragao_fogo", "chapeu", "Capacete Dragão de Fogo", 0, 0, 1, Rarity.LEGENDARY),
+        Cosmetic("costas.asas_divinas", "costas", "Asas Divinas", 0, 0, 1, Rarity.LEGENDARY),
+        Cosmetic("bota.relampago", "bota", "Bota Relâmpago", 0, 0, 1, Rarity.LEGENDARY),
+        Cosmetic("oculos.holograma", "oculos", "Visor Holograma", 0, 0, 1, Rarity.LEGENDARY),
+    )
+    val premiumCosmeticById = premiumCosmetics.associateBy { it.id }
+    val allCosmetics = cosmetics + premiumCosmetics
+    val allCosmeticById = allCosmetics.associateBy { it.id }
+
+    /** Armas exclusivas premium — fortes, só compra com dinheiro real. */
+    val premiumWeapons = listOf(
+        Weapon("lanca_imperial", "Lança Imperial", "Forjada nos salões do castelo real. Inimigos viram confete.", WeaponKind.MELEE, 350.0, 0.58, 220.0, 160.0, Effect.FIRE, Rarity.LEGENDARY, 1, 0, emptyMap()),
+        Weapon("arco_celeste", "Arco Celeste", "Flechas de luz que atravessam o céu.", WeaponKind.SHOT, 240.0, 0.32, 820.0, 0.0, Effect.SHOCK, Rarity.LEGENDARY, 1, 0, emptyMap()),
+        Weapon("escudo_tempestade", "Escudo da Tempestade", "Gira e esmaga tudo num raio enorme.", WeaponKind.SPIN, 200.0, 0.40, 260.0, 260.0, Effect.ICE, Rarity.LEGENDARY, 1, 0, emptyMap()),
+    )
+    val premiumWeaponById = premiumWeapons.associateBy { it.id }
+    val allWeapons = weapons + premiumWeapons
+    val allWeaponById = allWeapons.associateBy { it.id }
+
+    val shop = listOf(
+        // Pacotes de moedas
+        ShopItem("pack_5k", "Saco de Moedas", "5.000 moedas para gastar no que quiser.", "coins", 499, coins = 5000),
+        ShopItem("pack_15k", "Baú de Moedas", "15.000 moedas — o triplo de diversão.", "coins", 999, coins = 15000),
+        ShopItem("pack_50k", "Cofre de Moedas", "50.000 moedas para ir longe.", "coins", 2499, coins = 50000),
+        ShopItem("pack_150k", "Tesouro do Rei", "150.000 moedas — compre tudo.", "coins", 4999, coins = 150000),
+        // Roupas exclusivas
+        ShopItem("shop_samurai", "Samurai Dourado", "Traje lendário com bônus de força e vida.", "cosmetic", 790, cosmeticId = "roupa.samurai"),
+        ShopItem("shop_galaxia", "Traje Galáxia", "Vista as estrelas e ganhe poder cósmico.", "cosmetic", 790, cosmeticId = "roupa.galaxia"),
+        ShopItem("shop_dragao_fogo", "Capacete Dragão de Fogo", "O dragão mora na sua cabeça.", "cosmetic", 490, cosmeticId = "chapeu.dragao_fogo"),
+        ShopItem("shop_asas", "Asas Divinas", "Brilham no escuro e impressionam os amigos.", "cosmetic", 590, cosmeticId = "costas.asas_divinas"),
+        ShopItem("shop_bota", "Bota Relâmpago", "Raios nos pés!", "cosmetic", 390, cosmeticId = "bota.relampago"),
+        ShopItem("shop_visor", "Visor Holograma", "Enxerga o futuro (e fica estiloso).", "cosmetic", 390, cosmeticId = "oculos.holograma"),
+        // Armas exclusivas
+        ShopItem("shop_lanca", "Lança Imperial", "Arma lendária de corpo a corpo com dano de fogo.", "weapon", 1290, weaponId = "lanca_imperial"),
+        ShopItem("shop_arco", "Arco Celeste", "Tiro lendário com choque elétrico.", "weapon", 1290, weaponId = "arco_celeste"),
+        ShopItem("shop_escudo", "Escudo da Tempestade", "Giro lendário com gelo devastador.", "weapon", 1290, weaponId = "escudo_tempestade"),
+    )
+    val shopById = shop.associateBy { it.id }
+
     /** Conquistas não têm fim: depois da lista, a meta dobra para sempre. */
     fun achievementTarget(a: Achievement, tier: Int): Long {
         if (tier < a.steps.size) return a.steps[tier]
@@ -406,5 +461,14 @@ object Catalog {
         arr("enemies", enemies) { obj { s("id", it.id); s("name", it.name); n("h", it.height); n("w", it.width); b("boss", it.brain == Brain.BOSS); b("miniboss", it.brain == Brain.MINIBOSS); b("zombie", it.zombie); b("fly", it.brain == Brain.FLYER) } }
         arr("achievements", achievements) { obj { s("id", it.id); s("stat", it.stat); s("name", it.name); s("text", it.text) } }
         arr("presets", presets) { obj { s("id", it.id); s("name", it.name); s("desc", it.desc); n("price", it.price); n("lvl", it.minLevel); s("look", it.look.joinToString(",") { c -> c.substringAfter('.') }) } }
+        arr("premiumCosmetics", premiumCosmetics) { obj { s("id", it.id); s("slot", it.slot); s("name", it.name); s("rarity", it.rarity.name.lowercase()); n("strength", it.strengthBonus); n("health", it.healthBonus); n("price", it.price); n("cloth", it.cloth); n("lvl", it.minLevel) } }
+        arr("premiumWeapons", premiumWeapons) {
+            obj {
+                s("id", it.id); s("name", it.name); s("desc", it.desc); s("kind", it.kind.name.lowercase()); s("rarity", it.rarity.name.lowercase()); n("dmg", it.damage)
+                n("cd", it.cooldown); n("range", it.range); n("aoe", it.aoe); s("fx", it.effect.name.lowercase()); n("lvl", it.minLevel); n("price", it.price)
+                key("recipe"); obj {}
+            }
+        }
+        arr("shop", shop) { obj { s("id", it.id); s("name", it.name); s("desc", it.desc); s("kind", it.kind); n("centavos", it.centavos); n("coins", it.coins); s("cosmeticId", it.cosmeticId); s("weaponId", it.weaponId) } }
     }
 }

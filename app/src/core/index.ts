@@ -11,7 +11,8 @@ export interface Cosmetic { id: string; slot: string; name: string; rarity: Rari
 export interface Enemy { id: string; name: string; h: number; w: number; boss: boolean; miniboss: boolean; zombie: boolean; fly: boolean }
 export interface Achievement { id: string; stat: string; name: string; text: string }
 export interface Preset { id: string; name: string; desc: string; price: number; lvl: number; look: string }
-export interface Catalog { parts: Part[]; weapons: Weapon[]; powers: Power[]; upgrades: Upgrade[]; cosmetics: Cosmetic[]; enemies: Enemy[]; achievements: Achievement[]; presets: Preset[] }
+export interface ShopItem { id: string; name: string; desc: string; kind: string; centavos: number; coins: number; cosmeticId: string; weaponId: string }
+export interface Catalog { parts: Part[]; weapons: Weapon[]; powers: Power[]; upgrades: Upgrade[]; cosmetics: Cosmetic[]; enemies: Enemy[]; achievements: Achievement[]; presets: Preset[]; premiumCosmetics: Cosmetic[]; premiumWeapons: Weapon[]; shop: ShopItem[] }
 /** Mundo visto de cima. `y` cresce para baixo (para perto da câmera) e `z` é a altura do telhado. */
 export interface CityMap {
   w: number; h: number; cell: number; districts: { id: number; name: string; x: number; y: number }[]; regions: string; ground: string; roads: number[][]; river: number[]; shore: number[]; fields: number[][];
@@ -29,7 +30,7 @@ export interface Profile {
 export const catalog: Catalog = JSON.parse(catalogJson());
 export const city: CityMap = JSON.parse(mapJson());
 const by = <T extends { id: string }>(l: T[]) => new Map(l.map((i) => [i.id, i]));
-export const weaponBy = by(catalog.weapons), partBy = by(catalog.parts), powerBy = by(catalog.powers), cosmeticBy = by(catalog.cosmetics), enemyBy = by(catalog.enemies), achBy = by(catalog.achievements);
+export const weaponBy = by([...catalog.weapons, ...catalog.premiumWeapons]), partBy = by(catalog.parts), powerBy = by(catalog.powers), cosmeticBy = by([...catalog.cosmetics, ...catalog.premiumCosmetics]), enemyBy = by(catalog.enemies), achBy = by(catalog.achievements);
 export const RANGED = new Set(['shot', 'lob', 'beam', 'spread', 'boomerang']);
 export const isRanged = (w: string) => RANGED.has(weaponBy.get(w)?.kind ?? '');
 export { LocalWorld, routeOf };

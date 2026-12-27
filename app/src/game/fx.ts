@@ -15,7 +15,11 @@ export class Fx {
   }
   pow(x: number, y: number, head: boolean) { this.add({ kind: 'pow', x, y, life: head ? 0.26 : 0.15, r: head ? 42 : 25, color: head ? C.manga : '#fff', rot: Math.random() * 3 }); }
   stars(x: number, y: number, n = 8, cols = ['#f0c14b', '#e6a0b4', '#9fd0bc', '#fff']) { for (let i = 0; i < n; i++) { const a = (i / n) * 6.28; this.add({ kind: 'star', x, y, vx: Math.cos(a) * (150 + Math.random() * 130), vy: Math.sin(a) * 170 + 150, g: -480, life: 0.8, r: 7 + Math.random() * 7, color: cols[i % cols.length], rot: Math.random() * 6 }); } }
-  dust(x: number, y: number, dx: number, dy: number, color = '#e6d3ae') { for (let i = 0; i < 2; i++) this.add({ kind: 'dust', x: x - dx * 12 + (Math.random() - 0.5) * 12, y: y + 3, vx: -dx * (30 + Math.random() * 50), vy: dy * 30 + 14 + Math.random() * 30, life: 0.45, r: 5 + Math.random() * 6, color }); }
+  dust(x: number, y: number, dx: number, dy: number, color = '#e6d3ae') {
+    for (let i = 0; i < 3; i++) this.add({ kind: 'dust', x: x - dx * 12 + (Math.random() - 0.5) * 16, y: y + 3, vx: -dx * (30 + Math.random() * 60), vy: dy * 30 + 14 + Math.random() * 36, life: 0.5 + Math.random() * 0.2, r: 4 + Math.random() * 7, color });
+    // small dirt chunks kicked backward
+    for (let i = 0; i < 2; i++) { const a = Math.random() * 6.28; this.add({ kind: 'chunk', x: x + (Math.random() - 0.5) * 8, y: y + 2, vx: -dx * (60 + Math.random() * 90) + Math.cos(a) * 20, vy: 50 + Math.random() * 60, g: -380, life: 0.35 + Math.random() * 0.2, r: 2 + Math.random() * 3, color }); }
+  }
   tapMark(x: number, y: number, color = '#fff') { this.add({ kind: 'tap', x, y, life: 0.5, r: 30, color }); }
   aim(x: number, y: number, r: number, time: number) { this.add({ kind: 'aim', x, y, life: Math.max(0.3, time), r, color: '#d9434f' }); }
   zap(x: number, y: number, x2: number, y2: number) { this.add({ kind: 'zap', x, y, x2, y2, life: 0.16, color: '#f6dc7a' }); }
@@ -31,7 +35,8 @@ export class Fx {
       switch (b.kind) {
         case 'text': case 'got': c.save(); c.translate(b.x, y); { const s = k < 0.15 ? 0.5 + k * 5 : 1.25 - Math.min(0.25, (k - 0.15) * 1.6); c.scale(s, s); } c.globalAlpha = k > 0.75 ? (1 - k) * 4 : 1; c.font = `900 ${b.kind === 'got' ? 23 : b.r}px 'Archivo Variable', 'Arial Black', sans-serif`; c.textAlign = 'center'; c.lineWidth = 5.500; c.strokeStyle = INK; c.strokeText(b.text!, 0, 0); c.fillStyle = b.color; c.fillText(b.text!, 0, 0); c.restore(); break;
         case 'blob': ell(c, b.x, y, b.r * (1 - k * 0.6), b.r * (1 - k * 0.6), b.color, 3); break;
-        case 'dust': c.globalAlpha = (1 - k) * 0.6; ell(c, b.x, y, b.r * (1 + k * 1.3), b.r * (0.8 + k), b.color, 0); c.globalAlpha = 1; break;
+        case 'dust': c.globalAlpha = (1 - k) * 0.55; ell(c, b.x, y, b.r * (1 + k * 1.5), b.r * (0.7 + k * 0.9), b.color, 0); c.globalAlpha = 1; break;
+        case 'chunk': c.globalAlpha = (1 - k) * 0.8; ell(c, b.x, y, b.r, b.r * 0.7, b.color, 0); c.globalAlpha = 1; break;
         case 'puff': c.globalAlpha = (1 - k) * 0.7; for (let i = 0; i < 6; i++) { const a = i * 1.047 + b.x; ell(c, b.x + Math.cos(a) * b.r * k, y + Math.sin(a) * b.r * k * 0.8, b.r * 0.32 * (1 - k * 0.5), b.r * 0.32 * (1 - k * 0.5), '#fff', 0); } c.globalAlpha = 1; break;
         case 'star': star(c, b.x, y, b.r * (1 - k * 0.5), b.color, 5, 0.5, 3, b.rot + b.t * 6); break;
         case 'pow': star(c, b.x, y, b.r * (0.6 + k * 0.7), b.color, 9, 0.55, 3.6, b.rot); break;
