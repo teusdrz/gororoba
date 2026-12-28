@@ -1,4 +1,4 @@
-import { achBy, boostCost, catalog, city, cosmeticBy, partBy, powerBy, weaponBy, type Cosmetic, type Mission, type Preset, type ShopItem, type Weapon, DISTRICT_COLOR } from '../core';
+import { achBy, boostCost, catalog, city, cosmeticBy, partBy, powerBy, weaponBy, type Mission, type ShopItem, type Weapon, DISTRICT_COLOR } from '../core';
 
 import { NPC } from '../art/npc';
 import { SLOTS } from '../art/hero';
@@ -8,6 +8,7 @@ import { act, num, onProfile, S, tierReady } from './state';
 import { actor, ask, fmt, foeActor, h, ico, modal, npcActor, pic, price, toast, weaponPic } from './dom';
 import { mapImage } from '../game/minimap';
 import { legal } from './legal';
+export { atelie } from './atelie';
 
 export type Panel = 'treco' | 'atelie' | 'oficina' | 'missoes' | 'amigos' | 'ajustes' | 'guia' | 'mapa' | 'loja';
 export interface Nav { close: () => void; open: (p: Panel) => void; joinTicket: (t: Promise<{ code: string; ticket: string }>) => void; signOut: () => void; trip: (id: number) => void; login: () => void; inGame: () => boolean }
@@ -42,43 +43,10 @@ export function treco(nav: Nav) {
     ], true, corner('roupa', 'Trocar visual', () => nav.open('atelie'))); });
 }
 
-// ---------- Ateliê ----------
-const slotName: Record<string, string> = { corpo: 'Corpo', cor: 'Cor', olhos: 'Olhos', boca: 'Boca', cabelo: 'Cabelo', chapeu: 'Chapéu', oculos: 'Óculos', roupa: 'Roupa', bota: 'Bota', costas: 'Costas' };
+// ---------- Ateliê: movido para atelie.ts ----------
 const rarityName: Record<Weapon['rarity'], string> = { common: 'Comum', rare: 'Raro', epic: 'Épico', legendary: 'Lendário' };
 const rarityColor: Record<Weapon['rarity'], string> = { common: '#697786', rare: '#2385c7', epic: '#9551cf', legendary: '#c88718' };
-let slot = 'chapeu', trying: Cosmetic | null = null, ateTab: 'pecas' | 'personagens' | 'compras' = 'pecas';
-const lookWith = (base: string, c: Cosmetic | null) => { const l = base.split(','); if (c) { const i = SLOTS.indexOf(c.slot as (typeof SLOTS)[number]); const v = c.id.split('.')[1]; if (i >= 0 && v) l[i] = v; } return l.join(','); };
-export function atelie(nav: Nav) {
-  trying = null;
-  return live(() => { const p = S.profile!; const owns = (c: Cosmetic) => (!c.price && !c.cloth) || num(`own:${c.id}`) > 0; const cloth = num('part:retalho'); const t = trying; const cur = p.look.split(',');
-    const premiums = catalog.presets.filter((q) => q.price > 0);
-    const presetCard = (pr: Preset) => { const mine = num(`preset:${pr.id}`) > 0, lock = p.level < pr.lvl, on = mine && p.look === pr.look;
-      return h('button', { class: `carta ${on ? 'v2' : mine ? 'v4' : lock ? '' : ''}`, style: 'padding:12px;text-align:center;border-radius:24px', onclick: () => { sound.sfx('tap'); if (mine) void go('buypreset', pr.id); else if (!lock) { const v = modal('v4', h('div', { style: 'display:grid;place-items:center;height:240px' }, actor(pr.look, 320, 230, { cheer: true })), h('h2', { style: 'text-align:center' }, pr.name), h('p', { class: 'sub', style: 'text-align:center;margin:6px 0 16px' }, pr.desc), h('div', { class: 'linha' }, h('button', { class: 'b claro sp', onclick: () => v.remove() }, 'Voltar'), h('button', { class: 'b sp', disabled: p.coins < pr.price, onclick: async () => { v.remove(); await go('buypreset', pr.id); } }, 'Comprar', price(pr.price, 22)))); } } },
-        actor(pr.look, 100, 120, {}), h('b', { style: 'font-size:13px;display:block;margin-top:4px' }, pr.name),
-        mine ? h('span', { class: 'chip', style: 'background:var(--menta);font-size:11px' }, on ? 'Usando' : 'Usar') : lock ? h('span', { class: 'chip suave', style: 'font-size:11px' }, `Nível ${pr.lvl}`) : price(pr.price, 18)); };
-    return frame('v5', 'Ateliê', nav, [
-      h('div', { style: 'position:relative;height:268px;margin:-66px 0 0;pointer-events:none' }, h('div', { style: 'position:absolute;left:0;right:0;bottom:4px;display:grid;place-items:center' }, actor(lookWith(p.look, t), 260, 232, { cheer: !!t && owns(t) })), h('span', { class: 'peca', style: 'position:absolute;right:0;top:78px;background:#fff', title: 'Retalhos' }, pic('peca', 'retalho', 26), cloth), t ? h('span', { class: 'chip branco', style: 'position:absolute;left:0;top:80px;max-width:42%;overflow:hidden;text-overflow:ellipsis;display:block' }, t.name) : null,
-        t && !owns(t) ? h('button', { class: 'b min', style: 'position:absolute;right:0;bottom:14px;pointer-events:auto;min-height:50px', disabled: p.level < t.lvl || p.coins < t.price || cloth < t.cloth, onclick: async () => { if (await act('buy', t.id)) { trying = null; redrawNow(); } } }, p.level < t.lvl ? `Nível ${t.lvl}` : ['Costurar', price(t.price, 20), t.cloth ? h('span', { class: 'preco' }, pic('peca', 'retalho', 22), t.cloth) : null]) : null),
-      tabs([['pecas', 'Peças'] as [string, string], ['compras', 'Minhas compras'], ['personagens', 'Personagens']], ateTab, (s) => { ateTab = s as typeof ateTab; trying = null; }),
-      ateTab === 'personagens'
-        ? h('div', null, h('p', { class: 'sub', style: 'margin-bottom:12px' }, 'Visuais completos prontos para usar. Compre uma vez e vista quando quiser.'), h('div', { class: 'g3' }, premiums.map(presetCard)))
-        : ateTab === 'compras'
-        ? h('div', null, h('p', { class: 'sub', style: 'margin-bottom:12px' }, 'Tudo que você já tem. Toque para vestir.'),
-          ...SLOTS.filter((s) => s !== 'corpo' && s !== 'cor').map((sl) => {
-            const owned = catalog.cosmetics.filter((c) => c.slot === sl && owns(c));
-            if (!owned.length) return null;
-            const active = cur[SLOTS.indexOf(sl as 'cor')];
-            return h('div', { style: 'margin-bottom:18px' }, h('h3', { style: 'margin-bottom:8px' }, slotName[sl]),
-              h('div', { class: 'g3' }, owned.map((c) => { const on = active === c.id.split('.')[1];
-                return h('button', { class: `item ${on ? 'on' : ''}`, 'aria-label': `${c.name} — ${rarityName[c.rarity]}`, onclick: () => { sound.sfx('tap'); void go('wear', c.id); } }, actor(lookWith(p.look, c), 94, 104, {}, 0.94), c.name, h('span', { class: 'chip branco', style: `font-size:11px;padding:3px 9px;background:${rarityColor[c.rarity]}` }, rarityName[c.rarity]),
-                  on ? h('span', { class: 'chip', style: 'background:var(--menta);font-size:11px' }, 'Usando') : null);
-              })));
-          }).filter(Boolean) as HTMLElement[])
-        : h('div', null, tabs(SLOTS.map((s) => [s, slotName[s]] as [string, string]), slot, (s) => { slot = s; trying = null; }),
-          h('div', { class: 'g3' }, catalog.cosmetics.filter((c) => c.slot === slot).map((c) => { const mine = owns(c), on = !t && cur[SLOTS.indexOf(slot as 'cor')] === c.id.split('.')[1]; const lock = p.level < c.lvl;
-            return h('button', { class: `item ${on ? 'on' : t === c ? 'v2' : mine ? '' : lock ? 'fora' : ''}`, 'aria-label': `${c.name} — ${rarityName[c.rarity]}`, onclick: () => { sound.sfx('tap'); if (mine) { trying = null; void go('wear', c.id); } else { trying = c; redrawNow(); } } }, actor(lookWith(p.look, c), 94, 104, {}, 0.94), c.name, h('span', { class: 'chip branco', style: `font-size:11px;padding:3px 9px;background:${rarityColor[c.rarity]}` }, rarityName[c.rarity]), c.strength || c.health ? h('span', { class: 'sub', style: 'font-size:12px' }, [c.strength ? `+${Math.round(c.strength * 100)}% força` : '', c.health ? `+${c.health} vida` : ''].filter(Boolean).join(' · ')) : null, mine ? null : lock ? h('span', { class: 'chip suave', style: 'font-size:11.5px;padding:3px 9px' }, `Nível ${c.lvl}`) : h('span', { class: 'linha', style: 'gap:6px' }, price(c.price, 17), c.cloth ? h('span', { class: 'preco' }, pic('peca', 'retalho', 18), c.cloth) : null)); }))),
-    ]); });
-}
+const lookWith = (base: string, c: { slot: string; id: string } | null) => { const l = base.split(','); if (c) { const i = SLOTS.indexOf(c.slot as (typeof SLOTS)[number]); const v = c.id.split('.')[1]; if (i >= 0 && v) l[i] = v; } return l.join(','); };
 
 // ---------- Oficina ----------
 const kindName: Record<string, string> = { melee: 'Pancada', spin: 'Giro', shot: 'Tiro', lob: 'Arremesso', beam: 'Raio', spread: 'Rajada', boomerang: 'Vai e volta' }; const fxName: Record<string, string> = { fire: 'Fogo', ice: 'Gelo', shock: 'Choque', goo: 'Gosma', none: '' };
@@ -246,4 +214,4 @@ export function ajustes(nav: Nav) {
         h('button', { class: 'link', onclick: () => { const pw = h('input', { type: 'password', autocomplete: 'current-password', 'aria-label': 'Senha' }); const err = h('div', { class: 'erro', hidden: true }); const v = modal('v0', h('h2', null, 'Apagar minha conta'), h('p', { style: 'margin-top:8px' }, 'Isso apaga personagem, moedas, amigos e dados pessoais para sempre. Não dá para desfazer.'), h('label', { class: 'campo' }, h('span', null, 'Digite sua senha para confirmar'), pw), err, h('div', { class: 'linha', style: 'margin-top:16px' }, h('button', { class: 'b claro sp', onclick: () => v.remove() }, 'Voltar'), h('button', { class: 'b sp', onclick: async () => { try { await api.deleteAccount(pw.value); v.remove(); toast('Conta apagada'); nav.signOut(); } catch (e) { err.hidden = false; err.textContent = (e as Error).message; } } }, 'Apagar'))); } }, 'Apagar minha conta')),
   ], false);
 }
-export { cosmeticBy, powerBy };
+export { powerBy };
