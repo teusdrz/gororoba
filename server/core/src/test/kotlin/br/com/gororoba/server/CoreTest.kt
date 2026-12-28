@@ -25,6 +25,25 @@ class CoreTest {
     private fun until(ms: Long = 4000, f: () -> Boolean) { val t = System.currentTimeMillis(); while (!f()) { check(System.currentTimeMillis() - t < ms) { "demorou demais" }; Thread.sleep(15) } }
     class Box : Pipe { val got = ConcurrentLinkedQueue<String>(); @Volatile var closed = 0; override fun send(text: String) { got += text }; override fun close(code: Int, reason: String) { closed = code } }
 
+    /** Banco que cai e volta quando o teste manda. */
+    private inner class Unstable(@Volatile var down: Boolean = false) : ProgressRepository by progress { override fun save(change: ProgressChange) { check(!down) { "banco fora do ar" }; progress.save(change) } }
+    private fun rich(id: String) = progress.save(ProgressChange(id, mapOf("level" to 40L, "coins" to 166_328L), emptyMap(), emptyMap(), Instant.now()))
+
+    @Test fun compra_que_nao_salvou_nao_e_confirmada() {
+        val id = new("Semban"); val db = Unstable(); val hub = RoomHub(db, ties, repo, { events += it }, Clock.systemUTC(), 2, onError = {}).also { opened += it }
+        hub.load(id); rich(id); db.down = true
+        assertEquals(503, status { hub.act(id, "buypreset", "monarca", "") }); db.down = false
+        assertEquals(166_328L, hub.load(id).coins)
+        assertTrue(hub.act(id, "buypreset", "monarca", "").first.ok); assertEquals(66_328L, progress.load(id).nums["coins"])
+    }
+    @Test fun compra_dentro_do_mundo_espera_o_banco_voltar() {
+        val id = new("Nomundo"); val db = Unstable(); val hub = RoomHub(db, ties, repo, { events += it }, Clock.systemUTC(), 2, onError = {}).also { opened += it }
+        hub.load(id); rich(id); val box = Box(); val c = hub.connect(hub.create(id, false).ticket, box)!!; until { box.got.isNotEmpty() }
+        db.down = true; assertTrue(hub.act(id, "buypreset", "monarca", "").first.ok); Thread.sleep(1600); db.down = false
+        c.receive("bye"); until { hub.roomOf(id) == null }
+        assertEquals(1L, hub.load(id)["preset:monarca"]); assertEquals("chapeu.coroa", progress.load(id).texts["look:chapeu"])
+    }
+
     @Test fun cadastro_login_e_nomes_repetidos() {
         val s = acc.register(reg("Ana_1"), nextIp()); assertEquals(s.account.id, acc.playerOf(s.accessToken))
         assertEquals(s.account.id, acc.login("ana_1", "Macarrao!2026", nextIp()).account.id); assertEquals(s.account.id, acc.login("ANA_1@ex.com", "Macarrao!2026", nextIp()).account.id)

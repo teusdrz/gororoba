@@ -11,8 +11,8 @@ import java.util.UUID
 import java.util.concurrent.*
 import kotlin.test.*
 
-/** Sobe o servidor inteiro com PostgreSQL de teste e conversa com ele como o app conversa. */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = ["gororoba.hash-cost=1000", "spring.datasource.url=jdbc:h2:mem:gororoba;MODE=PostgreSQL;DB_CLOSE_DELAY=-1", "spring.datasource.username=sa", "spring.datasource.password=", "management.server.port="])
+/** Sobe o servidor inteiro e conversa com ele como o app conversa. Usa H2; com TEST_DB_URL e TEST_DB_USER, um PostgreSQL de verdade e vazio. */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = ["gororoba.hash-cost=1000", "spring.datasource.url=\${TEST_DB_URL:jdbc:h2:mem:gororoba;MODE=PostgreSQL;DB_CLOSE_DELAY=-1}", "spring.datasource.username=\${TEST_DB_USER:sa}", "spring.datasource.password=", "management.server.port="])
 class ServerTest {
     @LocalServerPort var port = 0
     @Autowired lateinit var accounts: AccountRepository
@@ -126,6 +126,19 @@ class ServerTest {
         val ws = http.newWebSocketBuilder().header("Origin", "http://localhost:5173").buildAsync(URI("ws://localhost:$port/ws/game?ticket=${field(room, "ticket")}"), object : WebSocket.Listener { private val sb = StringBuilder(); override fun onText(w: WebSocket, d: CharSequence, last: Boolean): CompletionStage<*>? { sb.append(d); if (last) { got += sb.toString(); sb.clear() }; w.request(1); return null } }).get(5, TimeUnit.SECONDS)
         assertTrue(got.poll(5, TimeUnit.SECONDS)!!.contains("spring1")); ws.sendText("mv:900:0", true); ws.sendClose(1000, "tchau")
         val r1 = call("POST", "/api/auth/refresh", """{"refreshToken":"${field(s, "refreshToken")}"}"""); assertEquals(200, r1.statusCode()); assertEquals(401, call("POST", "/api/auth/refresh", """{"refreshToken":"${field(s, "refreshToken")}"}""").statusCode())
+    }
+
+    @Test fun compra_continua_salva_depois_de_recarregar() {
+        val s = signup("comprador"); val t = field(s, "accessToken"); val id = accounts.byLogin("comprador")!!.id
+        call("GET", "/api/profile", token = t)
+        progress.save(ProgressChange(id, mapOf("level" to 40L, "coins" to 166_328L), emptyMap(), emptyMap(), Instant.now()))
+        val bought = call("POST", "/api/profile/actions", """{"action":"buypreset","arg":"monarca"}""", t)
+        assertTrue(bought.body().contains("\"ok\":true"), bought.body())
+        val saved = progress.load(id)
+        assertEquals(66_328L, saved.nums["coins"]); assertEquals(1L, saved.nums["preset:monarca"]); assertEquals("chapeu.coroa", saved.texts["look:chapeu"])
+        val again = call("GET", "/api/profile", token = t).body()
+        assertTrue(again.contains("\"coins\":66328") && again.contains("coroa"), again)
+        accounts.delete(id) // não deixa um nível 40 no ranking dos outros testes
     }
 
     @Test fun postgres_cumpre_o_contrato_das_portas() {

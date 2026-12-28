@@ -75,6 +75,8 @@ class RoomHub(
     private val workers = Executors.newFixedThreadPool(threads) { r -> Thread(r, "mundo").apply { isDaemon = true } }
     private val timer = Executors.newSingleThreadScheduledExecutor { Thread(it, "relogio").apply { isDaemon = true } }
     private val profileLocks = Array(64) { Any() }
+    /** O que o banco recusou, à espera da próxima tentativa. Mexido só pela thread "salvar". */
+    private val unsaved = ConcurrentHashMap<String, ProgressChange>()
 
     init {
         timer.scheduleAtFixedRate({
@@ -155,39 +157,53 @@ class RoomHub(
     fun connect(ticket: String, pipe: Pipe): Connection? {
         val t = tickets.remove(ticket) ?: return null
         if (t.until < clock.millis() || t.room.closed || !t.room.seats.containsKey(t.playerId)) return null
-        val profile = if (t.room.pipes.containsKey(t.playerId)) null else load(t.playerId)
         t.room.pipes.put(t.playerId, pipe)?.close(4001, "outro aparelho")
-        t.room.later { val w = t.room.world; val pl = w.players[t.playerId]; if (pl != null) pl.sentVersion = -1 else w.join(profile ?: load(t.playerId)) }
+        t.room.later { val w = t.room.world; val pl = w.players[t.playerId]; if (pl != null) pl.sentVersion = -1 else try { w.join(load(t.playerId)) } catch (e: Exception) { onError(e); pipe.close(4000, "perfil") } }
         return Connection(t.playerId, t.room, pipe)
     }
 
     // ---------- perfil ----------
     fun load(id: String): Profile = synchronized(profileLocks[(id.hashCode() and 63)]) {
         flush()
+        // Nunca devolve um perfil velho: se ainda há progresso fora do banco, tenta gravar antes.
+        if (unsaved.containsKey(id)) { saver.submit { store(ProgressChange(id, emptyMap(), emptyMap(), emptyMap(), clock.instant())) }.get(5, TimeUnit.SECONDS); if (unsaved.containsKey(id)) fail(503, "Ainda estou salvando seu progresso. Tente de novo em instantes.") }
         val a = accounts.byId(id) ?: fail(401, "Entre de novo.")
         val d = progress.load(id)
         if (d.nums.isEmpty()) Profile.fresh(id, a.username).also { persist(it); flush() } else Profile(id, a.username, HashMap(d.nums), HashMap(d.texts))
     }
     private fun flush() { try { saver.submit {}.get(5, TimeUnit.SECONDS) } catch (_: RejectedExecutionException) {} }
 
-    internal fun persist(p: Profile) {
-        if (p.dirtyNums.isEmpty() && p.dirtyTexts.isEmpty()) return
-        val c = ProgressChange(p.id, p.dirtyNums.associateWith { p[it] }, p.dirtyTexts.associateWith { p.texts.getValue(it) }, HashMap(p.ledger), clock.instant()); p.markSaved()
-        try { saver.execute { retry { progress.save(c) } } } catch (_: RejectedExecutionException) { retry { progress.save(c) } }
+    private fun changesOf(p: Profile): ProgressChange? {
+        if (p.dirtyNums.isEmpty() && p.dirtyTexts.isEmpty()) return null
+        return ProgressChange(p.id, p.dirtyNums.associateWith { p[it] }, p.dirtyTexts.associateWith { p.texts.getValue(it) }, HashMap(p.ledger), clock.instant()).also { p.markSaved() }
     }
-    private fun retry(f: () -> Unit) { var wait = 100L; repeat(4) { try { f(); return } catch (e: Exception) { if (it == 3) { onError(e); return }; Thread.sleep(wait); wait *= 3 } } }
+    internal fun persist(p: Profile) {
+        val c = changesOf(p) ?: return
+        try { saver.execute { store(c) } } catch (_: RejectedExecutionException) { store(c) }
+    }
+    /** Grava junto com o que ficou pendente. Se o banco falhar, guarda tudo para a próxima vez em vez de perder. */
+    private fun store(c: ProgressChange) {
+        val old = unsaved[c.playerId]
+        val all = if (old == null) c else c.copy(nums = old.nums + c.nums, texts = old.texts + c.texts, ledger = (old.ledger.keys + c.ledger.keys).associateWith { (old.ledger[it] ?: 0) + (c.ledger[it] ?: 0) })
+        if (retry { progress.save(all) }) unsaved.remove(c.playerId) else unsaved[c.playerId] = all
+    }
+    private fun retry(f: () -> Unit): Boolean { var wait = 100L; repeat(4) { try { f(); return true } catch (e: Exception) { if (it == 3) { onError(e); return false }; Thread.sleep(wait); wait *= 3 } }; return false }
 
     /** Ação do ateliê, da oficina etc. Se a pessoa está em um mundo, roda dentro dele; se não, direto no banco. */
     fun act(id: String, action: String, arg: String, arg2: String): Pair<Rules.Result, String> {
-        val live = roomOf(id)?.onProfile(id) { p -> val r = Rules.act(p, action, arg, arg2); if (r.ok) persist(p); r to p.toJson() }?.let { try { it.get(3, TimeUnit.SECONDS) } catch (_: TimeoutException) { null } }
+        val live = roomOf(id)?.onProfile(id) { p -> val r = Rules.act(p, action, arg, arg2); if (r.ok) persist(p); r to p.toJson() }?.let { try { it.get(3, TimeUnit.SECONDS) } catch (_: TimeoutException) { fail(503, "O mundo demorou para responder. Confira se a ação valeu antes de tentar de novo.") } }
         if (live != null) return live
-        synchronized(profileLocks[(id.hashCode() and 63)]) { val p = load(id); val r = Rules.act(p, action, arg, arg2); persist(p); flush(); return r to p.toJson() }
+        synchronized(profileLocks[(id.hashCode() and 63)]) { val p = load(id); val r = Rules.act(p, action, arg, arg2)
+            // Só confirma depois de gravado: compra que não foi para o banco não pode aparecer como feita.
+            val c = changesOf(p); if (c != null && !retry { progress.save(c) }) fail(503, NOT_SAVED)
+            return r to p.toJson() }
     }
     fun profileJson(id: String): String = roomOf(id)?.onProfile(id) { it.toJson() }?.let { try { it.get(2, TimeUnit.SECONDS) } catch (_: TimeoutException) { null } } ?: load(id).toJson()
 
     internal fun left(id: String, r: Room) { where.remove(id, r) }
     internal fun forget(r: Room) { rooms.remove(r.code, r) }
-    fun kick(id: String) { val r = where[id] ?: return; r.pipes[id]?.close(4001, "conta encerrada"); runIn(r) { r.dropNow(id) }; flush() }
+    fun kick(id: String) { val r = where[id] ?: return; r.pipes[id]?.close(4001, "conta encerrada"); runIn(r) { r.dropNow(id) }; flush(); unsaved.remove(id) }
+    private companion object { const val NOT_SAVED = "Não consegui salvar agora. Nada foi gasto. Tente de novo." }
 
     override fun close() { timer.shutdown(); timer.awaitTermination(2, TimeUnit.SECONDS); workers.shutdown(); workers.awaitTermination(3, TimeUnit.SECONDS); rooms.values.forEach { it.saveAll() }; saver.shutdown(); saver.awaitTermination(20, TimeUnit.SECONDS) }
 }

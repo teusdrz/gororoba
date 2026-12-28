@@ -112,10 +112,11 @@ class PostgresProgress(private val jdbc: JdbcTemplate, private val transactions:
         }
     }
 
+    // Os CAST são obrigatórios: sem eles o PostgreSQL trata um número nulo como texto e recusa a gravação (o H2 aceita).
     private fun saveStat(playerId: String, key: String, number: Long?, text: String?) {
         jdbc.update(
             """MERGE INTO player_stats AS target
-                USING (VALUES (?, ?, ?, ?)) AS source (player_id, stat_key, value_num, value_text)
+                USING (VALUES (?, ?, CAST(? AS BIGINT), CAST(? AS TEXT))) AS source (player_id, stat_key, value_num, value_text)
                 ON target.player_id = source.player_id AND target.stat_key = source.stat_key
                 WHEN MATCHED THEN UPDATE SET value_num = source.value_num, value_text = source.value_text
                 WHEN NOT MATCHED THEN INSERT (player_id, stat_key, value_num, value_text)
