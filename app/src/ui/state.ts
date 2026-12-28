@@ -12,12 +12,18 @@ export function setProfile(p: Profile) { S.profile = p; listeners.forEach((f) =>
 export async function loadProfile() { setProfile((await api.profile()) as Profile); }
 
 const loud: Record<string, string> = { craft: 'craft', boost: 'craft', buy: 'level', buypreset: 'level', upgrade: 'level', claim: 'mission', wear: 'click', weapon: 'click', power: 'click', swapjob: 'click' };
+let actQueue: Promise<unknown> = Promise.resolve();
 export async function act(action: string, arg: string, arg2 = '') {
-  try {
-    const r = S.session ? await S.session.act(action, arg, arg2) : await api.act(action, arg, arg2).then((q) => { setProfile(q.profile as Profile); return q; });
-    if (action !== 'tutorial') { sound.sfx(r.ok ? (loud[action] ?? 'click') : 'no'); if (r.message) toast(r.message); }
-    return r.ok;
-  } catch (e) { toast((e as Error).message); return false; }
+  const run = async () => {
+    try {
+      const r = S.session ? await S.session.act(action, arg, arg2) : await api.act(action, arg, arg2).then((q) => { setProfile(q.profile as Profile); return q; });
+      if (action !== 'tutorial') { sound.sfx(r.ok ? (loud[action] ?? 'click') : 'no'); if (r.message) toast(r.message); }
+      return r.ok;
+    } catch (e) { toast((e as Error).message); return false; }
+  };
+  const p = actQueue.then(run, run);
+  actQueue = p;
+  return p;
 }
 export const num = (k: string) => S.profile?.nums[k] ?? 0;
 export function tierReady() { return (S.profile?.ach ?? []).filter((a) => a[3] > 0 && a[2] >= a[3]).length; }
