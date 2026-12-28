@@ -202,24 +202,6 @@ object Rules {
                 if (unlocked > 0) p.add("stat:roupas", unlocked.toLong())
                 return Result(true, if (!alreadyOwned && pr.price > 0) "${pr.name} é seu!" else "")
             }
-            "buypremium" -> {
-                val item = Catalog.shopById[arg] ?: return no("Item não existe")
-                when (item.kind) {
-                    "coins" -> p.earn(item.coins, "loja:${item.id}")
-                    "cosmetic" -> {
-                        val c = Catalog.allCosmeticById[item.cosmeticId] ?: return no("Cosmético não existe")
-                        if (!p.owns(c)) { p["own:${c.id}"] = 1; p.add("stat:roupas", 1) }
-                        p.setText("look:${c.slot}", c.id)
-                    }
-                    "weapon" -> {
-                        val w = Catalog.allWeaponById[item.weaponId] ?: return no("Arma não existe")
-                        if (!p.hasWeapon(w.id)) { p["wpn:${w.id}"] = 1; p.add("stat:armas", 1) }
-                        p.setText("weapon", w.id)
-                    }
-                    else -> return no("Tipo desconhecido")
-                }
-                return Result(true, "${item.name} entregue!")
-            }
             "tutorial" -> {
                 val step = arg.toLongOrNull() ?: return no("Passo inválido")
                 p.max("tut", step.coerceIn(0, 99)); return Result(true, "")

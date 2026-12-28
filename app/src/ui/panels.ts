@@ -1,7 +1,6 @@
-import { achBy, boostCost, catalog, city, cosmeticBy, partBy, powerBy, weaponBy, type Mission, type ShopItem, type Weapon, DISTRICT_COLOR } from '../core';
+import { achBy, boostCost, catalog, city, partBy, powerBy, type Mission, type Weapon, DISTRICT_COLOR } from '../core';
 
 import { NPC } from '../art/npc';
-import { SLOTS } from '../art/hero';
 import { sound } from '../audio/audio';
 import { account, api, ApiError, type Friend } from '../net/api';
 import { act, num, onProfile, S, tierReady } from './state';
@@ -10,7 +9,7 @@ import { mapImage } from '../game/minimap';
 import { legal } from './legal';
 export { atelie } from './atelie';
 
-export type Panel = 'treco' | 'atelie' | 'oficina' | 'missoes' | 'amigos' | 'ajustes' | 'guia' | 'mapa' | 'loja';
+export type Panel = 'treco' | 'atelie' | 'oficina' | 'missoes' | 'amigos' | 'ajustes' | 'guia' | 'mapa';
 export interface Nav { close: () => void; open: (p: Panel) => void; joinTicket: (t: Promise<{ code: string; ticket: string }>) => void; signOut: () => void; trip: (id: number) => void; login: () => void; inGame: () => boolean }
 const click = (f: () => void) => () => { sound.sfx('click'); f(); };
 
@@ -46,7 +45,6 @@ export function treco(nav: Nav) {
 // ---------- Ateliê: movido para atelie.ts ----------
 const rarityName: Record<Weapon['rarity'], string> = { common: 'Comum', rare: 'Raro', epic: 'Épico', legendary: 'Lendário' };
 const rarityColor: Record<Weapon['rarity'], string> = { common: '#697786', rare: '#2385c7', epic: '#9551cf', legendary: '#c88718' };
-const lookWith = (base: string, c: { slot: string; id: string } | null) => { const l = base.split(','); if (c) { const i = SLOTS.indexOf(c.slot as (typeof SLOTS)[number]); const v = c.id.split('.')[1]; if (i >= 0 && v) l[i] = v; } return l.join(','); };
 
 // ---------- Oficina ----------
 const kindName: Record<string, string> = { melee: 'Pancada', spin: 'Giro', shot: 'Tiro', lob: 'Arremesso', beam: 'Raio', spread: 'Rajada', boomerang: 'Vai e volta' }; const fxName: Record<string, string> = { fire: 'Fogo', ice: 'Gelo', shock: 'Choque', goo: 'Gosma', none: '' };
@@ -117,75 +115,6 @@ export function amigos(nav: Nav) {
     h('div', { class: 'carta v2' }, h('div', { class: 'sub' }, 'Seu código'), h('div', { class: 'linha' }, h('div', { class: 'tit sp', style: 'font-size:30px;letter-spacing:.01em' }, account?.friendCode ?? ''), h('button', { class: 'b min', onclick: async () => { try { await navigator.clipboard.writeText(account?.friendCode ?? ''); toast('Código copiado'); } catch { toast('Anote o código que está na tela'); } } }, ico('copia'), 'Copiar'))),
     h('form', { class: 'linha campo', onsubmit: (e: Event) => { e.preventDefault(); const v = input.value.trim(); if (v) { input.value = ''; void run(api.addFriend(v).then((r) => toast(r.message))); } } }, input, h('button', { class: 'b', style: 'padding:0 18px', 'aria-label': 'Adicionar amigo' }, ico('mais'))),
     h('div', { style: 'height:14px' }), tabs([['amigos', 'Amigos'], ['ranking', 'Ranking']], ftab, (t) => { ftab = t; void load(); }), list], false));
-}
-
-// ---------- Loja ----------
-const PIX_KEY: string = (import.meta.env.VITE_PIX_KEY as string | undefined) ?? '';
-let lojaTab: 'moedas' | 'exclusivos' = 'exclusivos';
-export function loja(nav: Nav) {
-  if (!PIX_KEY) return frame('v9', 'Loja', nav, [h('div', { class: 'carta v2 pilha' }, h('h2', null, 'Loja em breve'), h('p', null, 'A loja ainda não está disponível.'))], false);
-  const items = catalog.shop;
-  const coins = items.filter((i) => i.kind === 'coins');
-  const exclusives = items.filter((i) => i.kind !== 'coins');
-  const brl = (centavos: number) => `R$ ${(centavos / 100).toFixed(2).replace('.', ',')}`;
-
-  const buyItem = (item: ShopItem) => {
-    const statusEl = h('div', { style: 'text-align:center;padding:8px 0;font-weight:700;font-size:15px' });
-    const confirmBtn = h('button', { class: 'b cheio limao', style: 'margin-top:8px;min-height:52px;font-size:17px' }, 'Já paguei');
-    const v = modal('v9',
-      h('h2', { style: 'text-align:center' }, item.name),
-      h('p', { class: 'sub', style: 'text-align:center;margin:6px 0 16px' }, item.desc),
-      h('div', { class: 'pilha', style: 'gap:12px' },
-        h('div', { class: 'carta v2', style: 'text-align:center;padding:16px' },
-          h('div', { class: 'sub' }, 'Valor'),
-          h('div', { style: 'font-size:28px;font-weight:800;margin:6px 0' }, brl(item.centavos)),
-        ),
-        h('div', { class: 'carta v4', style: 'text-align:center;padding:16px' },
-          h('div', { class: 'sub' }, 'Chave PIX (telefone)'),
-          h('div', { style: 'font-size:22px;font-weight:700;letter-spacing:.02em;margin:8px 0' }, PIX_KEY),
-          h('button', { class: 'b claro cheio', onclick: async () => { try { await navigator.clipboard.writeText(PIX_KEY); toast('Chave PIX copiada!'); } catch { toast('Copie a chave: ' + PIX_KEY); } } }, 'Copiar chave PIX'),
-        ),
-        h('p', { class: 'sub', style: 'text-align:center;font-size:13px' }, 'Abra o app do seu banco, faça um PIX para a chave acima com o valor exato e depois toque em "Já paguei".'),
-        statusEl,
-        confirmBtn,
-        h('button', { class: 'b cheio', style: 'margin-top:4px', onclick: () => v.remove() }, 'Cancelar'),
-      ),
-    );
-    confirmBtn.addEventListener('click', async () => {
-      (confirmBtn as HTMLButtonElement).disabled = true; confirmBtn.textContent = 'Entregando…';
-      try {
-        const r = await api.act('buypremium', item.id);
-        if (r.ok) { sound.sfx('level'); statusEl.style.color = '#2f9440'; statusEl.textContent = r.message; setTimeout(() => { v.remove(); redrawNow(); }, 1500); }
-        else { sound.sfx('no'); statusEl.style.color = '#c74b3a'; statusEl.textContent = r.message; (confirmBtn as HTMLButtonElement).disabled = false; confirmBtn.textContent = 'Já paguei'; }
-      } catch (e) { sound.sfx('no'); statusEl.style.color = '#c74b3a'; statusEl.textContent = (e as Error).message; (confirmBtn as HTMLButtonElement).disabled = false; confirmBtn.textContent = 'Já paguei'; }
-    });
-  };
-
-  const itemCard = (item: ShopItem) => {
-    const cosmetic = item.cosmeticId ? cosmeticBy.get(item.cosmeticId) : null;
-    const weapon = item.weaponId ? weaponBy.get(item.weaponId) : null;
-    const owned = cosmetic ? num(`own:${cosmetic.id}`) > 0 : weapon ? num(`wpn:${weapon.id}`) > 0 : false;
-    return h('button', { class: `carta ${owned ? 'v8' : 'v4'}`, style: 'padding:14px;text-align:center;border-radius:24px', onclick: () => { sound.sfx('tap'); if (!owned) buyItem(item); else toast('Você já tem este item!'); } },
-      cosmetic ? actor(lookWith(S.profile!.look, cosmetic), 100, 120, {}) : weapon ? weaponPic(weapon.id, 100, 120) : h('div', { style: 'font-size:40px;line-height:100px' }, item.kind === 'coins' ? pic('moeda', 1, 60) : ''),
-      h('b', { style: 'font-size:14px;display:block;margin-top:4px' }, item.name),
-      h('div', { class: 'sub', style: 'font-size:12px;margin:4px 0;min-height:30px' }, item.desc),
-      owned ? h('span', { class: 'chip', style: 'background:var(--menta);font-size:12px' }, 'Comprado')
-        : h('span', { class: 'chip', style: 'background:var(--manga);color:#131313;font-size:13px;font-weight:700' }, brl(item.centavos)),
-    );
-  };
-  const coinCard = (item: ShopItem) => h('button', { class: 'carta v4', style: 'padding:16px;border-radius:24px', onclick: () => { sound.sfx('tap'); buyItem(item); } },
-    h('div', { style: 'display:flex;align-items:center;gap:10px;justify-content:center' }, pic('moeda', 1, 36), h('b', { style: 'font-size:22px' }, fmt(item.coins))),
-    h('div', { class: 'sub', style: 'margin:6px 0 10px' }, item.desc),
-    h('span', { class: 'chip', style: 'background:var(--manga);color:#131313;font-size:14px;font-weight:700;padding:6px 18px' }, brl(item.centavos)),
-  );
-
-  return live(() => frame('v9', 'Loja', nav, [
-    h('p', { class: 'sub', style: 'margin-bottom:12px;text-align:center' }, 'Itens exclusivos via PIX. Comprou, é seu para sempre.'),
-    tabs([['exclusivos', 'Exclusivos'], ['moedas', 'Moedas']], lojaTab, (s) => { lojaTab = s as typeof lojaTab; }),
-    lojaTab === 'moedas'
-      ? h('div', { style: 'display:grid;grid-template-columns:repeat(2,1fr);gap:12px' }, coins.map(coinCard))
-      : h('div', { class: 'g3' }, exclusives.map(itemCard)),
-  ]));
 }
 
 // ---------- Guia ----------

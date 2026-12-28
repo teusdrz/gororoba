@@ -11,7 +11,7 @@ import { OnlineSession, type Session } from './net/session';
 import { auth } from './ui/auth';
 import { actor, fmt, h, ico, logo, modal, pic, poster, toast } from './ui/dom';
 import { Hud } from './ui/hud';
-import { ajustes, amigos, atelie, goalText, guia, loja, mapa, missoes, oficina, treco, type Nav, type Panel } from './ui/panels';
+import { ajustes, amigos, atelie, goalText, guia, mapa, missoes, oficina, treco, type Nav, type Panel } from './ui/panels';
 import { act, DEMO, loadProfile, S, setProfile, tierReady } from './ui/state';
 
 const ui = document.getElementById('ui')!, stage = document.getElementById('jogo')!, canvas = stage.querySelector('canvas')!;
@@ -23,7 +23,7 @@ const click = (f: () => void) => () => { sound.sfx('click'); f(); };
 const nav: Nav = { close: () => closePanel(), open: (p) => openPanel(p), signOut: () => void signOut(), login: () => { leave(true); showAuth(); }, inGame: () => !!view, joinTicket: (t) => void enterOnline(t), trip: (id) => { S.session?.send(`trip:${id}`); closePanel(true); } };
 function openPanel(p: Panel) { if (stack[stack.length - 1] !== p) stack.push(p); render(); }
 function closePanel(all = false) { if (all) stack.length = 0; else stack.pop(); render(); if (!all && !stack.length && !view && screen?.dataset.casa) home(); }
-function render() { panel?.remove(); panel = null; ui.querySelectorAll('.tela[data-painel]').forEach((n) => n.remove()); const p = stack[stack.length - 1]; if (!p || !S.profile) return; const make: Record<Panel, () => HTMLElement> = { treco: () => treco(nav), atelie: () => atelie(nav), oficina: () => oficina(nav), missoes: () => missoes(nav), amigos: () => amigos(nav), ajustes: () => ajustes(nav), guia: () => guia(nav), mapa: () => mapa(nav, () => hud?.where() ?? null), loja: () => loja(nav) }; try { panel = h('div', { 'data-painel': p, style: 'position:absolute;inset:0;z-index:10' }, make[p]()); ui.append(panel); } catch (e) { console.error(`Painel ${p} falhou:`, e); toast((e as Error).message || 'Erro ao abrir'); } }
+function render() { panel?.remove(); panel = null; ui.querySelectorAll('.tela[data-painel]').forEach((n) => n.remove()); const p = stack[stack.length - 1]; if (!p || !S.profile) return; const make: Record<Panel, () => HTMLElement> = { treco: () => treco(nav), atelie: () => atelie(nav), oficina: () => oficina(nav), missoes: () => missoes(nav), amigos: () => amigos(nav), ajustes: () => ajustes(nav), guia: () => guia(nav), mapa: () => mapa(nav, () => hud?.where() ?? null) }; try { panel = h('div', { 'data-painel': p, style: 'position:absolute;inset:0;z-index:10' }, make[p]()); ui.append(panel); } catch (e) { console.error(`Painel ${p} falhou:`, e); toast((e as Error).message || 'Erro ao abrir'); } }
 
 // ---------- telas ----------
 function opening() {
@@ -57,7 +57,7 @@ function home() {
     h('button', { 'aria-label': 'Ver meu treco', style: 'display:grid;place-items:center;flex:1;margin:0 -10px -34px;min-height:280px', onclick: click(() => openPanel('treco')) }, actor(() => S.profile?.look ?? p.look, 430, Math.min(480, Math.max(270, innerHeight * 0.47)), { weapon: p.weapon })),
     h('button', { class: 'carta', style: 'display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:15px 20px;border-radius:28px 28px 0 0;z-index:1', onclick: click(() => openPanel('missoes')) }, h('div', { class: 'sp' }, h('h3', null, m.title), h('div', { class: 'sub', style: 'margin-top:3px' }, g.text)), h('span', { style: 'font-weight:740;font-variant-numeric:tabular-nums' }, `${m.have}/${g.amount}`)),
     h('button', { class: 'b cheio', style: 'min-height:74px;font-size:21px;border-radius:0 0 34px 34px;z-index:1', onclick: click(playMenu) }, 'JOGAR', ico('seta')))),
-    h('nav', { class: 'nav' }, h('div', null, tab('treco', 'treco', 'Treco'), tab('atelie', 'roupa', 'Ateliê'), tab('oficina', 'arma', 'Oficina'), tab('missoes', 'missao', 'Missões', ready > 0), tab('amigos', 'amigos', 'Amigos'), tab('loja', 'loja', 'Loja')))); show(el);
+    h('nav', { class: 'nav' }, h('div', null, tab('treco', 'treco', 'Treco'), tab('atelie', 'roupa', 'Ateliê'), tab('oficina', 'arma', 'Oficina'), tab('missoes', 'missao', 'Missões', ready > 0), tab('amigos', 'amigos', 'Amigos')))); show(el);
 }
 
 function playMenu() {

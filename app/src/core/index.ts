@@ -11,8 +11,7 @@ export interface Cosmetic { id: string; slot: string; name: string; rarity: Rari
 export interface Enemy { id: string; name: string; h: number; w: number; boss: boolean; miniboss: boolean; zombie: boolean; fly: boolean }
 export interface Achievement { id: string; stat: string; name: string; text: string }
 export interface Preset { id: string; name: string; desc: string; price: number; lvl: number; look: string }
-export interface ShopItem { id: string; name: string; desc: string; kind: string; centavos: number; coins: number; cosmeticId: string; weaponId: string }
-export interface Catalog { parts: Part[]; weapons: Weapon[]; powers: Power[]; upgrades: Upgrade[]; cosmetics: Cosmetic[]; enemies: Enemy[]; achievements: Achievement[]; presets: Preset[]; premiumCosmetics: Cosmetic[]; premiumWeapons: Weapon[]; shop: ShopItem[] }
+export interface Catalog { parts: Part[]; weapons: Weapon[]; powers: Power[]; upgrades: Upgrade[]; cosmetics: Cosmetic[]; enemies: Enemy[]; achievements: Achievement[]; presets: Preset[]; premiumCosmetics: Cosmetic[]; premiumWeapons: Weapon[] }
 /** Mundo visto de cima. `y` cresce para baixo (para perto da câmera) e `z` é a altura do telhado. */
 export interface CityMap {
   w: number; h: number; cell: number; districts: { id: number; name: string; x: number; y: number }[]; regions: string; ground: string; roads: number[][]; river: number[]; shore: number[]; fields: number[][];
