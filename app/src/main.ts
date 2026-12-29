@@ -29,7 +29,7 @@ function render() { panel?.remove(); panel = null; ui.querySelectorAll('.tela[da
 function opening() {
   sound.playSong('tema'); const cv = h('canvas', { 'aria-hidden': 'true' }); show(h('div', { class: 'abertura' }, h('h1', { style: 'position:absolute;opacity:0' }, 'Gororoba'), cv, h('div', { class: 'pe' }, h('button', { class: 'b cheio claro', onclick: click(async () => { if (S.profile) home(); else showAuth(); }) }, 'Começar', ico('seta'))))); poster(cv);
 }
-function showAuth() { sound.playSong('tema'); show(auth({ back: opening, done: (fresh) => void (async () => { try { await loadProfile(); if (fresh) showPicker(); else home(); } catch (e) { toast((e as Error).message); } })() }, 'criar')); }
+function showAuth() { sound.playSong('tema'); show(auth({ back: opening, done: async (fresh) => { try { await loadProfile().catch(() => new Promise((r) => setTimeout(r, 1200)).then(loadProfile)); } catch (e) { throw fresh ? new Error('Sua conta foi criada! Só faltou carregar o jogo. Toque de novo para entrar.') : e; } if (fresh) showPicker(); else home(); } }, 'criar')); }
 function showPicker() {
   const starters = catalog.presets.filter((p) => p.price === 0); let sel = 0;
   const draw = () => {

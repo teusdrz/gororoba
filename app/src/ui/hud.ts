@@ -7,6 +7,7 @@ import { radar } from '../game/minimap';
 import type { Session, Snap } from '../net/session';
 import { act, num, onProfile, S } from './state';
 import { actor, fmt, h, ico, npcActor, pic, toast } from './dom';
+import { isMobile, joystick, stickPref } from './joystick';
 import { goalText, type Panel, type Where } from './panels';
 
 const seenKey = 'gororoba.historia';
@@ -20,16 +21,21 @@ export class Hud {
   constructor(private view: GameView, session: Session, open: (p: Panel) => void, pause: () => void, leaveGame?: () => void) {
     this.shop = h('button', { class: 'gbtn', 'aria-label': 'Oficina', onclick: () => { sound.sfx('click'); open('oficina'); } });
     const emo = h('button', { class: 'gbtn peq', 'aria-label': 'Falar', onclick: () => { const old = this.el.querySelector('.emotes'); if (old) { old.remove(); return; } this.el.append(h('div', { class: 'emotes' }, EMOTES.slice(1).map((t, i) => h('button', { onclick: (e: MouseEvent) => { view.session.send(`emo:${i + 1}`); (e.currentTarget as HTMLElement).parentElement!.remove(); } }, t)))); } }, ico('fala'));
-    for (const i of [0, 1]) { const cd = h('div', { class: 'cd', hidden: true }); const b = h('button', { class: 'gbtn pw', 'aria-label': `Poder ${i + 1}`, onclick: () => { view.session.send(`pw:${i}`); if (this.tut === 5) this.step(); } }); this.pw.push({ b, id: '?', cd, max: 1 }); }
+    for (const i of [0, 1]) { const cd = h('div', { class: 'cd', hidden: true }); const use = () => { view.session.send(`pw:${i}`); if (this.tut === 5) this.step(); }; let touched = 0; const b = h('button', { class: 'gbtn pw', 'aria-label': `Poder ${i + 1}`, onclick: () => { if (performance.now() - touched > 700) use(); } });
+      // Com um dedo no analógico, o celular não gera "click" para o segundo dedo: o poder sai já no toque.
+      b.addEventListener('pointerdown', (e) => { if (!this.stick || b.disabled || e.pointerType !== 'touch') return; touched = performance.now(); use(); }); this.pw.push({ b, id: '?', cd, max: 1 }); }
     this.map.width = this.map.height = 312; this.map.style.width = this.map.style.height = '100%';
     this.el = h('div', { class: 'hud' }, h('div', { class: 'eu' }, h('button', { style: 'position:relative', 'aria-label': 'Meu treco', onclick: () => { sound.sfx('click'); open('treco'); } }, this.face, this.lvl), h('div', { class: 'barras' }, h('div', { class: 'n' }, h('span', { style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:9em' }, S.profile?.name ?? ''), this.hp), h('div', { class: 'bar' }, this.heart), h('div', { class: 'bar xp' }, this.xp))),
       h('div', { class: 'cofre' }, h('span', { class: 'vid' }, pic('moeda', 1, 24), this.coins), h('button', { class: 'vid so', 'aria-label': 'Menu', onclick: () => { sound.sfx('click'); pause(); } }, ico('menu')), leaveGame ? h('button', { class: 'vid so', 'aria-label': 'Sair', onclick: () => { sound.sfx('click'); leaveGame(); } }, ico('sair')) : null, session.online ? h('span', { class: 'vid chip', style: 'padding:0 12px' }, 'Mundo ', session.code) : null),
       h('div', { class: 'canto' }, h('button', { class: 'radar', 'aria-label': 'Mapa', onclick: () => { sound.sfx('click'); open('mapa'); } }, this.map, this.clock), this.goal),
       this.boss, this.combo, h('div', { class: 'baixo' }, this.shop, emo, h('div', { class: 'sp', style: 'pointer-events:none' }), this.pw[1].b, this.pw[0].b));
     this.goal.addEventListener('click', () => { sound.sfx('click'); open('missoes'); }); view.onHud = (s, n) => this.tick(s, n); view.onEvent = (e) => this.event(e); view.onNpc = (id) => this.npc(id); view.onInput = (k) => this.input(k);
-    this.off = onProfile((p) => this.profile(p)); if (S.profile) this.profile(S.profile); this.tut = num('tut'); if (this.tut < 6) this.showTip(); else this.story();
+    const offP = onProfile((p) => this.profile(p)), offS = stickPref.watch(() => this.controls()); this.off = () => { offP(); offS(); }; this.controls(); if (S.profile) this.profile(S.profile); this.tut = num('tut'); if (this.tut < 6) this.showTip(); else this.story();
   }
-  destroy() { this.off(); this.el.remove(); }
+  destroy() { this.off(); this.stick?.release(); this.el.remove(); }
+  /** Liga ou desliga o analógico na hora, conforme a escolha em Ajustes. */
+  private stick: ReturnType<typeof joystick> | null = null;
+  private controls() { const on = isMobile() && stickPref.get(); if (on === !!this.stick) return; if (this.stick) { this.stick.release(); this.stick.el.remove(); this.stick = null; } else { this.stick = joystick((d) => this.view.setStick(d)); this.el.prepend(this.stick.el); } this.el.classList.toggle('com-analogico', on); }
 
   private last = ''; private shopKey = '';
   private profile(p: Profile) {

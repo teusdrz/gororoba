@@ -50,7 +50,7 @@ class DevServer(private val port: Int, mailLog: (String) -> Unit = ::println, ha
             val h = HashMap<String, String>(); while (true) { val l = line(i) ?: return; if (l.isEmpty()) break; h[l.substringBefore(':').lowercase()] = l.substringAfter(':').trim() }
             val len = (h["content-length"] ?: "0").toInt().coerceIn(0, 65536); val r = Req(first[0], first[1].substringBefore('?'), first[1].substringAfter('?', ""), h, String(i.readNBytes(len)))
             if (h["upgrade"]?.lowercase() == "websocket") return socket(r, sock, i, o)
-            val (code, body) = if (r.method == "OPTIONS") 204 to "" else try { 200 to route(r, sock.inetAddress.hostAddress) } catch (e: Problem) { e.status to Views.message(e.message) } catch (e: Exception) { e.printStackTrace(); 500 to Views.message("Algo deu errado.") }
+            val (code, body) = if (r.method == "OPTIONS") 204 to "" else try { 200 to route(r, sock.inetAddress.hostAddress) } catch (e: Problem) { e.status to Views.problem(e) } catch (e: Exception) { e.printStackTrace(); 500 to Views.message("Algo deu errado.") }
             val b = body.toByteArray()
             o.write(("HTTP/1.1 $code X\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: ${b.size}\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Headers: Authorization, Content-Type\r\nAccess-Control-Allow-Methods: GET, POST, DELETE\r\n\r\n").toByteArray()); o.write(b); o.flush()
         }

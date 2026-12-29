@@ -70,7 +70,7 @@ class PlayerController(private val accounts: AccountService, private val hub: Ro
 class Errors {
     private val log = LoggerFactory.getLogger(javaClass)
     private fun out(status: Int, m: String) = ResponseEntity.status(status).contentType(MediaType.APPLICATION_JSON).body(Views.message(m))
-    @ExceptionHandler(Problem::class) fun known(e: Problem) = out(e.status, e.message)
+    @ExceptionHandler(Problem::class) fun known(e: Problem) = ResponseEntity.status(e.status).contentType(MediaType.APPLICATION_JSON).body(Views.problem(e))
     @ExceptionHandler(HttpMessageNotReadableException::class, MethodArgumentNotValidException::class) fun bad(e: Exception) = out(HttpStatus.BAD_REQUEST.value(), "Confira os dados.").also { log.debug("pedido inválido", e) }
     @ExceptionHandler(NoResourceFoundException::class) fun missing(e: NoResourceFoundException) = out(404, "Não existe.").also { log.debug("não existe", e) }
     @ExceptionHandler(Exception::class) fun boom(e: Exception) = out(500, "Algo deu errado do nosso lado. Tente de novo.").also { log.error("erro inesperado", e) }

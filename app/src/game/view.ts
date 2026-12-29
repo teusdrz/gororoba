@@ -33,6 +33,7 @@ export class GameView {
   private pointer: { x: number; y: number; t: number; x0: number; y0: number; id: number; sent: number; done: boolean } | null = null;
   private trail: number[] = []; private trailKey = ''; private trailAt = 0; private vig: HTMLCanvasElement | null = null; private glow: HTMLCanvasElement | null = null; private grain: HTMLCanvasElement | null = null; private shadowGrad: HTMLCanvasElement | null = null;
   private keys = new Set<string>(); private keySent = 0;
+  private stick: { x: number; y: number } | null = null; private stickSent = 0; private stickHold = 0;
   fx = new Fx(); snap: Snap | null = null; running = false; private last = 0; private coinRun = 0; private coinAt = 0; private heavy = 0; private light = 0;
   onNpc: (id: string) => void = () => {}; onEvent: (e: (string | number)[]) => void = () => {}; onHud: (s: Snap, night: number) => void = () => {};
   onInput: (kind: 'move' | 'attack' | 'head' | 'dash') => void = () => {};
@@ -48,7 +49,7 @@ export class GameView {
   }
   destroy() { this.running = false; tone.shadow = 1; cancelAnimationFrame(this.raf); removeEventListener('resize', this.resize); removeEventListener('keydown', this.keyDown); removeEventListener('keyup', this.keyUp); this.cv.removeEventListener('pointerdown', this.down); this.cv.removeEventListener('pointermove', this.move); this.cv.removeEventListener('pointerup', this.up); this.cv.removeEventListener('pointercancel', this.cancel); this.keys.clear(); }
   start() { if (this.running) return; this.running = true; this.last = performance.now(); this.raf = requestAnimationFrame(this.frame); }
-  pause() { this.running = false; tone.shadow = 1; cancelAnimationFrame(this.raf); }
+  pause() { this.running = false; this.stick = null; tone.shadow = 1; cancelAnimationFrame(this.raf); }
   resize() {
     const r = this.cv.getBoundingClientRect(); this.w = Math.max(200, r.width); this.h = Math.max(200, r.height); this.dpr = Math.min(this.cap, devicePixelRatio || 1);
     this.cv.width = Math.round(this.w * this.dpr); this.cv.height = Math.round(this.h * this.dpr);
@@ -124,6 +125,15 @@ export class GameView {
       if (t - this.keySent > 140) { this.keySent = t; this.session.send(`mv:${(me[2] + (dx / len) * d).toFixed(0)}:${(me[3] + (dy / len) * d).toFixed(0)}`); }
     }
   }
+  /** Direção do analógico, como ela aparece na tela. null = soltou: para logo ali na frente, sem continuar andando sozinho. */
+  setStick(d: { x: number; y: number } | null) { if (d) { if (!this.stick) this.onInput('move'); this.stick = d; return; } if (!this.stick) return; this.lead(this.stick, 24); this.stick = null; this.stickSent = 0; }
+  private stickMove() { const t = performance.now(); if (!this.stick || t < this.stickHold || t - this.stickSent < 120) return; this.stickSent = t; this.lead(this.stick, 200); }
+  /** Manda andar para um ponto à frente. No telhado, segue nele até a beirada. */
+  private lead(d: { x: number; y: number }, far: number) {
+    const me = this.snap?.P.find((q) => q[0] === this.snap!.me.id); if (!me) return; const wy = d.y / K, l = Math.hypot(d.x, wy) || 1, x = me[2] + (d.x / l) * far, y = me[3] + (wy / l) * far;
+    const roof = me[4] > 40 ? this.roofOf(me[2], me[3]) : undefined, stay = roof && x >= roof.x && x <= roof.x + roof.w && y <= roof.y && y >= roof.y - roof.dep;
+    this.session.send(`mv:${x.toFixed(0)}:${y.toFixed(0)}${stay ? `:${roof.h}` : ''}`);
+  }
   private hold() {
     const p = this.pointer; if (!p || p.done) return;
     const t = performance.now(); if (t - p.t > 280 && t - p.sent > 160) {
@@ -143,9 +153,9 @@ export class GameView {
   private tap(px: number, py: number) {
     const s = this.snap; if (!s) return; const w = this.at2(px, py); let best: E | null = null, score = 1e9, bh = 0, by = 0, bx = 0;
     for (const q of s.E) { const [x, y, z] = this.at(q[0], 'E', q[2], q[3], q[4]); const k = enemyBy.get(q[1])!, g = (q[11] === 3 ? 1.35 : 1) * CH, h = k.h * g; const foot = y * K - z, dx = Math.abs(w.X - x), dy = foot - w.Y; const pad = 24 / this.s; if (dx < (k.w * g) / 2 + pad && dy > -pad && dy < h + pad) { const d = dx + Math.abs(dy - h / 2) * 0.4; if (d < score) { score = d; best = q; bh = h; by = foot; bx = x; } } }
-    if (best) { const head = by - w.Y > bh * 0.58; this.session.send(`atk:${best[0]}:${head ? 1 : 0}`); this.fx.tapMark(bx, -by, head ? '#f6d04a' : '#f0625c'); sound.sfx('tap'); this.onInput(head ? 'head' : 'attack'); return; }
+    if (best) { this.stickHold = performance.now() + 350; const head = by - w.Y > bh * 0.58; this.session.send(`atk:${best[0]}:${head ? 1 : 0}`); this.fx.tapMark(bx, -by, head ? '#f6d04a' : '#f0625c'); sound.sfx('tap'); this.onInput(head ? 'head' : 'attack'); return; }
     // PvP: tap on another player to attack them
-    for (const p of s.P) { if (p[0] === s.me.id) continue; const [x, y, z] = this.at(p[0], 'P', p[2], p[3], p[4]); const foot = y * K - z, dx = Math.abs(w.X - x), dy = foot - w.Y; if (dx < 42 && dy > -20 && dy < 140) { const head = dy > 80; this.session.send(`pvp:${p[0]}:${head ? 1 : 0}`); this.fx.tapMark(x, -foot, head ? '#f6d04a' : '#ff6a5e'); sound.sfx('tap'); this.onInput(head ? 'head' : 'attack'); return; } }
+    for (const p of s.P) { if (p[0] === s.me.id) continue; const [x, y, z] = this.at(p[0], 'P', p[2], p[3], p[4]); const foot = y * K - z, dx = Math.abs(w.X - x), dy = foot - w.Y; if (dx < 42 && dy > -20 && dy < 140) { this.stickHold = performance.now() + 350; const head = dy > 80; this.session.send(`pvp:${p[0]}:${head ? 1 : 0}`); this.fx.tapMark(x, -foot, head ? '#f6d04a' : '#ff6a5e'); sound.sfx('tap'); this.onInput(head ? 'head' : 'attack'); return; } }
     for (const b of city.bases) if (Math.abs(w.X - b.x) < 60 && b.y * K - w.Y > -16 && b.y * K - w.Y < 150) { const me = s.P.find((q) => q[0] === s.me.id); if (me && Math.hypot(me[2] - b.x, me[3] - b.y) < 460) { this.onNpc(b.npc); return; } }
     this.go(w.X, w.Y); sound.sfx('tap'); this.onInput('move');
   }
@@ -167,7 +177,7 @@ export class GameView {
   // ---------- quadro ----------
   private frame = (now: number) => {
     if (!this.running) return; this.raf = requestAnimationFrame(this.frame); const raw = (now - this.last) / 1000, dt = Math.min(0.05, raw); this.last = now; this.frames++; if (raw > 0.025) this.slow++;
-    this.hold(); this.keyMove(dt); if (!this.snaps.length) return; const t0 = performance.now(); this.index(); this.fx.step(dt);
+    this.hold(); this.keyMove(dt); this.stickMove(); if (!this.snaps.length) return; const t0 = performance.now(); this.index(); this.fx.step(dt);
     tone.shadow = 0.42; this.render(now / 1000, dt); tone.shadow = 1;
     if (this.snap) this.onHud(this.snap, nightness(this.snap.now)); this.cost += (performance.now() - t0 - this.cost) * 0.05;
     // Aparelho engasgando? Baixa a nitidez antes de baixar a fluidez.

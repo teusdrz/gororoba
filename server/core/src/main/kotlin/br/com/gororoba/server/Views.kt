@@ -12,6 +12,7 @@ object Views {
     fun session(s: Session) = json { s("accessToken", s.accessToken); s("refreshToken", s.refreshToken); n("expiresIn", s.expiresIn); key("player"); obj { s("id", s.account.id); s("username", s.account.username); s("friendCode", s.account.friendCode) } }
     fun ticket(t: TicketView) = json { s("code", t.code); s("ticket", t.ticket) }
     fun message(m: String) = json { s("message", m) }
+    fun problem(p: Problem) = json { s("message", p.message); if (p.fields.isNotEmpty()) { key("fields"); obj { p.fields.forEach { (k, v) -> s(k, v) } } } }
     fun acted(ok: Boolean, m: String, profile: String) = json { b("ok", ok); s("message", m); key("profile"); raw(profile) }
     fun friends(l: List<FriendView>) = array(l) { f -> json { s("id", f.id); s("username", f.username); n("level", f.level); s("look", f.look); s("status", f.status); b("online", f.online); key("room"); if (f.room == null) raw("null") else v(f.room) } }
     fun ranking(l: List<Rank>, me: String) = array(l) { r -> json { s("username", r.username); n("level", r.level); s("look", r.look); n("kills", r.kills); b("me", r.playerId == me) } }

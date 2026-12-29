@@ -9,7 +9,7 @@ export interface Account { id: string; username: string; friendCode: string }
 export interface Friend { id: string; username: string; level: number; look: string; status: 'friend' | 'sent' | 'received'; online: boolean; room: string | null }
 export interface Ticket { code: string; ticket: string }
 export interface PublicRoom { code: string; name: string; owner: string; players: number; capacity: number }
-export class ApiError extends Error { constructor(public status: number, message: string) { super(message); } }
+export class ApiError extends Error { constructor(public status: number, message: string, public fields: Record<string, string> = {}) { super(message); } }
 
 /**
  * O token de acesso vive só na memória. O de renovação fica no cofre do aparelho
@@ -37,7 +37,7 @@ async function raw(method: string, path: string, body?: unknown): Promise<Respon
 }
 async function read<T>(r: Response): Promise<T> {
   const text = await r.text(); let data: unknown = null; try { data = text ? JSON.parse(text) : null; } catch { /* resposta sem JSON */ }
-  if (!r.ok) throw new ApiError(r.status, (data as { message?: string } | null)?.message ?? 'Algo deu errado. Tente de novo.');
+  if (!r.ok) { const p = data as { message?: string; fields?: Record<string, string> } | null; throw new ApiError(r.status, p?.message ?? 'Algo deu errado. Tente de novo.', p?.fields); }
   return data as T;
 }
 async function keep(t: Tokens) { access = t.accessToken; account = t.player; await vault.set(t.refreshToken); return t.player; }

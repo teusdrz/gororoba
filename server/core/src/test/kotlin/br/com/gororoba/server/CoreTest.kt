@@ -47,7 +47,7 @@ class CoreTest {
     @Test fun cadastro_login_e_nomes_repetidos() {
         val s = acc.register(reg("Ana_1"), nextIp()); assertEquals(s.account.id, acc.playerOf(s.accessToken))
         assertEquals(s.account.id, acc.login("ana_1", "Macarrao!2026", nextIp()).account.id); assertEquals(s.account.id, acc.login("ANA_1@ex.com", "Macarrao!2026", nextIp()).account.id)
-        assertEquals(409, status { acc.register(reg("ANA_1"), nextIp()) }); assertEquals(401, status { acc.login("Ana_1", "errada-errada", nextIp()) }); assertEquals(401, status { acc.login("ninguem", "errada-errada", nextIp()) })
+        assertEquals(409, status { acc.register(reg("ANA_1", pw = "Lasanha!2026"), nextIp()) }); assertEquals(401, status { acc.login("Ana_1", "errada-errada", nextIp()) }); assertEquals(401, status { acc.login("ninguem", "errada-errada", nextIp()) })
         assertFalse(repo.byId(s.account.id)!!.passwordHash.contains("Macarrao"))
     }
     @Test fun cadastro_exige_termos_idade_e_senha_boa() {
@@ -56,6 +56,30 @@ class CoreTest {
         for (p in listOf("curta", "1234567890", "aaaaaaaaaaaa", "carlinhos99")) assertEquals(400, status { acc.register(reg("carlinhos", pw = p), nextIp()) }, p)
         for (n in listOf("ab", "nome com espaco", "<b>oi</b>", "c4r4lh0", "h1tl3r", "x".repeat(17), "nome'--")) assertEquals(400, status { acc.register(reg(n), nextIp()) }, n)
         assertFalse(NameFilter.offensive("computador")); assertFalse(NameFilter.offensive("Marcuria"))
+    }
+    private fun form(n: String, email: String, pw: String, terms: Boolean = true) = Registration(n, email, pw, acceptTerms = terms, acceptPrivacy = terms, termsVersion = AccountService.TERMS_VERSION)
+    private fun problem(r: Registration) = assertFailsWith<Problem> { acc.register(r, nextIp()) }
+    @Test fun cadastro_mostra_todos_os_problemas_de_uma_vez() {
+        new("Zeca_1"); val p = problem(form("zeca_1", "ZECA_1@ex.com", "abc", terms = false))
+        assertEquals(400, p.status); assertEquals(setOf("username", "email", "password", "terms"), p.fields.keys); assertEquals("A senha precisa ter pelo menos 6 caracteres, uma letra maiúscula e um número.", p.fields["password"])
+        val both = problem(form("Zeca_1", "zeca_1@ex.com", "Outra99")); assertEquals(409, both.status); assertEquals(setOf("username", "email"), both.fields.keys)
+        assertEquals(setOf("username"), problem(form("Zeca_1", "livre@ex.com", "Outra99")).fields.keys); assertNull(repo.byLogin("livre@ex.com"), "recusado não grava nada")
+    }
+    @Test fun senha_de_seis_caracteres_serve() {
+        val s = acc.register(form("lia", "a@ex.com", "Banan7"), nextIp()); assertEquals(s.account.id, acc.login("a@ex.com", "Banan7", nextIp()).account.id)
+        for (pw in listOf("Bana7", "banan7", "Bananx", "Abc123", "Teobaldo1")) assertEquals(setOf("password"), problem(form("teobaldo", "t@ex.com", pw)).fields.keys, pw)
+    }
+    @Test fun repetir_o_cadastro_depois_de_perder_a_resposta_entra_na_conta() {
+        val first = acc.register(form("Rita", "rita@ex.com", "Pastel7"), nextIp()); val again = acc.register(form("rita", "RITA@ex.com", "Pastel7"), nextIp())
+        assertEquals(first.account.id, again.account.id); assertEquals(first.account.id, acc.playerOf(again.accessToken)); assertEquals(1, events.count { it.type == "account_created" })
+        assertEquals(409, problem(form("Rita", "rita@ex.com", "Errada7")).status); assertEquals(409, problem(form("Ritinha", "rita@ex.com", "Pastel7")).status)
+    }
+    @Test fun repetir_o_cadastro_nao_serve_para_chutar_senha() {
+        new("vera"); val codes = (1..12).map { problem(form("vera", "vera@ex.com", "Chute$it")).status }; assertEquals(409, codes.first()); assertEquals(429, codes.last())
+    }
+    @Test fun dois_cadastros_iguais_ao_mesmo_tempo_viram_uma_conta() {
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(4)
+        try { val ids = (1..4).map { pool.submit<String> { acc.register(form("Nina", "nina@ex.com", "Pastel7"), "8.8.8.$it").account.id } }.map { it.get() }; assertEquals(1, ids.toSet().size) } finally { pool.shutdown() }
     }
     @Test fun chave_de_renovacao_so_vale_uma_vez_e_roubo_derruba_tudo() {
         val a = acc.register(reg("dora"), nextIp()); val b = acc.refresh(a.refreshToken, nextIp()); assertNotEquals(a.refreshToken, b.refreshToken)

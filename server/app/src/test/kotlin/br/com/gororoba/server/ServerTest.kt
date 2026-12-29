@@ -120,6 +120,14 @@ class ServerTest {
         }
     }
 
+    @Test fun cadastro_repetido_entra_e_erros_vem_por_campo() {
+        fun register(n: String, email: String, pw: String) = call("POST", "/api/auth/register", "{\"username\":\"$n\",\"email\":\"$email\",\"password\":\"$pw\",\"acceptTerms\":true,\"acceptPrivacy\":true,\"termsVersion\":\"2026-12-24\"}")
+        val first = register("repetida", "repetida@ex.com", "Pastel7"); assertEquals(200, first.statusCode(), first.body())
+        val again = register("repetida", "repetida@ex.com", "Pastel7"); assertEquals(200, again.statusCode(), again.body()); assertEquals(field(first.body(), "id"), field(again.body(), "id"))
+        val wrong = register("Repetida", "repetida@ex.com", "abc"); assertEquals(400, wrong.statusCode())
+        for (k in listOf("username", "email", "password")) assertTrue(field(wrong.body().substringAfter("fields"), k).isNotEmpty(), wrong.body())
+    }
+
     @Test fun do_cadastro_ate_a_partida() {
         val s = signup("spring1"); val t = field(s, "accessToken"); assertTrue(call("GET", "/api/profile", token = t).body().contains("\"level\":1")); assertTrue(call("POST", "/api/profile/actions", """{"action":"wear","arg":"corpo.gota"}""", t).body().contains("\"ok\":true"))
         val room = call("POST", "/api/rooms", """{"mode":"private"}""", t).body(); val got = LinkedBlockingQueue<String>()

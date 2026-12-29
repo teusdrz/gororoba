@@ -6,7 +6,8 @@ import java.time.Instant
  * Portas da arquitetura hexagonal: o núcleo só conhece estas interfaces.
  * Persistência, mensageria e e-mail são adaptadores plugados por fora (módulo server/app).
  */
-class Problem(val status: Int, override val message: String) : RuntimeException(message)
+/** [fields] diz qual campo do formulário tem qual problema, para a tela mostrar todos de uma vez. */
+class Problem(val status: Int, override val message: String, val fields: Map<String, String> = emptyMap()) : RuntimeException(message)
 fun fail(status: Int, message: String): Nothing = throw Problem(status, message)
 
 enum class AgeBand { TEEN, ADULT }
