@@ -1,4 +1,5 @@
-import { weapons } from './items';
+import { weapons } from './arms';
+import { moveOf } from './attacks';
 import { C, Ctx, INK, LINE, begin, box, ell, eye, glove, ink, limb, line, p2, poly, shade, shadow, spark, star, svg, ticks, wedge, print } from './pen';
 
 export interface Look { corpo: string; cor: string; olhos: string; boca: string; cabelo: string; chapeu: string; oculos: string; roupa: string; bota: string; costas: string }
@@ -289,11 +290,11 @@ export function drawHero(c: Ctx, l: Look, p: Pose) {
   let bh: number[]; if (st === 'climb') bh = [-14, ay - 34 + Math.sin(t * 9) * 14]; else if (p.cheer) bh = [-ax - 14, ay - 42 + Math.sin(t * 7) * 3]; else if (st === 'fall') bh = [-ax - 22, ay - 24]; else bh = [-ax - 9 + sw, ay + 24 - Math.abs(sw) * 0.350 + Math.sin(t * 2.200) * 0.800];
   const two = !!p.ranged && st !== 'climb' && !p.cheer; if (two) bh = [ax + 34 - at * 6, ay + 6];
   let hx = ax + 13 - sw * 0.450, hy = ay + 14, ang = -1.0 + sway * 0.060;
-  if (p.ranged) { hx = ax + 14 - at * 9; hy = ay + 8; ang = -at * 0.120; }
-  else if (at > 0) { const k = 1 - at; const e = k < 0.220 ? -Math.sin((k / 0.220) * 1.570) * 0.550 : -0.550 + (1 - (1 - (k - 0.220) / 0.780) ** 3) * 1.600; ang = -1.0 + e * 1.900; hx = ax + 12 + Math.cos(ang) * 18; hy = ay + Math.sin(ang) * 26 + 4; }
+  let own = [1, 1, 0]; if (p.ranged) { hx = ax + 14; hy = ay + 8; ang = 0; }
+  if (at > 0 && p.weapon) { const m = moveOf(p.weapon, 1 - at); hx += m[0]; hy += m[1]; ang += m[2]; own = [m[3], m[4], m[5]]; if (two) bh = [bh[0] + m[0] * 0.8, bh[1] + m[1] * 0.8]; }
   if (st === 'climb') { hx = 16; hy = ay - 34 - Math.sin(t * 9) * 14; } else if (st === 'fall') { hx = ax + 20; hy = ay - 24; } else if (p.cheer) { hx = ax + 12; hy = ay - 44 + Math.sin(t * 7 + 1) * 3; ang = -1.400; } else if (st === 'down') { hx = ax + 8; hy = ay + 24; }
   const armed = p.weapon && weapons[p.weapon] && st !== 'climb' && st !== 'down';
-  const hand = () => { c.save(); frame(); if (armed) { c.save(); c.translate(hx, hy); c.rotate(ang); c.scale(0.860, 0.860); weapons[p.weapon!](c, t); c.restore(); } if (two) { arm(ax - 6, ay + 2, bh[0], bh[1], 4); glove(c, bh[0], bh[1], 0.500); } arm(ax - 3, ay, hx, hy, 10); glove(c, hx, hy, armed ? 0.500 + ang * 0.300 : st === 'climb' ? -0.300 : 2.500); c.restore(); };
+  const hand = () => { c.save(); frame(); if (armed) { c.save(); c.translate(hx, hy); c.rotate(ang); c.scale(0.860 * own[0], 0.860 * own[1]); if (own[2]) { c.translate(42, 0); c.rotate(own[2]); c.translate(-42, 0); } weapons[p.weapon!](c, t); c.restore(); } if (two) { arm(ax - 6, ay + 2, bh[0], bh[1], 4); glove(c, bh[0], bh[1], 0.500); } arm(ax - 3, ay, hx, hy, 10); glove(c, hx, hy, armed ? 0.500 + ang * 0.300 : st === 'climb' ? -0.300 : 2.500); c.restore(); };
   if (up && st !== 'climb') hand();
   if (!two) { c.save(); frame(); arm(-ax + 5, ay, bh[0], bh[1], -8); glove(c, bh[0], bh[1], st === 'climb' || p.cheer ? 0 : 2.700); c.restore(); }
   for (const [f, k] of (mv > 0.300 && Math.cos(-ph) > 0 ? [[f2, 1], [f1, -1]] : [[f1, -1], [f2, 1]]) as [number[], number][]) {

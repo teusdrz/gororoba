@@ -16,9 +16,16 @@ class GameTest {
         assertTrue(m.districts[8].name.contains("Castelo")); assertTrue(m.districts[9].name.contains("Montanha"))
     }
 
+    /** Nenhuma arma repete outra, e subir de raridade sempre vale a pena. */
+    @Test fun cada_arma_e_unica_e_mais_rara_e_mais_forte() {
+        val all = Catalog.allWeapons; assertEquals(all.size, all.map { it.name }.toSet().size, "nome repetido"); assertEquals(all.size, all.map { it.desc }.toSet().size, "frase repetida"); assertEquals(all.size, all.map { it.damage }.toSet().size, "dano repetido")
+        for ((low, high) in Rarity.values().toList().zipWithNext()) assertTrue(all.filter { it.rarity == low }.maxOf { it.damage } < all.filter { it.rarity == high }.minOf { it.damage }, "$high precisa bater mais que $low")
+        assertEquals(Catalog.weapons.sortedBy { it.damage }, Catalog.weapons, "a lista vai da mais fraca para a mais forte"); assertEquals("vassoura", Catalog.weapons.first().id)
+        for ((_, same) in all.groupBy { it.kind }) for ((a, b) in same.sortedBy { it.damage }.zipWithNext()) assertTrue(a.damage / a.cooldown < b.damage / b.cooldown, "${b.id} rende menos que ${a.id}")
+    }
+
     @Test fun catalogo_tem_cinquenta_armas_em_cada_raridade_e_roupas_com_bonus() {
-        assertEquals(200, Catalog.weapons.size)
-        for (rarity in Rarity.values()) assertEquals(50, Catalog.weapons.count { it.rarity == rarity }, rarity.name)
+        for (rarity in Rarity.values()) assertTrue(Catalog.weapons.count { it.rarity == rarity } >= 50, rarity.name)
         val p = Profile.fresh("roupa", "Rita"); rich(p)
         val roupa = Catalog.cosmetics.filter { it.slot == "roupa" && (it.strengthBonus > 0 || it.healthBonus > 0) }.maxBy { it.strengthBonus + it.healthBonus }
         val hp = p.maxHp(); val damage = p.weaponDamage(p.weapon())

@@ -7,17 +7,13 @@ const src = (f, ext = 'ts') => readFileSync(new URL(`../../src/art/${f}.${ext}`,
 const catalog = JSON.parse(catalogJson()), map = JSON.parse(mapJson());
 const items = src('items'), hero = src('hero'), foes = src('foes');
 
-test('todo item do catálogo tem desenho explícito ou gerado por tier', () => {
+test('toda peça e todo poder do catálogo tem desenho', () => {
   for (const l of ['parts', 'powers']) for (const i of catalog[l]) assert.match(items, new RegExp(`\\n  ${i.id}: \\(`), `${l}: ${i.id}`);
-  const generated = /for \(const w of catalog\.weapons\) if \(!weapons\[w\.id\]\) weapons\[w\.id\] = \(c, t\) => generatedWeapon\(c, t, w\)/.test(items);
-  for (const w of catalog.weapons) assert.ok(items.includes(`\n  ${w.id}: (`) || generated, `weapons: ${w.id}`);
 });
-test('catálogo tem exatamente cinquenta armas por raridade', () => {
-  assert.equal(catalog.weapons.length, 200);
-  for (const rarity of ['common', 'rare', 'epic', 'legendary']) assert.equal(catalog.weapons.filter((w) => w.rarity === rarity).length, 50, rarity);
-  assert.ok(catalog.parts.some((p) => p.id === 'engrenagem'));
-  assert.ok(catalog.parts.some((p) => p.id === 'cristal'));
-  assert.ok(catalog.parts.some((p) => p.id === 'gema'));
+test('catálogo tem pelo menos cinquenta armas por raridade, sem nome nem dano repetido', () => {
+  const all = [...catalog.weapons, ...catalog.premiumWeapons]; for (const rarity of ['common', 'rare', 'epic', 'legendary']) assert.ok(catalog.weapons.filter((w) => w.rarity === rarity).length >= 50, rarity);
+  assert.equal(new Set(all.map((w) => w.name)).size, all.length); assert.equal(new Set(all.map((w) => w.dmg)).size, all.length);
+  for (const id of ['engrenagem', 'cristal', 'gema']) assert.ok(catalog.parts.some((p) => p.id === id), id);
   assert.ok(catalog.cosmetics.some((c) => c.rarity === 'legendary' && c.health > 0 && c.strength > 0));
 });
 test('todo inimigo tem desenho', () => { for (const e of catalog.enemies) assert.match(foes, new RegExp(`[ {]${e.id}: \\[`), e.id); });

@@ -1,7 +1,8 @@
 import { drawHero, parseLook, type Pose } from '../art/hero';
 import { drawFoe } from '../art/foes';
 import { drawNpc } from '../art/npc';
-import { coin, parts, powers, weapons } from '../art/items';
+import { armReady, fitArm, weapons } from '../art/arms';
+import { coin, parts, powers } from '../art/items';
 import { C, type Ctx, begin, ell, INK, limb, line, p2, star, svg } from '../art/pen';
 import { sound } from '../audio/audio';
 import { isRanged } from '../core';
@@ -28,13 +29,15 @@ const ratio = Math.min(2, window.devicePixelRatio || 1);
 function sheet(w: number, hh: number) { const cv = h('canvas', { 'aria-hidden': 'true' }); cv.width = w * ratio; cv.height = hh * ratio; cv.style.width = `${w}px`; cv.style.height = `${hh}px`; const c = cv.getContext('2d')!; return { cv, c }; }
 /** Figura parada (armas, peças, moedas, poderes). */
 export function pic(kind: 'arma' | 'peca' | 'poder' | 'moeda', id: string | number, size: number) {
-  const { cv, c } = sheet(size, size); c.scale(ratio, ratio); c.translate(size / 2, size / 2); begin(c);
-  if (kind === 'arma') { const k = size / 122; c.rotate(-0.62); c.scale(k, k); c.translate(-46, 0); weapons[id]?.(c, 0.2); } else if (kind === 'peca') { c.scale(size / 58, size / 58); parts[id]?.(c, 0); } else if (kind === 'poder') { c.scale(size / 60, size / 60); powers[id]?.(c, 0); } else coin(c, Number(id), 0, size * 0.4);
+  const { cv, c } = sheet(size, size);
+  const paint = () => { c.setTransform(ratio, 0, 0, ratio, 0, 0); c.clearRect(0, 0, size, size); c.translate(size / 2, size / 2); begin(c);
+    if (kind === 'arma') fitArm(c, String(id), size, size, -0.62); else if (kind === 'peca') { c.scale(size / 58, size / 58); parts[id]?.(c, 0); } else if (kind === 'poder') { c.scale(size / 60, size / 60); powers[id]?.(c, 0); } else coin(c, Number(id), 0, size * 0.4); };
+  paint(); if (kind === 'arma' && weapons[id]) { let tries = 40; const again = () => { if (armReady(String(id))) paint(); else if (tries-- > 0) setTimeout(again, 150); else paint(); }; if (!armReady(String(id))) setTimeout(again, 60); }
   return cv;
 }
 /** Arma em destaque para o cartão da Oficina: balança de leve e sai da mão de quem segura. */
 export function weaponPic(id: string, w: number, hh: number) {
-  const { cv, c } = sheet(w, hh); animate(cv, (t) => { c.setTransform(ratio, 0, 0, ratio, 0, 0); c.clearRect(0, 0, w, hh); begin(c); c.translate(w * 0.3, hh * 0.74); c.fillStyle = INK; c.beginPath(); c.ellipse(w * 0.2, hh * 0.115, w * 0.33, 9, 0, 0, 7); c.fill(); c.translate(0, Math.sin(t * 1.6) * 3 - 14); c.rotate(-0.72 + Math.sin(t * 1.3) * 0.035); c.scale(2.35, 2.35); weapons[id]?.(c, t * 0.3); }); return cv;
+  const { cv, c } = sheet(w, hh); animate(cv, (t) => { c.setTransform(ratio, 0, 0, ratio, 0, 0); c.clearRect(0, 0, w, hh); begin(c); c.translate(w * 0.5, hh * 0.855); c.fillStyle = INK; c.beginPath(); c.ellipse(0, 0, w * 0.33, 9, 0, 0, 7); c.fill(); c.translate(0, Math.sin(t * 1.6) * 3 - hh * 0.29); fitArm(c, id, w - 34, hh * 0.56, -0.62 + Math.sin(t * 1.3) * 0.035, 2.6); }); return cv;
 }
 export const price = (n: number, size = 22) => h('span', { class: 'preco' }, pic('moeda', 1, size), fmt(n));
 export const fmt = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1).replace('.', ',')} mi` : n.toLocaleString('pt-BR'));

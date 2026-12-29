@@ -8,7 +8,9 @@ import { drawHero, parseLook, type Look } from '../art/hero';
 import { drawFoe } from '../art/foes';
 import { deathKey, deathTime, drawDeath, warmDeath } from '../art/deaths';
 import { drawNpc, drawSurvivor } from '../art/npc';
-import { chest, coin, food, parts, weapons } from '../art/items';
+import { chest, coin, food, parts } from '../art/items';
+import { weapons } from '../art/arms';
+import { attackOf, paintAttack, paintFlight, type Fx as Strike, type Place } from '../art/attacks';
 import { sound } from '../audio/audio';
 import { Floor, drawStill, isTall, stillShadow, visible, water, type Still } from './scene';
 import { Fx, up } from './fx';
@@ -26,6 +28,9 @@ export function nightness(now: number) { const p = (now % (2 * DAY)) / DAY; cons
 interface Motion { x: number; y: number; z: number; turn: number; dir: number; mv: number; ph: number; up: boolean; still: number; attacks: number; at: number; dur: number; dust: number; seen: number; front: number; sq: number; born: number }
 interface Corpse { id: string; x: number; y: number; z: number; t: number; dir: number; skin: number; k: number; eid: number; key: string; life: number; burst: number; boss: boolean; fly: boolean }
 interface Item { y: number; draw: () => void }
+interface Blow { at: Place; list: Strike[]; t: number; life: number }
+interface Flying { x: number; y: number; a: number; past: number[]; t0: number; seen: number; w: string; kind: string }
+const GRAND: Record<string, number> = { common: 0.95, rare: 1.08, epic: 1.24, legendary: 1.45 };
 
 export class GameView {
   private c: Ctx; private w = 0; private h = 0; private s = 1; private dpr = 1; private cap = 2; private raf = 0;
@@ -38,6 +43,7 @@ export class GameView {
   fx = new Fx(); snap: Snap | null = null; running = false; private last = 0; private coinRun = 0; private coinAt = 0; private heavy = 0; private light = 0;
   onNpc: (id: string) => void = () => {}; onEvent: (e: (string | number)[]) => void = () => {}; onHud: (s: Snap, night: number) => void = () => {};
   onInput: (kind: 'move' | 'attack' | 'head' | 'dash') => void = () => {};
+  private blows: Blow[] = []; private flying = new Map<number | string, Flying>(); private blowSeed = 1;
   frames = 0; slow = 0; cost = 0;
   /** Destino do tutorial: vale mais que o da missão. */
   hint: [number, number, number] | null = null;
@@ -73,10 +79,11 @@ export class GameView {
       }
       case 'atk': {
         const w = weaponBy.get(e[2] as string), p = who(e[1]); if (!p || !w) break; const m = this.motion.get('P' + p[0]); const hx = p[2], hy = up(p[3], p[4]) + 46; const tx = n(3), ty = up(n(4), n(5)); if (m && Math.abs(tx - hx) > 6) m.dir = tx > hx ? 1 : -1; if (m) { m.up = n(4) < p[3] - Math.abs(tx - hx) * 1.4; m.still = 0; }
-        sound.sfx(w.kind === 'melee' || w.kind === 'spin' ? 'swing' : 'shoot'); const col = w.fx === 'fire' ? '#e8873a' : w.fx === 'ice' ? '#7fc4e0' : w.fx === 'shock' ? '#f6d04a' : w.fx === 'goo' ? '#8dbb4a' : '#fff'; const L = Math.hypot(tx - hx, ty - hy) || 1, dx = (tx - hx) / L, dy = (ty - hy) / L;
-        if (w.kind === 'spin') fx.wave(hx, up(p[3], p[4]), w.aoe, col); else if (w.kind === 'beam') fx.beam(hx + dx * 50, hy + dy * 50, hx + dx * w.range, hy + dy * w.range, 24, col === '#fff' ? '#f6d04a' : col); else if (w.kind === 'spread') fx.cone(hx + dx * 50, hy + dy * 50, dx, dy, w.range, w.id === 'espalhamilho' ? '#f4e6bc' : col); break; }
+        sound.sfx(w.kind === 'melee' || w.kind === 'spin' ? 'swing' : 'shoot');
+        const far = Math.hypot(tx - hx, ty - hy) || 1, reach = w.kind === 'melee' || w.kind === 'spin' ? far : Math.min(far, w.range), at: Place = { hx, hy: -hy, tx: hx + ((tx - hx) / far) * reach, ty: -(hy + ((ty - hy) / far) * reach), fx: p[2], fy: -up(p[3], p[4]), range: w.range, aoe: Math.max(90, w.aoe), round: w.kind === 'spin', size: GRAND[w.rarity] ?? 1, seed: this.blowSeed++, art: (q) => weapons[w.id]?.(q, 0) };
+        this.strike(at, attackOf(w.id).hit, w.rarity === 'legendary'); if (w.rarity === 'legendary' && e[1] === me) fx.shake = Math.min(6, fx.shake + 2.5); break; }
       case 'zap': fx.zap(n(1), up(n(2), n(3)), n(4), up(n(5), n(6))); sound.sfx('zap'); break;
-      case 'boom': fx.boom(n(1), up(n(2), n(3)) + 20, n(4), e[5] as string); sound.sfx('boom'); break;
+      case 'boom': if ([...this.flying.values()].some((q) => q.kind === 'lob' && Math.hypot(q.x - n(1), q.y + up(n(2), n(3))) < 260)) fx.shake = Math.min(12, fx.shake + n(4) / 24); else fx.boom(n(1), up(n(2), n(3)) + 20, n(4), e[5] as string); sound.sfx('boom'); break;
       case 'aim': fx.aim(n(1), up(n(2), n(3)), n(4), n(5)); break;
       case 'crack': fx.stars(n(1), up(n(2), n(3)), 6, ['#aab2c4', '#8b94a8']); fx.text(n(1), up(n(2), n(3)) + 20, 'QUEBROU!', '#dfe5f0', 26); sound.sfx('clang'); break;
       case 'got': { if (e[1] === 'coin') { const t = performance.now(); this.coinRun = t - this.coinAt < 500 ? this.coinRun + 1 : 0; this.coinAt = t; sound.sfx('coin', this.coinRun); } else sound.sfx(e[1] as string); fx.fly(n(3), up(n(4), n(5)) + 40, e[1] as string, String(e[2])); break; }
@@ -185,7 +192,7 @@ export class GameView {
   // ---------- quadro ----------
   private frame = (now: number) => {
     if (!this.running) return; this.raf = requestAnimationFrame(this.frame); const raw = (now - this.last) / 1000, dt = Math.min(0.05, raw); this.last = now; this.frames++; if (raw > 0.025) this.slow++;
-    this.hold(); this.keyMove(dt); this.stickMove(); if (!this.snaps.length) return; const t0 = performance.now(); this.index(); this.fx.step(dt);
+    this.hold(); this.keyMove(dt); this.stickMove(); if (!this.snaps.length) return; const t0 = performance.now(); this.index(); this.fx.step(dt); for (const q of this.blows) q.t += dt; this.blows = this.blows.filter((q) => q.t < q.life);
     tone.shadow = 0.42; this.render(now / 1000, dt); tone.shadow = 1;
     if (this.snap) this.onHud(this.snap, nightness(this.snap.now)); this.cost += (performance.now() - t0 - this.cost) * 0.05;
     // Aparelho engasgando? Baixa a nitidez antes de baixar a fluidez.
@@ -238,7 +245,8 @@ export class GameView {
     items.sort((p, q) => p.y - q.y); for (const i of items) i.draw();
     // chuva de pimenta, tiros e partículas ficam por cima
     for (const z of b.Z) { const Y = z[1] * K - z[2]; c.globalAlpha = 0.16; c.beginPath(); c.ellipse(z[0], Y, z[3], z[3] * K, 0, 0, 7); c.fillStyle = '#d9434f'; c.fill(); c.globalAlpha = 1; for (let i = 0; i < 11; i++) { const k = (t * 1.5 + i * 0.37) % 1, q = Math.floor(t * 1.5 + i * 0.37), a = i * 2.4 + q, r = Math.sqrt(((i * 0.618 + q * 0.31) % 1)) * z[3]; const x = z[0] + Math.cos(a) * r, y = Y + Math.sin(a) * r * K; c.save(); c.translate(x, y - 420 * (1 - k)); c.rotate(0.5); c.scale(0.8, 0.8); parts.pimenta(c, t); c.restore(); if (k > 0.86) star(c, x, y - 6, 17, '#e8873a', 8, 0.6, 3); } }
-    for (const q of b.B) { const [x, y, z] = this.at(q[0], 'B', q[3], q[4], q[5]); const g = Math.max(0, z - 20); ell(c, x + 4, y * K + 2, 13 / (1 + g / 300), 5 / (1 + g / 300), 'rgba(20,30,40,.28)', 0); c.save(); c.translate(x, y * K - z); this.shot(c, q[1], q[2], t); c.restore(); }
+    for (const q of b.B) { const [x, y, z] = this.at(q[0], 'B', q[3], q[4], q[5]); const g = Math.max(0, z - 20); ell(c, x + 4, y * K + 2, 13 / (1 + g / 300), 5 / (1 + g / 300), 'rgba(20,30,40,.28)', 0); c.save(); c.translate(x, y * K - z); this.shot(c, q[0], q[1], q[2], t, x, y * K - z); c.restore(); }
+    this.landed(t); for (const q of this.blows) if (q.at.tx > L - 700 && q.at.tx < R + 700) paintAttack(c, q.list, q.at, q.t / q.life);
     this.fx.draw(c, false); this.air(c, t, L, T, R, B, night);
 
     // ---------- luz: noite azulada (nunca preta), lampiões e borda macia ----------
@@ -304,7 +312,7 @@ export class GameView {
 
   private hero(c: Ctx, p: P, x: number, Y: number, m: Motion, t: number, dt: number, mine: boolean, s: Snap) {
     let l = this.looks.get(p[10]); if (!l) { l = parseLook(p[10]); this.looks.set(p[10], l); }
-    if (m.attacks < 0) m.attacks = p[11]; if (m.attacks !== p[11]) { m.attacks = p[11]; m.dur = Math.min(0.34, (weaponBy.get(p[9])?.cd ?? 0.4) * 0.95); m.at = m.dur; } m.at = Math.max(0, m.at - dt);
+    if (m.attacks < 0) m.attacks = p[11]; if (m.attacks !== p[11]) { m.attacks = p[11]; m.dur = Math.min(0.55, (weaponBy.get(p[9])?.cd ?? 0.4) * 0.92); m.at = m.dur; } m.at = Math.max(0, m.at - dt);
     const st = (['idle', 'walk', 'climb', 'fall', 'dash', 'down'] as const)[p[6]] ?? 'idle'; if ((st === 'walk' || st === 'dash') && p[4] < 30 && (m.dust += dt) > (st === 'dash' ? 0.03 : 0.24)) { m.dust = 0; this.fx.dust(x, -Y, Math.cos(p[5]), Math.sin(p[5]), mix(SOIL[regionAt(city, p[2], p[3])][2], '#ffffff', 0.2)); }
     c.save(); c.translate(x, Y); this.softShadow(c, 2, 3, 36, 14); if (mine) { c.beginPath(); c.ellipse(2, 1, 40, 17, 0, 0, 7); c.lineWidth = 2.600; c.strokeStyle = 'rgba(255,248,225,.75)'; c.stroke(); }
     const f = this.flip(m), pose = { t: t + (p[0].length % 7) * 0.3, state: st, mv: st === 'walk' || st === 'idle' ? m.mv : undefined, ph: m.ph, up: m.up && st !== 'down' ? 1 : 0, front: m.front } as const; const look = m.mv > 0.2 ? [0.42, Math.sin(p[5]) * 0.35] : [0.3 + Math.sin(t * 0.6 + p[8]) * 0.2, Math.sin(t * 0.37 + p[8]) * 0.18];
@@ -316,9 +324,20 @@ export class GameView {
     if (p[13]) this.speech(c, 24, mine ? -136 : -172, EMOTES[p[13]]); c.restore();
   }
 
-  private shot(c: Ctx, kind: string, w: string, t: number) {
-    if (kind === 'boom') { c.rotate(t * 20); c.scale(0.68, 0.68); c.translate(-28, 0); weapons[w]?.(c, t); }
-    else if (kind === 'lob') { c.rotate(t * 9); c.scale(0.6, 0.6); if (w === 'foguetepet') { c.translate(-20, 0); weapons.foguetepet(c, t); } else if (w === 'lancageladeira') { c.translate(0, 40); chest(c, 'geladeira', false); } else { ell(c, 0, 0, 24, 22, '#5a6070'); ell(c, -7, -8, 6, 4, '#8b94a8', 0); star(c, 0, 2, 11, '#e8873a', 7, 0.6, 3); } }
+  /** Um golpe por vez de cada autor basta: o limite só protege aparelhos fracos em sala cheia. */
+  private strike(at: Place, list: Strike[], grand: boolean) { if (!list.length) return; if (this.blows.length > 26) this.blows.shift(); this.blows.push({ at, list, t: 0, life: grand ? 0.62 : 0.5 }); }
+  /** Projétil que sumiu acertou alguma coisa: aqui entra o impacto da arma que o lançou. */
+  private landed(t: number) {
+    for (const [id, q] of this.flying) { if (q.seen === t) continue; this.flying.delete(id); if (t - q.seen > 0.25) continue; const list = attackOf(q.w).land, w = weaponBy.get(q.w); if (!list.length || !w) continue;
+      this.strike({ hx: q.x - Math.cos(q.a) * 60, hy: q.y - Math.sin(q.a) * 60, tx: q.x, ty: q.y, fx: q.x, fy: q.y + 40, range: w.range, aoe: Math.max(90, w.aoe), round: false, size: GRAND[w.rarity] ?? 1, seed: this.blowSeed++, art: (c) => weapons[w.id]?.(c, 0) }, list, w.rarity === 'legendary'); }
+  }
+  private shot(c: Ctx, id: number | string, kind: string, w: string, t: number, x: number, y: number) {
+    const arm = kind === 'boom' || kind === 'lob' || kind === 'shot' ? weaponBy.get(w) : undefined;
+    if (arm) {
+      let q = this.flying.get(id); if (!q) this.flying.set(id, q = { x, y, a: 0, past: [], t0: t, seen: t, w, kind }); const dx = x - q.x, dy = y - q.y; if (Math.hypot(dx, dy) > 1.5) { q.a = Math.atan2(dy, dx); q.past.unshift(x, y); if (q.past.length > 16) q.past.length = 16; } q.x = x; q.y = y; q.seen = t;
+      paintFlight(c, w, t - q.t0, q.a, GRAND[arm.rarity] ?? 1, q.past.map((v, i) => v - (i % 2 ? y : x)), (g) => weapons[w]?.(g, t), kind === 'boom'); return;
+    }
+    if (kind === 'lob' || kind === 'boom') { ell(c, 0, 0, 14, 13, '#5a6070'); star(c, 0, 1, 7, '#e8873a', 7, 0.6, 3); }
     else if (kind === 'eshot') { ell(c, 0, 0, 10, 8, '#f2cf66', 3); ell(c, -3, -2, 3, 2, '#fff', 0); }
     else if (kind === 'elob') { ell(c, 0, 0, 16, 16, w === 'bule' ? '#7a4a28' : '#8dbb4a', 3.6); ell(c, -5, -6, 4, 3, '#fff', 0); }
     else { c.rotate(t * 15); c.scale(0.68, 0.68); food(c); }

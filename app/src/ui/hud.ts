@@ -35,7 +35,7 @@ export class Hud {
   destroy() { this.off(); this.stick?.release(); this.el.remove(); }
   /** Liga ou desliga o analógico na hora, conforme a escolha em Ajustes. */
   private stick: ReturnType<typeof joystick> | null = null;
-  private controls() { const on = isMobile() && stickPref.get(); if (on === !!this.stick) return; if (this.stick) { this.stick.release(); this.stick.el.remove(); this.stick = null; } else { this.stick = joystick((d) => this.view.setStick(d)); this.el.prepend(this.stick.el); } this.el.classList.toggle('com-analogico', on); }
+  private controls() { const on = isMobile() && stickPref.get(); this.el.classList.toggle('analogico-dir', on && stickPref.side() === 'dir'); if (on === !!this.stick) return; if (this.stick) { this.stick.release(); this.stick.el.remove(); this.stick = null; } else { this.stick = joystick((d) => this.view.setStick(d)); this.el.prepend(this.stick.el); } this.el.classList.toggle('com-analogico', on); }
 
   private last = ''; private shopKey = '';
   private profile(p: Profile) {

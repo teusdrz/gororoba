@@ -1,5 +1,8 @@
 package br.com.gororoba.core
 
+import kotlin.math.pow
+import kotlin.math.round
+
 /** Tudo que existe no jogo. É a única fonte da verdade: servidor e app leem daqui. */
 
 enum class WeaponKind { MELEE, SPIN, SHOT, LOB, BEAM, SPREAD, BOOMERANG }
@@ -89,20 +92,8 @@ object Catalog {
         w("martelo_trovao", "Martelo do Trovão Eterno", "Cada pancada ecoa por sete quarteirões.", WeaponKind.MELEE, 320.0, 0.70, 200.0, 180.0, Effect.SHOCK, 120, 9500, "gema" to 5, "cristal" to 5, "panela" to 4, "ima" to 6),
         w("furia_estrelas", "Fúria das Estrelas", "Congela até a esperança dos inimigos.", WeaponKind.SPREAD, 180.0, 0.28, 400.0, 0.0, Effect.ICE, 120, 11000, "gema" to 6, "cristal" to 5, "gelo" to 8, "fogos" to 4),
     )
-    private val roots = mapOf(
-        Rarity.COMMON to listOf("Cassetete", "Estilingue", "Pá", "Martelo", "Espeto", "Chinelo", "Cano", "Raquete", "Frigideira", "Ventilador"),
-        Rarity.RARE to listOf("Besta", "Tacape", "Lança", "Bumerangue", "Serrote", "Canhão", "Berrante", "Arpão", "Mangual", "Furadeira"),
-        Rarity.EPIC to listOf("Eletrocutor", "Triturador", "Lança-chamas", "Lança-gelo", "Canhão", "Serra", "Bumerangue", "Arpão", "Martelo", "Raio"),
-        Rarity.LEGENDARY to listOf("Exterminador", "Trovão", "Devorador", "Apocalipse", "Cetro", "Colosso", "Tempestade", "Cataclismo", "Lenda", "Rei"),
-    )
-    private val suffixes = mapOf(
-        Rarity.COMMON to listOf("de Lata", "de Feira", "do Quintal", "de Sucata", "Improvisado"),
-        Rarity.RARE to listOf("de Cobre", "da Oficina", "Congelado", "Elétrico", "da Madrugada"),
-        Rarity.EPIC to listOf("de Cristal", "do Vulcão", "Magnético", "Furioso", "da Tempestade"),
-        Rarity.LEGENDARY to listOf("do Fim", "do Rei", "Celestial", "Eterno", "do Apocalipse"),
-    )
-    private fun generatedWeapons(rarity: Rarity, count: Int): List<Weapon> {
-        val roots = roots.getValue(rarity); val suffixes = suffixes.getValue(rarity)
+    private fun generatedWeapons(rarity: Rarity): List<Weapon> {
+        val texts = WeaponNames.of(rarity); val count = texts.size
         val materials = listOf("cabo", "lamina", "motor", "pilha", "fita", "mola", "panela", "garrafa", "fogos", "prego", "ima", "gelo", "pimenta")
         val kinds = WeaponKind.values(); val effects = Effect.values()
         return (0 until count).map { i ->
@@ -114,18 +105,6 @@ object Catalog {
                 Rarity.EPIC -> 25 + i * 15 / count
                 Rarity.LEGENDARY -> 40 + i * 18 / count
             }
-            val baseDamage = when (rarity) {
-                Rarity.COMMON -> 18.0
-                Rarity.RARE -> 58.0
-                Rarity.EPIC -> 104.0
-                Rarity.LEGENDARY -> 158.0
-            }
-            val span = when (rarity) {
-                Rarity.COMMON -> 34.0
-                Rarity.RARE -> 46.0
-                Rarity.EPIC -> 58.0
-                Rarity.LEGENDARY -> 82.0
-            }
             val first = materials[i % materials.size]
             var second = materials[(i * 5 + 3) % materials.size]
             if (first == second) second = materials[(i + 1) % materials.size]
@@ -133,7 +112,6 @@ object Catalog {
             if (rarity == Rarity.RARE) recipe["engrenagem"] = 1 + i % 2
             if (rarity == Rarity.EPIC) recipe["cristal"] = 1 + i % 2
             if (rarity == Rarity.LEGENDARY) { recipe["cristal"] = 2 + i % 2; recipe["gema"] = 1 + i % 3 }
-            val kindName = kind.name.lowercase()
             val range = when (kind) {
                 WeaponKind.MELEE -> 125.0 + (i % 4) * 12
                 WeaponKind.SPIN -> 175.0 + (i % 4) * 18
@@ -150,19 +128,8 @@ object Catalog {
             }
             Weapon(
                 id = "arma_${rarity.name.lowercase()}_${(i + 1).toString().padStart(2, '0')}",
-                name = "${roots[i % roots.size]} ${suffixes[i / roots.size]}",
-                desc = when (rarity) {
-                    Rarity.COMMON -> "Uma gambiarra honesta, feita para durar."
-                    Rarity.RARE -> "Peças melhores, alcance maior e um golpe mais certeiro."
-                    Rarity.EPIC -> "Uma obra de oficina rara, carregada de energia."
-                    Rarity.LEGENDARY -> "Uma relíquia difícil de montar, feita para virar história."
-                },
-                kind = kind, damage = baseDamage + span * i / count,
-                cooldown = when (kind) {
-                    WeaponKind.SPIN, WeaponKind.SPREAD -> 0.34 - tier * 0.025 + (i % 4) * 0.035
-                    WeaponKind.MELEE, WeaponKind.SHOT -> 0.52 - tier * 0.035 + (i % 5) * 0.055
-                    else -> 0.76 - tier * 0.04 + (i % 5) * 0.07
-                }.coerceAtLeast(0.24),
+                name = texts[i].first, desc = texts[i].second,
+                kind = kind, damage = 0.0, cooldown = 0.0, // definidos por `balanced`
                 range = range, aoe = aoe, effect = effects[(i + tier) % effects.size], rarity = rarity,
                 minLevel = level,
                 price = when (rarity) {
@@ -175,8 +142,39 @@ object Catalog {
             )
         }
     }
-    val weapons = originalWeapons + generatedWeapons(Rarity.COMMON, 36) + generatedWeapons(Rarity.RARE, 45) +
-        generatedWeapons(Rarity.EPIC, 46) + generatedWeapons(Rarity.LEGENDARY, 49)
+    /** Dano da mais fraca e da mais forte de cada raridade. A faixa de cima sempre começa acima do fim da de baixo. */
+    private val damageBand = mapOf(Rarity.COMMON to (12.0 to 62.0), Rarity.RARE to (66.0 to 130.0), Rarity.EPIC to (138.0 to 245.0), Rarity.LEGENDARY to (260.0 to 900.0))
+    /** O ritmo depende só do tipo: assim, entre armas do mesmo tipo, mais dano é sempre mais força. */
+    private fun pace(kind: WeaponKind) = when (kind) {
+        WeaponKind.MELEE, WeaponKind.SHOT -> 0.50
+        WeaponKind.SPIN, WeaponKind.BEAM, WeaponKind.SPREAD -> 0.60
+        WeaponKind.BOOMERANG -> 0.75
+        WeaponKind.LOB -> 0.90
+    }
+    /**
+     * Regra única de força: raridade primeiro, depois a posição dentro dela (nível e preço para montar).
+     * Não existem duas armas com o mesmo dano, e a última lendária é a mais forte do jogo.
+     */
+    private fun balanced(list: List<Weapon>): List<Weapon> = Rarity.values().flatMap { rarity ->
+        val tier = list.filter { it.rarity == rarity }.sortedWith(compareBy({ it.minLevel }, { it.price })); val (from, to) = damageBand.getValue(rarity)
+        val curve = if (rarity == Rarity.LEGENDARY) 1.6 else 1.0; var last = 0.0
+        tier.mapIndexed { i, w ->
+            val d = maxOf(last + 1, round(from + (to - from) * (i.toDouble() / (tier.size - 1)).pow(curve))); last = d
+            w.copy(damage = d, cooldown = pace(w.kind))
+        }
+    }
+    /** Armas exclusivas premium. */
+    private val premiumBase = listOf(
+        Weapon("lanca_imperial", "Lança Imperial", "Forjada nos salões do castelo real. Inimigos viram confete.", WeaponKind.MELEE, 350.0, 0.58, 220.0, 160.0, Effect.FIRE, Rarity.LEGENDARY, 1, 0, emptyMap()),
+        Weapon("arco_celeste", "Arco Celeste", "Flechas de luz que atravessam o céu.", WeaponKind.SHOT, 240.0, 0.32, 820.0, 0.0, Effect.SHOCK, Rarity.LEGENDARY, 1, 0, emptyMap()),
+        Weapon("escudo_tempestade", "Escudo da Tempestade", "Gira e esmaga tudo num raio enorme.", WeaponKind.SPIN, 200.0, 0.40, 260.0, 260.0, Effect.ICE, Rarity.LEGENDARY, 1, 0, emptyMap()),
+    )
+    private val premiumIds = premiumBase.map { it.id }.toSet()
+    // As premium ocupam o degrau logo abaixo das três relíquias de nível 120.
+    private val arsenal = balanced(originalWeapons + Rarity.values().flatMap { generatedWeapons(it) } + premiumBase.map { it.copy(minLevel = 119) })
+    /** Da mais fraca para a mais forte: é nessa ordem que a Oficina mostra. */
+    val weapons = arsenal.filter { it.id !in premiumIds }
+    val premiumWeapons = arsenal.filter { it.id in premiumIds }.map { it.copy(minLevel = 1) }
     val weaponById = weapons.associateBy { it.id }
 
     val powers = listOf(
@@ -395,12 +393,6 @@ object Catalog {
     val allCosmetics = cosmetics + premiumCosmetics
     val allCosmeticById = allCosmetics.associateBy { it.id }
 
-    /** Armas exclusivas premium. */
-    val premiumWeapons = listOf(
-        Weapon("lanca_imperial", "Lança Imperial", "Forjada nos salões do castelo real. Inimigos viram confete.", WeaponKind.MELEE, 350.0, 0.58, 220.0, 160.0, Effect.FIRE, Rarity.LEGENDARY, 1, 0, emptyMap()),
-        Weapon("arco_celeste", "Arco Celeste", "Flechas de luz que atravessam o céu.", WeaponKind.SHOT, 240.0, 0.32, 820.0, 0.0, Effect.SHOCK, Rarity.LEGENDARY, 1, 0, emptyMap()),
-        Weapon("escudo_tempestade", "Escudo da Tempestade", "Gira e esmaga tudo num raio enorme.", WeaponKind.SPIN, 200.0, 0.40, 260.0, 260.0, Effect.ICE, Rarity.LEGENDARY, 1, 0, emptyMap()),
-    )
     val premiumWeaponById = premiumWeapons.associateBy { it.id }
     val allWeapons = weapons + premiumWeapons
     val allWeaponById = allWeapons.associateBy { it.id }
