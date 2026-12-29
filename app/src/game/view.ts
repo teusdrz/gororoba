@@ -6,6 +6,7 @@ import { camp, campfire, house, type House } from '../art/build';
 import { regionAt, SOIL } from '../art/ground';
 import { drawHero, parseLook, type Look } from '../art/hero';
 import { drawFoe } from '../art/foes';
+import { deathKey, deathTime, drawDeath, warmDeath } from '../art/deaths';
 import { drawNpc, drawSurvivor } from '../art/npc';
 import { chest, coin, food, parts, weapons } from '../art/items';
 import { sound } from '../audio/audio';
@@ -23,7 +24,7 @@ export function nightness(now: number) { const p = (now % (2 * DAY)) / DAY; cons
 
 /** Movimento suavizado de cada personagem: virar, começar e parar de andar nunca é seco. */
 interface Motion { x: number; y: number; z: number; turn: number; dir: number; mv: number; ph: number; up: boolean; still: number; attacks: number; at: number; dur: number; dust: number; seen: number; front: number; sq: number; born: number }
-interface Corpse { id: string; x: number; y: number; z: number; t: number; dir: number; skin: number; k: number }
+interface Corpse { id: string; x: number; y: number; z: number; t: number; dir: number; skin: number; k: number; eid: number; key: string; life: number; burst: number; boss: boolean; fly: boolean }
 interface Item { y: number; draw: () => void }
 
 export class GameView {
@@ -62,7 +63,14 @@ export class GameView {
     const me = s.me.id, fx = this.fx; const n = (i: number) => e[i] as number, who = (id: unknown) => s.P.find((q) => q[0] === id);
     switch (e[0]) {
       case 'hit': { const f = n(3), head = (f & 1) > 0, crit = (f & 2) > 0, burn = (f & 4) > 0, block = (f & 8) > 0; const y = up(n(5), n(6)); if (!burn) { fx.pow(n(4), y - 10, head && !block); sound.sfx(block ? 'clang' : head ? 'head' : n(7) ? 'zombie-hit' : 'hit'); } fx.text(n(4), y + 16, head && !block ? `${n(2)}!` : String(n(2)), block ? '#c4ccd8' : burn ? '#f0a05a' : head ? '#f6d04a' : crit ? '#f09ac0' : '#fff', head || crit ? 33 : burn || block ? 19 : 24); if (head && !block) fx.shake = Math.min(7, fx.shake + 2.5); break; }
-      case 'die': { const id = e[2] as string, k = enemyBy.get(id), x = n(3), y = n(4), z = n(5), boss = !!k?.boss; fx.splat(x, up(y, z) + 40, SPLAT[id] ?? '#c4434c', boss ? 32 : 10, boss ? 2.2 : 1); sound.sfx(n(8) ? 'zombie-die' : 'splat'); if (boss) { fx.shake = 18; fx.stars(x, up(y, z) + 120, 18); sound.sfx('boom'); } this.corpses.push({ id, x, y, z, t: 0, dir: Math.random() < 0.5 ? 1 : -1, skin: n(1) % 6, k: Number(e[7]) || 1 }); if (this.corpses.length > 16) this.corpses.shift(); break; }
+      case 'die': {
+        const eid = n(1), id = e[2] as string, k = enemyBy.get(id), boss = !!k?.boss, live = this.snaps.map((q) => q.s.E.find((f) => f[0] === eid)).find(Boolean), skin = live?.[9] ?? 0, m = this.motion.get('E' + eid);
+        const key = deathKey(id, skin), film = deathTime(key); warmDeath(key);
+        // A animação começa onde o inimigo estava desenhado, virado para o mesmo lado.
+        const q: Corpse = { id, x: m?.x ?? n(3), y: m?.y ?? n(4), z: m?.z ?? n(5), t: 0, dir: m ? (m.turn < 0 ? -1 : 1) : Math.random() < 0.5 ? 1 : -1, skin, k: Number(e[7]) > 1.3 ? 1.35 : 1, eid, key: film ? key : '', life: film?.life ?? 0.42, burst: film?.burst ?? 0, boss, fly: !!k?.fly };
+        if (n(8)) sound.sfx('zombie-die'); if (!film) { fx.splat(q.x, up(q.y, q.z) + 40, SPLAT[id] ?? '#c4434c', boss ? 32 : 10, boss ? 2.2 : 1); this.burst(q, !n(8)); q.burst = -1; }
+        this.corpses.push(q); if (this.corpses.length > 24) this.corpses.shift(); break;
+      }
       case 'atk': {
         const w = weaponBy.get(e[2] as string), p = who(e[1]); if (!p || !w) break; const m = this.motion.get('P' + p[0]); const hx = p[2], hy = up(p[3], p[4]) + 46; const tx = n(3), ty = up(n(4), n(5)); if (m && Math.abs(tx - hx) > 6) m.dir = tx > hx ? 1 : -1; if (m) { m.up = n(4) < p[3] - Math.abs(tx - hx) * 1.4; m.still = 0; }
         sound.sfx(w.kind === 'melee' || w.kind === 'spin' ? 'swing' : 'shoot'); const col = w.fx === 'fire' ? '#e8873a' : w.fx === 'ice' ? '#7fc4e0' : w.fx === 'shock' ? '#f6d04a' : w.fx === 'goo' ? '#8dbb4a' : '#fff'; const L = Math.hypot(tx - hx, ty - hy) || 1, dx = (tx - hx) / L, dy = (ty - hy) / L;
@@ -216,8 +224,15 @@ export class GameView {
     const open = new Set(b.O); city.chests.forEach((q, i) => { const Y = q[1] * K - q[2]; if (q[0] < L - 60 || q[0] > R + 60 || Y < T - 30 || Y > B + 110) return; put2(depth(q[0], q[1], q[2]), () => { c.save(); c.translate(q[0], Y); const o = open.has(i); c.scale(0.84, 0.84); chest(c, q[3], o); if (!o) { if (b.me.chest > 0 && Math.abs(q[0] - mx) < 66 && Math.abs(q[1] - my) < 66 && Math.abs(q[2] - mz) < 40) { c.beginPath(); c.arc(0, -118, 17, 0, 7); c.lineWidth = 10; c.strokeStyle = 'rgba(20,20,30,.55)'; c.stroke(); c.beginPath(); c.arc(0, -118, 17, -1.57, -1.57 + 6.28 * Math.min(1, b.me.chest)); c.lineWidth = 6; c.strokeStyle = '#f6d04a'; c.stroke(); } else spark(c, 24 + Math.sin(t * 3 + i) * 3, -68, 7 + Math.sin(t * 4 + i) * 2, '#fff6d0', 2.4); } c.restore(); }); });
     for (const s of b.S) { const [x, y, z] = this.at(s[0], 'S', s[2], s[3], s[4]); if (x < L - 60 || x > R + 60) continue; const p = this.idx.S.get(s[0]); const m = this.mot('S' + s[0], x, y, z, p ? Math.atan2(s[3] - p[1], s[2] - p[0]) : 0, dt, 0.1); put2(depth(x, y, z), () => { c.save(); c.translate(x, y * K - z); c.save(); c.scale(this.flip(m) * CH, CH); drawSurvivor(c, s[1], t, m.mv, s[5] === '', m.ph); c.restore(); if (s[5] === '') { c.translate(0, -112); this.tag(c, 'AJUDA!', '#c4434c'); } c.restore(); }); }
     for (const q of b.D) put2(depth(q[0], q[1], q[2]), () => { c.save(); c.translate(q[0], q[1] * K - q[2]); c.scale(CH * (1 + Math.sin(t * 9) * 0.04), CH * (1 - Math.sin(t * 9) * 0.04)); drawHero(c, parseLook('feijao,limao,ciclope,lingua,nenhum,nenhum,nenhum,nenhum,nenhum,nenhum'), { t, cheer: true }); c.restore(); });
-    for (const q of this.corpses) { q.t += dt; const k = q.t / 0.42; if (k > 1) continue; put2(depth(q.x, q.y, q.z), () => { c.save(); c.translate(q.x + q.dir * 54 * k, q.y * K - q.z - Math.sin(k * 3.14) * 56); c.rotate(q.dir * k * 1.7); c.globalAlpha = 1 - k * k; const z = CH * q.k * (1 - k * 0.3); c.scale(z, z); drawFoe(c, q.id, { t, state: 3, hurt: true, skin: q.skin, moving: false }); c.restore(); }); } this.corpses = this.corpses.filter((q) => q.t < 0.42);
-    for (const e of b.E) { const [x, y, z] = this.at(e[0], 'E', e[2], e[3], e[4]); const Y = y * K - z; if (x < L - 170 || x > R + 170 || Y < T - 40 || Y > B + 320) continue; const m = this.mot('E' + e[0], x, y, z, e[5], dt); put2(depth(x, y, z, e[6] === 4 ? 1 : 0), () => this.foe(c, e, x, Y, m, t, b.me.target)); }
+    const dying = new Set(this.corpses.map((q) => q.eid));
+    for (const q of this.corpses) {
+      q.t += dt; if (q.burst >= 0 && q.t >= q.burst) { q.burst = -1; this.burst(q, true); } if (q.t >= q.life) continue;
+      const Y = q.y * K - q.z; if (q.x < L - 700 || q.x > R + 700 || Y < T - 300 || Y > B + 1300) continue;
+      if (q.key) { const fall = q.fly ? 60 * Math.min(1, q.t / (q.life * 0.5)) : 0; put2(depth(q.x, q.y, q.z), () => { c.save(); c.translate(q.x, Y + fall); c.scale(q.dir * CH * q.k, CH * q.k); drawDeath(c, q.key, q.t); c.restore(); }); }
+      else { const k = q.t / q.life; put2(depth(q.x, q.y, q.z), () => { c.save(); c.translate(q.x + q.dir * 54 * k, Y - Math.sin(k * 3.14) * 56); c.rotate(q.dir * k * 1.7); c.globalAlpha = 1 - k * k; const z = CH * q.k * (1 - k * 0.3); c.scale(z, z); drawFoe(c, q.id, { t, state: 3, hurt: true, skin: q.skin, moving: false }); c.restore(); }); }
+    }
+    this.corpses = this.corpses.filter((q) => q.t < q.life);
+    for (const e of b.E) { if (dying.has(e[0])) continue; const [x, y, z] = this.at(e[0], 'E', e[2], e[3], e[4]); const Y = y * K - z; if (x < L - 170 || x > R + 170 || Y < T - 40 || Y > B + 320) continue; warmDeath(deathKey(e[1], e[9])); const m = this.mot('E' + e[0], x, y, z, e[5], dt); put2(depth(x, y, z, e[6] === 4 ? 1 : 0), () => this.foe(c, e, x, Y, m, t, b.me.target)); }
     for (const p of b.P) { const [x, y, z] = this.at(p[0], 'P', p[2], p[3], p[4]); const m = this.mot('P' + p[0], x, y, z, p[5], dt); put2(depth(x, y, z, p[6] === 2 ? 1 : 0) + (p[0] === b.me.id ? 0.4 : 0), () => this.hero(c, p, x, y * K - z, m, t, dt, p[0] === b.me.id, b)); }
     for (const k of b.K) { const [x, y, z] = this.at(k[0], 'K', k[2], k[3], k[4]); if (x < L - 40 || x > R + 40) continue; put2(depth(x, y, z), () => { const [kind, arg] = k[1].split(':'); const Y = y * K - z; ell(c, x + 4, Y + 2, 14, 5, 'rgba(20,30,40,.35)', 0); c.save(); c.translate(x, Y - 17 + Math.sin(t * 3 + k[0]) * 3); if (kind === 'coin') coin(c, +arg, t * 2.6 + k[0], +arg >= 10 ? 18 : +arg >= 5 ? 16 : 13); else { ell(c, 0, 0, 20, 20, '#fbf6ea', 3.4); c.scale(0.6, 0.6); if (kind === 'part') parts[arg]?.(c, t); else food(c); } c.restore(); }); }
     items.sort((p, q) => p.y - q.y); for (const i of items) i.draw();
@@ -269,6 +284,9 @@ export class GameView {
   private makeShadow() { const sz = 64, cv = document.createElement('canvas'); cv.width = sz; cv.height = Math.round(sz * 0.5); const q = cv.getContext('2d')!, g = q.createRadialGradient(sz / 2, cv.height / 2, 0, sz / 2, cv.height / 2, sz / 2); g.addColorStop(0, 'rgba(18,22,30,.38)'); g.addColorStop(0.5, 'rgba(18,22,30,.22)'); g.addColorStop(1, 'rgba(18,22,30,0)'); q.fillStyle = g; q.fillRect(0, 0, sz, cv.height); return cv; }
   /** Draw a soft elliptical shadow at world position. */
   private softShadow(c: Ctx, x: number, y: number, w: number, h: number) { if (!this.shadowGrad) this.shadowGrad = this.makeShadow(); c.drawImage(this.shadowGrad, x - w, y - h, w * 2, h * 2); }
+
+  /** Momento do estouro: som, e tremida se for chefão. */
+  private burst(q: Corpse, splat: boolean) { if (splat) sound.sfx('splat'); if (!q.boss) return; this.fx.shake = 18; this.fx.stars(q.x, up(q.y, q.z) + 120, 18); sound.sfx('boom'); }
 
   // ---------- personagens ----------
   private foe(c: Ctx, e: E, x: number, Y: number, m: Motion, t: number, target: number) {

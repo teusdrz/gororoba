@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { catalogJson, mapJson, LocalWorld, routeOf } from '../../src/core/gororoba-core.mjs';
 
-const src = (f) => readFileSync(new URL(`../../src/art/${f}.ts`, import.meta.url), 'utf8');
+const src = (f, ext = 'ts') => readFileSync(new URL(`../../src/art/${f}.${ext}`, import.meta.url), 'utf8');
 const catalog = JSON.parse(catalogJson()), map = JSON.parse(mapJson());
 const items = src('items'), hero = src('hero'), foes = src('foes');
 
@@ -21,6 +21,10 @@ test('catálogo tem exatamente cinquenta armas por raridade', () => {
   assert.ok(catalog.cosmetics.some((c) => c.rarity === 'legendary' && c.health > 0 && c.strength > 0));
 });
 test('todo inimigo tem desenho', () => { for (const e of catalog.enemies) assert.match(foes, new RegExp(`[ {]${e.id}: \\[`), e.id); });
+test('todo inimigo, em todas as cores, tem a sua morte animada', () => {
+  const sheets = JSON.parse(src('deaths', 'json')); const skins = { zumbi: 6, apressado: 3, bujao: 3 };
+  for (const e of catalog.enemies) for (let i = 0; i < (skins[e.id] ?? 1); i++) { const key = sheets[`${e.id}_${i}`] ? `${e.id}_${i}` : e.id; assert.ok(sheets[key]?.f.length % 6 === 0, key); assert.ok(existsSync(new URL(`../../public/mortes/${key}.webp`, import.meta.url)), key); }
+});
 test('toda peça de visual tem desenho', () => {
   const plain = new Set(['olhos.normal', 'boca.sorriso', 'bota.branca']);
   for (const c of catalog.cosmetics) { const id = c.id.split('.')[1]; if (id === 'nenhum' || c.slot === 'cor' || plain.has(c.id)) continue; assert.ok(hero.includes(`case '${id}'`) || new RegExp(`\\n  ${id}: \\{ d:`).test(hero), c.id); }
