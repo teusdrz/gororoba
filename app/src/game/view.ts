@@ -29,7 +29,7 @@ export const EMOTES = ['', 'Bora!', 'Socorro!', 'Valeu!', 'Vem cá!', 'Haha!', '
 export function nightness(now: number) { const p = (now % (2 * DAY)) / DAY; const m = 10 / 180; if (p < m / 2) return 0.5 - p / m; if (p < 1 - m / 2) return 0; if (p < 1 + m / 2) return (p - 1 + m / 2) / m; if (p < 2 - m / 2) return 1; return 1 - (p - 2 + m / 2) / m; }
 
 /** Movimento suavizado de cada personagem: virar, começar e parar de andar nunca é seco. */
-interface Motion { x: number; y: number; z: number; turn: number; dir: number; mv: number; ph: number; up: boolean; still: number; attacks: number; at: number; dur: number; dust: number; seen: number; front: number; sq: number; born: number }
+interface Motion { x: number; y: number; z: number; turn: number; dir: number; mv: number; ph: number; up: boolean; still: number; attacks: number; at: number; dur: number; dust: number; seen: number; front: number; sq: number; born: number; guarda: number }
 interface Corpse { id: string; x: number; y: number; z: number; t: number; dir: number; skin: number; k: number; eid: number; filme: boolean; bomba: boolean; life: number; burst: number; boss: boolean; fly: boolean }
 interface Item { y: number; draw: () => void }
 interface Blow { at: Place; list: Strike[]; t: number; life: number }
@@ -45,6 +45,8 @@ export class GameView {
   private keys = new Set<string>(); private keySent = 0;
   private stick: { x: number; y: number } | null = null; private stickSent = 0; private stickHold = 0;
   fx = new Fx(); snap: Snap | null = null; running = false; private last = 0; private coinRun = 0; private coinAt = 0; private heavy = 0; private light = 0;
+  /** Quem está falando pelo microfone agora. */
+  falando: (id: string) => boolean = () => false;
   onNpc: (id: string) => void = () => {}; onEvent: (e: (string | number)[]) => void = () => {}; onHud: (s: Snap, night: number) => void = () => {};
   onInput: (kind: 'move' | 'attack' | 'head' | 'dash') => void = () => {};
   private blows: Blow[] = []; private flying = new Map<number | string, Flying>(); private blowSeed = 1; private golpes = new Golpes(); private vistos = new Set<string>();
@@ -89,8 +91,12 @@ export class GameView {
         const far = Math.hypot(tx - hx, ty - hy) || 1, reach = w.kind === 'melee' || w.kind === 'spin' ? far : Math.min(far, w.range), at: Place = { hx, hy: -hy, tx: hx + ((tx - hx) / far) * reach, ty: -(hy + ((ty - hy) / far) * reach), fx: p[2], fy: -up(p[3], p[4]), range: w.range, aoe: Math.max(90, w.aoe), round: w.kind === 'spin', size: GRAND[w.rarity] ?? 1, seed: this.blowSeed++, art: (q) => weapons[w.id]?.(q, 0) };
         this.strike(at, attackOf(w.id).hit, w.rarity === 'legendary'); if (w.rarity === 'legendary' && e[1] === me) fx.shake = Math.min(6, fx.shake + 2.5); break; }
       case 'zap': fx.zap(n(1), up(n(2), n(3)), n(4), up(n(5), n(6))); sound.sfx('zap'); break;
-      case 'wind': { const d = this.golpes.comeca(n(1), s), m = this.motion.get('E' + e[1]); if (d && m) { m.dir = d; m.up = false; } break; }
+      case 'wind': { const d = this.golpes.comeca(n(1), s, n(2), n(3), String(e[4] ?? '')), m = this.motion.get('E' + e[1]); if (d && m) { m.dir = d; m.up = false; } break; }
       case 'bite': { const g = this.golpes.bate(n(1)); if (g) { fx.text(g.x, g.y + 70, g.diz, g.cor, 36); fx.shake = Math.min(9, fx.shake + 4); } break; }
+      case 'quake': { const Y = n(3) * K - n(4), g = this.golpes.abala(e[6] as string, n(2), Y, n(5)); if (g) fx.text(n(2), -Y + 330, g.diz, g.cor, 40); fx.shake = Math.min(16, fx.shake + 11); sound.sfx('boom'); break; }
+      case 'guard': { const q = s.E.find((f) => f[0] === e[1]); if (q) fx.text(q[2], up(q[3], q[4]) + (enemyBy.get(q[1])?.h ?? 200) * 0.95, 'DEFESA!', '#dfe5f0', 34); sound.sfx('clang'); break; }
+      case 'hop': { const q = s.E.find((f) => f[0] === e[1]); if (q) fx.text(q[2], up(q[3], q[4]) + (enemyBy.get(q[1])?.h ?? 200) * 0.9, 'ERROU!', '#9fe0c8', 32); sound.sfx('dodge'); break; }
+      case 'puff': fx.splat(n(1), up(n(2)) + 40, '#b9d850', 8, 1.2); break;
       case 'boom': if ((e[5] === 'fire' && this.golpes.explode(n(1), n(2))) || [...this.flying.values()].some((q) => (q.kind === 'lob' || q.kind === 'elob') && Math.hypot(q.x - n(1), q.y + up(n(2), n(3))) < 260)) fx.shake = Math.min(12, fx.shake + n(4) / 24); else fx.boom(n(1), up(n(2), n(3)) + 20, n(4), e[5] as string); sound.sfx('boom'); break;
       case 'aim': fx.aim(n(1), up(n(2), n(3)), n(4), n(5)); break;
       case 'crack': fx.stars(n(1), up(n(2), n(3)), 6, ['#aab2c4', '#8b94a8']); fx.text(n(1), up(n(2), n(3)) + 20, 'QUEBROU!', '#dfe5f0', 26); sound.sfx('clang'); break;
@@ -190,7 +196,7 @@ export class GameView {
   private at(id: string | number, kind: string, x: number, y: number, z: number): [number, number, number] { const p = this.idx[kind]?.get(id); if (!p || !this.cur || Math.abs(p[0] - x) + Math.abs(p[1] - y) > 500) return [x, y, z]; const k = this.cur.k; return [p[0] + (x - p[0]) * k, p[1] + (y - p[1]) * k, p[2] + (z - p[2]) * k]; }
   private mot(key: string, x: number, y: number, z: number, ang: number, dt: number, step = 0.078): Motion {
     let m = this.motion.get(key); const cs = Math.cos(ang), sn = Math.sin(ang);
-    if (!m) { m = { x, y, z, turn: cs < 0 ? -1 : 1, dir: cs < 0 ? -1 : 1, mv: 0, ph: Math.random() * 6, up: false, still: 1, attacks: -1, at: 0, dur: 0.28, dust: 0, seen: 0, front: 0, sq: 0, born: performance.now() / 1000 }; this.motion.set(key, m); }
+    if (!m) { m = { x, y, z, turn: cs < 0 ? -1 : 1, dir: cs < 0 ? -1 : 1, mv: 0, ph: Math.random() * 6, up: false, still: 1, attacks: -1, at: 0, dur: 0.28, dust: 0, seen: 0, front: 0, sq: 0, born: performance.now() / 1000, guarda: 0 }; this.motion.set(key, m); }
     const d = Math.hypot(x - m.x, y - m.y); if (dt > 0 && d > 400) { m.x = x; m.y = y; } const v = dt > 0 ? Math.min(600, d / dt) : 0; const go = v > 14; m.mv += ((go ? Math.min(1, 0.35 + v / 170) : 0) - m.mv) * Math.min(1, dt * (go ? 9 : 7)); if (go) { m.still = 0; m.ph += Math.min(d * step, 14.5 * dt); } else { m.still += dt; if (m.mv > 0.05) m.ph += dt * 5 * m.mv; }
     if (go) { if (Math.abs(cs) > 0.2) m.dir = cs < 0 ? -1 : 1; if (sn < -0.62) m.up = true; else if (sn > -0.42) m.up = false; } else if (m.still > 0.55) m.up = false;
     m.front += ((go ? Math.abs(sn) : 0.35) - m.front) * Math.min(1, dt * 6); m.turn += (m.dir - m.turn) * Math.min(1, dt * 13); if (Math.abs(m.dir - m.turn) < 0.02) m.turn = m.dir; if (dt > 0) { m.x = x; m.y = y; m.z = z; } m.seen = this.frames; return m;
@@ -218,7 +224,7 @@ export class GameView {
     this.floor.draw(c, L - 8, (T - 8) / K, R + 8, (B + 8) / K, Math.cos(me[5]) * mm.mv, Math.sin(me[5]) * mm.mv); water(c, L, T / K, R, B / K, t);
     if (b.T && b.tc) { const pidMap = new Map(b.P.map((p, i) => [p[0], i])); const tc = b.tc; const hr = TERR_CELL * 0.62, pulse = 1 + Math.sin(t * 1.8) * 0.04; for (const [pid, cells] of b.T) { const ci = pidMap.get(pid) ?? -1; if (ci < 0) continue; c.fillStyle = TERR_COLORS[ci % TERR_COLORS.length]; c.beginPath(); for (const idx of cells) { const cx = (idx % tc) * TERR_CELL + TERR_CELL / 2, cy = Math.floor(idx / tc) * TERR_CELL + TERR_CELL / 2; if (cx < L - TERR_CELL || cx > R + TERR_CELL || cy * K < T - TERR_CELL || cy * K > B + TERR_CELL) continue; c.moveTo(cx + hr * pulse, cy * K); c.arc(cx, cy * K, hr * pulse, 0, 6.283); } c.fill(); c.strokeStyle = TERR_BORDER[ci % TERR_BORDER.length]; c.lineWidth = 3; c.stroke(); } }
     begin(c);
-    this.guide(c, b, mx, my, mz, t); this.fx.draw(c, true); this.golpes.chao(c);
+    this.guide(c, b, mx, my, mz, t); this.fx.draw(c, true); this.golpes.chao(c, b.N, t);
 
     // ---------- junta tudo que fica em pé e ordena pela distância da câmera ----------
     const items: Item[] = []; const put2 = (y: number, draw: () => void) => { items.push({ y, draw }); }; const onRoof = mz > 40 ? this.roofOf(mx, my) : undefined; const mySy = my * K - mz;
@@ -311,7 +317,7 @@ export class GameView {
     this.softShadow(c, 2, 3, W * 0.52, W * 0.24);
     if (e[0] === target) { c.beginPath(); c.ellipse(0, 2, W * 0.72, W * 0.34, 0, 0, 7); c.lineWidth = 6; c.strokeStyle = 'rgba(30,10,20,.45)'; c.stroke(); c.lineWidth = 3.4; c.strokeStyle = '#ff7a6e'; c.stroke(); }
     if (e[11] === 2) { c.globalAlpha = 0.22 + Math.sin(t * 7) * 0.06; ell(c, 0, 2, W * 0.95, W * 0.46, '#d9434f', 0); c.globalAlpha = 1; }
-    c.save(); c.scale(this.flip(m) * g, g); if (e[10] & 1) { c.translate(-4, 0); c.scale(1.06, 0.95); } const golpe = this.golpes.pose(e[0]); drawFoe(c, e[1], { t: t + (e[0] % 50) * 0.37, ...golpe, state: e[6], hurt: (e[10] & 1) > 0, skin: e[9], moving: m.mv > 0.1, mv: e[6] === 3 ? 0 : m.mv, ph: m.ph, up: m.up && e[6] === 0 && !golpe ? 1 : 0, front: m.front, mod: e[11], armor: (e[10] & 8) > 0 }, k.fly ? 60 : 0); c.restore();
+    c.save(); c.scale(this.flip(m) * g, g); if (e[10] & 1) { c.translate(-4, 0); c.scale(1.06, 0.95); } const golpe = this.golpes.pose(e[0]); m.guarda += ((e[10] & 16 ? 1 : 0) - m.guarda) * 0.22; drawFoe(c, e[1], { t: t + (e[0] % 50) * 0.37, ...golpe, state: e[6], hurt: (e[10] & 1) > 0, skin: e[9], moving: m.mv > 0.1, mv: e[6] === 3 ? 0 : m.mv, ph: m.ph, up: m.up && e[6] === 0 && !golpe ? 1 : 0, front: m.front, mod: e[11], armor: (e[10] & 8) > 0, guarda: m.guarda }, k.fly ? 60 : 0); c.restore();
     if (e[6] === 1) { const j = Math.sin(t * 40) * 1.5; c.save(); c.translate(j, -H - 34); c.beginPath(); c.moveTo(-6, -27); c.lineTo(6, -27); c.lineTo(3.500, -6); c.lineTo(-3.500, -6); c.closePath(); ink(c, '#f0525a', 4); ell(c, 0, 4, 4.500, 4.500, '#f0525a', 3.600); c.restore(); }
     if (e[6] === 3) for (let i = 0; i < 3; i++) star(c, Math.cos(t * 4 + i * 2.1) * W * 0.4, -H - 10 + Math.sin(t * 4 + i * 2.1) * 6, 7, '#f6d04a', 5, 0.5, 2.8);
     if (e[10] & 2) for (let i = 0; i < 2; i++) { const q = Math.round(Math.sin(t * 14 + i) * 5); svg(c, `M${-12 + i * 22} -20 q-10 -20 2 ${-38 + q} q12 18 4 ${38 - q}Z`, i ? '#f6d04a' : '#e8873a', 3); }
@@ -328,7 +334,7 @@ export class GameView {
     c.save(); c.scale(f * CH, CH); if (p[12] & 2) for (const [q, a] of [[-30, 0.14], [-16, 0.24]]) { c.globalAlpha = a; c.save(); c.translate(q, 0); drawHero(c, l, { ...pose, noShadow: true }); c.restore(); } c.globalAlpha = 1;
     drawHero(c, l, { ...pose, lookX: look[0], lookY: look[1], attack: m.at / m.dur, weapon: p[9], ranged: isRanged(p[9]), blink: Math.max(0, Math.sin(t * 0.8 + p[8]) - 0.975) * 40, hurt: (p[12] & 4) > 0 && Math.sin(t * 50) > 0.2 }); c.restore();
     if (p[12] & 1) { const r = 62 + Math.sin(t * 4) * 2; c.globalAlpha = 0.25; ell(c, 0, -52, r, r + 2, '#cfe8f4', 0); c.globalAlpha = 0.9; c.beginPath(); c.ellipse(0, -52, r, r + 2, 0, 0, 7); c.lineWidth = 3; c.strokeStyle = '#e8f6fc'; c.stroke(); c.beginPath(); c.arc(0, -52, r - 10, 3.500, 4.400); c.lineWidth = 6; c.strokeStyle = '#fff'; c.stroke(); c.globalAlpha = 1; }
-    if (!mine) { c.save(); c.translate(0, -142); this.tag(c, p[1], 'rgba(22,28,36,.72)'); c.restore(); box(c, -27, -128, 54, 8, 4, 'rgba(18,18,26,.72)', 0); box(c, -25, -126, Math.max(4, 50 * p[7]), 4, 2, '#8fce6a', 0); }
+    if (!mine) { c.save(); c.translate(0, -142); this.tag(c, p[1], 'rgba(22,28,36,.72)'); if (this.falando(p[0])) this.ondas(c, -c.measureText(p[1]).width / 2 - 25, t); c.restore(); box(c, -27, -128, 54, 8, 4, 'rgba(18,18,26,.72)', 0); box(c, -25, -126, Math.max(4, 50 * p[7]), 4, 2, '#8fce6a', 0); }
     if (st === 'down') { c.save(); c.translate(0, -84); this.tag(c, mine ? (s.me.revive > 0 ? 'LEVANTANDO…' : `${Math.max(0, Math.ceil(6 - s.me.down))}`) : 'ME LEVANTA!', '#c4434c'); c.restore(); }
     if (p[13]) this.speech(c, 24, mine ? -136 : -172, EMOTES[p[13]]); c.restore();
   }
@@ -355,6 +361,8 @@ export class GameView {
     else if (kind === 'elob') { ell(c, 0, 0, 16, 16, w === 'bule' ? '#7a4a28' : '#8dbb4a', 3.6); ell(c, -5, -6, 4, 3, '#fff', 0); }
     else { c.rotate(t * 15); c.scale(0.68, 0.68); food(c); }
   }
+  /** Selo verde com ondinhas ao lado do nome de quem está falando. */
+  private ondas(c: Ctx, x: number, t: number) { ell(c, x, 0, 12, 12, '#2f9e62', 0); c.fillStyle = '#fff'; for (let i = -1; i < 2; i++) { const a = 4 + 4.5 * Math.abs(Math.sin(t * 9 + i * 1.7)); c.beginPath(); c.roundRect(x + i * 5 - 1.5, -a, 3, a * 2, 1.5); c.fill(); } }
   private tag(c: Ctx, text: string, color: string) { c.font = "800 15px 'Archivo Variable', sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle'; const w = c.measureText(text).width + 18; box(c, -w / 2, -11, w, 22, 11, color, 0); c.fillStyle = '#fff'; c.fillText(text, 0, 1); }
   private bubble(c: Ctx, x: number, y: number, text: string) { const s = sprite('balao' + text, 70, 90, 35, 45, (q) => { begin(q); svg(q, 'M-17-18 Q0-25 17-18 Q24 0 17 16 L4 18 L-5 30 L-7 18 L-17 16 Q-24 0-17-18Z', '#fff', 3.8); q.font = "900 24px 'Archivo Variable', sans-serif"; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillStyle = C.tomate; q.fillText(text, 0, 1); }); put(c, s, x, y); }
   private speech(c: Ctx, x: number, y: number, text: string) { c.font = "850 19px 'Archivo Variable', sans-serif"; const w = c.measureText(text).width + 26; c.save(); c.translate(x, y); poly(c, [2, 10, -10, 27, 18, 12], '#fff', 3.6); box(c, -14, -22, w, 36, 13, '#fff', 3.6); c.fillStyle = '#fff'; c.fillRect(3, 6, 13, 6); c.fillStyle = INK; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(text, -1, -4); c.restore(); }

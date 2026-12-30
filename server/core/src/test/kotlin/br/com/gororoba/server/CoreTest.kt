@@ -23,7 +23,7 @@ class CoreTest {
     private fun new(n: String) = acc.register(reg(n), nextIp()).account.id
     private fun status(f: () -> Unit) = assertFailsWith<Problem> { f() }.status
     private fun until(ms: Long = 4000, f: () -> Boolean) { val t = System.currentTimeMillis(); while (!f()) { check(System.currentTimeMillis() - t < ms) { "demorou demais" }; Thread.sleep(15) } }
-    class Box : Pipe { val got = ConcurrentLinkedQueue<String>(); @Volatile var closed = 0; override fun send(text: String) { got += text }; override fun close(code: Int, reason: String) { closed = code } }
+    class Box : Pipe { val got = ConcurrentLinkedQueue<String>(); @Volatile var closed = 0; override fun send(text: String) { got += text }; override fun close(code: Int, reason: String) { closed = code }; val heard = ConcurrentLinkedQueue<ByteArray>(); override fun voice(data: ByteArray) { heard += data } }
 
     /** Banco que cai e volta quando o teste manda. */
     private inner class Unstable(@Volatile var down: Boolean = false) : ProgressRepository by progress { override fun save(change: ProgressChange) { check(!down) { "banco fora do ar" }; progress.save(change) } }
@@ -133,6 +133,24 @@ class CoreTest {
         val p = h.load(id); assertEquals(485, p.coins, "500 do teste, -20 da melhoria, +5 do bairro novo"); assertEquals(1, p["upg:vida"]); assertEquals(p.coins, progress.ledger(id, 10).sumOf { it.amount }, "o extrato tem que bater com o saldo")
     }
     @Test fun entrar_em_outro_aparelho_desliga_o_primeiro() { val h = hub(); val id = new("mia"); val t = h.create(id, false); val b1 = Box(); h.connect(t.ticket, b1); val b2 = Box(); h.connect(h.join(id, t.code).ticket, b2); until { b1.closed == 4001 }; until { b2.got.isNotEmpty() } }
+    @Test fun voz_chega_so_nos_outros_do_mesmo_mundo_e_diz_quem_falou() {
+        val h = hub(); val (ana, bia, caio, fora) = listOf("anavoz", "biavoz", "caiovoz", "foravoz").map { new(it) }; val t = h.create(ana, false)
+        val (a, b, c, f) = List(4) { Box() }; val ana1 = h.connect(t.ticket, a)!!; h.connect(h.join(bia, t.code).ticket, b); h.connect(h.join(caio, t.code).ticket, c); h.connect(h.create(fora, false).ticket, f)
+        val pedaco = ByteArray(484) { (it % 100).toByte() }; ana1.voice(pedaco)
+        assertEquals(0, a.heard.size, "quem fala não se ouve"); assertEquals(0, f.heard.size, "não vaza para outro mundo")
+        for (o in listOf(b, c)) { val d = o.heard.single(); val n = d[0].toInt(); assertEquals(ana, String(d, 1, n, Charsets.US_ASCII)); assertContentEquals(pedaco, d.copyOfRange(1 + n, d.size)) }
+    }
+    @Test fun voz_tem_limite_de_tamanho_e_de_quantidade() {
+        val h = hub(); val a = new("tagarela"); val b = new("ouvinte"); val t = h.create(a, false); val ca = h.connect(t.ticket, Box())!!; val ob = Box(); h.connect(h.join(b, t.code).ticket, ob)
+        ca.voice(ByteArray(3)); ca.voice(ByteArray(MAX_VOICE + 1)); assertEquals(0, ob.heard.size)
+        repeat(400) { ca.voice(ByteArray(484)) }; assertTrue(ob.heard.size in 1..VOICE_PER_SECOND * 2, "passou ${ob.heard.size}")
+        val antes = ob.heard.size; Thread.sleep(1200); ca.voice(ByteArray(484)); assertEquals(antes + 1, ob.heard.size, "um segundo depois volta a falar")
+    }
+    @Test fun aparelho_trocado_ou_quem_saiu_nao_fala_mais() {
+        val h = hub(); val a = new("trocou"); val b = new("escuta"); val t = h.create(a, false); val velho = h.connect(t.ticket, Box())!!; val ob = Box(); h.connect(h.join(b, t.code).ticket, ob)
+        val novo = h.connect(h.join(a, t.code).ticket, Box())!!; velho.voice(ByteArray(484)); assertEquals(0, ob.heard.size); novo.voice(ByteArray(484)); assertEquals(1, ob.heard.size)
+        novo.receive("bye"); until { h.roomOf(a) == null }; novo.voice(ByteArray(484)); assertEquals(1, ob.heard.size)
+    }
     @Test fun sair_pelo_menu_libera_a_vaga_na_hora() { val h = hub(); val id = new("otto"); val t = h.create(id, false); val c = h.connect(t.ticket, Box())!!; c.receive("bye"); until(1500) { h.roomOf(id) == null }; assertTrue(progress.load(id).nums.isNotEmpty()) }
     @Test fun gastar_ao_mesmo_tempo_nunca_deixa_saldo_negativo() {
         val h = hub(); val id = new("nina"); val t = h.create(id, false); h.connect(t.ticket, Box()); until { h.roomOf(id)!!.onProfile(id) { it.earn(100, "teste"); true }.get() == true }

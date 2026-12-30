@@ -29,10 +29,13 @@ data class Cosmetic(
 
 enum class Brain { WALKER, RUNNER, TANK, CHARGER, FLYER, BOMBER, SHOOTER, SPLITTER, MINIBOSS, BOSS }
 
+/** Golpe especial de cada chefão da invasão, além do poder de perto. */
+enum class Raid { NUVEM, CHUVA, INVESTIDA, ONDA, AJUDANTES }
+
 data class EnemyKind(
     val id: String, val name: String, val zombie: Boolean, val brain: Brain,
     val hp: Double, val damage: Double, val speed: Double, val range: Double,
-    val height: Double, val width: Double, val coins: Int, val xp: Int, val skins: Int = 1,
+    val height: Double, val width: Double, val coins: Int, val xp: Int, val skins: Int = 1, val raid: Raid? = null,
 )
 
 data class Preset(
@@ -227,9 +230,37 @@ object Catalog {
         EnemyKind("mini_lava", "Lava Ambulante", false, Brain.MINIBOSS, 500.0, 25.0, 60.0, 120.0, 170.0, 140.0, 30, 120),
         EnemyKind("mini_serra", "Dona Serra", true, Brain.MINIBOSS, 300.0, 13.0, 68.0, 115.0, 180.0, 126.0, 18, 75),
         EnemyKind("mini_pedra", "Pedregulho", false, Brain.MINIBOSS, 360.0, 15.0, 48.0, 125.0, 190.0, 150.0, 22, 90),
+        // Chefões da invasão: comida esquecida na geladeira. Só aparecem online, a cada 5 minutos, do mais fraco ao mais forte.
+        EnemyKind("bifeestragado", "Bife Estragado", false, Brain.BOSS, 900.0, 20.0, 62.0, 170.0, 330.0, 250.0, 40, 170, raid = Raid.NUVEM),
+        EnemyKind("ovopodre", "Ovo Podre", false, Brain.BOSS, 850.0, 20.0, 60.0, 165.0, 320.0, 250.0, 40, 165, raid = Raid.CHUVA),
+        EnemyKind("leiteazedo", "Leite Azedo", false, Brain.BOSS, 880.0, 21.0, 58.0, 175.0, 340.0, 230.0, 42, 170, raid = Raid.ONDA),
+        EnemyKind("pizzavencida", "Pizza Vencida", false, Brain.BOSS, 820.0, 20.0, 70.0, 170.0, 330.0, 230.0, 42, 170, raid = Raid.CHUVA),
+        EnemyKind("dogaoazedo", "Dogão Azedo", false, Brain.BOSS, 860.0, 21.0, 74.0, 175.0, 350.0, 210.0, 44, 175, raid = Raid.INVESTIDA),
+        EnemyKind("bananapassada", "Banana Passada", false, Brain.BOSS, 840.0, 21.0, 78.0, 180.0, 360.0, 220.0, 44, 175, raid = Raid.INVESTIDA),
+        EnemyKind("tomatepodre", "Tomatão Podre", false, Brain.BOSS, 950.0, 22.0, 60.0, 165.0, 290.0, 250.0, 46, 180, raid = Raid.ONDA),
+        EnemyKind("pipocamurcha", "Pipoca Murcha", false, Brain.BOSS, 900.0, 21.0, 66.0, 185.0, 390.0, 240.0, 46, 180, raid = Raid.CHUVA),
+        EnemyKind("hamburgao", "Hambúrguer Mofado", false, Brain.BOSS, 1150.0, 24.0, 56.0, 175.0, 320.0, 280.0, 56, 210, raid = Raid.ONDA),
+        EnemyKind("sorvetederretido", "Sorvete Derretido", false, Brain.BOSS, 1050.0, 23.0, 60.0, 190.0, 400.0, 220.0, 56, 210, raid = Raid.NUVEM),
+        EnemyKind("frangozumbi", "Frango Zumbi", false, Brain.BOSS, 1080.0, 24.0, 76.0, 175.0, 350.0, 260.0, 58, 215, raid = Raid.INVESTIDA),
+        EnemyKind("cebolachorona", "Cebola Chorona", false, Brain.BOSS, 1050.0, 23.0, 58.0, 190.0, 350.0, 260.0, 58, 215, raid = Raid.ONDA),
+        EnemyKind("refrisemgas", "Refri Sem Gás", false, Brain.BOSS, 1040.0, 24.0, 72.0, 195.0, 380.0, 220.0, 60, 220, raid = Raid.INVESTIDA),
+        EnemyKind("rosquinhamofada", "Rosquinha Mofada", false, Brain.BOSS, 1120.0, 24.0, 70.0, 180.0, 360.0, 260.0, 60, 220, raid = Raid.AJUDANTES),
+        EnemyKind("pudimtremendao", "Pudim Tremendão", false, Brain.BOSS, 1200.0, 24.0, 54.0, 180.0, 350.0, 280.0, 62, 225, raid = Raid.ONDA),
+        EnemyKind("peixepodre", "Peixe Podre", false, Brain.BOSS, 1100.0, 25.0, 72.0, 180.0, 300.0, 260.0, 62, 225, raid = Raid.CHUVA),
+        EnemyKind("melanciabomba", "Melancia Bomba", false, Brain.BOSS, 1300.0, 27.0, 58.0, 190.0, 330.0, 280.0, 74, 260, raid = Raid.CHUVA),
+        EnemyKind("marmitaesquecida", "Marmita Esquecida", false, Brain.BOSS, 1350.0, 27.0, 54.0, 195.0, 340.0, 290.0, 76, 265, raid = Raid.NUVEM),
+        EnemyKind("sushisamurai", "Sushi Samurai", false, Brain.BOSS, 1250.0, 28.0, 82.0, 185.0, 320.0, 270.0, 78, 270, raid = Raid.INVESTIDA),
+        EnemyKind("abacatesombrio", "Abacate Sombrio", false, Brain.BOSS, 1320.0, 27.0, 62.0, 190.0, 370.0, 260.0, 78, 270, raid = Raid.AJUDANTES),
+        EnemyKind("latadesardinha", "Lata de Sardinhas", false, Brain.BOSS, 1300.0, 27.0, 58.0, 200.0, 350.0, 290.0, 80, 275, raid = Raid.AJUDANTES),
+        EnemyKind("linguicaenroscada", "Linguiça Enroscada", false, Brain.BOSS, 1280.0, 28.0, 74.0, 205.0, 380.0, 250.0, 82, 280, raid = Raid.INVESTIDA),
+        EnemyKind("condealho", "Conde Alho", false, Brain.BOSS, 1300.0, 28.0, 68.0, 195.0, 370.0, 250.0, 84, 285, raid = Raid.AJUDANTES),
+        EnemyKind("brocolisbruto", "Brócolis Brutamonte", false, Brain.BOSS, 1550.0, 30.0, 56.0, 200.0, 410.0, 300.0, 90, 300, raid = Raid.ONDA),
+        EnemyKind("reichorume", "Rei Chorume", false, Brain.BOSS, 2000.0, 33.0, 56.0, 220.0, 480.0, 340.0, 140, 450, raid = Raid.NUVEM),
     )
     val enemyById = enemies.associateBy { it.id }
-    val bosses = enemies.filter { it.brain == Brain.BOSS }.map { it.id }
+    /** Chefões da história e das missões. */
+    val bosses = enemies.filter { it.brain == Brain.BOSS && it.raid == null }.map { it.id }
+    val raids = enemies.filter { it.raid != null }
 
     private fun c(slot: String, id: String, name: String, price: Int, cloth: Int = 0, lvl: Int = 1): Cosmetic {
         val rarity = if (slot != "roupa") Rarity.COMMON else when {
@@ -419,7 +450,7 @@ object Catalog {
         arr("powers", powers) { obj { s("id", it.id); s("name", it.name); s("desc", it.desc); n("lvl", it.minLevel); n("cd", it.cooldown) } }
         arr("upgrades", upgrades) { obj { s("id", it.id); s("name", it.name); s("desc", it.desc); n("max", it.max) } }
         arr("cosmetics", cosmetics) { obj { s("id", it.id); s("slot", it.slot); s("name", it.name); s("rarity", it.rarity.name.lowercase()); n("strength", it.strengthBonus); n("health", it.healthBonus); n("price", it.price); n("cloth", it.cloth); n("lvl", it.minLevel) } }
-        arr("enemies", enemies) { obj { s("id", it.id); s("name", it.name); n("h", it.height); n("w", it.width); b("boss", it.brain == Brain.BOSS); b("miniboss", it.brain == Brain.MINIBOSS); b("zombie", it.zombie); b("fly", it.brain == Brain.FLYER) } }
+        arr("enemies", enemies) { obj { s("id", it.id); s("name", it.name); n("h", it.height); n("w", it.width); b("boss", it.brain == Brain.BOSS); b("raid", it.raid != null); b("miniboss", it.brain == Brain.MINIBOSS); b("zombie", it.zombie); b("fly", it.brain == Brain.FLYER) } }
         arr("achievements", achievements) { obj { s("id", it.id); s("stat", it.stat); s("name", it.name); s("text", it.text) } }
         arr("presets", presets) { obj { s("id", it.id); s("name", it.name); s("desc", it.desc); n("price", it.price); n("lvl", it.minLevel); s("look", it.look.joinToString(",") { c -> c.substringAfter('.') }) } }
         arr("premiumCosmetics", premiumCosmetics) { obj { s("id", it.id); s("slot", it.slot); s("name", it.name); s("rarity", it.rarity.name.lowercase()); n("strength", it.strengthBonus); n("health", it.healthBonus); n("price", it.price); n("cloth", it.cloth); n("lvl", it.minLevel) } }

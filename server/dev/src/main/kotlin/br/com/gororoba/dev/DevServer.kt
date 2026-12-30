@@ -89,14 +89,14 @@ class DevServer(private val port: Int, mailLog: (String) -> Unit = ::println, ha
         o.write("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: $accept\r\n\r\n".toByteArray()); o.flush()
         val out = LinkedBlockingQueue<ByteArray>(64)
         fun frame(op: Int, b: ByteArray): ByteArray { val hd = when { b.size < 126 -> byteArrayOf((0x80 or op).toByte(), b.size.toByte()); b.size < 65536 -> byteArrayOf((0x80 or op).toByte(), 126, (b.size shr 8).toByte(), b.size.toByte()); else -> byteArrayOf((0x80 or op).toByte(), 127, 0, 0, 0, 0, (b.size shr 24).toByte(), (b.size shr 16).toByte(), (b.size shr 8).toByte(), b.size.toByte()) }; return hd + b }
-        val pipe = object : Pipe { override fun send(text: String) { if (!out.offer(frame(1, text.toByteArray()))) sock.close() }; override fun close(code: Int, reason: String) { out.clear(); out.offer(frame(8, byteArrayOf((code shr 8).toByte(), code.toByte()) + reason.toByteArray())) } }
+        val pipe = object : Pipe { override fun send(text: String) { if (!out.offer(frame(1, text.toByteArray()))) sock.close() }; override fun voice(data: ByteArray) { if (out.size < 32) out.offer(frame(2, data)) }; override fun close(code: Int, reason: String) { out.clear(); out.offer(frame(8, byteArrayOf((code shr 8).toByte(), code.toByte()) + reason.toByteArray())) } }
         val writer = pool.submit { try { while (true) { val b = out.take(); o.write(b); o.flush(); if (b[0].toInt() and 15 == 8) { sock.close(); break } } } catch (_: Exception) {} }
         val conn = hub.connect(java.net.URLDecoder.decode(r.query.substringAfter("ticket=", "").substringBefore('&'), "UTF-8"), pipe)
         if (conn == null) { pipe.close(4003, "bilhete"); Thread.sleep(200); return }
         try { while (true) {
             val b0 = i.read(); if (b0 < 0) break; val b1 = i.read(); var n = b1 and 127; if (n == 126) n = (i.read() shl 8) or i.read() else if (n == 127) break
             if (n > 4096) break; val mask = i.readNBytes(4); val d = i.readNBytes(n); for (k in d.indices) d[k] = (d[k].toInt() xor mask[k and 3].toInt()).toByte()
-            when (b0 and 15) { 1 -> conn.receive(String(d)); 8 -> break; 9 -> out.offer(frame(10, d)) }
+            when (b0 and 15) { 1 -> conn.receive(String(d)); 2 -> conn.voice(d); 8 -> break; 9 -> out.offer(frame(10, d)) }
         } } catch (_: java.io.IOException) {} finally { conn.lost(); writer.cancel(true) }
     }
 }

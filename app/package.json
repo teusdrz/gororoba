@@ -11,7 +11,7 @@
     "check": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
     "build:demo": "vite build --mode demo",
-    "test": "node --test tests/unit/conteudo.test.mjs tests/unit/ataques.test.mjs",
+    "test": "node --test tests/unit/conteudo.test.mjs tests/unit/ataques.test.mjs tests/unit/voz.test.mjs",
     "test:e2e": "node tests/e2e/run.mjs",
     "android": "npm run build && cap sync android && cap open android",
     "ios": "npm run build && cap sync ios && cap open ios"

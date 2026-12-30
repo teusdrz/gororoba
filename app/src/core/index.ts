@@ -8,7 +8,7 @@ export interface Weapon { id: string; name: string; desc: string; kind: string; 
 export interface Power { id: string; name: string; desc: string; lvl: number; cd: number }
 export interface Upgrade { id: string; name: string; desc: string; max: number }
 export interface Cosmetic { id: string; slot: string; name: string; rarity: Rarity; strength: number; health: number; price: number; cloth: number; lvl: number }
-export interface Enemy { id: string; name: string; h: number; w: number; boss: boolean; miniboss: boolean; zombie: boolean; fly: boolean }
+export interface Enemy { id: string; name: string; h: number; w: number; boss: boolean; miniboss: boolean; zombie: boolean; fly: boolean; raid: boolean }
 export interface Achievement { id: string; stat: string; name: string; text: string }
 export interface Preset { id: string; name: string; desc: string; price: number; lvl: number; look: string }
 export interface Catalog { parts: Part[]; weapons: Weapon[]; powers: Power[]; upgrades: Upgrade[]; cosmetics: Cosmetic[]; enemies: Enemy[]; achievements: Achievement[]; presets: Preset[]; premiumCosmetics: Cosmetic[]; premiumWeapons: Weapon[] }

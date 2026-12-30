@@ -1,5 +1,6 @@
 import { type Ctx, INK, ell } from './pen';
 import type { boneco } from './bonecos';
+import { passoPodre } from './podre-vivo';
 /** O jeito de andar de cada personagem. Tudo volta ao repouso quando m = 0. */
 type V3 = [number, number, number]; type V2 = [number, number];
 export interface Passo { f1: V3; f2: V3; dy: number; tilt: number; sq: number; E: V2; D: V2; hat: number; hatY: number; costas: number; flip: number; board: number; fist: boolean }
@@ -58,7 +59,8 @@ export function passoFera(id: string, i: InF): Fera {
   const { t, m, size: z } = i, k = (1 - 0.45 * i.f) * z, ph = i.ph, s = sin(ph), l = 0.5 - 0.5 * cos(ph * 2), hit = max(0, cos(ph * 2 - 0.5)) ** 4, br = sin(t * 2.4); const n = id.split('_'), v = +n[1] || 0;
   const g: Fera = { f1: pe(ph, 14 * k, 10 * z), f2: pe(ph + PI, 14 * k, 10 * z), dy: -l * 5 * z, tilt: s * 0.05, sq: l * 0.02 - hit * 0.02, aE: s * 0.32, aD: -s * 0.32, hat: 0.07 * sin(ph * 2 - 1.2), hatY: 2 * z * sin(ph * 2 - 1.5) };
   const feet = (a: number, h: number, d?: number, to?: number) => { g.f1 = pe(ph, a * k, h * z, d, to); g.f2 = pe(ph + PI, a * k, h * z, d, to); };
-  let soft = 0;
+  let soft = 0; const podre = passoPodre(id, { ph, t, k }, pe);
+  if (podre) Object.assign(g, podre); else
   switch (n[0] === 'mini' ? id : n[0]) {
     case 'zumbi': { const u = (((ph / (2 * PI)) % 1) + 1) % 1; g.f1 = pe(ph, 13 * k, 8 + v, 0.5, 0.4); g.f2 = [13 * k * cos(u * 2 * PI + PI) - 3, 0, 0.3 + 0.14 * sin(ph)]; const drop = max(0, sin(ph - 0.4)); g.dy = 2 - l * 3 + drop * 2; g.tilt = 0.05 + (0.085 + (v % 3) * 0.02) * sin(ph - 0.4); g.sq = -drop * 0.02; g.aE = 0.13 * sin(ph * 2 - 0.6) + 0.04 * v % 0.1; g.aD = -0.15 * sin(ph * 2 - 1.7); break; } // manca e arrasta uma perna
     case 'apressado': { const q = ph * 1.5; for (const [nm, o] of [['f1', 0], ['f2', PI]] as const) g[nm] = [cos(q + o) * 17 * k, -7 - sin(q + o) * -7 - 1, -sin(q + o) * 0.5 + 0.2]; g.dy = -3 - abs(sin(q)) * 4; g.tilt = 0.2 * (1 - i.f * 0.6); g.aE = sin(q) * 0.75; g.aD = -sin(q) * 0.75; break; } // perninha de roda

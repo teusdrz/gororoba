@@ -20,6 +20,8 @@ const val TERR_CELL = 400
 private const val VIEW_X = 1250.0
 private const val VIEW_Y = 1500.0
 private const val BASE_R = 330.0
+/** De quanto em quanto tempo (segundos) os chefões invadem a partida online. */
+const val RAID_EVERY = 300.0
 
 class Player(val p: Profile, var x: Double, var y: Double) {
     val id get() = p.id
@@ -35,9 +37,15 @@ class Player(val p: Profile, var x: Double, var y: Double) {
     var chestT = 0.0; var chest = -1
     var emote = 0; var emoteT = 0.0
     var walked = 0.0; var lastRoof = -1; var calm = 0.0
+    /** Segundos que faltam para a base voltar a curar depois de apanhar de outro jogador. */
+    var duel = 0.0
+    /** Tocou em um jogador: vai até ele. Andou para outro lado: ainda acerta quem está perto por 3 segundos e depois larga. */
+    var chase = false; var pvpHold = 0.0
     val trail = ArrayList<DoubleArray>()
     var sentVersion = -1; var profileT = 0.0; var rosterDirty = true
     val alive get() = downT < 0
+    /** Quem derrubou esta pessoa num duelo: não conta como ajuda para levantar. */
+    var downBy = ""
 }
 
 /** Variações que aparecem conforme o jogo avança. */
@@ -57,14 +65,19 @@ class Enemy(val id: Int, val k: EnemyKind, val lvl: Int, var x: Double, var y: D
     var wander = 0.0; var wa = 0.0; var walking = false; var path: List<Waypoint> = emptyList(); var step = 0; var pathT = 0.0
     var lastHit = ""; var lastWeapon = ""; var tx = 0.0; var ty = 0.0; var plan = 0; var hordeId = 0; var climbing = false
     val dead get() = hp <= 0
+    // Só para os chefões da invasão. iq vai de 1 a 10 e cresce a cada invasão; bite é quanto da vida da vítima um golpe tira.
+    var wave = 0; var iq = 0; var bite = 0.0; var prey = ""; var special = 6.0; var chain = 0; var style: Raid? = null
+    var guard = 0.0; var guardCd = 0.0; var took = 0.0; var hopCd = 0.0; var flee = 0.0; var healed = false; var calm = 9.0; var side = 1
 }
 
-class Shot(val id: Int, val kind: String, val owner: String, val weapon: String, var x: Double, var y: Double, var z: Double, var vx: Double, var vy: Double, var vz: Double, var life: Double, val dmg: Double, val aoe: Double, val fx: Effect, val head: Boolean, val target: Int) {
+class Shot(val id: Int, val kind: String, val owner: String, val weapon: String, var x: Double, var y: Double, var z: Double, var vx: Double, var vy: Double, var vz: Double, var life: Double, val dmg: Double, val aoe: Double, val fx: Effect, val head: Boolean, val target: Int, val bite: Double = 0.0) {
     val hit = HashSet<Int>(); var back = false; val g get() = kind == "lob" || kind == "elob"
 }
 class Pickup(val id: Int, val kind: String, var x: Double, var y: Double, var z: Double, val floor: Double, var vx: Double, var vy: Double, var vz: Double, var life: Double)
 class Survivor(val id: Int, val skin: Int, var x: Double, var y: Double, var z: Double, var leader: String?)
 class Decoy(val owner: String, val x: Double, val y: Double, val z: Double, var life: Double)
+/** Nuvem de mofo de um chefão: machuca quem fica dentro. */
+class Cloud(val kind: String, val x: Double, val y: Double, val z: Double, val r: Double, var life: Double, val bite: Double, var tick: Double = 0.5)
 class Zone(val owner: String, val x: Double, val y: Double, val z: Double, val r: Double, var life: Double, val dps: Double, var tick: Double = 0.0)
 
 /**
@@ -80,23 +93,34 @@ object Balance {
     fun special(l: Int) = ((l - 3) * 0.024).coerceIn(0.0, 0.40)
     /** Quantos inimigos cercam um jogador. */
     fun crowd(l: Int, tide: Double, night: Boolean) = ((5.0 + 4.0 * tide + min(5.0, l * 0.18)) * (if (night) 1.25 else 1.0)).toInt()
+
+    // ---------- invasão dos chefões ----------
+    /** Sozinho enfrenta 1, de 2 a 3 pessoas enfrentam 2, e daí em diante entra mais um a cada 3 pessoas. */
+    fun raidCount(players: Int) = if (players <= 1) 1 else 1 + (players + 2) / 3
+    /** Segundos de pancada sem errar que o chefão aguenta de quem está na sala: dobra a cada 3 ou 4 invasões e para de crescer na 14ª. */
+    fun raidHp(wave: Int) = 32.0 * 1.22.pow((wave - 1).coerceIn(0, 13))
+    /** Fração da vida da vítima que um golpe tira. Vale igual para nível 1 e nível 500. */
+    fun raidBite(wave: Int) = min(0.42, 0.12 + 0.025 * (wave - 1))
+    /** Esperteza de 1 a 10. Quem é de nível muito alto já encontra chefões mais espertos. */
+    fun raidIq(wave: Int, level: Int) = (wave + level / 60).coerceIn(1, 10)
 }
 
 /**
  * Um mundo com até 12 jogadores. É "autoritativo": o app só manda intenções (toquei aqui,
  * bate nesse) e quem decide dano, moeda e item é esta classe, rodando no servidor.
  */
-class World(var now: Long, seed: Int = 1) {
+class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
     val map = City.map
     private val r = Random(seed)
     val players = LinkedHashMap<String, Player>()
     val enemies = ArrayList<Enemy>(); val shots = ArrayList<Shot>(); val pickups = ArrayList<Pickup>()
-    val survivors = ArrayList<Survivor>(); val decoys = ArrayList<Decoy>(); val zones = ArrayList<Zone>()
+    val survivors = ArrayList<Survivor>(); val decoys = ArrayList<Decoy>(); val zones = ArrayList<Zone>(); val clouds = ArrayList<Cloud>()
     private val chestReady = DoubleArray(map.chests.size)
     private var ids = 1
     private fun next() = ids++
     var clock = 0.0
     private var spawnT = 0.0; private var miniBossT = 150.0; private var bossT = 420.0; private var hordeT = 240.0
+    private var raidT = RAID_EVERY; var raidWave = 0; private val raidSeen = ArrayList<String>()
     var horde: Horde? = null
     /*    * Mensagens de domínio para o servidor publicar. */
     val outbox = ArrayList<Triple<String, String, String>>()
@@ -142,12 +166,12 @@ class World(var now: Long, seed: Int = 1) {
         if (!pl.alive) return
         when (a[0]) {
             "mv" -> { val x = num(a, 1) ?: return; val y = num(a, 2) ?: return; val z = num(a, 3) ?: 0.0
-                pl.target = 0; goTo(pl, x.coerceIn(60.0, map.width - 60), y.coerceIn(60.0, map.height - 60), z) }
+                pl.target = 0; if (pl.pvpTarget.isNotEmpty()) { pl.chase = false; pl.pvpHold = min(pl.pvpHold, 3.0) }; goTo(pl, x.coerceIn(60.0, map.width - 60), y.coerceIn(60.0, map.height - 60), z) }
             "atk" -> {
                 val e = enemies.firstOrNull { it.id == a.getOrNull(1)?.toIntOrNull() } ?: return
                 // Tocar rápido no inimigo acelera o golpe: é aqui que mora a habilidade.
                 if (pl.target == e.id) pl.cd -= 0.07
-                pl.target = e.id; pl.aimHead = a.getOrNull(2) == "1"
+                pl.target = e.id; pl.aimHead = a.getOrNull(2) == "1"; pl.pvpTarget = ""
             }
             "dash" -> if (pl.dashCd <= 0 && !pl.climbing && !pl.falling) {
                 val dx = num(a, 1) ?: return; val dy = num(a, 2) ?: 0.0; if (abs(dx) + abs(dy) < 0.01) return
@@ -157,7 +181,7 @@ class World(var now: Long, seed: Int = 1) {
             "pvp" -> {
                 val target = players[a.getOrNull(1) ?: return]
                 if (target == null || target === pl || !target.alive) return
-                pl.pvpTarget = target.id; pl.pvpHead = a.getOrNull(2) == "1"
+                pl.pvpTarget = target.id; pl.pvpHead = a.getOrNull(2) == "1"; pl.target = 0; pl.chase = true; pl.pvpHold = 1e9
             }
             "pw" -> usePower(pl, if (a.getOrNull(1) == "1") 1 else 0)
             "trip" -> {
@@ -190,7 +214,7 @@ class World(var now: Long, seed: Int = 1) {
         for (pl in players.values) stepPlayer(pl, dt)
         for (i in enemies.indices) stepEnemy(enemies[i], dt)
         separate()
-        stepShots(dt); stepZones(dt); stepPickups(dt); stepSurvivors(dt)
+        stepShots(dt); stepZones(dt); stepClouds(dt); stepPickups(dt); stepSurvivors(dt)
         decoys.forEach { it.life -= dt }; decoys.removeAll { it.life <= 0 }
         enemies.removeAll { it.dead || (it.k.brain != Brain.BOSS && players.values.none { p -> dist(p.x, p.y, it.x, it.y) < 2100 }) }
         director(dt)
@@ -202,12 +226,12 @@ class World(var now: Long, seed: Int = 1) {
 
     private fun stepPlayer(pl: Player, dt: Double) {
         val p = pl.p
-        pl.cd -= dt; pl.attackT -= dt; pl.dashCd -= dt; pl.hurtT -= dt; pl.turbo -= dt; pl.bubble -= dt; pl.emoteT -= dt; pl.calm += dt; pl.pvpCd -= dt
+        pl.cd -= dt; pl.attackT -= dt; pl.dashCd -= dt; pl.hurtT -= dt; pl.turbo -= dt; pl.bubble -= dt; pl.emoteT -= dt; pl.calm += dt; pl.pvpCd -= dt; pl.duel -= dt; pl.pvpHold -= dt
         for (i in 0..1) pl.powerCd[i] = max(0.0, pl.powerCd[i] - dt)
         if (pl.combo > 0) { pl.comboT -= dt; if (pl.comboT <= 0) pl.combo = 0 }
         if (!pl.alive) {
             pl.downT += dt
-            val helper = players.values.firstOrNull { it !== pl && it.alive && dist(it.x, it.y, pl.x, pl.y) < 105 && abs(it.z - pl.z) < 40 }
+            val helper = players.values.firstOrNull { it !== pl && it.alive && it.id != pl.downBy && dist(it.x, it.y, pl.x, pl.y) < 105 && abs(it.z - pl.z) < 40 }
             if (helper != null) {
                 pl.reviveT += dt
                 if (pl.reviveT >= 1.6) {
@@ -219,7 +243,7 @@ class World(var now: Long, seed: Int = 1) {
             } else pl.reviveT = max(0.0, pl.reviveT - dt)
             if (pl.downT > 6 && helper == null) {
                 val b = map.bases.filter { p["base:${it.id}"] > 0 }.minByOrNull { dist(it.x, it.y, pl.x, pl.y) } ?: map.bases[0]
-                teleport(pl, b); pl.downT = -1.0; pl.hp = p.maxHp(); pl.bubble = 2.0
+                teleport(pl, b); pl.downT = -1.0; pl.hp = p.maxHp(); pl.bubble = 2.0; pl.duel = 0.0
                 ev(pl.x, pl.y) { v("trip"); v(pl.id) }
             }
             return
@@ -240,7 +264,8 @@ class World(var now: Long, seed: Int = 1) {
         if (pl.level == 0 && dist(base.x, base.y, pl.x, pl.y) < BASE_R) {
             if (p["base:${base.id}"] == 0L) { p["base:${base.id}"] = 1; toast(p.id, "base", base.name) }
             p["lastBase"] = base.id.toLong()
-            if (pl.hp < p.maxHp()) pl.hp = min(p.maxHp(), pl.hp + p.maxHp() * 0.16 * dt)
+            // Em duelo a base não cura: senão ninguém consegue derrubar ninguém perto dela.
+            if (pl.hp < p.maxHp() && pl.duel <= 0) pl.hp = min(p.maxHp(), pl.hp + p.maxHp() * 0.16 * dt)
         } else if (pl.calm > 7 && pl.hp < p.maxHp() * 0.6) pl.hp += p.maxHp() * 0.025 * dt // fôlego: só depois de 7 s sem apanhar, e só até 60%
         if (pl.level > 0 && !pl.climbing && !pl.falling && pl.lastRoof != pl.level) {
             pl.lastRoof = pl.level
@@ -319,12 +344,20 @@ class World(var now: Long, seed: Int = 1) {
         }
     }
 
-    /** PvP: jogador pode bater em outro jogador. Dano reduzido, sem matar (mínimo 1 HP). */
+    /** PvP: jogador pode bater em outro jogador e derrubar. O dano é menor do que contra inimigos. */
     private fun fightPvp(pl: Player) {
         val tid = pl.pvpTarget; if (tid.isEmpty()) return
-        val target = players[tid]; if (target == null || target === pl || !target.alive) { pl.pvpTarget = ""; return }
-        val w = pl.p.weapon(); val d2 = dist(pl.x, pl.y, target.x, target.y)
-        if (d2 > w.range + 60 || abs(pl.z - target.z) > 130) return
+        val target = players[tid]; if (target == null || target === pl || !target.alive || pl.pvpHold <= 0) { pl.pvpTarget = ""; return }
+        val w = pl.p.weapon(); val d2 = dist(pl.x, pl.y, target.x, target.y); val free = !pl.climbing && !pl.falling && pl.dashT <= 0
+        if (d2 > w.range + 60 || abs(pl.z - target.z) > 130) {
+            if (!pl.chase || !free) return
+            if (target.level == pl.level && (pl.level > 0 || map.clear(pl.x, pl.y, target.x, target.y))) {
+                val a = atan2(pl.y - target.y, pl.x - target.x); val s = (w.range + 60) * 0.8
+                pl.path = listOf(Waypoint(target.x + cos(a) * s, target.y + sin(a) * s, pl.z, Move.WALK, pl.level)); pl.step = 0; pl.moving = true
+            } else if (!pl.moving) goTo(pl, target.x, target.y, map.heightOf(target.level))
+            return
+        }
+        if (pl.chase && pl.moving && free) pl.moving = false
         if (pl.pvpCd > 0) return
         pl.pvpCd = w.cooldown * 1.4 // PvP is slower than PvE
         pl.ang = atan2(target.y - pl.y, target.x - pl.x)
@@ -335,14 +368,9 @@ class World(var now: Long, seed: Int = 1) {
         var dmg = base * (0.92 + r.nextDouble() * 0.16)
         if (head) dmg *= 1.5
         if (crit) dmg *= 1.5
-        if (target.bubble > 0) { dmg = 0.0 }
         if (target.dashT > 0) { target.dodged = true; ev(target.x, target.y) { v("dodge"); v(target.x); v(target.y); v(target.z) }; return }
-        val hpBefore = target.hp
-        target.hp = max(1.0, target.hp - dmg); target.hurtT = 0.18; target.calm = 0.0
-        if (hpBefore > 1.0 && target.hp <= 1.0) {
-            pl.pvpKills++; breakTerritory(target.x, target.y, target.id)
-            ev(pl.x, pl.y) { v("conquest"); v(pl.id); v(target.id) }
-        }
+        if (target.bubble > 0) { ev(pl.x, pl.y) { v("atk"); v(pl.id); v(w.id); v(target.x); v(target.y); v(target.z + 50) }; return }
+        target.hp -= dmg; target.hurtT = 0.18; target.calm = 0.0; target.duel = 6.0
         val push = 160.0; val a = atan2(target.y - pl.y, target.x - pl.x)
         // knockback: push the target using shove
         val pushX = cos(a) * push; val pushY = sin(a) * push
@@ -351,6 +379,12 @@ class World(var now: Long, seed: Int = 1) {
         }
         ev(target.x, target.y) { v("ouch"); v(target.id); v(dmg.toInt().coerceAtLeast(1)); v(target.x); v(target.y); v(target.z) }
         ev(pl.x, pl.y) { v("atk"); v(pl.id); v(w.id); v(target.x); v(target.y); v(target.z + 50) }
+        if (target.hp <= 0) {
+            pl.pvpKills++; pl.pvpTarget = ""; breakTerritory(target.x, target.y, target.id)
+            ev(pl.x, pl.y) { v("conquest"); v(pl.id); v(target.id) }
+            fall(target); target.downBy = pl.id
+            for (o in players.values) toast(o.id, "duel", when (o) { pl -> "Você derrubou ${target.p.name}!"; target -> "${pl.p.name} derrubou você!"; else -> "${pl.p.name} derrubou ${target.p.name}" })
+        }
     }
 
     // ---------- território ----------
@@ -380,6 +414,9 @@ class World(var now: Long, seed: Int = 1) {
         if (e.armor > 0) { if (head) { e.armor--; if (e.armor == 0) ev(e.x, e.y) { v("crack"); v(e.x); v(e.y); v(e.z + e.height) } } else { d *= 0.42; block = true } }
         if (head) d *= 2.0
         if (crit) d *= 2.0
+        // Chefão em defesa: o corpo quase não sente. Acertar a cabeça abre a guarda mais cedo.
+        if (e.guard > 0) { d *= if (head) 0.5 else 0.2; if (head) e.guard -= 0.35; block = true }
+        if (e.k.raid != null) { e.took += d; e.calm = 0.0 }
         e.hp -= d; e.hurt = 0.16; e.lastHit = pl.id; e.lastWeapon = w?.id ?: ""; pl.calm = 0.0
         val big = e.k.brain == Brain.BOSS || e.k.brain == Brain.MINIBOSS || e.k.brain == Brain.TANK || e.mod == Mod.GIANT
         val a = atan2(e.y - pl.y, e.x - pl.x); val push = if (big) 40.0 else if (w?.id == "bumbo") 520.0 else 190.0; e.kx = cos(a) * push; e.ky = sin(a) * push
@@ -397,7 +434,7 @@ class World(var now: Long, seed: Int = 1) {
     }
 
     /** Depois de travado, o inimigo fica um tempo imune: arma rápida não congela ninguém para sempre. */
-    private fun stun(e: Enemy, t: Double) { if (e.resist <= 0) { e.frozen = max(e.frozen, t); e.resist = t + 1.6 } }
+    private fun stun(e: Enemy, t: Double) { if (e.resist <= 0) { val q = t * (1 - 0.08 * e.iq); e.frozen = max(e.frozen, q); e.resist = q + 1.6 + 0.4 * e.iq } }
 
     private fun kill(pl: Player, e: Enemy) {
         e.hp = 0.0
@@ -408,7 +445,7 @@ class World(var now: Long, seed: Int = 1) {
         val miniboss = e.k.brain == Brain.MINIBOSS
         if (e.k.brain == Brain.SPLITTER) repeat(2) { spawn("gelatininha", e.lvl, e.x + (it * 2 - 1) * 34, e.y, e.level) }
         if (e.lastWeapon != "") { pl.p.add("kill:${e.lastWeapon}", 1); fire(pl, "weaponkill", e.lastWeapon, 1) }
-        val special = if (e.mod == Mod.NONE) 1.0 else 1.7
+        val special = if (e.k.raid != null) 1 + 0.25 * (e.wave - 1).coerceAtMost(13) else if (e.mod == Mod.NONE) 1.0 else 1.7
         // Quem está junto também ganha: matar em grupo nunca prejudica ninguém.
         for (o in players.values) {
             if (!o.alive || dist(o.x, o.y, e.x, e.y) > (if (boss || miniboss) 2600.0 else 1100.0)) continue
@@ -424,7 +461,7 @@ class World(var now: Long, seed: Int = 1) {
         val luck = pl.p["upg:sorte"] * 0.004 + (if (isNight(now)) 0.05 else 0.0); val fl = map.heightOf(e.level)
         val coins = (e.k.coins * (1 + 0.06 * (e.lvl - 1)) * special).toInt().coerceAtLeast(1)
         if (boss || miniboss || r.nextDouble() < 0.62 + luck) dropCoins(e.x, e.y, fl, coins)
-        if (boss) repeat(6) { drop(if (it < 4) "part:${Catalog.partIds[r.nextInt(13)]}" else "part:retalho", e.x, e.y, fl) }
+        if (boss) repeat(6 + e.wave / 3) { drop(if (it % 6 < 4) "part:${Catalog.partIds[r.nextInt(13)]}" else "part:retalho", e.x, e.y, fl) }
         else if (miniboss) {
             repeat(3) { drop("part:${Catalog.partIds[r.nextInt(13)]}", e.x, e.y, fl) }
             dropAreaPart(e.x, e.y, fl)
@@ -504,7 +541,7 @@ class World(var now: Long, seed: Int = 1) {
         val cx = cos(pl.ang); val cy = sin(pl.ang)
         ev(pl.x, pl.y) { v("power"); v(pl.id); v(pw.id); v(pl.x); v(pl.y); v(pl.z); v(pl.ang) }
         when (pw.id) {
-            "arroto" -> near(pl.x, pl.y, pl.z, 280.0).forEach { strike(pl, it, 34 * m, false, null); val a = atan2(it.y - pl.y, it.x - pl.x); it.kx = cos(a) * 620; it.ky = sin(a) * 620; it.frozen = max(it.frozen, 0.5) }
+            "arroto" -> near(pl.x, pl.y, pl.z, 280.0).forEach { strike(pl, it, 34 * m, false, null); val a = atan2(it.y - pl.y, it.x - pl.x); val f = if (it.k.raid != null) 160 else 620; it.kx = cos(a) * f; it.ky = sin(a) * f; if (it.k.raid != null) stun(it, 0.5) else it.frozen = max(it.frozen, 0.5) }
             "turbo" -> pl.turbo = 6.0
             "bolha" -> pl.bubble = 4.0
             "caldinho" -> players.values.filter { dist(it.x, it.y, pl.x, pl.y) < 460 }.forEach {
@@ -512,7 +549,7 @@ class World(var now: Long, seed: Int = 1) {
                 else { it.downT = -1.0; it.hp = it.p.maxHp() * 0.5; pl.p.add("stat:levantadas", 1); ev(it.x, it.y) { v("revive"); v(it.id); v(pl.id) } }
             }
             "pimenta" -> zones += Zone(pl.id, pl.x + cx * 180, pl.y + cy * 180, pl.z, 250.0, 4.0, 30 * m)
-            "ima" -> near(pl.x, pl.y, pl.z, 560.0).forEach { if (it.k.brain != Brain.BOSS && it.k.brain != Brain.MINIBOSS) { val q = map.free(pl.x + cx * 95 + r.nextInt(-40, 40), pl.y + cy * 95 + r.nextInt(-40, 40)); if (it.level == 0 && pl.level == 0) { it.x = q[0]; it.y = q[1] } }; it.frozen = 2.0; strike(pl, it, 16 * m, false, null) }
+            "ima" -> near(pl.x, pl.y, pl.z, 560.0).forEach { if (it.k.brain != Brain.BOSS && it.k.brain != Brain.MINIBOSS) { val q = map.free(pl.x + cx * 95 + r.nextInt(-40, 40), pl.y + cy * 95 + r.nextInt(-40, 40)); if (it.level == 0 && pl.level == 0) { it.x = q[0]; it.y = q[1] } }; if (it.k.raid != null) stun(it, 1.2) else it.frozen = 2.0; strike(pl, it, 16 * m, false, null) }
             "gelatina" -> { val q = if (pl.level == 0) map.free(pl.x + cx * 90, pl.y + cy * 90) else map.clampRoof(pl.level, pl.x + cx * 90, pl.y + cy * 90); decoys += Decoy(pl.id, q[0], q[1], pl.z, 7.0) }
             "queijo" -> enemies.filter { !it.dead && dist(it.x, it.y, pl.x, pl.y) < 1100 && offLine(pl, it) < 90 + it.width * 0.4 }.forEach { strike(pl, it, 150 * m, false, null) }
         }
@@ -527,13 +564,15 @@ class World(var now: Long, seed: Int = 1) {
         if (pl.hurtT > 0) return false
         pl.hp -= amount; pl.hurtT = 0.45; pl.calm = 0.0
         ev(pl.x, pl.y) { v("ouch"); v(pl.id); v(amount.toInt()); v(pl.x); v(pl.y); v(pl.z + 110) }
-        if (pl.hp <= 0) {
-            pl.hp = 0.0; pl.downT = 0.0; pl.reviveT = 0.0; pl.moving = false; pl.path = emptyList(); pl.combo = 0; pl.target = 0
-            if (pl.climbing || pl.falling) { pl.climbing = false; pl.falling = false; pl.z = map.heightOf(pl.level) }
-            Missions.fell(pl.p); pl.p.add("stat:quedas", 1)
-            ev(pl.x, pl.y) { v("down"); v(pl.id) }
-        }
+        // Perder um duelo não zera o bico "sem cair": só inimigo faz isso.
+        if (pl.hp <= 0) { fall(pl); Missions.fell(pl.p) }
         return true
+    }
+    private fun fall(pl: Player) {
+        pl.hp = 0.0; pl.downT = 0.0; pl.reviveT = 0.0; pl.downBy = ""; pl.moving = false; pl.path = emptyList(); pl.combo = 0; pl.target = 0; pl.pvpTarget = ""
+        if (pl.climbing || pl.falling) { pl.climbing = false; pl.falling = false; pl.z = map.heightOf(pl.level) }
+        pl.p.add("stat:quedas", 1)
+        ev(pl.x, pl.y) { v("down"); v(pl.id) }
     }
 
     // ---------- inimigos ----------
@@ -563,6 +602,7 @@ class World(var now: Long, seed: Int = 1) {
         }
         if (abs(e.kx) + abs(e.ky) > 5) { if (!e.climbing) slide(e, e.kx * dt, e.ky * dt); val q = 1 - min(1.0, 7 * dt); e.kx *= q; e.ky *= q }
         if (e.frozen > 0) { e.frozen -= dt; if (e.state != 2) return }
+        if (e.k.raid != null) return stepRaid(e, dt)
 
         val decoy = decoys.firstOrNull { dist(it.x, it.y, e.x, e.y) < 620 && abs(it.z - e.z) < 40 }
         val foe = if (decoy != null) null else players.values.filter { it.alive && dist(it.x, it.y, e.x, e.y) < 850 }.minByOrNull { dist(it.x, it.y, e.x, e.y) + abs(it.z - e.z) }
@@ -608,7 +648,7 @@ class World(var now: Long, seed: Int = 1) {
         if (!slide(e, cos(e.ang) * e.speed * dt, sin(e.ang) * e.speed * dt) && e.pathT <= 0) { e.path = map.path(e.level, e.x, e.y, e.level, tx, ty, 700); e.step = 0; e.pathT = 1.2 + r.nextDouble() }
     }
 
-    private fun wind(e: Enemy, t: Double, tx: Double, ty: Double, plan: Int) { e.state = 1; e.t = t; e.tx = tx; e.ty = ty; e.plan = plan; ev(e.x, e.y) { v("wind"); v(e.id) } }
+    private fun wind(e: Enemy, t: Double, tx: Double, ty: Double, plan: Int) { e.state = 1; e.t = t; e.tx = tx; e.ty = ty; e.plan = plan; ev(e.x, e.y) { v("wind"); v(e.id); v(t); v(plan); v(e.prey) } }
 
     private fun unleash(e: Enemy, tx: Double, ty: Double, tz: Double) {
         e.state = 0; e.cd = (when (e.k.brain) { Brain.TANK -> 1.7; Brain.BOSS -> 1.4; Brain.SHOOTER -> 1.9; else -> 1.1 }) * (if (e.mod == Mod.FURY) 0.7 else 1.0)
@@ -681,7 +721,7 @@ class World(var now: Long, seed: Int = 1) {
             } else if (s.life <= 0) {
                 ev(s.x, s.y) { v("boom"); v(s.x); v(s.y); v(s.z); v(s.aoe); v(s.fx.name.lowercase()) }
                 if (s.kind == "lob" && owner != null) near(s.x, s.y, s.z - 20, s.aoe).forEach { strike(owner, it, s.dmg, s.head && it.id == s.target, Catalog.weaponById[s.weapon]) }
-                else if (s.kind == "elob") for (pl in players.values) if (dist(pl.x, pl.y, s.x, s.y) < s.aoe && abs(pl.z - s.z) < 90) damage(pl, s.dmg)
+                else if (s.kind == "elob") for (pl in players.values) if (dist(pl.x, pl.y, s.x, s.y) < s.aoe && abs(pl.z - s.z) < 90) damage(pl, if (s.bite > 0) s.bite * pl.p.maxHp() else s.dmg)
             }
         }
         shots.removeAll { it.life <= 0 && !(it.kind == "boom" && !it.back) }
@@ -819,7 +859,7 @@ class World(var now: Long, seed: Int = 1) {
                 }
             }
         }
-        bossT -= dt
+        if (online) invasion(dt) else bossT -= dt
         if (bossT <= 0) { bossT = 480.0; if (enemies.none { it.k.brain == Brain.BOSS }) {
             val pl = players.values.elementAt(r.nextInt(players.size)); val a = r.nextDouble() * 6.28
             val bx = (pl.x + cos(a) * 1500).coerceIn(600.0, map.width - 600); val by = (pl.y + sin(a) * 1500).coerceIn(600.0, map.height - 2600)
@@ -851,6 +891,127 @@ class World(var now: Long, seed: Int = 1) {
         // Chefão cresce com o grupo e é realmente forte.
         e.maxHp *= (1.8 + 0.7 * (n - 1)); e.hp = e.maxHp
         players.values.forEach { toast(it.id, "boss", e.k.name, map.districts[map.districtAt(x, y)].name) }
+    }
+
+    // ---------- invasão: comida estragada, só no online ----------
+
+    /** A cada 5 minutos chegam mais chefões, e cada invasão é mais difícil que a anterior enquanto houver gente na sala. */
+    private fun invasion(dt: Double) {
+        raidT -= dt; if (raidT > 0) return
+        raidT = RAID_EVERY; raidWave++
+        // Quem ninguém está enfrentando vai embora, para não juntar chefão velho pelo mapa.
+        enemies.removeAll { it.k.raid != null && players.values.none { p -> p.alive && dist(p.x, p.y, it.x, it.y) < 1700 } }
+        val n = Balance.raidCount(players.size); val room = 8 - enemies.count { it.k.raid != null && !it.dead }
+        val order = players.values.filter { it.alive }.ifEmpty { players.values.toList() }.shuffled(r)
+        val came = (0 until min(n, room)).map { i -> raider(raidKind(raidWave, i), order[i % order.size], n) }
+        if (came.isEmpty()) return
+        for (o in players.values) toast(o.id, "raid", came.joinToString(", ") { it.k.name }, "$raidWave")
+    }
+    /** Começa pelos mais fracos da lista e vai abrindo os mais fortes. O Rei Chorume aparece a cada seis invasões. Não repete tão cedo. */
+    private fun raidKind(wave: Int, i: Int): EnemyKind {
+        val all = Catalog.raids; if (wave % 6 == 0 && i == 0) return all.last()
+        val from = ((wave - 1) * 2).coerceAtMost(all.size - 13); val pool = all.subList(from, min(all.size - 1, from + 8 + wave / 2)).filter { it.id !in raidSeen }.ifEmpty { all.dropLast(1) }
+        val k = pool[r.nextInt(pool.size)]; raidSeen += k.id; if (raidSeen.size > 9) raidSeen.removeAt(0); return k
+    }
+    private fun bestDps(p: Profile) = Catalog.allWeapons.filter { p.hasWeapon(it.id) }.maxOfOrNull { p.weaponDamage(it) / it.cooldown } ?: 20.0
+
+    fun raider(k: EnemyKind, focus: Player, count: Int = 1): Enemy {
+        var x = focus.x; var y = focus.y
+        for (t in 0 until 24) { val a = r.nextDouble() * 6.2832; val q = map.free((focus.x + cos(a) * (900 + t * 25)).coerceIn(300.0, map.width - 300), (focus.y + sin(a) * (1000 + t * 25)).coerceIn(300.0, map.height - 300)); val b = map.nearestBase(q[0], q[1]); x = q[0]; y = q[1]
+            if (dist(b.x, b.y, x, y) > BASE_R + 220 && map.groundAt(x, y) != Ground.WATER && dist(x, y, focus.x, focus.y) > 600) break }
+        val wave = max(1, raidWave); val near = players.values.filter { dist(it.x, it.y, focus.x, focus.y) < 6000 }.ifEmpty { listOf(focus) }; val lvl = near.sumOf { it.p.level } / near.size
+        val e = spawn(k.id, lvl + wave - 1, x, y); e.wave = wave; e.iq = Balance.raidIq(wave, lvl); e.style = k.raid
+        // A vida é medida pela força real de quem está na sala: fica difícil para qualquer nível.
+        e.maxHp = near.sumOf { bestDps(it.p) } / count.coerceAtMost(near.size) * Balance.raidHp(wave) * (k.hp / 1000); e.hp = e.maxHp; e.bite = Balance.raidBite(wave) * k.damage / 24; e.prey = focus.id
+        return e
+    }
+    private fun safe(p: Player): Boolean { val b = map.nearestBase(p.x, p.y); return p.level == 0 && p.calm > 4 && dist(b.x, b.y, p.x, p.y) < BASE_R }
+
+    /**
+     * Cérebro dos chefões da invasão. O que cada esperteza (iq) libera:
+     * 2 mira onde você vai estar; 3 levanta a guarda; 4 prefere quem está fraco e circula; 5 desvia de tiros, bate duas vezes e ganha
+     * um segundo golpe especial; 6 ignora a isca; 7 foge para se curar; 8 usa todos os especiais e contra-ataca ao baixar a guarda.
+     */
+    private fun stepRaid(e: Enemy, dt: Double) {
+        val iq = e.iq; val had = e.guard > 0
+        e.guard -= dt; e.guardCd -= dt; e.hopCd -= dt; e.special -= dt; e.flee -= dt; e.calm += dt; e.took = max(0.0, e.took - e.maxHp * 0.02 * dt)
+        val bait = if (iq < 6) decoys.firstOrNull { dist(it.x, it.y, e.x, e.y) < 620 && abs(it.z - e.z) < 40 } else null
+        val foe = if (bait != null) null else players.values.filter { it.alive && dist(it.x, it.y, e.x, e.y) < 3400 && !safe(it) }
+            .minByOrNull { dist(it.x, it.y, e.x, e.y) + (if (iq >= 4) 600 * it.hp / it.p.maxHp() else 0.0) - (if (it.id == e.prey) 170 else 0) }
+        val tx = bait?.x ?: foe?.x; val ty = bait?.y ?: foe?.y; val tz = bait?.z ?: foe?.z
+        if (tx == null || ty == null || tz == null) { e.state = 0; e.prey = ""; return wander(e, dt) }
+        e.prey = foe?.id ?: ""
+        val d = dist(tx, ty, e.x, e.y); val a = atan2(ty - e.y, tx - e.x); val same = abs(tz - e.z) < 60
+        // Onde a pessoa vai estar daqui a pouco, se continuar correndo.
+        val run = if (iq >= 2 && foe != null && foe.moving && !foe.climbing) foe.p.speed() * min(1.0, 0.35 + 0.08 * iq) else 0.0; val fx = cos(foe?.ang ?: 0.0) * run; val fy = sin(foe?.ang ?: 0.0) * run
+
+        when (e.state) {
+            1 -> { e.t -= dt; if (e.plan == 1 && e.t > 0.2) e.ang = atan2(ty + fy * 0.35 - e.y, tx + fx * 0.35 - e.x); if (e.t <= 0) release(e, tx, ty, tz, fx, fy); return }
+            2 -> {
+                e.t -= dt; val v = 430 + 22 * iq; slide(e, cos(e.ang) * v * dt, sin(e.ang) * v * dt); e.walking = true
+                for (pl in players.values) if (dist(pl.x, pl.y, e.x, e.y) < e.width * 0.5 + 30 && abs(pl.z - e.z) < 60) damage(pl, e.bite * pl.p.maxHp())
+                if (e.t <= 0) { if (e.chain > 0) { e.chain--; e.ang = atan2(ty + fy * 0.3 - e.y, tx + fx * 0.3 - e.x); wind(e, 0.34, tx, ty, 1) } else { e.state = 0; e.cd = 1.5 - 0.07 * iq; e.frozen = 0.8 - 0.04 * iq } }
+                return
+            }
+        }
+        // ---- defesa ----
+        if (iq >= 3 && e.guard <= 0 && e.guardCd <= 0 && e.took > e.maxHp * 0.07) { e.guard = 1.3 + 0.1 * iq; e.guardCd = 9.0 - 0.3 * iq; e.took = 0.0; ev(e.x, e.y) { v("guard"); v(e.id) } }
+        if (had && e.guard <= 0 && iq >= 8) { e.cd = 0.0; e.special = 0.0 }
+        if (iq >= 5 && e.hopCd <= 0) { val s = shots.firstOrNull { it.owner != "" && !it.back && dist(it.x, it.y, e.x, e.y) < 300 && (e.x - it.x) * it.vx + (e.y - it.y) * it.vy > 0 }
+            if (s != null) { e.hopCd = 2.8 - 0.12 * iq; if (r.nextDouble() < 0.3 + 0.05 * iq) { val p = atan2(s.vy, s.vx) + PI / 2 * (if (r.nextBoolean()) 1 else -1); e.kx = cos(p) * 760; e.ky = sin(p) * 760; ev(e.x, e.y) { v("hop"); v(e.id) } } } }
+        if (iq >= 7 && !e.healed && e.hp < e.maxHp * 0.35) { e.healed = true; e.flee = 4.5; e.guard = 1.6; ev(e.x, e.y) { v("guard"); v(e.id) } }
+        val speed = e.speed * (1.35 + 0.05 * iq) * (if (d > 900) 2.0 else 1.0) * (if (e.guard > 0) 0.45 else 1.0)
+        if (e.flee > 0) { if (e.calm > 0.8) e.hp = min(e.maxHp, e.hp + e.maxHp * 0.03 * dt); e.ang = a + PI; e.walking = true; if (!slide(e, cos(e.ang) * speed * 2.2 * dt, sin(e.ang) * speed * 2.2 * dt)) slide(e, cos(e.ang + 1.4) * speed * dt, sin(e.ang + 1.4) * speed * dt); return }
+        // ---- ataque ----
+        if (e.cd <= 0 && e.guard <= 0) {
+            if (e.special <= 0 && d < 1000) {
+                val all = Raid.entries; e.style = if (iq >= 8) all[r.nextInt(all.size)] else if (iq >= 5 && r.nextInt(5) < 2) all[(e.k.raid!!.ordinal + 2) % all.size] else e.k.raid
+                if (e.style == Raid.INVESTIDA && !same) e.style = Raid.CHUVA
+                e.special = 11.0 - 0.5 * iq; e.ang = a; e.chain = 0; val w = if (e.style == Raid.ONDA) 1.05 else 0.8; wind(e, w, tx, ty, 3 + e.style!!.ordinal)
+                if (e.style == Raid.ONDA) { val q = quake(e); ev(e.x, e.y) { v("aim"); v(e.x); v(e.y); v(e.z); v(q); v(w) } }
+                return
+            }
+            if (same && d <= e.k.range + 20) { e.ang = a; wind(e, max(0.5, 0.88 - 0.03 * iq), tx, ty, 0); return }
+            if (same && d in 170.0..620.0 && r.nextDouble() < dt * (0.7 + 0.1 * iq)) { e.ang = a; e.chain = 0; wind(e, 0.55, tx, ty, 1); return }
+            if (d in 200.0..950.0 && r.nextDouble() < dt * (if (same) 0.5 + 0.08 * iq else 1.6)) { e.ang = a; wind(e, 0.7, tx, ty, 2); return }
+        }
+        // ---- movimento ----
+        if (d < e.k.range * 0.8 && same) {
+            e.ang = a; if (iq < 4 || e.cd < 0.25) return
+            // Enquanto descansa, circula em volta em vez de ficar parado apanhando.
+            if (r.nextDouble() < dt * 0.6) e.side = -e.side; val q = a + PI / 2 * e.side + (if (d < e.k.range * 0.45) PI / 5 * e.side else 0.0); e.walking = true; if (!slide(e, cos(q) * speed * 0.9 * dt, sin(q) * speed * 0.9 * dt)) e.side = -e.side; return
+        }
+        e.walking = true
+        if (e.path.isNotEmpty() && e.step < e.path.size) { val w = e.path[e.step]; val b = atan2(w.y - e.y, w.x - e.x); val l = dist(w.x, w.y, e.x, e.y); e.ang = b; if (l < speed * dt + 4) { e.x = w.x; e.y = w.y; e.step++ } else { e.x += cos(b) * speed * dt; e.y += sin(b) * speed * dt }; if (e.pathT <= 0 && map.clear(e.x, e.y, tx, ty)) e.path = emptyList(); return }
+        e.ang = a + sin(clock * 1.1 + e.id) * 0.2 * min(1.0, d / 500)
+        if (!slide(e, cos(e.ang) * speed * dt, sin(e.ang) * speed * dt) && e.pathT <= 0) { e.path = map.path(0, e.x, e.y, 0, tx, ty, 1600).filter { it.move == Move.WALK && it.level == 0 }; e.step = 0; e.pathT = 1.4 + r.nextDouble() }
+    }
+    private fun quake(e: Enemy) = e.k.range + 130 + 14 * e.iq
+
+    private fun release(e: Enemy, tx: Double, ty: Double, tz: Double, fx: Double, fy: Double) {
+        val iq = e.iq; e.state = 0; e.cd = 1.5 - 0.075 * iq
+        if (iq >= 5 && e.plan == 0 && r.nextInt(100) < 25 + 3 * iq) e.cd = 0.12
+        fun lob(gx: Double, gy: Double, time: Double, aoe: Double) {
+            val hx = e.x + cos(e.ang) * 30; val hy = e.y + sin(e.ang) * 30; val hz = e.z + e.height * 0.65; val g = 1900.0
+            shots += Shot(next(), "elob", "", e.k.id, hx, hy, hz, (gx - hx) / time, (gy - hy) / time, (tz + 10 - hz) / time + g * time / 2, time, 0.0, aoe, Effect.NONE, false, 0, e.bite * 0.8)
+            ev(gx, gy) { v("aim"); v(gx); v(gy); v(tz); v(aoe); v(time) }
+        }
+        when (e.plan) {
+            0 -> { val reach = e.k.range + 34; for (pl in players.values) if (dist(pl.x, pl.y, e.x, e.y) < reach && abs(pl.z - e.z) < 90) damage(pl, e.bite * pl.p.maxHp()); ev(e.x, e.y) { v("bite"); v(e.id) } }
+            1 -> { e.state = 2; e.t = 0.62 + 0.02 * iq }
+            2 -> { val time = 0.95; for (i in 0 until 3 + iq / 4) lob(tx + fx * time * 0.7 + (if (i == 0) 0 else r.nextInt(-200, 200)), ty + fy * time * 0.7 + (if (i == 0) 0 else r.nextInt(-200, 200)), time, 95.0) }
+            else -> when (Raid.entries[e.plan - 3]) {
+                Raid.CHUVA -> for (i in 0 until 6 + iq / 2) { val t = 0.9 + 0.09 * i; val a = i * 2.4; val q = if (i == 0) 0.0 else 70.0 + 26 * i; lob(tx + fx * 0.6 + cos(a) * q, ty + fy * 0.6 + sin(a) * q, t, 100.0) }
+                Raid.NUVEM -> for (i in 0..iq / 4) { val a = i * 2.1 + e.id; val q = if (i == 0) 0.0 else 240.0; if (clouds.size < 14) clouds += Cloud(e.k.id, tx + fx * 0.4 + cos(a) * q, ty + fy * 0.4 + sin(a) * q, tz, 135.0 + 5 * iq, 4.5 + 0.2 * iq, e.bite * 0.3) }
+                Raid.INVESTIDA -> { e.chain = 1 + iq / 4; e.state = 2; e.t = 0.6; e.ang = atan2(ty + fy * 0.3 - e.y, tx + fx * 0.3 - e.x) }
+                Raid.ONDA -> { val q = quake(e); for (pl in players.values) if (dist(pl.x, pl.y, e.x, e.y) < q && abs(pl.z - e.z) < 90) damage(pl, e.bite * 1.2 * pl.p.maxHp()); ev(e.x, e.y) { v("quake"); v(e.id); v(e.x); v(e.y); v(e.z); v(q); v(e.k.id) } }
+                Raid.AJUDANTES -> { val n = min(2 + iq / 3, 16 - near(e.x, e.y, e.z, 1300.0).size); for (i in 0 until n) { val a = e.ang + (i - (n - 1) / 2.0) * 0.7; val q = map.free(e.x + cos(a) * 190, e.y + sin(a) * 190); spawn(listOf("apressado", "coxinha", "zumbi", "gelatininha")[r.nextInt(4)], e.lvl, q[0], q[1]); ev(q[0], q[1]) { v("puff"); v(q[0]); v(q[1]) } } }
+            }
+        }
+    }
+    private fun stepClouds(dt: Double) {
+        for (c in clouds) { c.life -= dt; c.tick -= dt; if (c.tick <= 0) { c.tick = 0.6; for (pl in players.values) if (abs(pl.z - c.z) < 60 && dist(pl.x, pl.y, c.x, c.y) < c.r) damage(pl, c.bite * pl.p.maxHp()) } }
+        clouds.removeAll { it.life <= 0 }
     }
 
     private fun hordes(dt: Double) {
@@ -922,12 +1083,13 @@ class World(var now: Long, seed: Int = 1) {
             }
         }
         arr("E", enemies.filter { !it.dead && see(it.x, it.y) }) { e ->
-            list { v(e.id); v(e.k.id); v(e.x); v(e.y); v(e.z); v(e.ang); v(if (e.climbing) 4 else if (e.frozen > 0 && e.state != 2) 3 else e.state); v(max(0.0, e.hp / e.maxHp)); v(e.lvl); v(e.skin); v((if (e.hurt > 0) 1 else 0) + (if (e.burn > 0) 2 else 0) + (if (e.walking && e.frozen <= 0 && e.state != 1) 4 else 0) + (if (e.armor > 0) 8 else 0)); v(e.mod) }
+            list { v(e.id); v(e.k.id); v(e.x); v(e.y); v(e.z); v(e.ang); v(if (e.climbing) 4 else if (e.frozen > 0 && e.state != 2) 3 else e.state); v(max(0.0, e.hp / e.maxHp)); v(e.lvl); v(e.skin); v((if (e.hurt > 0) 1 else 0) + (if (e.burn > 0) 2 else 0) + (if (e.walking && e.frozen <= 0 && e.state != 1) 4 else 0) + (if (e.armor > 0) 8 else 0) + (if (e.guard > 0) 16 else 0)); v(e.mod) }
         }
         arr("B", shots.filter { see(it.x, it.y) }) { list { v(it.id); v(it.kind); v(it.weapon); v(it.x); v(it.y); v(it.z) } }
         arr("K", pickups.filter { see(it.x, it.y) }) { list { v(it.id); v(it.kind); v(it.x); v(it.y); v(it.z) } }
         arr("S", survivors) { list { v(it.id); v(it.skin); v(it.x); v(it.y); v(it.z); v(it.leader ?: "") } }
         arr("Z", zones.filter { see(it.x, it.y) }) { list { v(it.x); v(it.y); v(it.z); v(it.r) } }
+        if (clouds.isNotEmpty()) arr("N", clouds.filter { see(it.x, it.y) }) { list { v(it.kind); v(it.x); v(it.y); v(it.z); v(it.r); v(it.life) } }
         arr("D", decoys.filter { see(it.x, it.y) }) { list { v(it.x); v(it.y); v(it.z) } }
         arr("O", map.chests.filter { see(it.x, it.y) && chestReady[it.id] > clock }) { v(it.id) }
         arr("X", enemies.filter { !it.dead && it.k.brain == Brain.BOSS }) { list { v(it.x); v(it.y); v(it.k.id) } }

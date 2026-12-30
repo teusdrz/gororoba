@@ -1,53 +1,15 @@
 import { type Ctx, INK, ell, spark } from './pen';
 import { boneco, estado, foeId } from './bonecos';
 import { FOGO_ROXO, PI, anel, brilhos, chama, cl, cos, espiral, estouro, fumaca, gotas, jato, massa, max, min, mix, nuvem, obj, onda, poca, pula, puxa, quica, raios, risco, sin, solta, sorte, suave, trecho, vapor } from './efeitos';
-
-/** Morte de cada inimigo, feita com as peças do próprio boneco. Os pés ficam em 0,0. */
-interface Foto { cv: HTMLCanvasElement; x: number; y: number; w: number; h: number; k: number; cores: Map<string, HTMLCanvasElement> }
-type Boneco = ReturnType<typeof boneco>;
-interface Morto { t: number; k: number; F: Foto; B: Boneco; skin: number; s: number }
-type Pintor = (c: Ctx, m: Morto) => void;
-
-// ---------- fotografia do boneco inteiro, para rasgar, derreter e tingir ----------
-const fotos = new Map<string, Foto>();
-const PECAS = ['costas', 'bD!', 'pE', 'pD', 'corpo', 'topo', 'bE', 'mE', 'kE', 'bD', 'mD', 'kD'];
-function monta(c: Ctx, B: Boneco, zumbi: boolean, sem = '') { for (const p of PECAS) { const n = p.replace('!', ''); if (n === 'bD' && p.endsWith('!') !== zumbi) continue; if (sem.split(' ').includes(n)) continue; B.raw(c, n); } }
-function foto(id: string, B: Boneco, sem = ''): Foto {
-  const nome = id + '|' + sem; let f = fotos.get(nome); if (f) return f; const big = /^(panelao|geladeira|espaguete|torradeira|bolorrei|dragao|cogumelo|vulcao|leviata|reimalagueta)/.test(id), mini = id.startsWith('mini'), R = big ? 330 : mini ? 160 : 100, H = big ? 560 : mini ? 260 : 190, k = big ? 1.3 : 2.2;
-  const cv = document.createElement('canvas'); cv.width = R * 2 * k; cv.height = (H + 20) * k; const c = cv.getContext('2d')!; c.setTransform(k, 0, 0, k, R * k, H * k); monta(c, B, id.startsWith('zumbi'), sem); f = { cv, x: -R, y: -H, w: R * 2, h: H + 20, k, cores: new Map() };
-  fotos.set(nome, f); if (fotos.size > 10) fotos.delete(fotos.keys().next().value!); return f;
-}
-const inteiro = (c: Ctx, F: Foto, cv = F.cv) => c.drawImage(cv, F.x, F.y, F.w, F.h);
-/** A mesma foto pintada de uma cor (pedra, gelo, carvão, brasa), sem apagar o traço nem as sombras. */
-function tinta(F: Foto, cor: string, forca: number) {
-  const n = cor + forca; let q = F.cores.get(n); if (q) return q; q = document.createElement('canvas'); q.width = F.cv.width; q.height = F.cv.height; const c = q.getContext('2d')!, pinta = (modo: GlobalCompositeOperation, a: number) => { c.globalCompositeOperation = modo; c.globalAlpha = a; c.fillStyle = cor; c.fillRect(0, 0, q!.width, q!.height); };
-  c.drawImage(F.cv, 0, 0); if (forca < 0.75) pinta('source-atop', forca); else { pinta('color', 1); if (forca > 0.92) pinta('multiply', 0.9); else pinta('soft-light', 0.5); c.globalCompositeOperation = 'destination-in'; c.globalAlpha = 1; c.drawImage(F.cv, 0, 0); if (forca <= 0.92) pinta('source-atop', 0.26); }
-  F.cores.set(n, q); return q;
-}
-/** Tinge subindo do chão (ou descendo do alto) até a fração k. */
-function tinge(c: Ctx, F: Foto, cor: string, forca: number, k: number, alto: number, desce = false) { if (k <= 0) return; c.save(); c.beginPath(); const H = alto * 1.1; if (desce) c.rect(F.x, -H, F.w, H * k); else c.rect(F.x, -H * k, F.w, H * k + 20); c.clip(); inteiro(c, F, tinta(F, cor, forca)); c.restore(); }
-/** Pedaço da foto entre duas alturas. */
-function tira(c: Ctx, F: Foto, a: number, b: number, dx = 0, dy = 0, rot = 0, sx = 1, sy = 1, cv = F.cv) { c.save(); c.translate(dx, dy + (a + b) / 2); c.rotate(rot); c.scale(sx, sy); c.translate(0, -(a + b) / 2); c.beginPath(); c.rect(F.x, a, F.w, b - a); c.clip(); inteiro(c, F, cv); c.restore(); }
-/** Quebra a foto em cacos que voam, quicam e encolhem. larg/alto = tamanho do inimigo. */
-function cacos(c: Ctx, F: Foto, t: number, larg: number, alto: number, nx: number, ny: number, forca: number, vida: number, s: number, cv = F.cv) {
-  const px = (i: number, j: number) => -larg / 2 + (larg * i) / nx + (i > 0 && i < nx ? (sorte(s, i * 7 + j) - 0.5) * (larg / nx) * 0.7 : (i ? 1 : -1) * 14), py = (i: number, j: number) => -alto + (alto * j) / ny + (j > 0 && j < ny ? (sorte(s, i + j * 11) - 0.5) * (alto / ny) * 0.7 : (j ? 1 : -1) * 14);
-  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
-    const n = i * 5 + j * 3, cx = -larg / 2 + (larg * (i + 0.5)) / nx, cy = -alto + (alto * (j + 0.5)) / ny, vx = (cx / larg) * forca * 2.2 + (sorte(s, n) - 0.5) * forca * 0.6, vy = forca * (0.5 + 0.9 * sorte(s, n + 50)), y = quica(t, -cy, vy, 1150, 0.36), par = (1 - Math.exp(-t * 2)) / 2, fim = t > vida - 0.22 ? cl((vida - t) / 0.22) : 1; if (fim <= 0) continue;
-    c.save(); c.translate(cx + vx * par * 2, -y); c.rotate((sorte(s, n + 90) - 0.5) * 9 * par * 2); c.scale(fim, fim); c.translate(-cx, -cy); c.beginPath(); c.moveTo(px(i, j), py(i, j)); c.lineTo(px(i + 1, j), py(i + 1, j)); c.lineTo(px(i + 1, j + 1), py(i + 1, j + 1)); c.lineTo(px(i, j + 1), py(i, j + 1)); c.closePath(); c.clip(); inteiro(c, F, cv); c.restore();
-  }
-}
-/** Rachaduras que crescem do meio. */
-function racha(c: Ctx, y: number, r: number, k: number, n: number, s: number, cor = INK, w = 3) { for (let i = 0; i < n; i++) { const a = (i / n) * 6.283 + s, p = [0, y]; for (let j = 1; j <= 4; j++) { const q = (r * j) / 4 * k, b = a + (sorte(s, i * 5 + j) - 0.5) * 0.9; p.push(cos(b) * q, y + sin(b) * q); } risco(c, p, cor, w * k, 0); } }
-/** Poça que cresce depressa e seca no fim. */
-const mancha = (c: Ctx, r: number, cor: string, m: Morto, de: number, x = 0) => { const k = trecho(m.k, de, 1); if (k > 0) poca(c, x, 2, r * solta(k * 3) * (k > 0.72 ? 1 - puxa((k - 0.72) / 0.28) : 1), cor, m.s, m.t); };
-const treme = (m: Morto, f: number) => sin(m.t * 61) * f;
-const cresce = (c: Ctx, sx: number, sy: number, f: () => void) => { c.save(); c.scale(sx, sy); f(); c.restore(); };
+import { type Morto, type Pintor, cacos, cresce, foto, inteiro, mancha, racha, tinge, tinta, tira, treme } from './morte-base';
+import { mortesPodres, soltaTopo } from './mortes-podres';
 
 const GOSMA = ['#8be04a', '#5cb0f2', '#a77bff', '#b0dc3e', '#f0a83c', '#45cdb4'], SOBRA = ['cerebro', 'aviao', 'dentacima', 'nota', 'pipoca', 'estrela'];
 const CORRE = ['#ee4a58', '#ff9330', '#e65ab0'], BANHA = ['#86d84e', '#a880f0', '#6cb8f2'];
 
 /** [duração, instante do estouro, pintura] */
 const mortes: Record<string, [number, number, Pintor]> = {
+  ...mortesPodres,
   zumbi: [1.4, 0.5, (c, m) => { const { t, B, F } = m, g = GOSMA[m.skin % 6], k = trecho(t, 0, 0.5); if (t < 0.5) { c.translate(treme(m, 3 * k), 0); cresce(c, 1 + 0.42 * suave(k), 1 + 0.16 * suave(k), () => { inteiro(c, F); for (let i = 0; i < 5; i++) massa(c, [(sorte(3, i) - 0.5) * 46, -28 - sorte(3, i + 6) * 74, (4 + 8 * k) * onda(cl(k * 1.5 - i * 0.1)) * 1.3], g, 2.4); }); return; }
     const q = t - 0.5; mancha(c, 62, g, m, 0.36); estouro(c, 0, -60, 74, q * 3.2, g, 1); fumaca(c, 0, -58, 56, q * 1.7, g, m.s, t); gotas(c, 0, -62, q, 15, g, 430, m.s, 8, 62); for (const [n, d] of [['pE', -1], ['pD', 1]] as const) { const r = suave(trecho(q, 0.25, 0.5)); if (t < 1.28) B.put(c, n, B.at(n === 'pE' ? 'fE' : 'fD'), [B.at(n === 'pE' ? 'fE' : 'fD')[0] + d * 7, 0], d * r * 1.35); } pula(c, 'olho', 0, 0, q, 90, 170, 420, 11, 0.62, 0.9); pula(c, SOBRA[m.skin % 6], 0, 0, q, 110, -150, 460, -9, 0.66, 0.9); }],
   apressado: [1.55, 0.6, (c, m) => { const { t, B, F } = m, g = CORRE[m.skin % 3]; if (t < 0.6) { const k = t / 0.6, a = puxa(k) * 22; for (let i = 0; i < 3; i++) espiral(c, 0, -18 - i * 30, 40 * k, a + i, '#fff6e2', 4 * k, 0.8); c.save(); c.translate(0, -6 * onda(k)); c.rotate(sin(k * 9) * 0.22 * (1 - k)); c.scale(cos(a) || 0.05, 1 + 0.12 * k); inteiro(c, F); c.restore(); return; }
@@ -113,4 +75,4 @@ function gelatinas(c: Ctx, m: Morto, z: number, de: number) { const { t, F } = m
 export const temMorte = (id: string) => !!mortes[id];
 /** Duração e instante do estouro (som e tremida), em segundos; nulo enquanto o boneco não chegou. */
 export function morteTempo(id: string, skin: number) { const n = foeId(id, skin), a = mortes[id]; return n && a && estado(n) === 'pronto' ? { life: a[0], burst: a[1] } : null; }
-export function pintaMorte(c: Ctx, id: string, skin: number, t: number) { const n = foeId(id, skin), a = mortes[id]; if (!n || !a || estado(n) !== 'pronto') return; const B = boneco(n, false), sheet = ['bule', 'panelao', 'bolorrei', 'reimalagueta'].includes(id) ? null : foto(n, B); c.save(); a[2](c, { t, k: t / a[0], F: sheet ?? foto(n, B, 'topo'), B, skin, s: 3 }); c.restore(); }
+export function pintaMorte(c: Ctx, id: string, skin: number, t: number) { const n = foeId(id, skin), a = mortes[id]; if (!n || !a || estado(n) !== 'pronto') return; const B = boneco(n, false), sheet = soltaTopo.has(id) || ['bule', 'panelao', 'bolorrei', 'reimalagueta'].includes(id) ? null : foto(n, B); c.save(); a[2](c, { t, k: t / a[0], F: sheet ?? foto(n, B, 'topo'), B, skin, s: 3 }); c.restore(); }

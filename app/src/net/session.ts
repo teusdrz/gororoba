@@ -11,12 +11,16 @@ export interface Snap {
   P: P[]; E: E[]; B: [number, string, string, number, number, number][]; K: [number, string, number, number, number][]; S: [number, number, number, number, number, string][];
   Z: [number, number, number, number][]; D: [number, number, number][]; O: number[]; X: [number, number, string][]; ev: (string | number)[][]; profile?: Profile;
   T?: [string, number[]][]; tc?: number;
+  /** Nuvens tóxicas dos chefões: de quem é, x, y, z, raio e segundos que faltam. */
+  N?: [string, number, number, number, number, number][];
 }
 export interface ActResult { ok: boolean; message: string }
 export interface Session {
   readonly online: boolean; readonly code: string;
   onSnap: (s: Snap) => void; onProfile: (p: Profile) => void; onStatus: (s: 'open' | 'retry' | 'closed', why?: string) => void;
-  start(): void; stop(): void; send(cmd: string): void; act(action: string, arg: string, arg2?: string): Promise<ActResult>;
+  /** Voz de outro jogador: 1 byte com o tamanho do nome, o nome e o som. Só online. */
+  onVoice: (b: Uint8Array) => void;
+  start(): void; stop(): void; send(cmd: string): void; voice(b: Uint8Array): void; act(action: string, arg: string, arg2?: string): Promise<ActResult>;
 }
 const nothing = () => {};
 
@@ -43,7 +47,9 @@ export class LocalSession implements Session {
     }, 50);
   }
   stop() { clearInterval(this.timer); this.save(); }
+  onVoice: Session['onVoice'] = nothing;
   send(cmd: string) { this.w.command(cmd); }
+  voice() { /* sozinho não tem com quem falar */ }
   async act(action: string, arg: string, arg2 = '') { const r = JSON.parse(this.w.act(action, arg, arg2)) as ActResult; this.onProfile(this.profile()); this.save(); return r; }
   private save() { try { localStorage.setItem(SAVE, this.w.save()); } catch { /* armazenamento bloqueado */ } }
   static wipe() { try { localStorage.removeItem(SAVE); } catch { /* idem */ } }
@@ -60,9 +66,9 @@ export class OnlineSession implements Session {
   private check() { if (this.dead || this.busy || !this.ws || performance.now() - this.heard < 4000) return; const old = this.ws; this.ws = null; old.close(); void this.retry(); }
   private open() {
     this.heard = performance.now() + 2000;
-    const ws = new WebSocket(`${SERVER.replace(/^http/, 'ws')}/ws/game?ticket=${encodeURIComponent(this.ticket.ticket)}`); this.ws = ws;
+    const ws = new WebSocket(`${SERVER.replace(/^http/, 'ws')}/ws/game?ticket=${encodeURIComponent(this.ticket.ticket)}`); this.ws = ws; ws.binaryType = 'arraybuffer';
     ws.onopen = () => { this.heard = performance.now(); this.onStatus('open'); };
-    ws.onmessage = (m) => { if (this.ws !== ws) return; this.heard = performance.now(); this.tries = 0; const s = JSON.parse(m.data as string) as Snap; if (s.profile && performance.now() - this.actGuard > 3000) this.onProfile(s.profile); this.onSnap(s); };
+    ws.onmessage = (m) => { if (this.ws !== ws) return; this.heard = performance.now(); this.tries = 0; if (typeof m.data !== 'string') { this.onVoice(new Uint8Array(m.data as ArrayBuffer)); return; } const s = JSON.parse(m.data) as Snap; if (s.profile && performance.now() - this.actGuard > 3000) this.onProfile(s.profile); this.onSnap(s); };
     ws.onclose = (e) => { if (this.dead || this.ws !== ws) return; if (e.code === 4001) { this.dead = true; this.onStatus('closed', 'Sua conta entrou em outro aparelho.'); return; } void this.retry(); };
   }
   private async retry() {
@@ -77,6 +83,9 @@ export class OnlineSession implements Session {
     if (!this.dead) { this.dead = true; clearInterval(this.watch); this.onStatus('closed', 'A conexão caiu. Seu progresso está salvo.'); }
   }
   stop() { this.dead = true; clearInterval(this.watch); this.send('bye'); this.ws?.close(1000); }
+  onVoice: Session['onVoice'] = nothing;
   send(cmd: string) { if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(cmd); }
+  /** Internet engasgada: a voz espera a vez dela e não atrasa os comandos do jogo. */
+  voice(b: Uint8Array) { if (this.ws?.readyState === WebSocket.OPEN && this.ws.bufferedAmount < 6000) this.ws.send(b as Uint8Array<ArrayBuffer>); }
   async act(action: string, arg: string, arg2 = '') { this.actGuard = performance.now(); const r = await api.act(action, arg, arg2); this.actGuard = performance.now(); this.onProfile(r.profile as Profile); return r; }
 }

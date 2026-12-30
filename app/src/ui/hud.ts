@@ -9,6 +9,8 @@ import { act, num, onProfile, S } from './state';
 import { actor, fmt, h, ico, npcActor, pic, toast } from './dom';
 import { isMobile, joystick, stickPref } from './joystick';
 import { goalText, type Panel, type Where } from './panels';
+import { BotaoVoz } from './voz';
+import type { Voz } from '../audio/voz';
 
 const seenKey = 'gororoba.historia';
 const seen = { get: () => { try { return sessionStorage.getItem(seenKey); } catch { return null; } }, set: (k: string) => { try { sessionStorage.setItem(seenKey, k); } catch { /* tudo bem */ } } };
@@ -17,8 +19,9 @@ const seen = { get: () => { try { return sessionStorage.getItem(seenKey); } catc
 export class Hud {
   el: HTMLElement; private off: () => void; private heart = h('i'); private hp = h('span'); private xp = h('i'); private lvl = h('span', { class: 'lv' }); private coins = h('span'); private goal = h('button', { class: 'alvo' }); private combo = h('div', { class: 'combo', hidden: true }); private comboN = 0; private face = h('div', { class: 'retrato' }); private faceKey = '';
   private boss = h('div', { class: 'chefe', hidden: true }); private pw: { b: HTMLButtonElement; id: string; cd: HTMLElement; max: number }[] = []; private shop: HTMLButtonElement; private talkEl: HTMLElement | null = null; private queue: { npc: string; text: string }[] = []; private tip: HTMLElement | null = null; private tut = 0; private tutCount = 0; private playT = 0; private nextRest = 90 * 60; private n = 0;
-  private map = h('canvas', { 'aria-hidden': 'true' }); private clock = h('canvas', { class: 'hora', width: 102, height: 102, 'aria-hidden': 'true' }); private clockKey = '';
-  constructor(private view: GameView, session: Session, open: (p: Panel) => void, pause: () => void, leaveGame?: () => void) {
+  private mic: BotaoVoz | null; private map = h('canvas', { 'aria-hidden': 'true' }); private clock = h('canvas', { class: 'hora', width: 102, height: 102, 'aria-hidden': 'true' }); private clockKey = '';
+  constructor(private view: GameView, session: Session, open: (p: Panel) => void, pause: () => void, leaveGame?: () => void, voz?: Voz | null) {
+    this.mic = voz ? new BotaoVoz(voz) : null;
     this.shop = h('button', { class: 'gbtn', 'aria-label': 'Oficina', onclick: () => { sound.sfx('click'); open('oficina'); } });
     const emo = h('button', { class: 'gbtn peq', 'aria-label': 'Falar', onclick: () => { const old = this.el.querySelector('.emotes'); if (old) { old.remove(); return; } this.el.append(h('div', { class: 'emotes' }, EMOTES.slice(1).map((t, i) => h('button', { onclick: (e: MouseEvent) => { view.session.send(`emo:${i + 1}`); (e.currentTarget as HTMLElement).parentElement!.remove(); } }, t)))); } }, ico('fala'));
     for (const i of [0, 1]) { const cd = h('div', { class: 'cd', hidden: true }); const use = () => { view.session.send(`pw:${i}`); if (this.tut === 5) this.step(); }; let touched = 0; const b = h('button', { class: 'gbtn pw', 'aria-label': `Poder ${i + 1}`, onclick: () => { if (performance.now() - touched > 700) use(); } });
@@ -28,7 +31,7 @@ export class Hud {
     this.el = h('div', { class: 'hud' }, h('div', { class: 'eu' }, h('button', { style: 'position:relative', 'aria-label': 'Meu treco', onclick: () => { sound.sfx('click'); open('treco'); } }, this.face, this.lvl), h('div', { class: 'barras' }, h('div', { class: 'n' }, h('span', { style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:9em' }, S.profile?.name ?? ''), this.hp), h('div', { class: 'bar' }, this.heart), h('div', { class: 'bar xp' }, this.xp))),
       h('div', { class: 'cofre' }, h('span', { class: 'vid' }, pic('moeda', 1, 24), this.coins), h('button', { class: 'vid so', 'aria-label': 'Menu', onclick: () => { sound.sfx('click'); pause(); } }, ico('menu')), leaveGame ? h('button', { class: 'vid so', 'aria-label': 'Sair', onclick: () => { sound.sfx('click'); leaveGame(); } }, ico('sair')) : null, session.online ? h('span', { class: 'vid chip', style: 'padding:0 12px' }, 'Mundo ', session.code) : null),
       h('div', { class: 'canto' }, h('button', { class: 'radar', 'aria-label': 'Mapa', onclick: () => { sound.sfx('click'); open('mapa'); } }, this.map, this.clock), this.goal),
-      this.boss, this.combo, h('div', { class: 'baixo' }, this.shop, emo, h('div', { class: 'sp', style: 'pointer-events:none' }), this.pw[1].b, this.pw[0].b));
+      this.mic?.el ?? null, this.boss, this.combo, h('div', { class: 'baixo' }, this.shop, emo, h('div', { class: 'sp', style: 'pointer-events:none' }), this.pw[1].b, this.pw[0].b));
     this.goal.addEventListener('click', () => { sound.sfx('click'); open('missoes'); }); view.onHud = (s, n) => this.tick(s, n); view.onEvent = (e) => this.event(e); view.onNpc = (id) => this.npc(id); view.onInput = (k) => this.input(k);
     const offP = onProfile((p) => this.profile(p)), offS = stickPref.watch(() => this.controls()); this.off = () => { offP(); offS(); }; this.controls(); if (S.profile) this.profile(S.profile); this.tut = num('tut'); if (this.tut < 6) this.showTip(); else this.story();
   }
@@ -54,12 +57,19 @@ export class Hud {
     this.n++; const pct = `${((100 * s.me.hp) / s.me.max).toFixed(1)}%`; if (this.heart.style.width !== pct) { this.heart.style.width = pct; this.hp.textContent = fmt(Math.max(0, Math.ceil(s.me.hp))); }
     this.pw.forEach((q, i) => { const left = s.me.pw[i]; const on = left > 0 && !!q.id; if (q.cd.hidden === on) { q.cd.hidden = !on; q.max = left; } if (on) { q.max = Math.max(q.max, left); q.cd.style.setProperty('--p', `${(100 * left) / q.max}%`); q.cd.textContent = String(Math.ceil(left)); } q.b.classList.toggle('cheia', !on && !!q.id); q.b.classList.toggle('pronto', !on && !!q.id && this.tut === 5); });
     if (s.me.combo > 1) { if (this.comboN !== s.me.combo) { this.comboN = s.me.combo; this.combo.hidden = false; this.combo.replaceChildren(h('b', null, `${s.me.combo}`), h('span', null, 'combo'), h('div', { class: 'bar' }, h('i'))); this.combo.classList.remove('pula'); void this.combo.offsetWidth; this.combo.classList.add('pula'); } const i = this.combo.querySelector('i'); if (i) i.style.width = `${100 * s.me.comboT}%`; } else if (!this.combo.hidden) { this.combo.hidden = true; this.comboN = 0; }
-    const me = s.P.find((p) => p[0] === s.me.id); const b = s.E.find((e) => enemyBy.get(e[1])?.boss); const mini = s.E.find((e) => enemyBy.get(e[1])?.miniboss); const threat = b ?? mini; if (threat) { if (this.boss.hidden || this.boss.dataset.id !== String(threat[0])) { this.boss.hidden = false; this.boss.dataset.id = String(threat[0]); this.boss.replaceChildren(enemyBy.get(threat[1])!.name, h('div', { class: 'bar' }, h('i'))); } this.boss.querySelector('i')!.style.width = `${threat[7] * 100}%`; } else if (!this.boss.hidden) this.boss.hidden = true;
+    const me = s.P.find((p) => p[0] === s.me.id); const b = s.E.some((e) => enemyBy.get(e[1])?.boss), mini = s.E.some((e) => enemyBy.get(e[1])?.miniboss); this.bosses(s, me, b);
     if (me && this.n % 4 === 0) { const c = this.map.getContext('2d')!; c.setTransform(3, 0, 0, 3, 0, 0); c.clearRect(0, 0, 104, 104); const dots: [number, number, string, number][] = []; for (const e of s.E) { const kind = enemyBy.get(e[1]); dots.push([e[2], e[3], kind?.boss || kind?.miniboss ? '#a066ff' : '#f0524e', kind?.boss || kind?.miniboss ? 5 : 2.2]); } for (const q of s.S) if (q[5] === '') dots.push([q[2], q[3], '#fff6c4', 3]); for (const q of s.P) if (q[0] !== s.me.id) { dots.push([q[2], q[3], '#fff', 4.6]); dots.push([q[2], q[3], '#2f9be0', 3.2]); } radar(c, 104, me[2], me[3], me[5], dots, s.me.goal, s.T, s.tc, s.P.map((p) => p[0])); }
+    if (this.n % 5 === 0) this.mic?.tick();
     if (this.n % 60 === 1) this.hour(s.now, night);
     // A trilha acompanha o que está acontecendo com você: perigo, vida, chefão, queda e noite.
     sound.mood({ tense: s.me.tense, hp: s.me.down >= 0 ? 0 : s.me.hp / s.me.max, boss: !!b || !!mini, down: s.me.down >= 0, night, region: me ? regionAt(city, me[2], me[3]) : undefined });
     this.playT += 1 / 60; if (this.playT > this.nextRest) { this.nextRest += 60 * 60; toast('Você já joga faz um tempão. Que tal beber uma água?', 6000); }
+  }
+  /** Vida dos chefões por perto, do mais perto para o mais longe, até três de uma vez. */
+  private bosses(s: Snap, me: Snap['P'][number] | undefined, big: boolean) {
+    const far = (e: Snap['E'][number]) => (me ? Math.hypot(e[2] - me[2], e[3] - me[3]) : 0), list = s.E.filter((e) => { const k = enemyBy.get(e[1]); return big ? k?.boss : k?.miniboss; }).sort((p, q) => far(p) - far(q)).slice(0, big ? 3 : 1).sort((p, q) => p[0] - q[0]);
+    if (this.boss.hidden !== !list.length) this.boss.hidden = !list.length; const key = list.map((e) => e[0]).join(); if (this.boss.dataset.id !== key) { this.boss.dataset.id = key; this.boss.replaceChildren(...list.map((e) => h('div', null, enemyBy.get(e[1])!.name, h('div', { class: 'bar' }, h('i'))))); }
+    this.boss.querySelectorAll('i').forEach((i, n) => { i.style.width = `${list[n][7] * 100}%`; i.parentElement!.classList.toggle('defesa', (list[n][10] & 16) > 0); });
   }
   /** Relógio do céu: sol ou lua, e um arco com o quanto falta para virar. */
   private hour(now: number, night: number) {
@@ -70,7 +80,7 @@ export class Hud {
 
   private banner(title: string, sub = '') { this.el.querySelectorAll('.aviso').forEach((n) => n.remove()); const el = h('div', { class: 'aviso' }, h('div', { class: 'tit' }, title), sub ? h('span', { class: 'chip' }, sub) : null); this.el.append(el); setTimeout(() => el.remove(), 2700); }
   private event(e: (string | number)[]) {
-    if (e[0] === 'msg') { const [, k, text, extra] = e as string[]; if (this.tut < 6 && (k === 'place' || k === 'base' || k === 'horde')) toast(text); else if (k === 'place') this.banner(text, 'Lugar novo, +5 moedas'); else if (k === 'base') this.banner('Base aberta', text); else if (k === 'boss') { this.banner(text, `Apareceu em: ${extra}`); sound.sfx('horde'); } else if (k === 'horde') { this.banner('Horda!', extra); sound.sfx('horde'); } else if (k === 'wave') toast(text); else if (k === 'hordewin') { this.banner('Horda vencida', `${extra} moedas`); sound.sfx('mission'); } else if (k === 'left') toast(`${text} saiu do mundo`); else if (k === 'combo') toast(`${text} Moeda extra!`, 1400); else if (k === 'no') { toast(text); sound.sfx('no'); } }
+    if (e[0] === 'msg') { const [, k, text, extra] = e as string[]; if (this.tut < 6 && (k === 'place' || k === 'base' || k === 'horde')) toast(text); else if (k === 'place') this.banner(text, 'Lugar novo, +5 moedas'); else if (k === 'base') this.banner('Base aberta', text); else if (k === 'boss') { this.banner(text, `Apareceu em: ${extra}`); sound.sfx('horde'); } else if (k === 'raid') { this.banner(`Invasão ${extra}!`, text); sound.sfx('horde'); } else if (k === 'duel') { toast(text, 3000); sound.sfx('horde'); } else if (k === 'horde') { this.banner('Horda!', extra); sound.sfx('horde'); } else if (k === 'wave') toast(text); else if (k === 'hordewin') { this.banner('Horda vencida', `${extra} moedas`); sound.sfx('mission'); } else if (k === 'left') toast(`${text} saiu do mundo`); else if (k === 'combo') toast(`${text} Moeda extra!`, 1400); else if (k === 'no') { toast(text); sound.sfx('no'); } }
     if (e[0] === 'mission') { const story = e[1] === 1; if (story) { this.banner('Missão cumprida', `${e[3]} moedas, ${e[4]} XP`); this.queue.push({ npc: e[5] as string, text: e[6] as string }); setTimeout(() => this.story(), 2200); } else toast(`Bico feito! +${e[3]} moedas`); sound.sfx('mission'); }
     if (e[0] === 'join' && e[1] !== S.profile?.id) toast(`${e[2]} entrou no mundo`);
     if (this.tut === 4 && e[0] === 'chest') this.count(1); if (this.tut === 2 && e[0] === 'hit' && (e[3] as number) & 1) this.count(2);

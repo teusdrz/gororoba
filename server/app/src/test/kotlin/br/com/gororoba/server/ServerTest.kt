@@ -108,6 +108,26 @@ class ServerTest {
         }
     }
 
+    @Test fun voz_passa_ao_vivo_pela_conexao_do_jogo() {
+        val quemFala = signup("vozfala"); val falante = field(quemFala, "accessToken"); val ouvinte = field(signup("vozouve"), "accessToken")
+        val sala = call("POST", "/api/rooms", """{"mode":"private"}""", falante); assertEquals(200, sala.statusCode(), sala.body())
+        val entrada = call("POST", "/api/rooms/${field(sala.body(), "code")}/join", token = ouvinte); assertEquals(200, entrada.statusCode(), entrada.body())
+        fun liga(bilhete: String): Pair<WebSocket, BlockingQueue<ByteArray>> {
+            val vozes = LinkedBlockingQueue<ByteArray>()
+            return http.newWebSocketBuilder().header("Origin", "http://localhost:5173").buildAsync(URI("ws://localhost:$port/ws/game?ticket=$bilhete"), object : WebSocket.Listener {
+                override fun onOpen(webSocket: WebSocket) { webSocket.request(1) }
+                override fun onText(webSocket: WebSocket, data: CharSequence, last: Boolean): CompletionStage<*>? { webSocket.request(1); return null }
+                override fun onBinary(webSocket: WebSocket, data: java.nio.ByteBuffer, last: Boolean): CompletionStage<*>? { vozes += ByteArray(data.remaining()).also(data::get); webSocket.request(1); return null }
+            }).get(5, TimeUnit.SECONDS) to vozes
+        }
+        val (a, ouvidoA) = liga(field(sala.body(), "ticket")); val (b, ouvidoB) = liga(field(entrada.body(), "ticket"))
+        try {
+            val pedaco = ByteArray(484) { (it % 111).toByte() }; repeat(5) { a.sendBinary(java.nio.ByteBuffer.wrap(pedaco), true).get(2, TimeUnit.SECONDS) }
+            repeat(5) { val d = assertNotNull(ouvidoB.poll(4, TimeUnit.SECONDS), "a voz não chegou"); val n = d[0].toInt(); assertTrue(quemFala.contains(String(d, 1, n, Charsets.US_ASCII))); assertContentEquals(pedaco, d.copyOfRange(1 + n, d.size)) }
+            assertNull(ouvidoA.poll(200, TimeUnit.MILLISECONDS), "quem fala não se ouve")
+        } finally { a.sendClose(WebSocket.NORMAL_CLOSURE, "fim"); b.sendClose(WebSocket.NORMAL_CLOSURE, "fim") }
+    }
+
     @Test fun cadastro_reverte_conta_se_a_sessao_nao_puder_ser_salva() {
         jdbc.update("DELETE FROM refresh_keys")
         jdbc.execute("ALTER TABLE refresh_keys ADD CONSTRAINT fail_refresh_key_insert CHECK (used = TRUE)")

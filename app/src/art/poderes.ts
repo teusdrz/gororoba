@@ -1,45 +1,12 @@
 import { type Ctx, INK, ell, poly } from './pen';
 import { FOGO, FOGO_ROXO, PI, anel, atan2, brilhos, chama, cl, cos, espiral, estouro, fumaca, gotas, jato, massa, max, min, mix, nuvem, obj, onda, poca, pula, puxa, quica, raios, risco, sin, solta, sopro, sorte, suave, trecho, vapor } from './efeitos';
-
-/**
- * Poder de cada inimigo. Nenhum bate com a mão: todos enchem o peito, soltam o próprio poder e ele chega
- * no alvo no instante exato do dano que o servidor já calculou.
- */
-export interface Cena {
-  /** segundos desde o começo do golpe, desde a soltura e desde o impacto */
-  t: number; tc: number; th: number;
-  /** andamento de 0 a 1: preparo, voo e depois do impacto */
-  u: number; v: number; h: number;
-  /** boca (ou de onde sai), pés do inimigo, peito e pés do alvo, já em coordenadas do mundo desenhado */
-  mx: number; my: number; ex: number; ey: number; tx: number; ty: number; gx: number; gy: number;
-  /** lado, tamanho e semente */
-  d: number; z: number; s: number;
-}
-type Pintor = (c: Ctx, q: Cena) => void;
-interface Poder {
-  /** de onde sai, em unidades do boneco */
-  sai: [number, number];
-  /** boca que se abre: x, y e largura; e o que aparece lá dentro */
-  boca?: [number, number, number]; dentro?: string;
-  /** segundos de voo e segundos de efeito depois do impacto */
-  voa: number; vida: number; z: number;
-  antes?: Pintor; vai?: Pintor; bate: Pintor;
-  /** projétil dos golpes de longe, desenhado em 0,0 */
-  tiro?: (c: Ctx, t: number, a: number, z: number) => void;
-  /** grito escrito no impacto (só chefes) */
-  diz?: string; cor: string;
-}
+import { type Cena, type Poder, baba, cai, coroa, inspira, lados, no } from './golpe-base';
+import { podres } from './poderes-podres';
 
 const VERDE = '#8be04a', LAVA = '#ff6a1c', QUEIJO = '#ffc92e', CREME = '#fff3d2', SOPA = '#8fdc3c', GOMA = '#ff7ac8', AGUA = '#6fd0ff', GELATINA = '#54dcc0', CHOCO = '#6b3418', MOLHO = '#e8372c', GLACE = '#8fe0b0', CHA = '#a8612a';
-/** Ponto do caminho entre a boca e o alvo. */
-const no = (q: Cena, k: number, arco = 0, fx = 0, fy = 0) => ({ x: mix(q.mx, q.tx, k) + fx * onda(k), y: mix(q.my, q.ty, k) - arco * 4 * k * (1 - k) + fy * onda(k), a: atan2(q.ty - q.my - arco * 4 * (1 - 2 * k), q.tx - q.mx) });
-const cai = (q: Cena) => max(8, q.gy - q.ty);
-/** Ar sendo puxado para a boca. */
-const inspira = (c: Ctx, q: Cena, cor: string, r = 46) => { if (q.u >= 1) return; for (let i = 0; i < 6; i++) { const k = (q.u * 2.2 + i / 6) % 1, a = (i / 6) * 6.283 + q.s, f = r * q.z * (1 - k), g = f + 13 * q.z * (1 - k); risco(c, [q.mx + cos(a) * f, q.my + sin(a) * f, q.mx + cos(a) * g, q.my + sin(a) * g], cor, 3.4 * q.z * k, 3 * k); } };
-const baba = (cor: string): Pintor => (c, q) => { const z = q.z, B: number[] = []; for (let i = 0; i < 4; i++) { const k = (q.t * 2.4 + i * 0.27) % 1; B.push(q.mx + (i - 1.5) * 8 * z, q.my + 6 * z + k * 20 * z, 4.6 * z * (1 - k) * q.u); } massa(c, B, cor, 2.2); inspira(c, q, '#ffffff'); };
-const lados = [-1, 0, 1];
 
 const poderes: Record<string, Poder> = {
+  ...podres,
   // ---------- zumbis: cada um cospe uma coisa ----------
   zumbi_0: { sai: [16, -68], boca: [14, -67, 40], dentro: VERDE, voa: 0.25, vida: 0.75, z: 1, cor: VERDE, // cospe o próprio cérebro na gosma
     antes: baba(VERDE),
@@ -205,8 +172,6 @@ const poderes: Record<string, Poder> = {
 };
 
 // ---------- pinturas que se repetem dentro de um mesmo poder ----------
-/** Coroa de respingo, como leite caindo. */
-function coroa(c: Ctx, x: number, y: number, r: number, h: number, cor: string, s: number) { const k = trecho(h, 0, 0.5); if (k <= 0 || k >= 1) return; const B: number[] = [], H = r * 0.95 * onda(k * 0.9 + 0.08); for (let i = 0; i < 9; i++) { const a = PI + (i / 8) * PI, q = r * (0.5 + 0.5 * solta(k)), px = x + cos(a) * q, py = y + sin(a) * q * 0.34, hh = H * (0.6 + 0.6 * sorte(s, i)); for (let j = 0; j <= 7; j++) B.push(px + (cos(a) * hh * j) / 21, py - (hh * j) / 7, r * (0.24 - 0.027 * j) * (1 - k * 0.6)); } massa(c, B, cor, 3, 8); for (let i = 0; i < 5; i++) { const a = PI * (1.12 + i * 0.19), q = r * (0.7 + 0.9 * solta(k)); ell(c, x + cos(a) * q, y + sin(a) * q * 0.4 - H * (1.05 + 0.5 * sorte(s, i + 30)), r * 0.09 * (1 - k * 0.5), r * 0.11 * (1 - k * 0.5), cor, 3.6); } }
 function arcoiris(c: Ctx, q: Cena, a: number, b: number) { const cor = ['#ff4a5e', '#ff9a2a', '#ffe14a', '#62d84a', '#3fb4ff', '#a56bff'], w = 5.2 * q.z; for (const passo of [0, 1]) cor.forEach((f, i) => { const p: number[] = []; for (let j = 0; j <= 12; j++) { const k = mix(a, b, j / 12), n = no(q, k, (30 + 0 * i) * q.z); p.push(n.x, n.y + (i - 2.5) * w * (0.35 + 0.65 * k) + sin(k * 12 - q.t * 16) * 2.4); } risco(c, p, passo ? f : INK, passo ? w * 1.12 : w * 1.12 + 5, 0); }); const f = no(q, b, 30 * q.z); if (b < 1) { obj(c, 'estrela', f.x, f.y, 0.7 * q.z, q.t * 12); } }
 function tufao(c: Ctx, x: number, y: number, z: number, t: number, s: number) { if (z < 0.05) return; for (let i = 0; i < 6; i++) { const k = i / 5, r = (9 + 34 * k) * z, px = x + sin(t * 10 + i * 0.8) * 5 * z, py = y - (6 + 86 * k) * z; c.beginPath(); c.ellipse(px, py, r + 2.6, (r + 2.6) * 0.36, 0, 0, 7); c.fillStyle = INK; c.fill(); c.beginPath(); c.ellipse(px, py, r, r * 0.34, 0, 0, 7); c.fillStyle = i % 2 ? '#fff6e2' : '#ffd9a0'; c.fill(); const a = t * 18 + i * 1.7; risco(c, [px + cos(a) * r * 0.72, py + sin(a) * r * 0.2, px + cos(a + 0.7) * r * 0.78, py + sin(a + 0.7) * r * 0.22], '#ffffff', 3 * z, 0); } for (let i = 0; i < 4; i++) { const a = t * 13 + i * 1.57, k = sorte(s, i); obj(c, i % 2 ? 'pedra' : 'palha', x + cos(a) * (22 + 30 * k) * z, y - (12 + 74 * k) * z + sin(a) * 9 * z, 0.26 * z, t * 14 + i); } }
 /** Lombo de terra correndo até o alvo. */

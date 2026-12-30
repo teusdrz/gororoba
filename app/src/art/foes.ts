@@ -1,13 +1,17 @@
 import { Ctx, INK, begin, box, ell, eye as rawEye, glove, ink, limb, line, p2, poly, print, shade, shadow, star, svg, ticks } from './pen';
 import { boneco, estado, foeId, wrap } from './bonecos';
+import { catalog } from '../core';
 import { enfeiteFera, passoFera } from './andar';
+import { enfeitePodre, escudo } from './podre-vivo';
 import { massa, nuvem } from './efeitos';
 import { bocona, chavePoder } from './poderes';
 
 /** state: 0 anda, 1 prepara golpe, 2 investida, 3 tonto, 4 escada. */
 export interface FoePose { t: number; state: number; hurt: boolean; skin: number; moving: boolean; mv?: number; ph?: number; up?: number; front?: number; mod?: number; armor?: boolean;
   /** Poder: carga enche o peito (0 a 1), solta abre a boca e joga o corpo para a frente (1 a 0). */
-  carga?: number; solta?: number }
+  carga?: number; solta?: number;
+  /** Defesa levantada: 0 a 1. */
+  guarda?: number }
 type Foe = (c: Ctx, p: FoePose) => void;
 
 /** De costas não tem rosto: as funções abaixo simplesmente não desenham. */
@@ -342,7 +346,7 @@ const miniLava: Foe = (c, p) => {
 };
 
 /** Bonecos em peças: andam cada um do seu jeito e, no ataque, enchem o peito e soltam o poder. A mão nunca bate. */
-const BIG = new Set(['panelao', 'geladeira', 'espaguete', 'torradeira', 'bolorrei', 'dragaobeterraba', 'cogumelocosmico', 'vulcaovivo', 'leviatadoqueijo', 'reimalagueta']);
+const BIG = new Set(['panelao', 'geladeira', 'espaguete', 'torradeira', 'bolorrei', 'dragaobeterraba', 'cogumelocosmico', 'vulcaovivo', 'leviatadoqueijo', 'reimalagueta', ...catalog.enemies.filter((e) => e.raid).map((e) => e.id)]);
 function doll(c: Ctx, id: string, p: FoePose) {
   const up = (p.up ?? 0) > 0.5, B = boneco(id, up, p.hurt), kind = id.startsWith('mini') ? id : id.split('_')[0], m = mv(p), zb = kind === 'zumbi', big = BIG.has(kind) || id.startsWith('mini'), size = big ? 1.5 : 1;
   const w = p.carga ?? (p.state === 1 ? 1 : 0), s = p.solta ?? 0, dash = p.state === 2 ? 1 : 0, treme = w * Math.sin(p.t * 52) * 0.012;
@@ -357,16 +361,23 @@ function doll(c: Ctx, id: string, p: FoePose) {
   };
   const top = () => { if (!B.mark('t')) return; const o = B.at('t'), salto = kind === 'panelao' || kind === 'bule' ? 1.7 : 1; c.save(); c.translate(o[0], o[1] + g.hatY - (w * 5 + s * 17 * salto) * size); c.rotate(g.hat - w * 0.08 + s * 0.16); c.translate(-o[0], -o[1]); B.raw(c, 'topo'); c.restore(); };
   const main = () => { B.raw(c, 'corpo'); if (!up && s < 0.1 && Math.sin(p.t * 0.8 + p.skin * 2 + id.length) > 0.993) B.raw(c, 'pisca'); if (!up) bocona(c, chavePoder(kind, p.skin), Math.max(s, w * 0.32), p.t); top(); };
+  if (big) enfeitePodre(c, id, p.t, 0);
   if (up) { body(() => { swing('E'); swing('D'); }); feet(); body(() => { main(); B.raw(c, 'costas'); }); }
   else { body(() => { B.raw(c, 'costas'); if (zb) swing('D'); }); feet(); body(() => { main(); swing('E'); if (!zb) swing('D'); if (p.armor) helmet(c, ...(CAPACETE[kind] ?? [3, -100, 1.1] as [number, number, number])); }); }
   enfeiteFera(c, id, g, { ph: phase(p), t: p.t, m, f: p.front ?? 0, up, w, dash, size });
+  if (big) { enfeitePodre(c, id, p.t, w < 0.05 && s < 0.05 ? 1 : 2); escudo(c, id, p.t, p.guarda ?? 0); }
 }
+/** Desenho simples dos chefões da invasão, para quando a imagem não chega. */
+const podrao: Foe = (c, p) => { const w = p.state === 1 ? 1 : 0; massa(c, nuvem(0, -130, 150, 3, p.t, 8, 0.9), p.hurt ? '#ffffff' : '#9bbf4a', 5); for (const d of [-1, 1]) { ell(c, d * 44 + 10, -170, 30, 34, '#ffffff', 5); ell(c, d * 44 + 16, -166, 13, 16, '#17141c', 0); } ell(c, 12, -96, 50, 14 + 26 * w, '#4d0f1c', 5); };
 const CAPACETE: Record<string, [number, number, number]> = { zumbi: [4, -108, 1.12], apressado: [3, -104, 1.0], bujao: [6, -146, 0.95] };
 
 const table: Record<string, [Foe, number]> = {
   zumbi: [zombie, 35], apressado: [runner, 31], bujao: [tank, 60], coxinha: [coxinha, 38], pastel: [pastel, 30], brigadeiro: [brigadeiro, 32], milho: [milho, 30], bule: [bule, 44], gelatina: [gelatina, 46], gelatininha: [(c, p) => { c.save(); c.scale(0.55, 0.55); gelatina(c, p); c.restore(); }, 26], jaca: [jaca, 54], olhudo: [olhudo, 34],
   panelao: [panelao, 130], geladeira: [geladeira, 105], espaguete: [espaguete, 150], torradeira: [torradeira, 130], bolorrei: [bolorrei, 130],
   dragaobeterraba: [dragaoBeterraba, 180], cogumelocosmico: [cogumeloCos, 160], vulcaovivo: [vulcaoVivo, 200], leviatadoqueijo: [leviatadoQueijo, 210], reimalagueta: [reiMalagueta, 230],
+  bifeestragado: [podrao, 130], ovopodre: [podrao, 130], leiteazedo: [podrao, 125], pizzavencida: [podrao, 120], dogaoazedo: [podrao, 110], bananapassada: [podrao, 115], tomatepodre: [podrao, 135], pipocamurcha: [podrao, 120],
+  hamburgao: [podrao, 165], sorvetederretido: [podrao, 120], frangozumbi: [podrao, 135], cebolachorona: [podrao, 140], refrisemgas: [podrao, 120], rosquinhamofada: [podrao, 140], pudimtremendao: [podrao, 150], peixepodre: [podrao, 130],
+  melanciabomba: [podrao, 145], marmitaesquecida: [podrao, 145], sushisamurai: [podrao, 140], abacatesombrio: [podrao, 140], latadesardinha: [podrao, 150], linguicaenroscada: [podrao, 150], condealho: [podrao, 135], brocolisbruto: [podrao, 150], reichorume: [podrao, 235],
   mini_serra: [miniSerra, 94], mini_pedra: [miniPedra, 102], mini_cristal: [miniCristal, 110], mini_lava: [miniLava, 100],
 };
 export const foeIds = Object.keys(table);

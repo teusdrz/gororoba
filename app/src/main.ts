@@ -4,6 +4,7 @@ import { Capacitor } from '@capacitor/core';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { StatusBar } from '@capacitor/status-bar';
 import { sound } from './audio/audio';
+import { Voz, vozPref } from './audio/voz';
 import { catalog } from './core';
 import { GameView } from './game/view';
 import { api, setOnSignedOut, type Ticket } from './net/api';
@@ -12,10 +13,11 @@ import { auth } from './ui/auth';
 import { actor, fmt, h, ico, logo, modal, pic, poster, toast } from './ui/dom';
 import { Hud } from './ui/hud';
 import { ajustes, amigos, atelie, goalText, guia, mapa, missoes, oficina, treco, type Nav, type Panel } from './ui/panels';
+import { ligaVoz, painelVoz } from './ui/voz';
 import { act, DEMO, loadProfile, S, setProfile, tierReady } from './ui/state';
 
 const ui = document.getElementById('ui')!, stage = document.getElementById('jogo')!, canvas = stage.querySelector('canvas')!;
-let view: GameView | null = null, hud: Hud | null = null, panel: HTMLElement | null = null, screen: HTMLElement | null = null; const stack: Panel[] = [];
+let view: GameView | null = null, hud: Hud | null = null, voz: Voz | null = null, panel: HTMLElement | null = null, screen: HTMLElement | null = null; const stack: Panel[] = [];
 const show = (el: HTMLElement) => { stack.length = 0; render(); screen?.remove(); screen = el; ui.append(el); };
 const click = (f: () => void) => () => { sound.sfx('click'); f(); };
 
@@ -118,16 +120,19 @@ async function enterOnline(t: Promise<Ticket>) {
 }
 function enter(s: Session) {
   leave(true); S.session = s; closePanel(true); screen?.remove(); screen = null; stage.hidden = false; view = new GameView(canvas, s); const v = view; if (import.meta.env.DEV) (window as unknown as { __gororoba: GameView }).__gororoba = view; let lost: HTMLElement | null = null;
-  s.onProfile = setProfile; s.onSnap = (x) => v.push(x);
+  // A voz só existe online e só entre quem está no mesmo mundo.
+  voz = s.online ? new Voz((b) => s.voice(b)) : null; const fala = voz; if (fala) { s.onVoice = (b) => fala.chega(b); fala.onAviso = (t) => toast(t, 4500); v.falando = (id) => fala.falando(id); }
+  s.onProfile = setProfile; s.onSnap = (x) => { if (fala) fala.gente = x.P.map((p) => [p[0], p[1]]); v.push(x); };
   s.onStatus = (st, why) => { lost?.remove(); lost = null; if (st === 'retry') { lost = h('div', { class: 'veu' }, h('div', { class: 'carta v2', style: 'text-align:center' }, h('div', { class: 'loading-spin', style: 'width:40px;height:40px;border:4px solid rgba(19,19,19,.15);border-top-color:#131313;border-radius:50%;margin:0 auto 16px;animation:gira .7s linear infinite' }), h('h2', null, 'Reconectando…'), h('p', { style: 'margin-top:8px' }, 'Seu progresso está salvo.'))); ui.append(lost); } else if (st === 'closed') { leave(); toast(why ?? 'Partida encerrada', 4000); } };
-  hud = new Hud(v, s, openPanel, pauseMenu, () => leave()); ui.append(hud.el); s.start(); v.start();
+  hud = new Hud(v, s, openPanel, pauseMenu, () => leave(), fala); ui.append(hud.el); s.start(); v.start();
+  if (fala) { const p = vozPref.get(); if (p.on && p.aceite) void ligaVoz(fala); else if (!p.aceite) toast('Toque no microfone para conversar com quem está no mundo', 4500); }
 }
 function pauseMenu() {
   const online = S.session?.online; const v = modal('papel', h('div', { class: 'linha', style: 'margin-bottom:16px' }, h('h2', { class: 'sp' }, 'Menu'), h('button', { class: 'redondo', 'aria-label': 'Fechar', onclick: () => v.remove() }, ico('fechar'))),
-    online ? h('div', { class: 'carta v2', style: 'margin-bottom:10px;padding:14px 18px;border-radius:24px' }, h('div', { class: 'sub' }, 'Chame o bonde com o código'), h('div', { class: 'linha' }, h('div', { class: 'tit sp', style: 'font-size:32px;letter-spacing:.05em' }, S.session!.code), h('button', { class: 'b min', onclick: async () => { try { await navigator.clipboard.writeText(S.session!.code); toast('Código copiado'); } catch { toast('Anote o código da tela'); } } }, 'Copiar'))) : null,
+    online ? h('div', { class: 'carta v2', style: 'margin-bottom:10px;padding:14px 18px;border-radius:24px' }, h('div', { class: 'sub' }, 'Chame o bonde com o código'), h('div', { class: 'linha' }, h('div', { class: 'tit sp', style: 'font-size:32px;letter-spacing:.05em' }, S.session!.code), h('button', { class: 'b min', onclick: async () => { try { await navigator.clipboard.writeText(S.session!.code); toast('Código copiado'); } catch { toast('Anote o código da tela'); } } }, 'Copiar')), voz ? h('div', { class: 'linha', style: 'margin-top:10px;gap:12px' }, h('div', { class: 'sp', style: 'font-weight:640' }, 'Conversa por voz'), h('button', { class: 'b min', onclick: () => { sound.sfx('click'); v.remove(); if (voz) painelVoz(voz, S.profile?.id ?? '').style.zIndex = '9'; } }, 'Abrir')) : null) : null,
     h('div', { class: 'lista' }, ([['treco', 'Meu treco', 'treco'], ['atelie', 'Ateliê', 'roupa'], ['oficina', 'Oficina', 'arma'], ['missoes', 'Missões', 'missao'], ['mapa', 'Mapa', 'mapa'], ['amigos', 'Amigos', 'amigos'], ['guia', 'Como jogar', 'ajuda'], ['ajustes', 'Ajustes', 'ajuste']] as [Panel, string, string][]).map(([p, n, i]) => h('button', { onclick: () => { sound.sfx('click'); v.remove(); openPanel(p); } }, ico(i, 2), n))), h('button', { class: 'b cheio', style: 'margin-top:12px', onclick: () => { v.remove(); leave(); } }, 'Sair do mundo', ico('sair'))); v.style.zIndex = '9';
 }
-function leave(silent = false) { if (!view) return; view.destroy(); view = null; hud?.destroy(); hud = null; const s = S.session!; s.onStatus = () => {}; s.stop(); S.session = null; stage.hidden = true; ui.querySelectorAll('.veu').forEach((n) => n.remove()); closePanel(true); if (!silent) void loadProfile().then(home, home); }
+function leave(silent = false) { if (!view) return; voz?.fim(); voz = null; view.destroy(); view = null; hud?.destroy(); hud = null; const s = S.session!; s.onStatus = () => {}; s.stop(); S.session = null; stage.hidden = true; ui.querySelectorAll('.veu').forEach((n) => n.remove()); closePanel(true); if (!silent) void loadProfile().then(home, home); }
 
 // ---------- ciclo de vida ----------
 addEventListener('pointerdown', () => sound.unlock(), { passive: true });

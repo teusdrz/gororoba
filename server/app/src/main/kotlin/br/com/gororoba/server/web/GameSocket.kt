@@ -5,6 +5,7 @@ import br.com.gororoba.server.play.RoomHub
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.web.socket.BinaryMessage
 import org.springframework.web.socket.CloseStatus
 import org.springframework.web.socket.TextMessage
 import org.springframework.web.socket.WebSocketSession
@@ -26,6 +27,8 @@ class GameSocket(private val hub: RoomHub) : TextWebSocketHandler() {
         val out = ConcurrentWebSocketSessionDecorator(session, 5_000, 256 * 1024, ConcurrentWebSocketSessionDecorator.OverflowStrategy.DROP)
         val pipe = object : Pipe {
             override fun send(text: String) { try { if (out.isOpen) out.sendMessage(TextMessage(text)) } catch (_: Exception) { close(4000, "lento") } }
+            // Voz atrasada não serve: se este jogador não está dando conta de receber, pula o pedaço.
+            override fun voice(data: ByteArray) { try { if (out.isOpen && out.bufferSize < 24 * 1024 && out.timeSinceSendStarted < 200) out.sendMessage(BinaryMessage(data)) } catch (_: Exception) { close(4000, "lento") } }
             override fun close(code: Int, reason: String) { try { out.close(CloseStatus(code, reason)) } catch (_: Exception) { /* já caiu */ } }
         }
         val ticket = session.uri?.let { UriComponentsBuilder.fromUri(it).build().queryParams.getFirst("ticket") } ?: ""
@@ -33,6 +36,7 @@ class GameSocket(private val hub: RoomHub) : TextWebSocketHandler() {
         if (c == null) pipe.close(4003, "bilhete") else open[session.id] = c
     }
     override fun handleTextMessage(session: WebSocketSession, message: TextMessage) { open[session.id]?.receive(message.payload) }
+    override fun handleBinaryMessage(session: WebSocketSession, message: BinaryMessage) { val b = message.payload; open[session.id]?.voice(ByteArray(b.remaining()).also(b::get)) }
     override fun afterConnectionClosed(session: WebSocketSession, status: CloseStatus) { open.remove(session.id)?.lost() }
 }
 

@@ -117,7 +117,7 @@ export function fill(ac: AC, out: AudioNode, to: SongId, t: number, dur: number)
 
 export interface Mood { tense: number; hp: number; boss: boolean; down: boolean; night: number; region?: number }
 class Sound {
-  private ac: AudioContext | null = null; private music!: GainNode; private fx!: GainNode; private wet!: BiquadFilterNode; private bus: GainNode | null = null; private song: SongId | null = null; private want: SongId = 'tema'; private i = 0; private next = 0; private filled = false;
+  private ac: AudioContext | null = null; private music!: GainNode; private fx!: GainNode; private wet!: BiquadFilterNode; private calma!: GainNode; private bus: GainNode | null = null; private song: SongId | null = null; private want: SongId = 'tema'; private i = 0; private next = 0; private filled = false;
   private level = 0; private goal = 0; private danger = 0; private down = false; private pulse = 0; private hold = 0; private fight = false; private playing = false;
   musicVol = 0.7; fxVol = 0.9; private last: Record<string, number> = {};
   constructor() { try { const s = JSON.parse(localStorage.getItem('gororoba.som') ?? '{}') as { m?: number; f?: number }; this.musicVol = s.m ?? 0.7; this.fxVol = s.f ?? 0.9; } catch { /* padrão */ } }
@@ -126,7 +126,7 @@ class Sound {
     if (this.ac) { if (this.ac.state !== 'running') void this.ac.resume(); return; }
     const A = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext; if (!A) return;
     const ac = (this.ac = new A()); const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; comp.connect(ac.destination);
-    this.music = ac.createGain(); this.fx = ac.createGain(); this.wet = ac.createBiquadFilter(); this.wet.type = 'lowpass'; this.wet.frequency.value = 11000; this.wet.Q.value = 0.6; this.wet.connect(this.music); this.music.connect(comp); this.fx.connect(comp); this.volumes(this.musicVol, this.fxVol); window.setInterval(() => this.pump(), 60);
+    this.music = ac.createGain(); this.fx = ac.createGain(); this.wet = ac.createBiquadFilter(); this.wet.type = 'lowpass'; this.wet.frequency.value = 11000; this.wet.Q.value = 0.6; this.wet.connect(this.music); this.calma = ac.createGain(); this.music.connect(this.calma); this.calma.connect(comp); this.fx.connect(comp); this.volumes(this.musicVol, this.fxVol); window.setInterval(() => this.pump(), 60);
   }
   volumes(m: number, f: number) { this.musicVol = m; this.fxVol = f; if (this.ac) { this.music.gain.value = m * 0.95; this.fx.gain.value = f; } try { localStorage.setItem('gororoba.som', JSON.stringify({ m, f })); } catch { /* sem armazenamento */ } }
   /** Música fixa das telas (abertura e casa). */
@@ -138,6 +138,10 @@ class Sound {
     if (m.tense > 0.52 || m.boss) { this.fight = true; this.hold = now + 3800; } else if (this.fight && m.tense < 0.3 && now > this.hold) this.fight = false; else if (m.tense >= 0.3) this.hold = Math.max(this.hold, now + 1500);
     this.want = m.boss ? 'chefe' : this.fight ? 'luta' : m.region === 8 ? 'castelo' : m.region === 9 ? 'montanhas' : m.night > 0.5 ? 'noite' : 'aventura'; this.goal = this.fight ? Math.max(0, Math.min(1, (m.tense - 0.3) / 0.6)) : m.tense; this.down = m.down; this.danger = m.down ? 1 : Math.max(0, Math.min(1, (0.36 - m.hp) / 0.26));
   }
+  /** Para a conversa por voz usar a mesma saída de som do jogo. */
+  get contexto() { return this.ac; }
+  /** Alguém está falando: a música abaixa e volta sozinha quando a pessoa para. */
+  abaixa() { if (!this.ac) return; const g = this.calma.gain, t = this.ac.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(0.38, t, 0.08); g.setTargetAtTime(1, t + 0.7, 0.5); }
   suspend(off: boolean) { if (this.ac) void (off ? this.ac.suspend() : this.ac.resume()); }
   /** Para os testes: o que está tocando agora. */
   get now() { return { song: this.song, level: this.level, danger: this.danger, cut: this.ac ? this.wet.frequency.value : 0 }; }

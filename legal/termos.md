@@ -1,6 +1,6 @@
 # Termos de Uso do Gororoba
 
-Versão 2026-12-24.
+Versão 2026-12-24, com a conversa por voz acrescentada em 2026-12-30.
 
 ## 1. Quem somos
 O Gororoba é oferecido por [NOME DA EMPRESA OU PESSOA RESPONSÁVEL], CNPJ/CPF [NÚMERO], com sede em [CIDADE/UF], Brasil. Fale com a gente em [E-MAIL DE CONTATO].
@@ -32,7 +32,7 @@ Ao criar uma conta você confirma que leu e aceitou estes Termos e a Política d
 Podemos avisar, suspender ou encerrar contas que descumpram estas regras. Você pode pedir a revisão da decisão pelo e-mail de contato.
 
 ## 7. Convivência
-O jogo não tem conversa livre: os jogadores usam frases prontas. Você pode bloquear qualquer pessoa na tela Amigos. Quem está bloqueado não consegue entrar no seu mundo nem pedir amizade.
+Os jogadores usam frases prontas e, em partidas online, podem ligar o microfone para conversar. As regras de respeito valem também para a voz: ofensa, ameaça, assédio e discriminação podem levar à perda da conta. Você pode silenciar uma pessoa ou parar de ouvir todas no Menu, em Conversa por voz. Você pode bloquear qualquer pessoa na tela Amigos. Quem está bloqueado não consegue entrar no seu mundo nem pedir amizade.
 
 ## 8. Mudanças e disponibilidade
 O jogo recebe atualizações e pode ficar fora do ar para manutenção. Podemos ajustar armas, preços e missões para manter o equilíbrio. Se encerrarmos o serviço, avisamos com pelo menos 30 dias de antecedência dentro do jogo.

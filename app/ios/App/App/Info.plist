@@ -43,6 +43,8 @@
       </array>
     </dict>
 	</dict>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Para conversar por voz com os jogadores do mesmo mundo. O microfone só liga quando você toca no botão.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>UIStatusBarHidden</key>

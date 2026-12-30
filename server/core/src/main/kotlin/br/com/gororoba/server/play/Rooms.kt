@@ -9,7 +9,17 @@ import java.util.concurrent.*
 import java.util.concurrent.atomic.AtomicInteger
 
 /** Cano de saída para um jogador conectado. Quem implementa cuida da rede. */
-interface Pipe { fun send(text: String); fun close(code: Int, reason: String) }
+interface Pipe {
+    fun send(text: String)
+    fun close(code: Int, reason: String)
+    /** Pedaço de voz. Quem está com a internet lenta perde o pedaço: melhor falhar do que atrasar a conversa. */
+    fun voice(data: ByteArray) {}
+}
+
+/** Um pedaço de voz tem 60 ms e 484 bytes. Acima disto não é voz do jogo. */
+const val MAX_VOICE = 600
+/** Falando sem parar são 17 pedaços por segundo. A folga cobre a rede que entrega tudo junto. */
+const val VOICE_PER_SECOND = 25
 
 data class TicketView(val code: String, val ticket: String)
 data class PublicRoomView(val code: String, val name: String, val owner: String, val players: Int, val capacity: Int)
@@ -19,12 +29,13 @@ data class PublicRoomView(val code: String, val name: String, val owner: String,
  * no passo seguinte. Isso elimina corrida de dados sem travas espalhadas.
  */
 class Room internal constructor(val code: String, val public: Boolean, val owner: String, val name: String, private val hub: RoomHub, seed: Int) {
-    internal val world = World(hub.clock.millis(), seed)
+    internal val world = World(hub.clock.millis(), seed, online = true)
     private val inbox = ConcurrentLinkedQueue<() -> Unit>()
     internal val pipes = ConcurrentHashMap<String, Pipe>()
     internal val seats = ConcurrentHashMap<String, Long>()
     private val gone = HashMap<String, Long>()
     private val spam = ConcurrentHashMap<String, AtomicInteger>()
+    private val talk = ConcurrentHashMap<String, AtomicInteger>()
     private var last = System.nanoTime(); private var n = 0L
     @Volatile var closed = false; private set
     @Volatile internal var emptySince = hub.clock.millis()
@@ -39,6 +50,17 @@ class Room internal constructor(val code: String, val public: Boolean, val owner
         if (cmd == "bye") return later { dropNow(id) }
         later { world.command(id, cmd) }
     }
+    /**
+     * Voz ao vivo: repassa na hora para os outros do mesmo mundo, com o nome de quem falou na frente.
+     * Não grava, não guarda e não espera a fila do jogo.
+     */
+    internal fun voice(id: String, from: Pipe, data: ByteArray) {
+        if (closed || data.size !in 5..MAX_VOICE || pipes[id] !== from) return
+        if (talk.computeIfAbsent(id) { AtomicInteger() }.incrementAndGet() > VOICE_PER_SECOND) return
+        val who = id.toByteArray(Charsets.US_ASCII); val out = ByteArray(1 + who.size + data.size)
+        out[0] = who.size.toByte(); who.copyInto(out, 1); data.copyInto(out, 1 + who.size)
+        for ((other, pipe) in pipes) if (other != id) pipe.voice(out)
+    }
     /** Roda algo no perfil vivo, dentro da thread do mundo. */
     fun <T> onProfile(id: String, f: (Profile) -> T): CompletableFuture<T?> { val r = CompletableFuture<T?>(); later { try { r.complete(world.players[id]?.p?.let(f)) } catch (e: Throwable) { r.completeExceptionally(e) } }; return r }
 
@@ -50,13 +72,13 @@ class Room internal constructor(val code: String, val public: Boolean, val owner
         if (world.players.isNotEmpty()) world.tick(dt, now)
         while (world.outbox.isNotEmpty()) { val (type, who, detail) = world.outbox.removeAt(0); hub.events.publish(DomainEvent(type, who, detail, hub.clock.instant())) }
         if (n % 2 == 0L && world.players.isNotEmpty()) for ((id, text) in world.snapshots(0.1)) pipes[id]?.send(text)
-        if (n % 20 == 0L) spam.values.forEach { it.set(0) }
+        if (n % 20 == 0L) { spam.values.forEach { it.set(0) }; talk.values.forEach { it.set(0) } }
         if (n % 300 == 0L) world.players.values.forEach { hub.persist(it.p) }
         // Quem caiu da internet tem 40 segundos para voltar ao mesmo lugar.
         for (id in seats.keys) if (!pipes.containsKey(id)) { val since = gone.getOrPut(id) { now }; if (now - since > hub.graceMs) { gone.remove(id); drop(id) } } else gone.remove(id)
         if (seats.isEmpty()) { if (now - emptySince > 5_000) { closed = true; hub.forget(this) } } else emptySince = now
     }
-    private fun drop(id: String) { seats.remove(id); spam.remove(id); world.leave(id)?.let { hub.persist(it) }; hub.left(id, this) }
+    private fun drop(id: String) { seats.remove(id); spam.remove(id); talk.remove(id); world.leave(id)?.let { hub.persist(it) }; hub.left(id, this) }
     internal fun dropNow(id: String) { pipes.remove(id); gone.remove(id); drop(id) }
     internal fun saveAll() { world.players.values.forEach { hub.persist(it.p) } }
 }
@@ -150,6 +172,7 @@ class RoomHub(
 
     class Connection(val playerId: String, private val room: Room, private val pipe: Pipe) {
         fun receive(text: String) = room.command(playerId, text)
+        fun voice(data: ByteArray) = room.voice(playerId, pipe, data)
         fun lost() { room.pipes.remove(playerId, pipe) }
     }
 

@@ -20,7 +20,7 @@ test('todo inimigo tem desenho', () => { for (const e of catalog.enemies) assert
 const cores = { zumbi: 6, apressado: 3, bujao: 3 }, bonecos = JSON.parse(src('bonecos', 'json')), objetos = JSON.parse(src('objetos', 'json'));
 const imagem = (id) => existsSync(new URL(`../../public/bonecos/${id}.webp`, import.meta.url));
 test('todo inimigo, em todas as cores, tem boneco, morte animada e um poder só dele', () => {
-  const poderes = src('poderes'), mortes = src('mortes'), vistos = new Set();
+  const poderes = src('poderes') + src('poderes-podres'), mortes = src('mortes') + src('mortes-podres'), vistos = new Set();
   for (const e of catalog.enemies) for (let i = 0; i < (cores[e.id] ?? 1); i++) {
     const key = cores[e.id] ? `${e.id}_${i}` : e.id; assert.ok(bonecos[key]?.f && bonecos[key]?.c && imagem(key), `boneco: ${key}`); assert.match(mortes, new RegExp(`\\n  ${e.id}: \\[`), `morte: ${e.id}`);
     const p = poderes.match(new RegExp(`\\n  ${key}: \\{ sai:[\\s\\S]*?\\n    bate: ([^\\n]+)`)); assert.ok(p, `poder: ${key}`); assert.ok(!vistos.has(p[1]), `poder repetido: ${key}`); vistos.add(p[1]);
@@ -28,7 +28,7 @@ test('todo inimigo, em todas as cores, tem boneco, morte animada e um poder só 
 });
 test('todo personagem do jogo tem boneco e todo objeto dos poderes existe', () => {
   const ids = JSON.parse(src('bonecos-ids', 'json')); for (const p of catalog.presets) { const id = ids[p.look]; assert.ok(id && bonecos[id] && imagem(id), p.id); }
-  for (const f of ['poderes', 'mortes']) for (const m of src(f).matchAll(/(?:obj|pula)\(c, '(\w+)'/g)) assert.ok(objetos[m[1]], `${f}: ${m[1]}`); assert.ok(imagem('objetos'));
+  for (const f of ['poderes', 'mortes', 'poderes-podres', 'mortes-podres', 'podre-vivo']) for (const m of src(f).matchAll(/(?:obj|pula)\(c, '(\w+)'/g)) assert.ok(objetos[m[1]], `${f}: ${m[1]}`); assert.ok(imagem('objetos'));
 });
 test('o poder chega junto com o dano: alcance e preparo iguais aos do servidor', () => {
   const golpes = readFileSync(new URL('../../src/game/golpes.ts', import.meta.url), 'utf8'), k = readFileSync(new URL('../../../shared/src/commonMain/kotlin/br/com/gororoba/core/Catalog.kt', import.meta.url), 'utf8');
@@ -57,4 +57,9 @@ test('a pupila nunca sai do olho nem some embaixo da pálpebra', async () => {
 test('partida local roda, salva e continua', () => {
   const run = (saved) => { const w = new LocalWorld('eu', 'Você', 0, 9); if (saved) { for (const k in saved.n) w.loadNumber(k, saved.n[k]); for (const k in saved.s) w.loadText(k, saved.s[k]); } w.start(); for (let i = 0; i < 1200; i++) { if (i % 40 === 0) w.command(`mv:${900 + i}:0`); w.tick(0.05, i * 50); if (i % 2) w.snapshot(0.1); } return w; };
   const a = JSON.parse(run().save()); assert.ok(a.n['stat:metros'] > 0); const b = JSON.parse(run(a).save()); assert.ok(b.n['stat:metros'] > a.n['stat:metros']);
+});
+test('os 25 chefões da invasão têm poder, grito, projétil, morte e passo só deles', () => {
+  const raids = catalog.enemies.filter((e) => e.raid), poderes = src('poderes-podres'), mortes = src('mortes-podres'), vivo = src('podre-vivo'), gritos = new Set(), passos = new Set(); assert.equal(raids.length, 25);
+  for (const e of raids) { const p = poderes.match(new RegExp(`\\n  ${e.id}: \\{ sai:[\\s\\S]*?\\n    bate: [^\\n]+`))?.[0]; assert.ok(p, e.id); assert.match(p, /\n    tiro: /, `tiro: ${e.id}`); const diz = p.match(/diz: '([^']+)'/)?.[1]; assert.ok(diz && !gritos.has(diz), `grito: ${e.id}`); gritos.add(diz); assert.match(mortes, new RegExp(`\\n  ${e.id}: \\[`)); const passo = vivo.match(new RegExp(`case '${e.id}': (return [^\\n]+)`))?.[1]; assert.ok(passo && !passos.has(passo), `passo: ${e.id}`); passos.add(passo); }
+  for (const m of (poderes + mortes).matchAll(/\[((?:'\w+'(?:, )?){3,})\]/g)) for (const n of m[1].match(/\w+/g)) if (!/^[0-9a-f]{6}$/.test(n) && !bonecos[n]) assert.ok(objetos[n], n);
 });
