@@ -17,8 +17,6 @@ data class Weapon(
     val effect: Effect, val rarity: Rarity, val minLevel: Int, val price: Int, val recipe: Map<String, Int>,
 )
 
-data class Power(val id: String, val name: String, val desc: String, val minLevel: Int, val cooldown: Double)
-
 data class Upgrade(val id: String, val name: String, val desc: String, val baseCost: Int, val max: Int)
 
 data class Cosmetic(
@@ -180,16 +178,8 @@ object Catalog {
     val premiumWeapons = arsenal.filter { it.id in premiumIds }.map { it.copy(minLevel = 1) }
     val weaponById = weapons.associateBy { it.id }
 
-    val powers = listOf(
-        Power("arroto", "Arroto Sônico", "Empurra e machuca todo mundo em volta.", 1, 9.0),
-        Power("turbo", "Turbo Cafeína", "Corre e bate muito mais rápido por 6 s.", 3, 18.0),
-        Power("bolha", "Bolha de Chiclete", "Ninguém te machuca por 4 s.", 5, 20.0),
-        Power("caldinho", "Caldinho da Vó", "Cura você e quem estiver perto.", 8, 24.0),
-        Power("pimenta", "Chuva de Pimenta", "Fogo caindo do céu por 4 s.", 11, 22.0),
-        Power("ima", "Puxão de Ímã", "Junta os monstros e deixa todos tontos.", 15, 18.0),
-        Power("gelatina", "Clone de Gelatina", "Os monstros batem nele, não em você.", 20, 26.0),
-        Power("queijo", "Raio de Queijo", "Um feixe gigante atravessa a rua.", 26, 28.0),
-    )
+    /** Cada personagem tem os próprios dois: a lista inteira está em Poderes.kt. */
+    val powers = Poderes.todos
     val powerById = powers.associateBy { it.id }
 
     val upgrades = listOf(
@@ -470,12 +460,17 @@ object Catalog {
                 key("recipe"); obj { it.recipe.forEach { (k, v) -> n(k, v) } }
             }
         }
-        arr("powers", powers) { obj { s("id", it.id); s("name", it.name); s("desc", it.desc); n("lvl", it.minLevel); n("cd", it.cooldown) } }
+        arr("powers", powers) { p ->
+            obj {
+                s("id", p.id); s("name", p.name); s("desc", p.desc); s("hero", p.dono); n("lvl", 1); n("cd", p.cooldown); arr("dur", 1..Poderes.MAXIMO) { l -> v(p.dura(l)) }
+                arr("acts", p.acoes) { a -> obj { s("do", a.faz.name.lowercase()); n("at", a.em); n("r", a.raio); n("n", a.vezes); n("gap", a.cada); s("from", a.onde.name.lowercase()); n("time", a.tempo); n("w", a.largo); b("hit", a.dano > 0); b("grow", a.cresce); b("sweep", a.varre); b("back", a.volta); n("mark", a.selo); n("stun", a.tonto) } }
+            }
+        }
         arr("upgrades", upgrades) { obj { s("id", it.id); s("name", it.name); s("desc", it.desc); n("max", it.max) } }
         arr("cosmetics", cosmetics) { obj { s("id", it.id); s("slot", it.slot); s("name", it.name); s("rarity", it.rarity.name.lowercase()); n("strength", it.strengthBonus); n("health", it.healthBonus); n("price", it.price); n("cloth", it.cloth); n("lvl", it.minLevel) } }
         arr("enemies", enemies) { obj { s("id", it.id); s("name", it.name); n("h", it.height); n("w", it.width); b("boss", it.brain == Brain.BOSS); b("raid", it.raid != null); b("miniboss", it.brain == Brain.MINIBOSS); b("zombie", it.zombie); b("fly", it.brain == Brain.FLYER) } }
         arr("achievements", achievements) { obj { s("id", it.id); s("stat", it.stat); s("name", it.name); s("text", it.text) } }
-        arr("presets", presets) { obj { s("id", it.id); s("name", it.name); s("desc", it.desc); n("price", it.price); n("lvl", it.minLevel); s("look", it.look.joinToString(",") { c -> c.substringAfter('.') }) } }
+        arr("presets", presets) { obj { s("id", it.id); s("name", it.name); s("desc", it.desc); n("price", it.price); n("lvl", it.minLevel); s("look", it.look.joinToString(",") { c -> c.substringAfter('.') }); arr("powers", Poderes.de(it.id)) { p -> v(p.id) } } }
         arr("premiumCosmetics", premiumCosmetics) { obj { s("id", it.id); s("slot", it.slot); s("name", it.name); s("rarity", it.rarity.name.lowercase()); n("strength", it.strengthBonus); n("health", it.healthBonus); n("price", it.price); n("cloth", it.cloth); n("lvl", it.minLevel) } }
         arr("premiumWeapons", premiumWeapons) {
             obj {

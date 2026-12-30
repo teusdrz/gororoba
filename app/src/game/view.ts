@@ -7,7 +7,6 @@ import { regionAt, SOIL } from '../art/ground';
 import { drawHero, parseLook, type Look } from '../art/hero';
 import { drawFoe } from '../art/foes';
 import { adiantar, foeId, inimigosComuns } from '../art/bonecos';
-import { pedirObjetos } from '../art/efeitos';
 import { morteTempo, pintaMorte } from '../art/mortes';
 import { chavePoder, poder } from '../art/poderes';
 import { drawNpc, drawSurvivor } from '../art/npc';
@@ -18,6 +17,11 @@ import { sound } from '../audio/audio';
 import { Floor, drawStill, isTall, stillShadow, visible, water, type Still } from './scene';
 import { Fx, up } from './fx';
 import { Golpes } from './golpes';
+import { Magias } from './magias';
+import { posar } from './palco';
+import { aura } from '../art/magia-base';
+import { obj, pedirObjetos } from '../art/efeitos';
+import { GELO, SAPO, selar } from '../art/selos';
 import { TERR_CELL, TERR_COLORS, TERR_BORDER } from './territory';
 
 export const DAY = 3 * 3600_000;
@@ -29,7 +33,7 @@ export const EMOTES = ['', 'Bora!', 'Socorro!', 'Valeu!', 'Vem cá!', 'Haha!', '
 export function nightness(now: number) { const p = (now % (2 * DAY)) / DAY; const m = 10 / 180; if (p < m / 2) return 0.5 - p / m; if (p < 1 - m / 2) return 0; if (p < 1 + m / 2) return (p - 1 + m / 2) / m; if (p < 2 - m / 2) return 1; return 1 - (p - 2 + m / 2) / m; }
 
 /** Movimento suavizado de cada personagem: virar, começar e parar de andar nunca é seco. */
-interface Motion { x: number; y: number; z: number; turn: number; dir: number; mv: number; ph: number; up: boolean; still: number; attacks: number; at: number; dur: number; dust: number; seen: number; front: number; sq: number; born: number; guarda: number }
+interface Motion { x: number; y: number; z: number; turn: number; dir: number; mv: number; ph: number; up: boolean; still: number; attacks: number; at: number; dur: number; dust: number; seen: number; front: number; sq: number; born: number; guarda: number; selo: number; seloEm: number }
 interface Corpse { id: string; x: number; y: number; z: number; t: number; dir: number; skin: number; k: number; eid: number; filme: boolean; bomba: boolean; life: number; burst: number; boss: boolean; fly: boolean }
 interface Item { y: number; draw: () => void }
 interface Blow { at: Place; list: Strike[]; t: number; life: number }
@@ -49,13 +53,15 @@ export class GameView {
   falando: (id: string) => boolean = () => false;
   onNpc: (id: string) => void = () => {}; onEvent: (e: (string | number)[]) => void = () => {}; onHud: (s: Snap, night: number) => void = () => {};
   onInput: (kind: 'move' | 'attack' | 'head' | 'dash') => void = () => {};
-  private blows: Blow[] = []; private flying = new Map<number | string, Flying>(); private blowSeed = 1; private golpes = new Golpes(); private vistos = new Set<string>();
+  private blows: Blow[] = []; private flying = new Map<number | string, Flying>(); private blowSeed = 1; private golpes = new Golpes(); private magias = new Magias(); private vistos = new Set<string>();
   frames = 0; slow = 0; cost = 0;
   /** Destino do tutorial: vale mais que o da missão. */
   hint: [number, number, number] | null = null;
 
   constructor(private cv: HTMLCanvasElement, public session: Session) {
     this.c = cv.getContext('2d', { alpha: false })!;
+    // Som e tremida de poder dos outros só chegam se for perto.
+    const perto = (x: number, y: number) => Math.hypot(x - this.camX, y - this.camY); this.magias.toca = (id, x, y) => { const d = perto(x, y); if (d < 1000) sound.poder(id, 1 - d / 1100); }; this.magias.treme = (k, x, y) => { const d = perto(x, y); if (d < 800) this.fx.shake = Math.min(16, this.fx.shake + k * (1 - d / 900)); };
     this.resize = this.resize.bind(this); addEventListener('resize', this.resize); this.resize();
     cv.addEventListener('pointerdown', this.down); cv.addEventListener('pointermove', this.move); cv.addEventListener('pointerup', this.up); cv.addEventListener('pointercancel', this.cancel);
     addEventListener('keydown', this.keyDown); addEventListener('keyup', this.keyUp);
@@ -113,7 +119,8 @@ export class GameView {
       case 'trip': { const p = who(e[1]); if (p) fx.wave(p[2], up(p[3], p[4]), 130, '#fff'); if (e[1] === me) this.camReady = false; break; }
       case 'saved': fx.stars(n(2), up(n(3), n(4)) + 60, 12); fx.text(n(2), up(n(3), n(4)) + 110, 'SALVO!', '#9fe0c8', 33); sound.sfx('revive'); break;
       case 'follow': sound.sfx('part'); break;
-      case 'power': { const x = n(3), y = up(n(4), n(5)), a = n(6), id = e[2]; sound.sfx(id === 'arroto' ? 'burp' : 'power'); if (id === 'arroto') { fx.wave(x, y, 290, '#a9d060'); fx.wave(x, y, 190, '#f6d04a'); fx.shake = 10; fx.text(x, y + 130, 'BUÁÁRP!', '#a9d060', 38); } else if (id === 'queijo') { fx.beam(x + Math.cos(a) * 40, y + 50 - Math.sin(a) * 30, x + Math.cos(a) * 1200, y + 50 - Math.sin(a) * 1200 * K, 100, '#f6d04a'); fx.shake = 13; } else if (id === 'ima') fx.wave(x, y, 560, '#a893d6'); else if (id === 'caldinho') fx.wave(x, y, 460, '#e8873a'); else fx.stars(x, y + 60, 10); break; }
+      case 'power': { const p = who(e[1]), m = this.magias.lanca(String(e[1]), String(e[2]), n(7) || 1, n(3), n(4), n(5), n(6), n(8) ?? n(3), n(9) ?? n(4), p?.[10] ?? ''), mo = this.motion.get('P' + e[1]); if (mo && Math.abs(Math.cos(n(6))) > 0.1) { mo.dir = Math.cos(n(6)) < 0 ? -1 : 1; mo.up = false; } if (m) fx.text(n(3), up(n(4), n(5)) + 150, m.diz, m.cor, 36); else { sound.sfx('power'); fx.stars(n(3), up(n(4), n(5)) + 60, 10); } break; }
+      case 'cai': this.magias.cai(String(e[1]), String(e[2]), n(3), n(4), n(5), n(6), n(7), n(8), n(9), who(e[1])?.[10] ?? ''); break;
     }
     this.onEvent(e);
   }
@@ -196,7 +203,7 @@ export class GameView {
   private at(id: string | number, kind: string, x: number, y: number, z: number): [number, number, number] { const p = this.idx[kind]?.get(id); if (!p || !this.cur || Math.abs(p[0] - x) + Math.abs(p[1] - y) > 500) return [x, y, z]; const k = this.cur.k; return [p[0] + (x - p[0]) * k, p[1] + (y - p[1]) * k, p[2] + (z - p[2]) * k]; }
   private mot(key: string, x: number, y: number, z: number, ang: number, dt: number, step = 0.078): Motion {
     let m = this.motion.get(key); const cs = Math.cos(ang), sn = Math.sin(ang);
-    if (!m) { m = { x, y, z, turn: cs < 0 ? -1 : 1, dir: cs < 0 ? -1 : 1, mv: 0, ph: Math.random() * 6, up: false, still: 1, attacks: -1, at: 0, dur: 0.28, dust: 0, seen: 0, front: 0, sq: 0, born: performance.now() / 1000, guarda: 0 }; this.motion.set(key, m); }
+    if (!m) { m = { x, y, z, turn: cs < 0 ? -1 : 1, dir: cs < 0 ? -1 : 1, mv: 0, ph: Math.random() * 6, up: false, still: 1, attacks: -1, at: 0, dur: 0.28, dust: 0, seen: 0, front: 0, sq: 0, born: performance.now() / 1000, guarda: 0, selo: 0, seloEm: 0 }; this.motion.set(key, m); }
     const d = Math.hypot(x - m.x, y - m.y); if (dt > 0 && d > 400) { m.x = x; m.y = y; } const v = dt > 0 ? Math.min(600, d / dt) : 0; const go = v > 14; m.mv += ((go ? Math.min(1, 0.35 + v / 170) : 0) - m.mv) * Math.min(1, dt * (go ? 9 : 7)); if (go) { m.still = 0; m.ph += Math.min(d * step, 14.5 * dt); } else { m.still += dt; if (m.mv > 0.05) m.ph += dt * 5 * m.mv; }
     if (go) { if (Math.abs(cs) > 0.2) m.dir = cs < 0 ? -1 : 1; if (sn < -0.62) m.up = true; else if (sn > -0.42) m.up = false; } else if (m.still > 0.55) m.up = false;
     m.front += ((go ? Math.abs(sn) : 0.35) - m.front) * Math.min(1, dt * 6); m.turn += (m.dir - m.turn) * Math.min(1, dt * 13); if (Math.abs(m.dir - m.turn) < 0.02) m.turn = m.dir; if (dt > 0) { m.x = x; m.y = y; m.z = z; } m.seen = this.frames; return m;
@@ -206,7 +213,7 @@ export class GameView {
   // ---------- quadro ----------
   private frame = (now: number) => {
     if (!this.running) return; this.raf = requestAnimationFrame(this.frame); const raw = (now - this.last) / 1000, dt = Math.min(0.05, raw); this.last = now; this.frames++; if (raw > 0.025) this.slow++;
-    this.hold(); this.keyMove(dt); this.stickMove(); if (!this.snaps.length) return; const t0 = performance.now(); this.index(); this.fx.step(dt); this.golpes.passo(dt); for (const q of this.blows) q.t += dt; this.blows = this.blows.filter((q) => q.t < q.life);
+    this.hold(); this.keyMove(dt); this.stickMove(); if (!this.snaps.length) return; const t0 = performance.now(); this.index(); this.fx.step(dt); this.golpes.passo(dt); this.magias.passo(dt); for (const q of this.blows) q.t += dt; this.blows = this.blows.filter((q) => q.t < q.life);
     tone.shadow = 0.42; this.render(now / 1000, dt); tone.shadow = 1;
     if (this.snap) this.onHud(this.snap, nightness(this.snap.now)); this.cost += (performance.now() - t0 - this.cost) * 0.05;
     // Aparelho engasgando? Baixa a nitidez antes de baixar a fluidez.
@@ -225,6 +232,8 @@ export class GameView {
     if (b.T && b.tc) { const pidMap = new Map(b.P.map((p, i) => [p[0], i])); const tc = b.tc; const hr = TERR_CELL * 0.62, pulse = 1 + Math.sin(t * 1.8) * 0.04; for (const [pid, cells] of b.T) { const ci = pidMap.get(pid) ?? -1; if (ci < 0) continue; c.fillStyle = TERR_COLORS[ci % TERR_COLORS.length]; c.beginPath(); for (const idx of cells) { const cx = (idx % tc) * TERR_CELL + TERR_CELL / 2, cy = Math.floor(idx / tc) * TERR_CELL + TERR_CELL / 2; if (cx < L - TERR_CELL || cx > R + TERR_CELL || cy * K < T - TERR_CELL || cy * K > B + TERR_CELL) continue; c.moveTo(cx + hr * pulse, cy * K); c.arc(cx, cy * K, hr * pulse, 0, 6.283); } c.fill(); c.strokeStyle = TERR_BORDER[ci % TERR_BORDER.length]; c.lineWidth = 3; c.stroke(); } }
     begin(c);
     this.guide(c, b, mx, my, mz, t); this.fx.draw(c, true); this.golpes.chao(c, b.N, t);
+    const leve = this.cap < 1.5; for (const p of b.P) if (this.magias.tem(p[0])) { const [x, y, z] = this.at(p[0], 'P', p[2], p[3], p[4]); this.magias.segue(p[0], x, y * K - z); } if (this.magias.tem(b.me.id)) this.magias.cerca(b.E.filter((e) => Math.abs(e[2] - mx) < 700 && Math.abs(e[3] - my) < 700).flatMap((e) => { const [x, y, z] = this.at(e[0], 'E', e[2], e[3], e[4]); return [x, y * K - z, enemyBy.get(e[1])?.h ?? 100]; }));
+    this.magias.chao(c, L, R, T, B, leve);
 
     // ---------- junta tudo que fica em pé e ordena pela distância da câmera ----------
     const items: Item[] = []; const put2 = (y: number, draw: () => void) => { items.push({ y, draw }); }; const onRoof = mz > 40 ? this.roofOf(mx, my) : undefined; const mySy = my * K - mz;
@@ -244,7 +253,8 @@ export class GameView {
     for (const q of city.bases) if (Math.abs(q.x - this.camX) < hw + 320 && q.y * K > T - 60 && q.y * K < B + 320) { put2(q.y - 90, () => put(c, camp(q.id), q.x - 135, (q.y - 90) * K)); put2(q.y - 40, () => { c.save(); c.translate(q.x + 170, (q.y - 46) * K); campfire(c, t); c.restore(); }); put2(q.y, () => { c.save(); c.translate(q.x, q.y * K); c.scale(CH, CH); drawNpc(c, q.npc, t); c.restore(); this.bubble(c, q.x + 30, q.y * K - 152 + Math.sin(t * 3) * 4, '!'); }); }
     const open = new Set(b.O); city.chests.forEach((q, i) => { const Y = q[1] * K - q[2]; if (q[0] < L - 60 || q[0] > R + 60 || Y < T - 30 || Y > B + 110) return; put2(depth(q[0], q[1], q[2]), () => { c.save(); c.translate(q[0], Y); const o = open.has(i); c.scale(0.84, 0.84); chest(c, q[3], o); if (!o) { if (b.me.chest > 0 && Math.abs(q[0] - mx) < 66 && Math.abs(q[1] - my) < 66 && Math.abs(q[2] - mz) < 40) { c.beginPath(); c.arc(0, -118, 17, 0, 7); c.lineWidth = 10; c.strokeStyle = 'rgba(20,20,30,.55)'; c.stroke(); c.beginPath(); c.arc(0, -118, 17, -1.57, -1.57 + 6.28 * Math.min(1, b.me.chest)); c.lineWidth = 6; c.strokeStyle = '#f6d04a'; c.stroke(); } else spark(c, 24 + Math.sin(t * 3 + i) * 3, -68, 7 + Math.sin(t * 4 + i) * 2, '#fff6d0', 2.4); } c.restore(); }); });
     for (const s of b.S) { const [x, y, z] = this.at(s[0], 'S', s[2], s[3], s[4]); if (x < L - 60 || x > R + 60) continue; const p = this.idx.S.get(s[0]); const m = this.mot('S' + s[0], x, y, z, p ? Math.atan2(s[3] - p[1], s[2] - p[0]) : 0, dt, 0.1); put2(depth(x, y, z), () => { c.save(); c.translate(x, y * K - z); c.save(); c.scale(this.flip(m) * CH, CH); drawSurvivor(c, s[1], t, m.mv, s[5] === '', m.ph); c.restore(); if (s[5] === '') { c.translate(0, -112); this.tag(c, 'AJUDA!', '#c4434c'); } c.restore(); }); }
-    for (const q of b.D) put2(depth(q[0], q[1], q[2]), () => { c.save(); c.translate(q[0], q[1] * K - q[2]); c.scale(CH * (1 + Math.sin(t * 9) * 0.04), CH * (1 - Math.sin(t * 9) * 0.04)); drawHero(c, parseLook('feijao,limao,bravo,reta,topete,nenhum,nenhum,nenhum,tenis,nenhum'), { t, cheer: true }); c.restore(); });
+    // Isca do palhaço: a caixa é desenhada pelo poder. Quem chegou no meio vê a caixa simples.
+    for (const q of b.D) { const Y = q[1] * K - q[2]; if (!this.magias.isca(q[0], Y)) put2(depth(q[0], q[1], q[2]), () => obj(c, 'caixa', q[0], Y - 74, 2, 0.05 * Math.sin(t * 11))); }
     const dying = new Set(this.corpses.map((q) => q.eid));
     for (const q of this.corpses) {
       q.t += dt; if (q.burst >= 0 && q.t >= q.burst) { q.burst = -1; this.burst(q, true); } if (q.t >= q.life || q.bomba) continue;
@@ -257,11 +267,11 @@ export class GameView {
     for (const e of b.E) { if (dying.has(e[0])) continue; const [x, y, z] = this.at(e[0], 'E', e[2], e[3], e[4]); const Y = y * K - z; this.golpes.segue(e[0], x, y, z, (this.motion.get('E' + e[0])?.dir ?? 1) < 0 ? -1 : 1, CH, alvo); if (x < L - 170 || x > R + 170 || Y < T - 40 || Y > B + 320) continue; const m = this.mot('E' + e[0], x, y, z, e[5], dt); if (e[6] === 2 && (m.dust += dt) > 0.06) { m.dust = 0; this.golpes.marca(e[1], e[9], x, Y, CH * 0.8); } put2(depth(x, y, z, e[6] === 4 ? 1 : 0), () => this.foe(c, e, x, Y, m, t, b.me.target)); }
     for (const p of b.P) { const [x, y, z] = this.at(p[0], 'P', p[2], p[3], p[4]); const m = this.mot('P' + p[0], x, y, z, p[5], dt); put2(depth(x, y, z, p[6] === 2 ? 1 : 0) + (p[0] === b.me.id ? 0.4 : 0), () => this.hero(c, p, x, y * K - z, m, t, dt, p[0] === b.me.id, b)); }
     for (const k of b.K) { const [x, y, z] = this.at(k[0], 'K', k[2], k[3], k[4]); if (x < L - 40 || x > R + 40) continue; put2(depth(x, y, z), () => { const [kind, arg] = k[1].split(':'); const Y = y * K - z; ell(c, x + 4, Y + 2, 14, 5, 'rgba(20,30,40,.35)', 0); c.save(); c.translate(x, Y - 17 + Math.sin(t * 3 + k[0]) * 3); if (kind === 'coin') coin(c, +arg, t * 2.6 + k[0], +arg >= 10 ? 18 : +arg >= 5 ? 16 : 13); else { ell(c, 0, 0, 20, 20, '#fbf6ea', 3.4); c.scale(0.6, 0.6); if (kind === 'part') parts[arg]?.(c, t); else food(c); } c.restore(); }); }
+    this.magias.meio(c, L, R, T, B, leve, (Y, z, x, chao, pinta) => put2(z < 30 ? Y : depth(x, chao, z) + (Y - chao) / 4000, pinta));
     items.sort((p, q) => p.y - q.y); for (const i of items) i.draw();
-    // chuva de pimenta, tiros e partículas ficam por cima
-    for (const z of b.Z) { const Y = z[1] * K - z[2]; c.globalAlpha = 0.16; c.beginPath(); c.ellipse(z[0], Y, z[3], z[3] * K, 0, 0, 7); c.fillStyle = '#d9434f'; c.fill(); c.globalAlpha = 1; for (let i = 0; i < 11; i++) { const k = (t * 1.5 + i * 0.37) % 1, q = Math.floor(t * 1.5 + i * 0.37), a = i * 2.4 + q, r = Math.sqrt(((i * 0.618 + q * 0.31) % 1)) * z[3]; const x = z[0] + Math.cos(a) * r, y = Y + Math.sin(a) * r * K; c.save(); c.translate(x, y - 420 * (1 - k)); c.rotate(0.5); c.scale(0.8, 0.8); parts.pimenta(c, t); c.restore(); if (k > 0.86) star(c, x, y - 6, 17, '#e8873a', 8, 0.6, 3); } }
+    // tiros e partículas ficam por cima
     for (const q of b.B) { const [x, y, z] = this.at(q[0], 'B', q[3], q[4], q[5]); const g = Math.max(0, z - 20); ell(c, x + 4, y * K + 2, 13 / (1 + g / 300), 5 / (1 + g / 300), 'rgba(20,30,40,.28)', 0); c.save(); c.translate(x, y * K - z); this.shot(c, q[0], q[1], q[2], t, x, y * K - z); c.restore(); }
-    this.landed(t); this.golpes.pinta(c, L, R, this.cap < 1.5); for (const q of this.blows) if (q.at.tx > L - 700 && q.at.tx < R + 700) paintAttack(c, q.list, q.at, q.t / q.life);
+    this.landed(t); this.golpes.pinta(c, L, R, leve); this.magias.cima(c, L, R, T, B, leve); for (const q of this.blows) if (q.at.tx > L - 700 && q.at.tx < R + 700) paintAttack(c, q.list, q.at, q.t / q.life);
     this.fx.draw(c, false); this.air(c, t, L, T, R, B, night);
 
     // ---------- luz: noite azulada (nunca preta), lampiões e borda macia ----------
@@ -317,9 +327,11 @@ export class GameView {
     this.softShadow(c, 2, 3, W * 0.52, W * 0.24);
     if (e[0] === target) { c.beginPath(); c.ellipse(0, 2, W * 0.72, W * 0.34, 0, 0, 7); c.lineWidth = 6; c.strokeStyle = 'rgba(30,10,20,.45)'; c.stroke(); c.lineWidth = 3.4; c.strokeStyle = '#ff7a6e'; c.stroke(); }
     if (e[11] === 2) { c.globalAlpha = 0.22 + Math.sin(t * 7) * 0.06; ell(c, 0, 2, W * 0.95, W * 0.46, '#d9434f', 0); c.globalAlpha = 1; }
-    c.save(); c.scale(this.flip(m) * g, g); if (e[10] & 1) { c.translate(-4, 0); c.scale(1.06, 0.95); } const golpe = this.golpes.pose(e[0]); m.guarda += ((e[10] & 16 ? 1 : 0) - m.guarda) * 0.22; drawFoe(c, e[1], { t: t + (e[0] % 50) * 0.37, ...golpe, state: e[6], hurt: (e[10] & 1) > 0, skin: e[9], moving: m.mv > 0.1, mv: e[6] === 3 ? 0 : m.mv, ph: m.ph, up: m.up && e[6] === 0 && !golpe ? 1 : 0, front: m.front, mod: e[11], armor: (e[10] & 8) > 0, guarda: m.guarda }, k.fly ? 60 : 0); c.restore();
+    const selo = e[12] ?? 0; if (selo !== m.selo) { if (m.selo) this.magias.solta(m.selo, x, Y, e[4], W, H); m.selo = selo; m.seloEm = t; } const relogio = selo === GELO ? m.seloEm : t;
+    if (selo !== SAPO) { c.save(); c.scale(this.flip(m) * g, g); if (e[10] & 1) { c.translate(-4, 0); c.scale(1.06, 0.95); } const golpe = this.golpes.pose(e[0]); m.guarda += ((e[10] & 16 ? 1 : 0) - m.guarda) * 0.22; drawFoe(c, e[1], { t: relogio + (e[0] % 50) * 0.37, ...golpe, state: e[6], hurt: (e[10] & 1) > 0, skin: e[9], moving: m.mv > 0.1, mv: e[6] === 3 ? 0 : m.mv, ph: m.ph, up: m.up && e[6] === 0 && !golpe ? 1 : 0, front: m.front, mod: e[11], armor: (e[10] & 8) > 0, guarda: m.guarda }, k.fly ? 60 : 0); c.restore(); }
+    if (selo) selar(c, selo, W, H, t - m.seloEm, t, e[0] % 50);
     if (e[6] === 1) { const j = Math.sin(t * 40) * 1.5; c.save(); c.translate(j, -H - 34); c.beginPath(); c.moveTo(-6, -27); c.lineTo(6, -27); c.lineTo(3.500, -6); c.lineTo(-3.500, -6); c.closePath(); ink(c, '#f0525a', 4); ell(c, 0, 4, 4.500, 4.500, '#f0525a', 3.600); c.restore(); }
-    if (e[6] === 3) for (let i = 0; i < 3; i++) star(c, Math.cos(t * 4 + i * 2.1) * W * 0.4, -H - 10 + Math.sin(t * 4 + i * 2.1) * 6, 7, '#f6d04a', 5, 0.5, 2.8);
+    if (e[6] === 3 && !selo) for (let i = 0; i < 3; i++) star(c, Math.cos(t * 4 + i * 2.1) * W * 0.4, -H - 10 + Math.sin(t * 4 + i * 2.1) * 6, 7, '#f6d04a', 5, 0.5, 2.8);
     if (e[10] & 2) for (let i = 0; i < 2; i++) { const q = Math.round(Math.sin(t * 14 + i) * 5); svg(c, `M${-12 + i * 22} -20 q-10 -20 2 ${-38 + q} q12 18 4 ${38 - q}Z`, i ? '#f6d04a' : '#e8873a', 3); }
     if (e[7] < 0.999 && !k.boss) { const w = Math.max(46, W * 0.75), y = -H - 20; box(c, -w / 2 - 2, y - 2, w + 4, 9, 4.500, 'rgba(18,18,26,.72)', 0); box(c, -w / 2, y, Math.max(5, w * e[7]), 5, 2.500, e[11] ? '#f0884a' : '#ef5a5a', 0); }
     c.restore();
@@ -331,9 +343,9 @@ export class GameView {
     const st = (['idle', 'walk', 'climb', 'fall', 'dash', 'down'] as const)[p[6]] ?? 'idle'; if ((st === 'walk' || st === 'dash') && p[4] < 30 && (m.dust += dt) > (st === 'dash' ? 0.03 : 0.24)) { m.dust = 0; this.fx.dust(x, -Y, Math.cos(p[5]), Math.sin(p[5]), mix(SOIL[regionAt(city, p[2], p[3])][2], '#ffffff', 0.2)); }
     c.save(); c.translate(x, Y); this.softShadow(c, 2, 3, 36, 14); if (mine) { c.beginPath(); c.ellipse(2, 1, 40, 17, 0, 0, 7); c.lineWidth = 2.600; c.strokeStyle = 'rgba(255,248,225,.75)'; c.stroke(); }
     const f = this.flip(m), pose = { t: t + (p[0].length % 7) * 0.3, state: st, mv: st === 'walk' || st === 'idle' ? m.mv : undefined, ph: m.ph, up: m.up && st !== 'down' ? 1 : 0, front: m.front } as const; const look = m.mv > 0.2 ? [0.42, Math.sin(p[5]) * 0.35] : [0.3 + Math.sin(t * 0.6 + p[8]) * 0.2, Math.sin(t * 0.37 + p[8]) * 0.18];
-    c.save(); c.scale(f * CH, CH); if (p[12] & 2) for (const [q, a] of [[-30, 0.14], [-16, 0.24]]) { c.globalAlpha = a; c.save(); c.translate(q, 0); drawHero(c, l, { ...pose, noShadow: true }); c.restore(); } c.globalAlpha = 1;
-    drawHero(c, l, { ...pose, lookX: look[0], lookY: look[1], attack: m.at / m.dur, weapon: p[9], ranged: isRanged(p[9]), blink: Math.max(0, Math.sin(t * 0.8 + p[8]) - 0.975) * 40, hurt: (p[12] & 4) > 0 && Math.sin(t * 50) > 0.2 }); c.restore();
-    if (p[12] & 1) { const r = 62 + Math.sin(t * 4) * 2; c.globalAlpha = 0.25; ell(c, 0, -52, r, r + 2, '#cfe8f4', 0); c.globalAlpha = 0.9; c.beginPath(); c.ellipse(0, -52, r, r + 2, 0, 0, 7); c.lineWidth = 3; c.strokeStyle = '#e8f6fc'; c.stroke(); c.beginPath(); c.arc(0, -52, r - 10, 3.500, 4.400); c.lineWidth = 6; c.strokeStyle = '#fff'; c.stroke(); c.globalAlpha = 1; }
+    const j = st === 'down' ? null : this.magias.jeito(p[0]), sumido = (p[12] & 16) > 0; c.save(); if (p[12] & 8) aura(c, t, p[8]); posar(c, j); if (sumido) c.globalAlpha = mine ? 0.42 : 0.12; const corpo = c.globalAlpha; c.scale(f * CH * (j?.vira ?? 1), CH); if (p[12] & 2) for (const [q, a] of [[-30, 0.14], [-16, 0.24]]) { c.globalAlpha = a; c.save(); c.translate(q, 0); drawHero(c, l, { ...pose, noShadow: true }); c.restore(); } c.globalAlpha = corpo;
+    drawHero(c, l, { ...pose, ...(j?.anda ? { state: 'walk', mv: 1 } : {}), ...(j?.costas ? { up: 1 } : {}), cheer: !!j?.bracos, noShadow: !!j?.alto || sumido, lookX: look[0], lookY: look[1], attack: m.at / m.dur, weapon: p[9], ranged: isRanged(p[9]), blink: Math.max(0, Math.sin(t * 0.8 + p[8]) - 0.975) * 40, hurt: (p[12] & 4) > 0 && Math.sin(t * 50) > 0.2 }); c.restore();
+    if ((p[12] & 1) && !this.magias.cobre(p[0])) { const r = 62 + Math.sin(t * 4) * 2; c.globalAlpha = 0.25; ell(c, 0, -52, r, r + 2, '#cfe8f4', 0); c.globalAlpha = 0.9; c.beginPath(); c.ellipse(0, -52, r, r + 2, 0, 0, 7); c.lineWidth = 3; c.strokeStyle = '#e8f6fc'; c.stroke(); c.beginPath(); c.arc(0, -52, r - 10, 3.500, 4.400); c.lineWidth = 6; c.strokeStyle = '#fff'; c.stroke(); c.globalAlpha = 1; }
     if (!mine) { c.save(); c.translate(0, -142); this.tag(c, p[1], 'rgba(22,28,36,.72)'); if (this.falando(p[0])) this.ondas(c, -c.measureText(p[1]).width / 2 - 25, t); c.restore(); box(c, -27, -128, 54, 8, 4, 'rgba(18,18,26,.72)', 0); box(c, -25, -126, Math.max(4, 50 * p[7]), 4, 2, '#8fce6a', 0); }
     if (st === 'down') { c.save(); c.translate(0, -84); this.tag(c, mine ? (s.me.revive > 0 ? 'LEVANTANDO…' : `${Math.max(0, Math.ceil(6 - s.me.down))}`) : 'ME LEVANTA!', '#c4434c'); c.restore(); }
     if (p[13]) this.speech(c, 24, mine ? -136 : -172, EMOTES[p[13]]); c.restore();

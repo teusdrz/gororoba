@@ -56,10 +56,18 @@ class Profile(
     fun owns(c: Cosmetic) = (c.price == 0 && c.cloth == 0) || this["own:${c.id}"] > 0
     fun look(slot: String) = text("look:$slot", Catalog.defaultLook.getValue(slot))
     fun lookString() = Catalog.slots.joinToString(",") { look(it).substringAfter('.') }
-    fun power(slot: Int): Power? {
-        val id = text("power:$slot", if (slot == 0) "arroto" else if (level >= 3) "turbo" else "")
-        return Catalog.powerById[id]?.takeIf { it.minLevel <= level }
+    /**
+     * Personagem que a pessoa está vestindo. Quem trocou uma ou outra peça continua sendo o mesmo personagem;
+     * se o visual não parece com nenhum que ela comprou, vale como personagem inicial.
+     */
+    fun hero(): Preset {
+        val mine = Catalog.slots.map { look(it) }
+        val best = Catalog.presets.filter { it.price > 0 && this["preset:${it.id}"] > 0 }.maxByOrNull { p -> p.look.indices.count { p.look[it] == mine[it] } }
+        return best?.takeIf { p -> p.look.indices.count { p.look[it] == mine[it] } >= 7 } ?: Catalog.starters[0]
     }
+    /** Poder do botão 0 ou 1: sempre os do personagem que está em uso. */
+    fun power(slot: Int): Power? = Poderes.de(hero().id).getOrNull(slot)
+    fun powerLevel(id: String) = (1 + this["pwr:$id"]).coerceIn(1, Poderes.MAXIMO.toLong()).toInt()
 
     private fun outfit() = Catalog.allCosmeticById[look("roupa")]
     fun maxHp() = 100.0 + 9 * (level - 1) + 14 * this["upg:vida"] + (outfit()?.healthBonus ?: 0)
@@ -75,6 +83,9 @@ class Profile(
         s("id", id); s("name", name); n("level", level); n("xp", this@Profile["xp"]); n("xpNext", Rules.xpFor(level)); n("coins", coins)
         s("weapon", weapon().id); s("look", lookString())
         key("powers"); list { v(power(0)?.id ?: ""); v(power(1)?.id ?: "") }
+        arr("poderes", Poderes.de(hero().id)) { w -> val l = powerLevel(w.id)
+            obj { s("id", w.id); n("lvl", l); n("max", Poderes.MAXIMO); n("cost", Poderes.custo(w, l)); n("cd", w.recarga(l)); arr("ficha", Poderes.ficha(w, l, powerMul(), this@Profile["upg:poder"])) { (nome, agora, depois) -> list { v(nome); v(agora); v(depois) } } }
+        }
         key("stats"); obj { n("vida", maxHp()); n("forca", weaponDamage(weapon())); n("sorte", crit() * 100); n("pernas", speed()); n("poder", powerMul() * 100) }
         key("costs"); obj { Catalog.upgrades.forEach { n(it.id, Rules.upgradeCost(it, this@Profile["upg:${it.id}"])) } }
         key("nums"); obj { nums.forEach { (k, v) -> if (v != 0L && !k.startsWith("roof:")) n(k, v) } }
@@ -171,13 +182,14 @@ object Rules {
                 p.earn(Catalog.achievementReward(a, tier), "conquista:$arg")
                 return Result(true, "+${Catalog.achievementReward(a, tier)} moedas")
             }
-            "power" -> {
+            "powerup" -> {
                 val pw = Catalog.powerById[arg] ?: return no("Esse poder não existe")
-                if (p.level < pw.minLevel) return no("Liberado no nível ${pw.minLevel}")
-                val slot = if (arg2 == "1") 1 else 0
-                val other = 1 - slot
-                if (p.power(other)?.id == arg) p.setText("power:$other", p.power(slot)?.id ?: "")
-                p.setText("power:$slot", arg); return Result(true, "")
+                if (pw.dono != "" && p["preset:${pw.dono}"] <= 0) return no("Esse poder é de ${Catalog.presetById.getValue(pw.dono).name}")
+                val lvl = p.powerLevel(pw.id); val cost = Poderes.custo(pw, lvl)
+                if (cost < 0) return no("Já está no máximo")
+                if (!p.spend(cost, "poder:${pw.id}")) return no("Faltam moedas")
+                p["pwr:${pw.id}"] = lvl.toLong()
+                return Result(true, if (Poderes.estrelas(lvl + 1) > Poderes.estrelas(lvl)) "${pw.name} evoluiu!" else "${pw.name} nível ${lvl + 1}!")
             }
             "swapjob" -> {
                 val s = arg.toIntOrNull()?.takeIf { it in 0..2 } ?: return no("Missão inválida")

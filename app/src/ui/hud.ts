@@ -49,7 +49,7 @@ export class Hud {
     this.face.className = `retrato ${prestige}`; this.lvl.className = `lv ${prestige}`;
     const btn = this.face.parentElement!; btn.querySelectorAll('.estrela-hud').forEach((s) => s.remove());
     for (let i = 0; i < stars; i++) { const a = (2 * Math.PI * i / Math.max(stars, 1)) - Math.PI / 2, r = 31, cx = 28 + r * Math.cos(a) - 5.5, cy = 28 + r * Math.sin(a) - 5.5; btn.append(h('span', { class: 'estrela-hud', style: `left:${cx.toFixed(1)}px;top:${cy.toFixed(1)}px;animation-delay:${(i * 0.3).toFixed(1)}s` })); }
-    p.powers.forEach((id, i) => { const q = this.pw[i]; if (q.id === id) return; q.id = id; q.b.replaceChildren(id ? pic('poder', id, i ? 42 : 54) : ico('cadeado', 2), q.cd); q.b.disabled = !id; q.b.style.width = q.b.style.height = i ? '60px' : '78px'; });
+    p.powers.forEach((id, i) => { const q = this.pw[i], n = p.poderes?.find((w) => w.id === id)?.lvl ?? 1, k = `${id}:${n}`; if (q.id === k) return; q.id = k; q.b.replaceChildren(pic('poder', id, i ? 44 : 56), n > 1 ? h('span', { class: `nv e${Math.floor((n - 1) / 3)}` }, n) : '', q.cd); q.b.setAttribute('aria-label', powerBy.get(id)?.name ?? `Poder ${i + 1}`); q.b.style.width = q.b.style.height = i ? '60px' : '78px'; });
     const can = catalog.weapons.some((w) => w.id !== 'vassoura' && !num(`wpn:${w.id}`) && p.level >= w.lvl && p.coins >= w.price && Object.entries(w.recipe).every(([a, b]) => num(`part:${a}`) >= b)); const sk = p.weapon + can; if (sk !== this.shopKey) { this.shopKey = sk; this.shop.replaceChildren(pic('arma', p.weapon, 44)); this.shop.classList.toggle('chama', can); }
   }
 

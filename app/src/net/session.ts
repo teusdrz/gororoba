@@ -3,8 +3,8 @@ import { api, SERVER, type Ticket } from './api';
 
 /** id, nome, x, y, z, ângulo, estado, vida, nível, arma, visual, golpes, sinais, fala. */
 export type P = [string, string, number, number, number, number, number, number, number, string, string, number, number, number];
-/** id, tipo, x, y, z, ângulo, estado, vida, nível, pele, sinais, reforço (1 capacete, 2 fúria, 3 gigante). */
-export type E = [number, string, number, number, number, number, number, number, number, number, number, number];
+/** id, tipo, x, y, z, ângulo, estado, vida, nível, pele, sinais, reforço (1 capacete, 2 fúria, 3 gigante), marca de poder (selos.ts). */
+export type E = [number, string, number, number, number, number, number, number, number, number, number, number, number];
 export interface Snap {
   t: number; now: number;
   me: { id: string; hp: number; max: number; dash: number; combo: number; comboT: number; tense: number; pw: [number, number]; target: number; down: number; revive: number; chest: number; goal?: [number, number, number] };

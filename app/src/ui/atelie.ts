@@ -3,6 +3,7 @@ import { SLOTS } from '../art/hero';
 import { sound } from '../audio/audio';
 import { act, num, onProfile, S } from './state';
 import { actor, fmt, h, ico, modal, pic, price } from './dom';
+import { vitrinePoderes } from './poderes';
 import type { Nav } from './panels';
 
 // ---------- constantes ----------
@@ -88,12 +89,13 @@ function personagensTab(p: { look: string; level: number; coins: number }) {
         if (mine) { void doAction('buypreset', pr.id); }
         else if (!lock) {
           const v = modal('v4',
-            h('div', { style: 'display:grid;place-items:center;height:240px' }, actor(pr.look, 320, 230, { cheer: true })),
+            h('div', { style: 'display:grid;place-items:center;height:190px' }, actor(pr.look, 260, 184, { cheer: true })),
             h('h2', { style: 'text-align:center' }, pr.name),
-            h('p', { class: 'sub', style: 'text-align:center;margin:6px 0 16px' }, pr.desc),
+            h('p', { class: 'sub', style: 'text-align:center;margin:6px 0 12px' }, pr.desc),
+            vitrinePoderes(pr),
             h('div', { class: 'linha' },
-              h('button', { class: 'b claro sp', onclick: () => v.remove() }, 'Voltar'),
-              h('button', { class: 'b sp', disabled: p.coins < pr.price, onclick: async () => { v.remove(); await doAction('buypreset', pr.id); } }, 'Comprar', price(pr.price, 22)),
+              h('button', { class: 'b claro', style: 'padding-inline:20px', onclick: () => v.remove() }, 'Voltar'),
+              h('button', { class: 'b sp', style: 'padding-inline:14px', disabled: p.coins < pr.price, onclick: async () => { v.remove(); await doAction('buypreset', pr.id); } }, 'Comprar', price(pr.price, 22)),
             ),
           );
         }
@@ -101,13 +103,14 @@ function personagensTab(p: { look: string; level: number; coins: number }) {
     },
       actor(pr.look, 100, 120, {}),
       h('b', { style: 'font-size:13px;display:block;margin-top:4px' }, pr.name),
+      h('span', { class: 'par', 'aria-hidden': 'true' }, pr.powers.map((id) => pic('poder', id, 28))),
       mine ? h('span', { class: 'chip', style: 'background:var(--menta);font-size:11px' }, on ? 'Usando' : 'Usar')
         : lock ? h('span', { class: 'chip suave', style: 'font-size:11px' }, `Nível ${pr.lvl}`)
         : price(pr.price, 18),
     );
   };
   return h('div', null,
-    h('p', { class: 'sub', style: 'margin-bottom:12px' }, 'Visuais completos prontos para usar. Compre uma vez e vista quando quiser.'),
+    h('p', { class: 'sub', style: 'margin-bottom:12px' }, 'Cada personagem vem com dois poderes só dele. Compre uma vez e use quando quiser.'),
     h('div', { class: 'g3' }, premiums.map(presetCard)),
   );
 }

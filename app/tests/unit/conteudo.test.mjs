@@ -7,8 +7,30 @@ const src = (f, ext = 'ts') => readFileSync(new URL(`../../src/art/${f}.${ext}`,
 const catalog = JSON.parse(catalogJson()), map = JSON.parse(mapJson());
 const items = src('items'), hero = src('hero'), foes = src('foes');
 
-test('toda peça e todo poder do catálogo tem desenho', () => {
-  for (const l of ['parts', 'powers']) for (const i of catalog[l]) assert.match(items, new RegExp(`\\n  ${i.id}: \\(`), `${l}: ${i.id}`);
+test('toda peça do catálogo tem desenho', () => { for (const i of catalog.parts) assert.match(items, new RegExp(`\\n  ${i.id}: \\(`), i.id); });
+const magias = src('magias-1') + src('magias-2'), doPoder = (id) => magias.match(new RegExp(`\\n  ${id}: \\{ cor: '(#\\w+)', diz: '([^']+)', som: \\[([\\s\\S]*?)\\n  (?=\\w+: \\{ cor|// -----|\\})`)) ?? magias.match(new RegExp(`\\n  ${id}: \\{ cor: '(#\\w+)', diz: '([^']+)', som: \\[([\\s\\S]*)`));
+test('cada personagem da loja tem dois poderes só dele, com ícone, animação e grito próprios', () => {
+  const icones = src('icones-poder'), donos = new Map(), gritos = new Set();
+  for (const p of catalog.presets) { assert.equal(p.powers.length, 2, p.id); assert.equal(new Set(p.powers).size, 2, p.id); if (!p.price) assert.deepEqual(p.powers, ['arroto', 'turbo'], p.id); else for (const id of p.powers) { assert.ok(!donos.has(id), `poder repetido: ${id}`); donos.set(id, p.id); } }
+  for (const q of catalog.powers) {
+    if (q.hero) assert.equal(donos.get(q.id), q.hero, q.id); assert.match(icones, new RegExp(`\\n  ${q.id}: \\[`), `ícone: ${q.id}`);
+    const m = doPoder(q.id); assert.ok(m, `animação: ${q.id}`); assert.ok(!gritos.has(m[2]), `grito repetido: ${m[2]}`); gritos.add(m[2]);
+    if (q.acts.some((a) => a.from === 'caca')) assert.match(m[3], /\n    cai: |, cai: /, `golpe que cai: ${q.id}`);
+    assert.equal(q.dur.length, 10, q.id); for (const a of q.acts) assert.ok(a.at + (a.n - 1) * a.gap < q.dur[0], `o golpe sai depois do fim da animação: ${q.id}`);
+  }
+  for (const velho of ['bolha', 'caldinho', 'pimenta', 'ima', 'gelatina', 'queijo']) assert.ok(!catalog.powers.some((q) => q.id === velho), velho);
+});
+test('todo objeto e todo som usado nos poderes existe', () => {
+  const a = JSON.parse(src('objetos', 'json')), b = JSON.parse(src('objetos-poderes', 'json')), texto = magias + src('selos') + src('icones-poder'), usados = new Set();
+  for (const m of texto.matchAll(/obj\(c, '(\w+)'/g)) usados.add(m[1]); for (const m of src('icones-poder').matchAll(/\['(\w+)', -?\d/g)) usados.add(m[1]);
+  for (const m of texto.matchAll(/\[('\w+'(?:, '\w+')+)\]/g)) if (!m[1].includes('#')) for (const w of m[1].matchAll(/'(\w+)'/g)) usados.add(w[1]);
+  assert.ok(usados.size > 60); for (const id of usados) assert.ok(a[id] || b[id], `objeto: ${id}`); for (const id of Object.keys(b)) assert.ok(usados.has(id), `objeto parado: ${id}`);
+  const som = readFileSync(new URL('../../src/audio/poderes.ts', import.meta.url), 'utf8') + readFileSync(new URL('../../src/audio/audio.ts', import.meta.url), 'utf8');
+  for (const m of magias.matchAll(/\[[\d.]+, '(\w+)'\]|caiSom: '(\w+)'/g)) assert.ok(som.includes(`case '${m[1] ?? m[2]}'`), `som: ${m[1] ?? m[2]}`);
+});
+test('o aviso da queda e as marcas nos inimigos são iguais aos do servidor', () => {
+  const k = readFileSync(new URL('../../../shared/src/commonMain/kotlin/br/com/gororoba/core/Poderes.kt', import.meta.url), 'utf8'), app = readFileSync(new URL('../../src/game/magias.ts', import.meta.url), 'utf8');
+  assert.equal(app.match(/AVISO = ([\d.]+)/)[1], k.match(/AVISO = ([\d.]+)/)[1]); let n = 0; for (const m of src('selos').matchAll(/\b([A-Z]{4,6}) = (\d)/g)) { n++; assert.match(k, new RegExp(`${m[1]} = ${m[2]}\\b`), m[1]); } assert.equal(n, 6);
 });
 test('catálogo tem pelo menos cinquenta armas por raridade, sem nome nem dano repetido', () => {
   const all = [...catalog.weapons, ...catalog.premiumWeapons]; for (const rarity of ['common', 'rare', 'epic', 'legendary']) assert.ok(catalog.weapons.filter((w) => w.rarity === rarity).length >= 50, rarity);

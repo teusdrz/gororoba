@@ -8,6 +8,7 @@ import { actor, ask, fmt, foeActor, h, ico, modal, npcActor, pic, price, toast, 
 import { mapImage } from '../game/minimap';
 import { isMobile, stickPref } from './joystick';
 import { legal } from './legal';
+import { cartaPoder, donoAtual } from './poderes';
 export { atelie } from './atelie';
 
 export type Panel = 'treco' | 'atelie' | 'oficina' | 'missoes' | 'amigos' | 'ajustes' | 'guia' | 'mapa';
@@ -32,14 +33,14 @@ const tabs = <T extends string>(items: [T, string][], cur: T, pick: (t: T) => vo
 export function treco(nav: Nav) {
   return live(() => { const p = S.profile!;
     const val: Record<string, string> = { vida: fmt(Math.round(p.stats.vida)), forca: fmt(Math.round(p.stats.forca)), sorte: `${Math.round(p.stats.sorte)}%`, pernas: `${(p.stats.pernas / 100).toFixed(1).replace('.', ',')} m/s`, poder: `${Math.round(p.stats.poder)}%` };
-    const next: Record<string, string> = { vida: '+14', forca: '+10%', sorte: '+1%', pernas: '+2%', poder: '+10%' };
+    const dono = donoAtual(p.powers, p.look), next: Record<string, string> = { vida: '+14', forca: '+10%', sorte: '+1%', pernas: '+2%', poder: '+10%' };
     return frame('v1', p.name, nav, [
       h('div', { style: 'position:relative;height:318px;margin:-6px 0 14px' }, h('div', { style: 'position:absolute;left:0;right:0;bottom:-4px;display:grid;place-items:center' }, actor(p.look, 420, 300, { weapon: p.weapon })),
         h('div', { class: 'bolha', style: 'position:absolute;left:0;top:14px;width:88px' }, h('b', null, p.level), 'Nível'), h('div', { class: 'bolha', style: 'position:absolute;right:0;top:0;width:94px' }, h('b', null, val.vida), 'Vida'), h('div', { class: 'bolha', style: 'position:absolute;left:4px;bottom:34px;width:84px' }, h('b', null, val.forca), 'Força')),
       h('div', { class: 'carta', style: 'padding:14px 18px;margin-bottom:12px' }, h('div', { class: 'linha', style: 'font-weight:640;font-size:13px;margin-bottom:8px' }, h('span', { class: 'sp' }, `Rumo ao nível ${p.level + 1}`), `${fmt(p.xp)} / ${fmt(p.xpNext)}`), h('div', { class: 'bar' }, h('i', { style: `width:${(100 * p.xp) / p.xpNext}%;background:var(--laranja)` }))),
       h('div', { class: 'carta', style: 'padding:8px 18px' }, catalog.upgrades.map((u, i) => { const c = p.costs[u.id]; return h('div', { class: 'linha', style: `padding:12px 0;${i ? 'box-shadow:0 -1px 0 rgba(19,19,19,.08)' : ''}` }, h('div', { class: 'sp' }, h('h3', null, u.name), h('div', { class: 'sub', style: 'margin-top:2px' }, u.desc), h('div', { style: 'font-weight:760;font-size:14px;margin-top:5px;font-variant-numeric:tabular-nums' }, val[u.id], c >= 0 ? h('span', { style: 'color:#2f9440;margin-left:7px' }, next[u.id]) : null)), c < 0 ? h('span', { class: 'chip suave' }, 'Máximo') : h('button', { class: 'b min', disabled: p.coins < c, 'aria-label': `Melhorar ${u.name} por ${c} moedas`, onclick: () => go('upgrade', u.id) }, price(c, 20))); })),
-      h('h2', { style: 'margin:28px 0 4px' }, 'Poderes'), h('p', { class: 'sub', style: 'margin-bottom:12px;opacity:.85' }, 'Leve dois. Toque no 1 ou no 2 para escolher o botão.'),
-      h('div', { class: 'grade' }, catalog.powers.map((q) => { const locked = p.level < q.lvl, at = p.powers.indexOf(q.id); return h('div', { class: 'carta', style: `padding:16px;display:flex;flex-direction:column;gap:4px;${locked ? 'background:rgba(255,255,255,.5)' : ''}` }, h('div', { class: 'linha', style: 'justify-content:space-between;align-items:flex-start' }, h('div', { style: locked ? 'opacity:.45' : '' }, pic('poder', q.id, 60)), locked ? h('span', { class: 'chip suave' }, `Nível ${q.lvl}`) : at >= 0 ? h('span', { class: 'chip', style: 'background:var(--manga);color:#131313' }, `Botão ${at + 1}`) : null), h('h3', { style: 'margin-top:6px' }, q.name), h('div', { class: 'sub', style: 'flex:1;font-size:12.5px' }, q.desc), locked ? null : h('div', { class: 'linha', style: 'gap:6px;margin-top:10px' }, [0, 1].map((s) => h('button', { class: `redondo ${at === s ? 'preto' : ''}`, style: `width:44px;height:44px;font-weight:760;${at === s ? '' : 'background:var(--papel)'}`, 'aria-label': `Usar no botão ${s + 1}`, onclick: () => go('power', q.id, String(s)) }, s + 1)))); })),
+      h('h2', { style: 'margin:28px 0 4px' }, 'Poderes'), h('p', { class: 'sub', style: 'margin-bottom:12px;opacity:.85' }, dono?.price ? `Os dois poderes que só ${dono.name} tem. Cada um sobe até o nível 10.` : 'Os dois poderes de quem está começando. Cada personagem do Ateliê tem os seus.'),
+      h('div', { class: 'pilha', style: 'gap:14px' }, (p.poderes ?? []).map((q, i) => cartaPoder(q, i, p.look, p.coins, async (id) => { const ok = await act('powerup', id); if (ok) redrawNow(); return ok; }, () => redrawNow()))),
     ], true, corner('roupa', 'Trocar visual', () => nav.open('atelie'))); });
 }
 

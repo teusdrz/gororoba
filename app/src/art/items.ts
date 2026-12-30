@@ -1,4 +1,4 @@
-import { Ctx, INK, box, ell, eye, ink, line, p2, poly, shade, spark, star, svg, ticks } from './pen';
+import { Ctx, INK, box, ell, ink, line, p2, poly, shade, spark, star, svg, ticks } from './pen';
 
 type Draw = (c: Ctx, t: number) => void;
 /** Forma com volume: aba escura embaixo, cor em cima, detalhes recortados e contorno por último. */
@@ -51,17 +51,6 @@ export function coin(c: Ctx, value: number, t = 0, r = 17) {
 
 /** Coxinha de vida: cura quem encosta. */
 export function food(c: Ctx) { solid(c, 'M0-27 Q8-14 18 0 Q23 20 0 20 Q-23 20-18 0 Q-8-14 0-27Z', '#e0913a', () => ticks(c, [-8, 8, -5, 7, 6, -4, 9, -5, 2, 12, 5, 11, 10, 6, 12, 5, -3, -8, 0, -9], '#a85f18', 1.9)); shine(c, 'M-10 0 Q-8-7-4-12', 2.6); svg(c, 'M4 6 Q-2 1 2-2 Q4-3 5 0 Q7-3 9-1 Q12 2 4 9Z', '#d9434f', 0); }
-
-export const powers: Record<string, Draw> = {
-  arroto: (c) => { solid(c, 'M-24 2 Q-23-13-8-13 Q7-13 8 1 Q8 16-8 17 Q-23 17-24 2Z', '#d9434f'); ell(c, -5, 4, 8.500, 8, '#3a1420', 2.4); svg(c, 'M-11 1 Q-5-3 1 1 L-1 4 L-9 4Z', '#fff', 1.4); for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(-4, 3, 18 + i * 7, -0.75 + i * 0.05, 0.75 - i * 0.05); ink(c, null, 5.4); c.beginPath(); c.arc(-4, 3, 18 + i * 7, -0.75 + i * 0.05, 0.75 - i * 0.05); ink(c, null, 2.6, ['#a9d060', '#ffc53a', '#a9d060'][i]); } },
-  turbo: (c) => { svg(c, 'M9-3 Q23-3 21 6 Q19 15 8 13', null, 7); svg(c, 'M9-3 Q23-3 21 6 Q19 15 8 13', null, 3, '#fbf6ea'); slab(c, -18, -9, 28, 28, 6, '#fbf6ea'); ell(c, -4, -9, 14, 4, '#6b3a1e', 2.8); svg(c, 'M-10-16 Q-14-21-8-26 M0-16 Q-4-21 2-26', null, 3, '#8b94a8'); svg(c, 'M-1-3 L-11 7 L-4 7 L-8 16 L4 4 L-3 4Z', '#ffc53a', 2.4); },
-  bolha: (c) => { ell(c, 0, 0, 24, 24, '#9fd4ee'); c.save(); c.beginPath(); c.arc(0, 0, 22, 0, 7); c.clip(); ell(c, 8, 10, 20, 18, 'rgba(240,140,190,.45)', 0); c.restore(); shine(c, 'M-16-4 Q-14-14-5-17', 4); ell(c, 10, 12, 2.6, 2.6, '#fff', 0); svg(c, 'M-7-5 L0-8 L7-5 Q7 6 0 10 Q-7 6-7-5Z', '#fff', 2.6); },
-  caldinho: (c) => { solid(c, 'M-23-2 L23-2 Q21 20 0 20 Q-21 20-23-2Z', '#d9434f', () => ticks(c, [-14, 8, -4, 8, 4, 12, 12, 9], '#ff9a9a', 2.2)); ell(c, 0, -2, 23, 6.500, '#e8973a', 3.2); ell(c, -7, -2, 4, 2, '#6aa856', 0); ell(c, 8, -1, 3, 1.6, '#fbf1da', 0); svg(c, 'M-7-13 Q-11-19-6-25 M5-13 Q1-19 6-25', null, 3, '#8b94a8'); },
-  pimenta: (c, t) => { for (const [x, y, a] of [[-13, -8, -0.2], [11, -12, 0.5], [1, 11, 0.1]]) { c.save(); c.translate(x, y); c.rotate(a); c.scale(0.6, 0.6); parts.pimenta(c, t); c.restore(); } },
-  ima: (c, t) => parts.ima(c, t),
-  gelatina: (c) => { solid(c, 'M-20 18 Q-23-19 0-21 Q23-19 20 18 Q14 14 9 18 Q4 14 0 18 Q-5 14-10 18 Q-15 14-20 18Z', '#8dcf5a', () => { ell(c, -11, 11, 3, 3, '#d9434f', 1.6); ell(c, 13, 9, 2.6, 2.6, '#ffc53a', 1.4); }); shine(c, 'M-15-2 Q-14-13-5-16', 3); eye(c, -5, -4, 6); eye(c, 8, -4, 6); svg(c, 'M-4 6 Q2 11 8 6', null, 2.6); },
-  queijo: (c) => { solid(c, 'M-23 13 L-23-3 L15-19 Q23-7 23 13Z', '#ffc53a', () => { svg(c, 'M-24-2 L24-2 L24 20 L-24 20Z', '#eeb02a', 0); for (const [x, y, r] of [[-10, 5, 5], [7, 4, 4], [16, 9, 2.6], [4, -9, 3.500]]) ell(c, x, y, r, r * 0.85, '#b8741a', 2); }); line(c, [-23, -3, 21, -3], 2.8); },
-};
 
 /** Lugares para revistar. Cores de mundo, com brilho e ferragem. */
 export function chest(c: Ctx, kind: string, open: boolean) {

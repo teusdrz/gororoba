@@ -2,7 +2,9 @@ import { drawHero, parseLook, type Pose } from '../art/hero';
 import { drawFoe } from '../art/foes';
 import { drawNpc } from '../art/npc';
 import { armReady, fitArm, weapons } from '../art/arms';
-import { coin, parts, powers } from '../art/items';
+import { coin, parts } from '../art/items';
+import { comPoderes } from '../art/efeitos';
+import { iconesPoder } from '../art/icones-poder';
 import { C, type Ctx, begin, ell, INK, limb, line, p2, star, svg } from '../art/pen';
 import { sound } from '../audio/audio';
 import { catalog, isRanged } from '../core';
@@ -27,13 +29,13 @@ export function logo(size: number) {
 
 // ---------- desenhos dentro da interface ----------
 const ratio = Math.min(2, window.devicePixelRatio || 1);
-function sheet(w: number, hh: number) { const cv = h('canvas', { 'aria-hidden': 'true' }); cv.width = w * ratio; cv.height = hh * ratio; cv.style.width = `${w}px`; cv.style.height = `${hh}px`; const c = cv.getContext('2d')!; return { cv, c }; }
+export function sheet(w: number, hh: number) { const cv = h('canvas', { 'aria-hidden': 'true' }); cv.width = w * ratio; cv.height = hh * ratio; cv.style.width = `${w}px`; cv.style.height = `${hh}px`; const c = cv.getContext('2d')!; return { cv, c, ratio }; }
 /** Figura parada (armas, peças, moedas, poderes). */
 export function pic(kind: 'arma' | 'peca' | 'poder' | 'moeda', id: string | number, size: number) {
   const { cv, c } = sheet(size, size);
   const paint = () => { c.setTransform(ratio, 0, 0, ratio, 0, 0); c.clearRect(0, 0, size, size); c.translate(size / 2, size / 2); begin(c);
-    if (kind === 'arma') fitArm(c, String(id), size, size, -0.62); else if (kind === 'peca') { c.scale(size / 58, size / 58); parts[id]?.(c, 0); } else if (kind === 'poder') { c.scale(size / 60, size / 60); powers[id]?.(c, 0); } else coin(c, Number(id), 0, size * 0.4); };
-  paint(); if (kind === 'arma' && weapons[id]) { let tries = 40; const again = () => { if (armReady(String(id))) paint(); else if (tries-- > 0) setTimeout(again, 150); else paint(); }; if (!armReady(String(id))) setTimeout(again, 60); }
+    if (kind === 'arma') fitArm(c, String(id), size, size, -0.62); else if (kind === 'peca') { c.scale(size / 58, size / 58); parts[id]?.(c, 0); } else if (kind === 'poder') { c.scale(size / 60, size / 60); iconesPoder[id]?.(c, 0); } else coin(c, Number(id), 0, size * 0.4); };
+  if (kind === 'poder') comPoderes(paint); else paint(); if (kind === 'arma' && weapons[id]) { let tries = 40; const again = () => { if (armReady(String(id))) paint(); else if (tries-- > 0) setTimeout(again, 150); else paint(); }; if (!armReady(String(id))) setTimeout(again, 60); }
   return cv;
 }
 /** Arma em destaque para o cartão da Oficina: balança de leve e sai da mão de quem segura. */
@@ -45,7 +47,7 @@ export const fmt = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1).replace('.
 
 const live = new Map<HTMLCanvasElement, (t: number) => void>(); let looping = false;
 function loop(ms: number) { for (const [cv, f] of live) { if (!cv.isConnected) live.delete(cv); else { const r = cv.getBoundingClientRect(); if (r.bottom > -50 && r.top < innerHeight + 50 && r.right > -30 && r.left < innerWidth + 30) f(ms / 1000); } } if (live.size) requestAnimationFrame(loop); else looping = false; }
-function animate(cv: HTMLCanvasElement, f: (t: number) => void) { queueMicrotask(() => { f(performance.now() / 1000); live.set(cv, f); if (!looping) { looping = true; requestAnimationFrame(loop); } }); }
+export function animate(cv: HTMLCanvasElement, f: (t: number) => void) { queueMicrotask(() => { f(performance.now() / 1000); live.set(cv, f); if (!looping) { looping = true; requestAnimationFrame(loop); } }); }
 let ptr = { x: 0, y: 0 }; addEventListener('pointermove', (e) => { ptr = { x: e.clientX, y: e.clientY }; }, { passive: true });
 /** Personagem vivo: respira, pisca e olha para o seu dedo. */
 export function actor(look: string | (() => string), w: number, hh: number, pose: Partial<Pose> = {}, zoom = 1) {

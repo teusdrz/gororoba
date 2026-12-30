@@ -6,6 +6,8 @@
  * o andamento acelera com a tensão, a troca de música espera a virada do compasso e a pouca vida
  * abafa tudo e deixa só o coração batendo.
  */
+import { somPoder } from './poderes';
+
 type AC = AudioContext | OfflineAudioContext;
 const NOTE: Record<string, number> = { c: 0, 'c#': 1, d: 2, 'd#': 3, e: 4, f: 5, 'f#': 6, g: 7, 'g#': 8, a: 9, 'a#': 10, b: 11 };
 const hz = (n: string) => { const m = /^([a-g]#?)(\d)$/.exec(n)!; return 440 * 2 ** ((NOTE[m[1]] + (+m[2] + 1) * 12 - 69) / 12); };
@@ -157,6 +159,11 @@ class Sound {
       } else this.filled = false;
       this.next += step(ac, this.bus!, this.song!, this.i++, this.next, this.level); if (this.i >= songs[this.song!].len) this.i = 0;
     }
+  }
+  /** Som de poder: `v` de 0 a 1 conforme a distância. Usa os sons próprios e, se não houver, os do jogo. */
+  poder(id: string, v = 1) {
+    const ac = this.ac; if (!ac || ac.state !== 'running' || this.fxVol === 0) return; const t = ac.currentTime + 0.001, chave = `p:${id}`; if (t - (this.last[chave] ?? -1) < 0.09) return; this.last[chave] = t;
+    const g = ac.createGain(); g.gain.value = Math.max(0, Math.min(1, v)); g.connect(this.fx); if (somPoder(ac, g, t, id, osc, hiss)) setTimeout(() => g.disconnect(), 2600); else { g.disconnect(); if (v > 0.4) this.sfx(id); }
   }
   sfx(id: string, k = 0) {
     const ac = this.ac; if (!ac || ac.state !== 'running' || this.fxVol === 0) return; const t = ac.currentTime + 0.001, o = this.fx; if (t - (this.last[id] ?? -1) < 0.045) return; this.last[id] = t;

@@ -1,5 +1,6 @@
 import { type Ctx, INK, ell, shade, star } from './pen';
 import sheet from './objetos.json';
+import sheetPoderes from './objetos-poderes.json';
 
 /** Caixa de efeitos dos inimigos: gosma, fogo, nuvem e objetos com volume de desenho animado. */
 export const { sin, cos, PI, max, min, abs, hypot, atan2, sqrt, floor } = Math;
@@ -12,12 +13,18 @@ export const sorte = (s: number, i: number) => { const v = sin(s * 12.9898 + i *
 
 // ---------- objetos em 3D ----------
 type Obj = [x: number, y: number, w: number, h: number, mx: number, my: number, mw: number, mh: number];
-const objs = sheet as unknown as Record<string, Obj>; let folha: ImageBitmap | null = null, pedida = false;
-export const objetosProntos = () => !!folha;
-export function pedirObjetos() { if (pedida) return; pedida = true; fetch(`${import.meta.env.BASE_URL}bonecos/objetos.webp`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.blob(); }).then((b) => createImageBitmap(b)).then((i) => { folha = i; }).catch(() => { setTimeout(() => { pedida = false; }, 10_000); }); }
+/** Duas folhas de imagens: a dos golpes dos inimigos e a dos poderes dos personagens. */
+interface Folha { nome: string; onde: Record<string, Obj>; img: ImageBitmap | null; pedida: boolean }
+const folha = (nome: string, onde: unknown): Folha => ({ nome, onde: onde as Record<string, Obj>, img: null, pedida: false });
+const inimigos = folha('objetos', sheet), poderes = folha('poderes', sheetPoderes); let avisar: (() => void)[] = [];
+export const objetosProntos = () => !!inimigos.img;
+function pede(f: Folha) { if (f.pedida) return; f.pedida = true; fetch(`${import.meta.env.BASE_URL}bonecos/${f.nome}.webp`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.blob(); }).then((b) => createImageBitmap(b)).then((i) => { f.img = i; if (f === poderes) { avisar.forEach((q) => q()); avisar = []; } }).catch(() => { setTimeout(() => { f.pedida = false; if (f === poderes && avisar.length) pede(f); }, 10_000); }); }
+export function pedirObjetos() { pede(inimigos); pede(poderes); }
+/** Chama `f` assim que as imagens dos poderes chegarem (na hora, se já chegaram). */
+export function comPoderes(f: () => void) { if (poderes.img) f(); else { avisar.push(f); pede(poderes); } }
 export function obj(c: Ctx, nome: string, x: number, y: number, s = 1, rot = 0, sx = 1, sy = 1) {
-  if (!folha) { pedirObjetos(); return; } const o = objs[nome]; if (!o || s <= 0.02) return;
-  c.save(); c.translate(x, y); c.rotate(rot); c.scale(s * sx, s * sy); c.imageSmoothingQuality = 'high'; c.drawImage(folha, o[0], o[1], o[2], o[3], o[4], o[5], o[6], o[7]); c.restore();
+  const f = inimigos.onde[nome] ? inimigos : poderes, o = f.onde[nome]; if (!f.img) { pede(f); return; } if (!o || s <= 0.02) return;
+  c.save(); c.translate(x, y); c.rotate(rot); c.scale(s * sx, s * sy); c.imageSmoothingQuality = 'high'; c.drawImage(f.img, o[0], o[1], o[2], o[3], o[4], o[5], o[6], o[7]); c.restore();
 }
 
 // ---------- gosma: várias bolas viram uma massa só, com contorno, sombra e brilho ----------

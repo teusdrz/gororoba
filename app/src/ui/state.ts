@@ -11,7 +11,7 @@ export const onProfile = (f: (p: Profile) => void) => { listeners.add(f); return
 export function setProfile(p: Profile) { S.profile = p; listeners.forEach((f) => f(p)); }
 export async function loadProfile() { setProfile((await api.profile()) as Profile); }
 
-const loud: Record<string, string> = { craft: 'craft', boost: 'craft', buy: 'level', buypreset: 'level', upgrade: 'level', claim: 'mission', wear: 'click', weapon: 'click', power: 'click', swapjob: 'click' };
+const loud: Record<string, string> = { craft: 'craft', boost: 'craft', buy: 'level', buypreset: 'level', upgrade: 'level', claim: 'mission', wear: 'click', weapon: 'click', powerup: 'level', swapjob: 'click' };
 let actQueue: Promise<unknown> = Promise.resolve();
 export async function act(action: string, arg: string, arg2 = '') {
   const run = async () => {
