@@ -5,7 +5,7 @@ import { armReady, fitArm, weapons } from '../art/arms';
 import { coin, parts, powers } from '../art/items';
 import { C, type Ctx, begin, ell, INK, limb, line, p2, star, svg } from '../art/pen';
 import { sound } from '../audio/audio';
-import { isRanged } from '../core';
+import { catalog, isRanged } from '../core';
 
 type Kid = Node | string | number | null | undefined | false | Kid[];
 type Props = Record<string, unknown> & { onclick?: (e: MouseEvent) => void };
@@ -58,7 +58,7 @@ export function npcActor(id: string, w: number, hh: number, talking: () => boole
 /** Cartaz da abertura: título em cima, multidão embaixo, olhos seguindo o dedo. */
 export function poster(cv: HTMLCanvasElement) {
   const c = cv.getContext('2d')!;
-  const heroes = ['gota,limao,sono,bico,nenhum,bone,nenhum,moletom,tenis,nenhum', 'ovo,chiclete,ciclope,dentes,trancas,palha,nenhum,junina,galocha,nenhum', 'feijao,manga,bravo,bigode,nenhum,chifres,nenhum,armadura,coturno,capa', 'cogumelo,tomate,brilho,sorriso,nenhum,nenhum,nenhum,macacao,branca,nenhum', 'polvinho,uva,trio,lingua,nenhum,cone,nenhum,dez,branca,nenhum', 'pera,menta,normal,sorriso,black,nenhum,sol,carnaval,patins,nenhum'];
+  const heroes = ['valentao', 'pirata', 'monarca', 'festeiro', 'punk', 'astronauta'].map((id) => catalog.presets.find((p) => p.id === id)?.look ?? catalog.presets[0].look);
   const crowd: [string, number, number, number, number][] = [
     ['olhudo', -0.33, 0.0, 1.2, 0], ['espaguete', 0.26, 0.17, 0.95, 0], ['geladeira', -0.27, 0.27, 0.86, 0], ['pastel', 0.42, -0.04, 1.25, 0], ['milho', 0.02, 0.17, 1.4, 0], ['zumbi', -0.45, 0.31, 1.45, 1], ['h4', 0.45, 0.38, 1.35, 0], ['jaca', 0.12, 0.4, 1.2, 0], ['h1', -0.1, 0.42, 1.4, 0], ['zumbi', 0.32, 0.51, 1.5, 5], ['bolorrei', -0.36, 0.58, 0.72, 0], ['coxinha', 0.02, 0.6, 1.4, 0],
     ['h0', -0.18, 0.72, 1.55, 0], ['h2', 0.2, 0.73, 1.6, 0], ['brigadeiro', 0.46, 0.68, 1.5, 0], ['zumbi', -0.46, 0.8, 1.6, 2], ['bule', 0.44, 0.87, 1.4, 0], ['h3', 0.02, 0.92, 1.65, 0], ['h5', -0.28, 0.98, 1.6, 0], ['gelatina', 0.28, 1.02, 1.6, 0]];

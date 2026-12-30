@@ -6,7 +6,10 @@ import { camp, campfire, house, type House } from '../art/build';
 import { regionAt, SOIL } from '../art/ground';
 import { drawHero, parseLook, type Look } from '../art/hero';
 import { drawFoe } from '../art/foes';
-import { deathKey, deathTime, drawDeath, warmDeath } from '../art/deaths';
+import { adiantar, foeId, inimigosComuns } from '../art/bonecos';
+import { pedirObjetos } from '../art/efeitos';
+import { morteTempo, pintaMorte } from '../art/mortes';
+import { chavePoder, poder } from '../art/poderes';
 import { drawNpc, drawSurvivor } from '../art/npc';
 import { chest, coin, food, parts } from '../art/items';
 import { weapons } from '../art/arms';
@@ -14,6 +17,7 @@ import { attackOf, paintAttack, paintFlight, type Fx as Strike, type Place } fro
 import { sound } from '../audio/audio';
 import { Floor, drawStill, isTall, stillShadow, visible, water, type Still } from './scene';
 import { Fx, up } from './fx';
+import { Golpes } from './golpes';
 import { TERR_CELL, TERR_COLORS, TERR_BORDER } from './territory';
 
 export const DAY = 3 * 3600_000;
@@ -26,7 +30,7 @@ export function nightness(now: number) { const p = (now % (2 * DAY)) / DAY; cons
 
 /** Movimento suavizado de cada personagem: virar, começar e parar de andar nunca é seco. */
 interface Motion { x: number; y: number; z: number; turn: number; dir: number; mv: number; ph: number; up: boolean; still: number; attacks: number; at: number; dur: number; dust: number; seen: number; front: number; sq: number; born: number }
-interface Corpse { id: string; x: number; y: number; z: number; t: number; dir: number; skin: number; k: number; eid: number; key: string; life: number; burst: number; boss: boolean; fly: boolean }
+interface Corpse { id: string; x: number; y: number; z: number; t: number; dir: number; skin: number; k: number; eid: number; filme: boolean; bomba: boolean; life: number; burst: number; boss: boolean; fly: boolean }
 interface Item { y: number; draw: () => void }
 interface Blow { at: Place; list: Strike[]; t: number; life: number }
 interface Flying { x: number; y: number; a: number; past: number[]; t0: number; seen: number; w: string; kind: string }
@@ -43,7 +47,7 @@ export class GameView {
   fx = new Fx(); snap: Snap | null = null; running = false; private last = 0; private coinRun = 0; private coinAt = 0; private heavy = 0; private light = 0;
   onNpc: (id: string) => void = () => {}; onEvent: (e: (string | number)[]) => void = () => {}; onHud: (s: Snap, night: number) => void = () => {};
   onInput: (kind: 'move' | 'attack' | 'head' | 'dash') => void = () => {};
-  private blows: Blow[] = []; private flying = new Map<number | string, Flying>(); private blowSeed = 1;
+  private blows: Blow[] = []; private flying = new Map<number | string, Flying>(); private blowSeed = 1; private golpes = new Golpes(); private vistos = new Set<string>();
   frames = 0; slow = 0; cost = 0;
   /** Destino do tutorial: vale mais que o da missão. */
   hint: [number, number, number] | null = null;
@@ -62,7 +66,9 @@ export class GameView {
     this.cv.width = Math.round(this.w * this.dpr); this.cv.height = Math.round(this.h * this.dpr);
     this.s = Math.max(this.w / 1750, Math.min(this.w / 800, this.h / 1040)); setRes(this.s * this.dpr); this.vig = null;
   }
-  push(s: Snap) { if (this.hint) s.me.goal = this.hint; this.snap = s; this.snaps.push({ at: performance.now(), s }); if (this.snaps.length > 8) this.snaps.shift(); for (const e of s.ev) this.event(e, s); }
+  push(s: Snap) { if (this.hint) s.me.goal = this.hint; this.snap = s; this.snaps.push({ at: performance.now(), s }); if (this.snaps.length > 8) this.snaps.shift(); for (const e of s.ev) this.event(e, s); this.golpes.confere(s); this.prepara(s); }
+  /** Vai buscando os bonecos antes de eles aparecerem: primeiro quem é comum, depois os chefões que estão no mapa. */
+  private prepara(s: Snap) { const ids: string[] = []; if (!this.vistos.size) { pedirObjetos(); this.vistos.add('*'); ids.push(...inimigosComuns); } const eu = s.P.find((p) => p[0] === s.me.id); for (const q of s.X) { const id = foeId(q[2], 0); if (id && eu && !this.vistos.has(id) && Math.hypot(q[0] - eu[2], q[1] - eu[3]) < 5000) { this.vistos.add(id); ids.unshift(id); } } if (ids.length) void adiantar(ids); }
 
   // ---------- eventos do servidor viram som, partícula e texto ----------
   private event(e: (string | number)[], s: Snap) {
@@ -71,10 +77,10 @@ export class GameView {
       case 'hit': { const f = n(3), head = (f & 1) > 0, crit = (f & 2) > 0, burn = (f & 4) > 0, block = (f & 8) > 0; const y = up(n(5), n(6)); if (!burn) { fx.pow(n(4), y - 10, head && !block); sound.sfx(block ? 'clang' : head ? 'head' : n(7) ? 'zombie-hit' : 'hit'); } fx.text(n(4), y + 16, head && !block ? `${n(2)}!` : String(n(2)), block ? '#c4ccd8' : burn ? '#f0a05a' : head ? '#f6d04a' : crit ? '#f09ac0' : '#fff', head || crit ? 33 : burn || block ? 19 : 24); if (head && !block) fx.shake = Math.min(7, fx.shake + 2.5); break; }
       case 'die': {
         const eid = n(1), id = e[2] as string, k = enemyBy.get(id), boss = !!k?.boss, live = this.snaps.map((q) => q.s.E.find((f) => f[0] === eid)).find(Boolean), skin = live?.[9] ?? 0, m = this.motion.get('E' + eid);
-        const key = deathKey(id, skin), film = deathTime(key); warmDeath(key);
+        const film = morteTempo(id, skin), bomba = this.golpes.morre(eid);
         // A animação começa onde o inimigo estava desenhado, virado para o mesmo lado.
-        const q: Corpse = { id, x: m?.x ?? n(3), y: m?.y ?? n(4), z: m?.z ?? n(5), t: 0, dir: m ? (m.turn < 0 ? -1 : 1) : Math.random() < 0.5 ? 1 : -1, skin, k: Number(e[7]) > 1.3 ? 1.35 : 1, eid, key: film ? key : '', life: film?.life ?? 0.42, burst: film?.burst ?? 0, boss, fly: !!k?.fly };
-        if (n(8)) sound.sfx('zombie-die'); if (!film) { fx.splat(q.x, up(q.y, q.z) + 40, SPLAT[id] ?? '#c4434c', boss ? 32 : 10, boss ? 2.2 : 1); this.burst(q, !n(8)); q.burst = -1; }
+        const q: Corpse = { id, x: m?.x ?? n(3), y: m?.y ?? n(4), z: m?.z ?? n(5), t: 0, dir: m ? (m.turn < 0 ? -1 : 1) : Math.random() < 0.5 ? 1 : -1, skin, k: Number(e[7]) > 1.3 ? 1.35 : 1, eid, filme: !!film, bomba, life: bomba ? 0.3 : film?.life ?? 0.42, burst: bomba ? -1 : film?.burst ?? 0, boss, fly: !!k?.fly };
+        if (n(8)) sound.sfx('zombie-die'); if (!film && !bomba) { fx.splat(q.x, up(q.y, q.z) + 40, SPLAT[id] ?? '#c4434c', boss ? 32 : 10, boss ? 2.2 : 1); this.burst(q, !n(8)); q.burst = -1; }
         this.corpses.push(q); if (this.corpses.length > 24) this.corpses.shift(); break;
       }
       case 'atk': {
@@ -83,7 +89,9 @@ export class GameView {
         const far = Math.hypot(tx - hx, ty - hy) || 1, reach = w.kind === 'melee' || w.kind === 'spin' ? far : Math.min(far, w.range), at: Place = { hx, hy: -hy, tx: hx + ((tx - hx) / far) * reach, ty: -(hy + ((ty - hy) / far) * reach), fx: p[2], fy: -up(p[3], p[4]), range: w.range, aoe: Math.max(90, w.aoe), round: w.kind === 'spin', size: GRAND[w.rarity] ?? 1, seed: this.blowSeed++, art: (q) => weapons[w.id]?.(q, 0) };
         this.strike(at, attackOf(w.id).hit, w.rarity === 'legendary'); if (w.rarity === 'legendary' && e[1] === me) fx.shake = Math.min(6, fx.shake + 2.5); break; }
       case 'zap': fx.zap(n(1), up(n(2), n(3)), n(4), up(n(5), n(6))); sound.sfx('zap'); break;
-      case 'boom': if ([...this.flying.values()].some((q) => q.kind === 'lob' && Math.hypot(q.x - n(1), q.y + up(n(2), n(3))) < 260)) fx.shake = Math.min(12, fx.shake + n(4) / 24); else fx.boom(n(1), up(n(2), n(3)) + 20, n(4), e[5] as string); sound.sfx('boom'); break;
+      case 'wind': { const d = this.golpes.comeca(n(1), s), m = this.motion.get('E' + e[1]); if (d && m) { m.dir = d; m.up = false; } break; }
+      case 'bite': { const g = this.golpes.bate(n(1)); if (g) { fx.text(g.x, g.y + 70, g.diz, g.cor, 36); fx.shake = Math.min(9, fx.shake + 4); } break; }
+      case 'boom': if ((e[5] === 'fire' && this.golpes.explode(n(1), n(2))) || [...this.flying.values()].some((q) => (q.kind === 'lob' || q.kind === 'elob') && Math.hypot(q.x - n(1), q.y + up(n(2), n(3))) < 260)) fx.shake = Math.min(12, fx.shake + n(4) / 24); else fx.boom(n(1), up(n(2), n(3)) + 20, n(4), e[5] as string); sound.sfx('boom'); break;
       case 'aim': fx.aim(n(1), up(n(2), n(3)), n(4), n(5)); break;
       case 'crack': fx.stars(n(1), up(n(2), n(3)), 6, ['#aab2c4', '#8b94a8']); fx.text(n(1), up(n(2), n(3)) + 20, 'QUEBROU!', '#dfe5f0', 26); sound.sfx('clang'); break;
       case 'got': { if (e[1] === 'coin') { const t = performance.now(); this.coinRun = t - this.coinAt < 500 ? this.coinRun + 1 : 0; this.coinAt = t; sound.sfx('coin', this.coinRun); } else sound.sfx(e[1] as string); fx.fly(n(3), up(n(4), n(5)) + 40, e[1] as string, String(e[2])); break; }
@@ -192,7 +200,7 @@ export class GameView {
   // ---------- quadro ----------
   private frame = (now: number) => {
     if (!this.running) return; this.raf = requestAnimationFrame(this.frame); const raw = (now - this.last) / 1000, dt = Math.min(0.05, raw); this.last = now; this.frames++; if (raw > 0.025) this.slow++;
-    this.hold(); this.keyMove(dt); this.stickMove(); if (!this.snaps.length) return; const t0 = performance.now(); this.index(); this.fx.step(dt); for (const q of this.blows) q.t += dt; this.blows = this.blows.filter((q) => q.t < q.life);
+    this.hold(); this.keyMove(dt); this.stickMove(); if (!this.snaps.length) return; const t0 = performance.now(); this.index(); this.fx.step(dt); this.golpes.passo(dt); for (const q of this.blows) q.t += dt; this.blows = this.blows.filter((q) => q.t < q.life);
     tone.shadow = 0.42; this.render(now / 1000, dt); tone.shadow = 1;
     if (this.snap) this.onHud(this.snap, nightness(this.snap.now)); this.cost += (performance.now() - t0 - this.cost) * 0.05;
     // Aparelho engasgando? Baixa a nitidez antes de baixar a fluidez.
@@ -210,7 +218,7 @@ export class GameView {
     this.floor.draw(c, L - 8, (T - 8) / K, R + 8, (B + 8) / K, Math.cos(me[5]) * mm.mv, Math.sin(me[5]) * mm.mv); water(c, L, T / K, R, B / K, t);
     if (b.T && b.tc) { const pidMap = new Map(b.P.map((p, i) => [p[0], i])); const tc = b.tc; const hr = TERR_CELL * 0.62, pulse = 1 + Math.sin(t * 1.8) * 0.04; for (const [pid, cells] of b.T) { const ci = pidMap.get(pid) ?? -1; if (ci < 0) continue; c.fillStyle = TERR_COLORS[ci % TERR_COLORS.length]; c.beginPath(); for (const idx of cells) { const cx = (idx % tc) * TERR_CELL + TERR_CELL / 2, cy = Math.floor(idx / tc) * TERR_CELL + TERR_CELL / 2; if (cx < L - TERR_CELL || cx > R + TERR_CELL || cy * K < T - TERR_CELL || cy * K > B + TERR_CELL) continue; c.moveTo(cx + hr * pulse, cy * K); c.arc(cx, cy * K, hr * pulse, 0, 6.283); } c.fill(); c.strokeStyle = TERR_BORDER[ci % TERR_BORDER.length]; c.lineWidth = 3; c.stroke(); } }
     begin(c);
-    this.guide(c, b, mx, my, mz, t); this.fx.draw(c, true);
+    this.guide(c, b, mx, my, mz, t); this.fx.draw(c, true); this.golpes.chao(c);
 
     // ---------- junta tudo que fica em pé e ordena pela distância da câmera ----------
     const items: Item[] = []; const put2 = (y: number, draw: () => void) => { items.push({ y, draw }); }; const onRoof = mz > 40 ? this.roofOf(mx, my) : undefined; const mySy = my * K - mz;
@@ -230,23 +238,24 @@ export class GameView {
     for (const q of city.bases) if (Math.abs(q.x - this.camX) < hw + 320 && q.y * K > T - 60 && q.y * K < B + 320) { put2(q.y - 90, () => put(c, camp(q.id), q.x - 135, (q.y - 90) * K)); put2(q.y - 40, () => { c.save(); c.translate(q.x + 170, (q.y - 46) * K); campfire(c, t); c.restore(); }); put2(q.y, () => { c.save(); c.translate(q.x, q.y * K); c.scale(CH, CH); drawNpc(c, q.npc, t); c.restore(); this.bubble(c, q.x + 30, q.y * K - 152 + Math.sin(t * 3) * 4, '!'); }); }
     const open = new Set(b.O); city.chests.forEach((q, i) => { const Y = q[1] * K - q[2]; if (q[0] < L - 60 || q[0] > R + 60 || Y < T - 30 || Y > B + 110) return; put2(depth(q[0], q[1], q[2]), () => { c.save(); c.translate(q[0], Y); const o = open.has(i); c.scale(0.84, 0.84); chest(c, q[3], o); if (!o) { if (b.me.chest > 0 && Math.abs(q[0] - mx) < 66 && Math.abs(q[1] - my) < 66 && Math.abs(q[2] - mz) < 40) { c.beginPath(); c.arc(0, -118, 17, 0, 7); c.lineWidth = 10; c.strokeStyle = 'rgba(20,20,30,.55)'; c.stroke(); c.beginPath(); c.arc(0, -118, 17, -1.57, -1.57 + 6.28 * Math.min(1, b.me.chest)); c.lineWidth = 6; c.strokeStyle = '#f6d04a'; c.stroke(); } else spark(c, 24 + Math.sin(t * 3 + i) * 3, -68, 7 + Math.sin(t * 4 + i) * 2, '#fff6d0', 2.4); } c.restore(); }); });
     for (const s of b.S) { const [x, y, z] = this.at(s[0], 'S', s[2], s[3], s[4]); if (x < L - 60 || x > R + 60) continue; const p = this.idx.S.get(s[0]); const m = this.mot('S' + s[0], x, y, z, p ? Math.atan2(s[3] - p[1], s[2] - p[0]) : 0, dt, 0.1); put2(depth(x, y, z), () => { c.save(); c.translate(x, y * K - z); c.save(); c.scale(this.flip(m) * CH, CH); drawSurvivor(c, s[1], t, m.mv, s[5] === '', m.ph); c.restore(); if (s[5] === '') { c.translate(0, -112); this.tag(c, 'AJUDA!', '#c4434c'); } c.restore(); }); }
-    for (const q of b.D) put2(depth(q[0], q[1], q[2]), () => { c.save(); c.translate(q[0], q[1] * K - q[2]); c.scale(CH * (1 + Math.sin(t * 9) * 0.04), CH * (1 - Math.sin(t * 9) * 0.04)); drawHero(c, parseLook('feijao,limao,ciclope,lingua,nenhum,nenhum,nenhum,nenhum,nenhum,nenhum'), { t, cheer: true }); c.restore(); });
+    for (const q of b.D) put2(depth(q[0], q[1], q[2]), () => { c.save(); c.translate(q[0], q[1] * K - q[2]); c.scale(CH * (1 + Math.sin(t * 9) * 0.04), CH * (1 - Math.sin(t * 9) * 0.04)); drawHero(c, parseLook('feijao,limao,bravo,reta,topete,nenhum,nenhum,nenhum,tenis,nenhum'), { t, cheer: true }); c.restore(); });
     const dying = new Set(this.corpses.map((q) => q.eid));
     for (const q of this.corpses) {
-      q.t += dt; if (q.burst >= 0 && q.t >= q.burst) { q.burst = -1; this.burst(q, true); } if (q.t >= q.life) continue;
+      q.t += dt; if (q.burst >= 0 && q.t >= q.burst) { q.burst = -1; this.burst(q, true); } if (q.t >= q.life || q.bomba) continue;
       const Y = q.y * K - q.z; if (q.x < L - 700 || q.x > R + 700 || Y < T - 300 || Y > B + 1300) continue;
-      if (q.key) { const fall = q.fly ? 60 * Math.min(1, q.t / (q.life * 0.5)) : 0; put2(depth(q.x, q.y, q.z), () => { c.save(); c.translate(q.x, Y + fall); c.scale(q.dir * CH * q.k, CH * q.k); drawDeath(c, q.key, q.t); c.restore(); }); }
+      if (q.filme) { const fall = q.fly ? 60 * Math.min(1, q.t / (q.life * 0.5)) : 0; put2(depth(q.x, q.y, q.z), () => { c.save(); c.translate(q.x, Y + fall); c.scale(q.dir * CH * q.k, CH * q.k); pintaMorte(c, q.id, q.skin, q.t); c.restore(); }); }
       else { const k = q.t / q.life; put2(depth(q.x, q.y, q.z), () => { c.save(); c.translate(q.x + q.dir * 54 * k, Y - Math.sin(k * 3.14) * 56); c.rotate(q.dir * k * 1.7); c.globalAlpha = 1 - k * k; const z = CH * q.k * (1 - k * 0.3); c.scale(z, z); drawFoe(c, q.id, { t, state: 3, hurt: true, skin: q.skin, moving: false }); c.restore(); }); }
     }
     this.corpses = this.corpses.filter((q) => q.t < q.life);
-    for (const e of b.E) { if (dying.has(e[0])) continue; const [x, y, z] = this.at(e[0], 'E', e[2], e[3], e[4]); const Y = y * K - z; if (x < L - 170 || x > R + 170 || Y < T - 40 || Y > B + 320) continue; warmDeath(deathKey(e[1], e[9])); const m = this.mot('E' + e[0], x, y, z, e[5], dt); put2(depth(x, y, z, e[6] === 4 ? 1 : 0), () => this.foe(c, e, x, Y, m, t, b.me.target)); }
+    const alvo = (id: string): [number, number, number] | null => { const p = b.P.find((q) => q[0] === id); return p ? this.at(p[0], 'P', p[2], p[3], p[4]) : null; };
+    for (const e of b.E) { if (dying.has(e[0])) continue; const [x, y, z] = this.at(e[0], 'E', e[2], e[3], e[4]); const Y = y * K - z; this.golpes.segue(e[0], x, y, z, (this.motion.get('E' + e[0])?.dir ?? 1) < 0 ? -1 : 1, CH, alvo); if (x < L - 170 || x > R + 170 || Y < T - 40 || Y > B + 320) continue; const m = this.mot('E' + e[0], x, y, z, e[5], dt); if (e[6] === 2 && (m.dust += dt) > 0.06) { m.dust = 0; this.golpes.marca(e[1], e[9], x, Y, CH * 0.8); } put2(depth(x, y, z, e[6] === 4 ? 1 : 0), () => this.foe(c, e, x, Y, m, t, b.me.target)); }
     for (const p of b.P) { const [x, y, z] = this.at(p[0], 'P', p[2], p[3], p[4]); const m = this.mot('P' + p[0], x, y, z, p[5], dt); put2(depth(x, y, z, p[6] === 2 ? 1 : 0) + (p[0] === b.me.id ? 0.4 : 0), () => this.hero(c, p, x, y * K - z, m, t, dt, p[0] === b.me.id, b)); }
     for (const k of b.K) { const [x, y, z] = this.at(k[0], 'K', k[2], k[3], k[4]); if (x < L - 40 || x > R + 40) continue; put2(depth(x, y, z), () => { const [kind, arg] = k[1].split(':'); const Y = y * K - z; ell(c, x + 4, Y + 2, 14, 5, 'rgba(20,30,40,.35)', 0); c.save(); c.translate(x, Y - 17 + Math.sin(t * 3 + k[0]) * 3); if (kind === 'coin') coin(c, +arg, t * 2.6 + k[0], +arg >= 10 ? 18 : +arg >= 5 ? 16 : 13); else { ell(c, 0, 0, 20, 20, '#fbf6ea', 3.4); c.scale(0.6, 0.6); if (kind === 'part') parts[arg]?.(c, t); else food(c); } c.restore(); }); }
     items.sort((p, q) => p.y - q.y); for (const i of items) i.draw();
     // chuva de pimenta, tiros e partículas ficam por cima
     for (const z of b.Z) { const Y = z[1] * K - z[2]; c.globalAlpha = 0.16; c.beginPath(); c.ellipse(z[0], Y, z[3], z[3] * K, 0, 0, 7); c.fillStyle = '#d9434f'; c.fill(); c.globalAlpha = 1; for (let i = 0; i < 11; i++) { const k = (t * 1.5 + i * 0.37) % 1, q = Math.floor(t * 1.5 + i * 0.37), a = i * 2.4 + q, r = Math.sqrt(((i * 0.618 + q * 0.31) % 1)) * z[3]; const x = z[0] + Math.cos(a) * r, y = Y + Math.sin(a) * r * K; c.save(); c.translate(x, y - 420 * (1 - k)); c.rotate(0.5); c.scale(0.8, 0.8); parts.pimenta(c, t); c.restore(); if (k > 0.86) star(c, x, y - 6, 17, '#e8873a', 8, 0.6, 3); } }
     for (const q of b.B) { const [x, y, z] = this.at(q[0], 'B', q[3], q[4], q[5]); const g = Math.max(0, z - 20); ell(c, x + 4, y * K + 2, 13 / (1 + g / 300), 5 / (1 + g / 300), 'rgba(20,30,40,.28)', 0); c.save(); c.translate(x, y * K - z); this.shot(c, q[0], q[1], q[2], t, x, y * K - z); c.restore(); }
-    this.landed(t); for (const q of this.blows) if (q.at.tx > L - 700 && q.at.tx < R + 700) paintAttack(c, q.list, q.at, q.t / q.life);
+    this.landed(t); this.golpes.pinta(c, L, R, this.cap < 1.5); for (const q of this.blows) if (q.at.tx > L - 700 && q.at.tx < R + 700) paintAttack(c, q.list, q.at, q.t / q.life);
     this.fx.draw(c, false); this.air(c, t, L, T, R, B, night);
 
     // ---------- luz: noite azulada (nunca preta), lampiões e borda macia ----------
@@ -302,7 +311,7 @@ export class GameView {
     this.softShadow(c, 2, 3, W * 0.52, W * 0.24);
     if (e[0] === target) { c.beginPath(); c.ellipse(0, 2, W * 0.72, W * 0.34, 0, 0, 7); c.lineWidth = 6; c.strokeStyle = 'rgba(30,10,20,.45)'; c.stroke(); c.lineWidth = 3.4; c.strokeStyle = '#ff7a6e'; c.stroke(); }
     if (e[11] === 2) { c.globalAlpha = 0.22 + Math.sin(t * 7) * 0.06; ell(c, 0, 2, W * 0.95, W * 0.46, '#d9434f', 0); c.globalAlpha = 1; }
-    c.save(); c.scale(this.flip(m) * g, g); if (e[10] & 1) { c.translate(-4, 0); c.scale(1.06, 0.95); } drawFoe(c, e[1], { t: t + (e[0] % 50) * 0.37, state: e[6], hurt: (e[10] & 1) > 0, skin: e[9], moving: m.mv > 0.1, mv: e[6] === 3 ? 0 : m.mv, ph: m.ph, up: m.up && e[6] === 0 ? 1 : 0, front: m.front, mod: e[11], armor: (e[10] & 8) > 0 }, k.fly ? 60 : 0); c.restore();
+    c.save(); c.scale(this.flip(m) * g, g); if (e[10] & 1) { c.translate(-4, 0); c.scale(1.06, 0.95); } const golpe = this.golpes.pose(e[0]); drawFoe(c, e[1], { t: t + (e[0] % 50) * 0.37, ...golpe, state: e[6], hurt: (e[10] & 1) > 0, skin: e[9], moving: m.mv > 0.1, mv: e[6] === 3 ? 0 : m.mv, ph: m.ph, up: m.up && e[6] === 0 && !golpe ? 1 : 0, front: m.front, mod: e[11], armor: (e[10] & 8) > 0 }, k.fly ? 60 : 0); c.restore();
     if (e[6] === 1) { const j = Math.sin(t * 40) * 1.5; c.save(); c.translate(j, -H - 34); c.beginPath(); c.moveTo(-6, -27); c.lineTo(6, -27); c.lineTo(3.500, -6); c.lineTo(-3.500, -6); c.closePath(); ink(c, '#f0525a', 4); ell(c, 0, 4, 4.500, 4.500, '#f0525a', 3.600); c.restore(); }
     if (e[6] === 3) for (let i = 0; i < 3; i++) star(c, Math.cos(t * 4 + i * 2.1) * W * 0.4, -H - 10 + Math.sin(t * 4 + i * 2.1) * 6, 7, '#f6d04a', 5, 0.5, 2.8);
     if (e[10] & 2) for (let i = 0; i < 2; i++) { const q = Math.round(Math.sin(t * 14 + i) * 5); svg(c, `M${-12 + i * 22} -20 q-10 -20 2 ${-38 + q} q12 18 4 ${38 - q}Z`, i ? '#f6d04a' : '#e8873a', 3); }
@@ -328,7 +337,7 @@ export class GameView {
   private strike(at: Place, list: Strike[], grand: boolean) { if (!list.length) return; if (this.blows.length > 26) this.blows.shift(); this.blows.push({ at, list, t: 0, life: grand ? 0.62 : 0.5 }); }
   /** Projétil que sumiu acertou alguma coisa: aqui entra o impacto da arma que o lançou. */
   private landed(t: number) {
-    for (const [id, q] of this.flying) { if (q.seen === t) continue; this.flying.delete(id); if (t - q.seen > 0.25) continue; const list = attackOf(q.w).land, w = weaponBy.get(q.w); if (!list.length || !w) continue;
+    for (const [id, q] of this.flying) { if (q.seen === t) continue; this.flying.delete(id); if (t - q.seen > 0.25) continue; if (q.kind === 'eshot' || q.kind === 'elob') { this.golpes.pousa(q.w, q.x, q.y, q.kind === 'elob' ? q.y + 6 : q.y + 40, q.a, CH * (enemyBy.get(q.w)?.boss ? 0.72 : 1)); continue; } const list = attackOf(q.w).land, w = weaponBy.get(q.w); if (!list.length || !w) continue;
       this.strike({ hx: q.x - Math.cos(q.a) * 60, hy: q.y - Math.sin(q.a) * 60, tx: q.x, ty: q.y, fx: q.x, fy: q.y + 40, range: w.range, aoe: Math.max(90, w.aoe), round: false, size: GRAND[w.rarity] ?? 1, seed: this.blowSeed++, art: (c) => weapons[w.id]?.(c, 0) }, list, w.rarity === 'legendary'); }
   }
   private shot(c: Ctx, id: number | string, kind: string, w: string, t: number, x: number, y: number) {
@@ -336,6 +345,10 @@ export class GameView {
     if (arm) {
       let q = this.flying.get(id); if (!q) this.flying.set(id, q = { x, y, a: 0, past: [], t0: t, seen: t, w, kind }); const dx = x - q.x, dy = y - q.y; if (Math.hypot(dx, dy) > 1.5) { q.a = Math.atan2(dy, dx); q.past.unshift(x, y); if (q.past.length > 16) q.past.length = 16; } q.x = x; q.y = y; q.seen = t;
       paintFlight(c, w, t - q.t0, q.a, GRAND[arm.rarity] ?? 1, q.past.map((v, i) => v - (i % 2 ? y : x)), (g) => weapons[w]?.(g, t), kind === 'boom'); return;
+    }
+    const p = kind === 'eshot' || kind === 'elob' ? poder(chavePoder(w, 0)) : undefined;
+    if (p?.tiro) {
+      let q = this.flying.get(id); if (!q) this.flying.set(id, q = { x, y, a: 0, past: [], t0: t, seen: t, w, kind }); const dx = x - q.x, dy = y - q.y; if (Math.hypot(dx, dy) > 1.5) q.a = Math.atan2(dy, dx); q.x = x; q.y = y; q.seen = t; p.tiro(c, t - q.t0, q.a, CH * (enemyBy.get(w)?.boss ? 1.5 : 1.1)); return;
     }
     if (kind === 'lob' || kind === 'boom') { ell(c, 0, 0, 14, 13, '#5a6070'); star(c, 0, 1, 7, '#e8873a', 7, 0.6, 3); }
     else if (kind === 'eshot') { ell(c, 0, 0, 10, 8, '#f2cf66', 3); ell(c, -3, -2, 3, 2, '#fff', 0); }

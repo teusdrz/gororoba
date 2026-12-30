@@ -1,7 +1,13 @@
 import { Ctx, INK, begin, box, ell, eye as rawEye, glove, ink, limb, line, p2, poly, print, shade, shadow, star, svg, ticks } from './pen';
+import { boneco, estado, foeId, wrap } from './bonecos';
+import { enfeiteFera, passoFera } from './andar';
+import { massa, nuvem } from './efeitos';
+import { bocona, chavePoder } from './poderes';
 
 /** state: 0 anda, 1 prepara golpe, 2 investida, 3 tonto, 4 escada. */
-export interface FoePose { t: number; state: number; hurt: boolean; skin: number; moving: boolean; mv?: number; ph?: number; up?: number; front?: number; mod?: number; armor?: boolean }
+export interface FoePose { t: number; state: number; hurt: boolean; skin: number; moving: boolean; mv?: number; ph?: number; up?: number; front?: number; mod?: number; armor?: boolean;
+  /** Poder: carga enche o peito (0 a 1), solta abre a boca e joga o corpo para a frente (1 a 0). */
+  carga?: number; solta?: number }
 type Foe = (c: Ctx, p: FoePose) => void;
 
 /** De costas não tem rosto: as funções abaixo simplesmente não desenham. */
@@ -335,6 +341,28 @@ const miniLava: Foe = (c, p) => {
   c.restore();
 };
 
+/** Bonecos em peças: andam cada um do seu jeito e, no ataque, enchem o peito e soltam o poder. A mão nunca bate. */
+const BIG = new Set(['panelao', 'geladeira', 'espaguete', 'torradeira', 'bolorrei', 'dragaobeterraba', 'cogumelocosmico', 'vulcaovivo', 'leviatadoqueijo', 'reimalagueta']);
+function doll(c: Ctx, id: string, p: FoePose) {
+  const up = (p.up ?? 0) > 0.5, B = boneco(id, up, p.hurt), kind = id.startsWith('mini') ? id : id.split('_')[0], m = mv(p), zb = kind === 'zumbi', big = BIG.has(kind) || id.startsWith('mini'), size = big ? 1.5 : 1;
+  const w = p.carga ?? (p.state === 1 ? 1 : 0), s = p.solta ?? 0, dash = p.state === 2 ? 1 : 0, treme = w * Math.sin(p.t * 52) * 0.012;
+  const g = passoFera(id, { ph: phase(p), t: p.t, m, f: p.front ?? 0, up, w, dash, size });
+  const feet = () => { for (const q of ['E', 'D'] as const) { if (!B.mark('f' + q)) continue; const z = q === 'E' ? g.f1 : g.f2, r = B.at('f' + q); B.put(c, 'p' + q, r, [r[0] * (1 - 0.3 * m) + z[0], r[1] + z[1]], z[2]); } };
+  const body = (fn: () => void) => { c.save(); c.translate((-5 * w + 9 * s) * size, g.dy + 2 * w * size); c.rotate(g.tilt - w * 0.13 + s * 0.17 + dash * 0.16 + treme); c.scale(1 - g.sq + w * 0.09 - s * 0.05, 1 + g.sq + w * 0.035 + s * 0.05); fn(); c.restore(); };
+  const swing = (q: 'E' | 'D') => {
+    if (!B.mark('o' + q)) return; const o = B.at('o' + q), h = B.at('h' + q), k = up ? -1 : 1, len = Math.hypot(h[0] - o[0], h[1] - o[1]), a0 = Math.atan2(h[1] - o[1], h[0] - o[0]), fora = h[0] < o[0] ? 1 : -1;
+    const joga = kind === 'jaca' && q === 'D' ? w * 0.5 - s * 1.1 : 0, peso = kind === 'reimalagueta' && q === 'D' ? 0.35 : 1;
+    const gesto = joga || (zb ? (w * 1.15 + s * 0.85 + dash * 0.7) * k : fora * k * peso * (s * 0.62 + dash * 0.5 - w * 0.24)), a = wrap(gesto + (q === 'E' ? g.aE : g.aD) * k * (1 - w));
+    const at: [number, number] = [o[0] + Math.cos(a0 + a) * len, o[1] + Math.sin(a0 + a) * len]; if (B.has('m' + q)) { at[0] += Math.cos(a0 + a) * 5; at[1] += Math.sin(a0 + a) * 5; B.arm(c, q, at, 1); } else B.put(c, 'b' + q, o, o, a);
+  };
+  const top = () => { if (!B.mark('t')) return; const o = B.at('t'), salto = kind === 'panelao' || kind === 'bule' ? 1.7 : 1; c.save(); c.translate(o[0], o[1] + g.hatY - (w * 5 + s * 17 * salto) * size); c.rotate(g.hat - w * 0.08 + s * 0.16); c.translate(-o[0], -o[1]); B.raw(c, 'topo'); c.restore(); };
+  const main = () => { B.raw(c, 'corpo'); if (!up && s < 0.1 && Math.sin(p.t * 0.8 + p.skin * 2 + id.length) > 0.993) B.raw(c, 'pisca'); if (!up) bocona(c, chavePoder(kind, p.skin), Math.max(s, w * 0.32), p.t); top(); };
+  if (up) { body(() => { swing('E'); swing('D'); }); feet(); body(() => { main(); B.raw(c, 'costas'); }); }
+  else { body(() => { B.raw(c, 'costas'); if (zb) swing('D'); }); feet(); body(() => { main(); swing('E'); if (!zb) swing('D'); if (p.armor) helmet(c, ...(CAPACETE[kind] ?? [3, -100, 1.1] as [number, number, number])); }); }
+  enfeiteFera(c, id, g, { ph: phase(p), t: p.t, m, f: p.front ?? 0, up, w, dash, size });
+}
+const CAPACETE: Record<string, [number, number, number]> = { zumbi: [4, -108, 1.12], apressado: [3, -104, 1.0], bujao: [6, -146, 0.95] };
+
 const table: Record<string, [Foe, number]> = {
   zumbi: [zombie, 35], apressado: [runner, 31], bujao: [tank, 60], coxinha: [coxinha, 38], pastel: [pastel, 30], brigadeiro: [brigadeiro, 32], milho: [milho, 30], bule: [bule, 44], gelatina: [gelatina, 46], gelatininha: [(c, p) => { c.save(); c.scale(0.55, 0.55); gelatina(c, p); c.restore(); }, 26], jaca: [jaca, 54], olhudo: [olhudo, 34],
   panelao: [panelao, 130], geladeira: [geladeira, 105], espaguete: [espaguete, 150], torradeira: [torradeira, 130], bolorrei: [bolorrei, 130],
@@ -343,7 +371,7 @@ const table: Record<string, [Foe, number]> = {
 };
 export const foeIds = Object.keys(table);
 export function drawFoe(c: Ctx, id: string, p: FoePose, flyH = 0) {
-  const f = table[id]; if (!f) return; begin(c); away = (p.up ?? 0) > 0.5; blink = Math.max(0, Math.sin(p.t * 0.9 + p.skin) - 0.97) * 33;
+  const old = table[id]; if (!old) return; const nid = foeId(id, p.skin), como = nid ? estado(nid) : 'sem', f: [Foe, number] = como === 'pronto' ? [(q, o) => doll(q, nid, o), old[1]] : como === 'vindo' ? [(q, o) => massa(q, nuvem(0, -old[1] * 0.9, old[1] * 0.9, 3, o.t), '#ffffff', 3), old[1]] : old; begin(c); away = (p.up ?? 0) > 0.5; blink = Math.max(0, Math.sin(p.t * 0.9 + p.skin) - 0.97) * 33;
   c.save(); c.translate(0, flyH); shadow(c, f[1] * (flyH ? 0.7 : 1)); c.restore();
   if (p.mod === 2) { // enfurecido: vapor saindo pelas orelhas
     for (let i = 0; i < 4; i++) { const k = (p.t * 1.1 + i * 0.25) % 1; c.globalAlpha = (1 - k) * 0.9; ell(c, (i % 2 ? 1 : -1) * (26 + k * 26), -96 - k * 34, 5 + k * 7, 5 + k * 6, '#ff8a6a', 2); } c.globalAlpha = 1; }

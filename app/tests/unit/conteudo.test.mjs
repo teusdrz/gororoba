@@ -17,9 +17,23 @@ test('catálogo tem pelo menos cinquenta armas por raridade, sem nome nem dano r
   assert.ok(catalog.cosmetics.some((c) => c.rarity === 'legendary' && c.health > 0 && c.strength > 0));
 });
 test('todo inimigo tem desenho', () => { for (const e of catalog.enemies) assert.match(foes, new RegExp(`[ {]${e.id}: \\[`), e.id); });
-test('todo inimigo, em todas as cores, tem a sua morte animada', () => {
-  const sheets = JSON.parse(src('deaths', 'json')); const skins = { zumbi: 6, apressado: 3, bujao: 3 };
-  for (const e of catalog.enemies) for (let i = 0; i < (skins[e.id] ?? 1); i++) { const key = sheets[`${e.id}_${i}`] ? `${e.id}_${i}` : e.id; assert.ok(sheets[key]?.f.length % 6 === 0, key); assert.ok(existsSync(new URL(`../../public/mortes/${key}.webp`, import.meta.url)), key); }
+const cores = { zumbi: 6, apressado: 3, bujao: 3 }, bonecos = JSON.parse(src('bonecos', 'json')), objetos = JSON.parse(src('objetos', 'json'));
+const imagem = (id) => existsSync(new URL(`../../public/bonecos/${id}.webp`, import.meta.url));
+test('todo inimigo, em todas as cores, tem boneco, morte animada e um poder só dele', () => {
+  const poderes = src('poderes'), mortes = src('mortes'), vistos = new Set();
+  for (const e of catalog.enemies) for (let i = 0; i < (cores[e.id] ?? 1); i++) {
+    const key = cores[e.id] ? `${e.id}_${i}` : e.id; assert.ok(bonecos[key]?.f && bonecos[key]?.c && imagem(key), `boneco: ${key}`); assert.match(mortes, new RegExp(`\\n  ${e.id}: \\[`), `morte: ${e.id}`);
+    const p = poderes.match(new RegExp(`\\n  ${key}: \\{ sai:[\\s\\S]*?\\n    bate: ([^\\n]+)`)); assert.ok(p, `poder: ${key}`); assert.ok(!vistos.has(p[1]), `poder repetido: ${key}`); vistos.add(p[1]);
+  }
+});
+test('todo personagem do jogo tem boneco e todo objeto dos poderes existe', () => {
+  const ids = JSON.parse(src('bonecos-ids', 'json')); for (const p of catalog.presets) { const id = ids[p.look]; assert.ok(id && bonecos[id] && imagem(id), p.id); }
+  for (const f of ['poderes', 'mortes']) for (const m of src(f).matchAll(/(?:obj|pula)\(c, '(\w+)'/g)) assert.ok(objetos[m[1]], `${f}: ${m[1]}`); assert.ok(imagem('objetos'));
+});
+test('o poder chega junto com o dano: alcance e preparo iguais aos do servidor', () => {
+  const golpes = readFileSync(new URL('../../src/game/golpes.ts', import.meta.url), 'utf8'), k = readFileSync(new URL('../../../shared/src/commonMain/kotlin/br/com/gororoba/core/Catalog.kt', import.meta.url), 'utf8');
+  const tempo = { TANK: 0.7, SHOOTER: 0.7, BOSS: 0.85, MINIBOSS: 0.72, BOMBER: 0.9, FLYER: 0.5 }; let n = 0;
+  for (const m of k.matchAll(/EnemyKind\("(\w+)", "[^"]+", \w+, Brain\.(\w+), [\d.]+, [\d.]+, [\d.]+, ([\d.]+)/g)) { n++; assert.ok(golpes.includes(`${m[1]}: [${+m[3]}, ${tempo[m[2]] ?? 0.45}]`), m[1]); } assert.equal(n, catalog.enemies.length);
 });
 test('toda peça de visual tem desenho', () => {
   const plain = new Set(['olhos.normal', 'boca.sorriso', 'bota.branca']);
