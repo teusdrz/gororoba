@@ -8,10 +8,17 @@ class PoderesTest {
     private companion object {
         fun veste(p: Profile, id: String) { p["preset:$id"] = 1; Catalog.presetById.getValue(id).look.forEachIndexed { i, c -> p.setText("look:${Catalog.slots[i]}", c) } }
         fun jogador(id: String, dono: String, nivel: Int = 1, level: Int = 20) = Profile.fresh(id, id).apply { this["level"] = level.toLong(); if (dono != "") veste(this, dono); Poderes.de(dono).forEach { this["pwr:${it.id}"] = nivel - 1L } }
+        /** O maior campo aberto do mapa que não faz parte de nenhuma brincadeira de bairro. */
+        val vazio: DoubleArray by lazy {
+            val m = City.map; val livre = Array(m.height.toInt() / 100) { y -> BooleanArray(m.width.toInt() / 100) { x -> !m.isBlocked(x * 100.0, y * 100.0) && !m.isBlocked(x * 100.0 + 50, y * 100.0) && !m.isBlocked(x * 100.0, y * 100.0 + 50) && !m.isBlocked(x * 100.0 + 50, y * 100.0 + 50) } }
+            fun aberto(x: Int, y: Int, w: Int, h: Int) = (y - h..y + h).all { j -> (x - w..x + w).all { i -> livre.getOrNull(j)?.getOrNull(i) == true } } && Bairros.plantas.flatMap { it.pontos }.none { hypot(it.x - x * 100, it.y - y * 100) < 1500 + it.r } && m.bases.none { hypot(it.x - x * 100, it.y - y * 100) < 1500 }
+            for (w in 9 downTo 4) for (y in livre.indices) for (x in livre[0].indices) if (aberto(x, y, w, w * 2 / 3)) return@lazy doubleArrayOf(x * 100.0, y * 100.0, w * 100.0)
+            error("mapa sem campo aberto")
+        }
         /** Mundo vazio, num pedaço aberto da rua, sem ninguém nascendo no meio do teste. */
         class Cena(dono: String, nivel: Int = 1, online: Boolean = false) {
             val w = World(0L, 7, online); val p = jogador("eu", dono, nivel); val pl: Player
-            init { w.join(p); pl = w.players.getValue("eu"); val q = w.map.free(w.map.bases[0].x + 1100, w.map.bases[0].y + 1100); pl.x = q[0]; pl.y = q[1]; w.enemies.clear() }
+            init { w.join(p); pl = w.players.getValue("eu"); pl.x = vazio[0]; pl.y = vazio[1]; w.enemies.clear() }
             val meus = ArrayList<Enemy>(); val eventos = StringBuilder()
             fun inimigo(tipo: String, dx: Double, dy: Double, vida: Double = 1e9, nivelMapa: Int = pl.level) = w.spawn(tipo, 5, pl.x + dx, pl.y + dy, nivelMapa).also { it.maxHp = vida; it.hp = vida; meus += it }
             fun roda(s: Double, solto: Boolean = false, cada: () -> Unit = {}) { repeat((s * 20).toInt()) { if (!solto) { pl.hp = p.maxHp(); pl.hurtT = 1.0 }; pl.cd = 9.0; w.tick(0.05, w.now + 50); w.enemies.retainAll(meus.toSet()); w.shots.clear(); eventos.append(w.snapshots(0.05).getValue("eu")); cada() } }
@@ -71,7 +78,9 @@ class PoderesTest {
             }
             val vazio = Cena(dono); vazio.w.command("eu", "pw:$slot"); vazio.roda(5.5); assertTrue(vazio.w.magias.isEmpty())
             val alto = Cena(dono); val b = alto.w.map.buildings.first { it.w > 300 }; alto.pl.level = b.id + 1; alto.pl.z = b.h; alto.pl.x = b.x + b.w / 2; alto.pl.y = b.y - b.d / 2
-            alto.inimigo("zumbi", 40.0, 0.0); val la = alto.inimigo("zumbi", 40.0, 0.0, nivelMapa = 0); alto.w.command("eu", "pw:$slot"); alto.roda(5.5); val pw = alto.p.power(slot)!!
+            alto.inimigo("zumbi", 40.0, 0.0); val la = alto.inimigo("zumbi", 40.0, 0.0, nivelMapa = 0); alto.w.command("eu", "pw:$slot")
+            // quem está na rua fica na rua: subindo a escada ele chegaria perto e apanharia de verdade
+            alto.roda(5.5) { la.x = alto.pl.x + 40; la.y = alto.pl.y; la.z = 0.0; la.level = 0; la.path = emptyList(); la.climbing = false }; val pw = alto.p.power(slot)!!
             if (pw.acoes.any { it.dano > 0 }) assertTrue(alto.meus[0].hp < alto.meus[0].maxHp, "${pw.id} não funciona no telhado"); if (b.h > 200) assertEquals(la.maxHp, la.hp, "${pw.id} atravessou o prédio")
         }
     }

@@ -7,6 +7,7 @@
  * abafa tudo e deixa só o coração batendo.
  */
 import { somPoder } from './poderes';
+import { somFesta } from './festas';
 
 type AC = AudioContext | OfflineAudioContext;
 const NOTE: Record<string, number> = { c: 0, 'c#': 1, d: 2, 'd#': 3, e: 4, f: 5, 'f#': 6, g: 7, 'g#': 8, a: 9, 'a#': 10, b: 11 };
@@ -164,6 +165,11 @@ class Sound {
   poder(id: string, v = 1) {
     const ac = this.ac; if (!ac || ac.state !== 'running' || this.fxVol === 0) return; const t = ac.currentTime + 0.001, chave = `p:${id}`; if (t - (this.last[chave] ?? -1) < 0.09) return; this.last[chave] = t;
     const g = ac.createGain(); g.gain.value = Math.max(0, Math.min(1, v)); g.connect(this.fx); if (somPoder(ac, g, t, id, osc, hiss)) setTimeout(() => g.disconnect(), 2600); else { g.disconnect(); if (v > 0.4) this.sfx(id); }
+  }
+  /** Som de brincadeira de bairro, mais baixo para quem está longe. */
+  festa(id: string, v = 1) {
+    const ac = this.ac; if (!ac || ac.state !== 'running' || this.fxVol === 0 || v < 0.03) return; const t = ac.currentTime + 0.001, chave = `f:${id}`; if (t - (this.last[chave] ?? -1) < 0.07) return; this.last[chave] = t;
+    const g = ac.createGain(); g.gain.value = Math.min(1, v); g.connect(this.fx); somFesta(ac, g, t, id, osc, hiss); setTimeout(() => g.disconnect(), 4600);
   }
   sfx(id: string, k = 0) {
     const ac = this.ac; if (!ac || ac.state !== 'running' || this.fxVol === 0) return; const t = ac.currentTime + 0.001, o = this.fx; if (t - (this.last[id] ?? -1) < 0.045) return; this.last[id] = t;

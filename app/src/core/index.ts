@@ -1,6 +1,5 @@
 /** Dados do jogo vindos do módulo Kotlin (o mesmo código que roda no servidor). */
 import { catalogJson, mapJson, LocalWorld, routeOf } from './gororoba-core.mjs';
-import type { House } from '../art/build';
 
 export interface Part { id: string; name: string }
 export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
@@ -17,13 +16,20 @@ export interface Enemy { id: string; name: string; h: number; w: number; boss: b
 export interface Achievement { id: string; stat: string; name: string; text: string }
 export interface Preset { id: string; name: string; desc: string; price: number; lvl: number; look: string; powers: [string, string] }
 export interface Catalog { parts: Part[]; weapons: Weapon[]; powers: Power[]; upgrades: Upgrade[]; cosmetics: Cosmetic[]; enemies: Enemy[]; achievements: Achievement[]; presets: Preset[]; premiumCosmetics: Cosmetic[]; premiumWeapons: Weapon[] }
+/** Casa: x é a parede da esquerda, y a parede da frente; `st` é o desenho e `lx` onde fica a escada. */
+export interface House { id: number; d: number; x: number; y: number; w: number; dep: number; h: number; st: string; lx: number; v: number }
 /** Mundo visto de cima. `y` cresce para baixo (para perto da câmera) e `z` é a altura do telhado. */
 export interface CityMap {
-  w: number; h: number; cell: number; districts: { id: number; name: string; x: number; y: number }[]; regions: string; ground: string; roads: number[][]; river: number[]; shore: number[]; fields: number[][];
-  buildings: House[]; kinds: string[]; things: [number, number, number, number, number][]; landmarks: [string, number, number][]; chests: [number, number, number, string][]; bases: { id: number; x: number; y: number; name: string; npc: string }[];
+  /** Muda quando o desenho do mapa muda; o servidor manda a dele em cada foto do mundo. */
+  versao: number; w: number; h: number; cell: number; districts: { id: number; name: string; x: number; y: number }[]; regions: string; ground: string; roads: number[][]; river: number[]; shore: number[]; pisos: [string, number, number, number, number][];
+  buildings: House[]; kinds: string[]; things: [number, number, number, number, number][]; aguas: [string, number, number, number, ...number[]][];
+  /** Chão que age em quem pisa: tipo, x, y, largura, altura (0 = redondo, largura é o raio) e direção. */
+  zonas: [string, number, number, number, number, number, number][];
+  /** Lugares das brincadeiras: nome, bairro, x, y e raio. */
+  pontos: [string, number, number, number, number][]; chests: [number, number, number, string][]; bases: { id: number; x: number; y: number; name: string; npc: string }[];
 }
 /** Cor de cada bairro no mapa e nos menus. */
-export const DISTRICT_COLOR = ['#9db25c', '#d2a63e', '#9a9d94', '#6fa7a8', '#d592a4', '#c9753a', '#7f97a8', '#a08672', '#9a8162', '#b6c8c8', '#c74b3a', '#7cba7a', '#8b7d9a'];
+export const DISTRICT_COLOR = ['#e2382c', '#e8892a', '#ffb81f', '#2fa9c9', '#4fb84a', '#e8a51c', '#5fae8c', '#6c7c94', '#ff7ab0', '#5fb6e2', '#ff6a1c', '#b06ad8', '#7d6aa8'];
 export interface Goal { kind: string; target: string; amount: number; text: string }
 export interface Mission { key: string; title: string; npc: string; intro: string; outro: string; coins: number; xp: number; strict: boolean; step: number; have: number; slot: number; goals: Goal[]; parts: Record<string, number> }
 export interface Profile {

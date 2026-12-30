@@ -1,4 +1,4 @@
-import { LocalWorld, type Profile } from '../core';
+import { city, LocalWorld, type Profile } from '../core';
 import { api, SERVER, type Ticket } from './api';
 
 /** id, nome, x, y, z, ângulo, estado, vida, nível, arma, visual, golpes, sinais, fala. */
@@ -7,12 +7,22 @@ export type P = [string, string, number, number, number, number, number, number,
 export type E = [number, string, number, number, number, number, number, number, number, number, number, number, number];
 export interface Snap {
   t: number; now: number;
-  me: { id: string; hp: number; max: number; dash: number; combo: number; comboT: number; tense: number; pw: [number, number]; target: number; down: number; revive: number; chest: number; goal?: [number, number, number] };
+  me: { id: string; hp: number; max: number; dash: number; combo: number; comboT: number; tense: number; pw: [number, number]; target: number; down: number; revive: number; chest: number; goal?: [number, number, number];
+    /** Botão da vez (o que é, texto, se já dá para usar) e quadro da brincadeira (ícone, título, texto, segundos ou -1). */
+    acao?: [string, string, number]; festa?: [string, string, string, number] };
   P: P[]; E: E[]; B: [number, string, string, number, number, number][]; K: [number, string, number, number, number][]; S: [number, number, number, number, number, string][];
   Z: [number, number, number, number][]; D: [number, number, number][]; O: number[]; X: [number, number, string][]; ev: (string | number)[][]; profile?: Profile;
   T?: [string, number[]][]; tc?: number;
   /** Nuvens tóxicas dos chefões: de quem é, x, y, z, raio e segundos que faltam. */
   N?: [string, number, number, number, number, number][];
+  /** Versão do mapa que o servidor está usando. */
+  mapa?: number;
+  /** Brincadeiras: coisas soltas (id, tipo, x, y, z), o que cada um carrega ou virou, onde está o rei e o caldo do Panelão. */
+  G?: [number, string, number, number, number][]; L?: [string, string][]; R?: [string, number, number]; F?: [number, number];
+  /** Acontecimento do mundo: qual é, segundos (negativo = falta começar), lugar, altura, situação, texto, meus pontos, minha colocação, se dá para ir de paraquedas, andamento e os três primeiros. */
+  W?: { k: string; t: number; x: number; y: number; z: number; lugar: number; est: number; txt: string; meu: number; pos: number; ir: number; q: number; top: [string, string, number][] };
+  /** Batatona: 1 cantando de costas, 2 olhando, 3 esperando a turma; e o andamento da cantiga. */
+  Q?: [number, number];
 }
 export interface ActResult { ok: boolean; message: string }
 export interface Session {
@@ -59,7 +69,7 @@ export class LocalSession implements Session {
 export class OnlineSession implements Session {
   readonly online = true; code: string;
   onSnap: Session['onSnap'] = nothing; onProfile: Session['onProfile'] = nothing; onStatus: Session['onStatus'] = nothing;
-  private ws: WebSocket | null = null; private dead = false; private tries = 0; private heard = 0; private busy = false; private watch = 0; private actGuard = 0;
+  private ws: WebSocket | null = null; private dead = false; private tries = 0; private heard = 0; private busy = false; private velho = false; private watch = 0; private actGuard = 0;
   constructor(private ticket: Ticket) { this.code = ticket.code; }
   start() { this.open(); clearInterval(this.watch); this.watch = window.setInterval(() => this.check(), 1000); }
   /** Rede que morre em silêncio não avisa: 4 s sem notícia do servidor já conta como queda. */
@@ -67,9 +77,15 @@ export class OnlineSession implements Session {
   private open() {
     this.heard = performance.now() + 2000;
     const ws = new WebSocket(`${SERVER.replace(/^http/, 'ws')}/ws/game?ticket=${encodeURIComponent(this.ticket.ticket)}`); this.ws = ws; ws.binaryType = 'arraybuffer';
-    ws.onopen = () => { this.heard = performance.now(); this.onStatus('open'); };
-    ws.onmessage = (m) => { if (this.ws !== ws) return; this.heard = performance.now(); this.tries = 0; if (typeof m.data !== 'string') { this.onVoice(new Uint8Array(m.data as ArrayBuffer)); return; } const s = JSON.parse(m.data) as Snap; if (s.profile && performance.now() - this.actGuard > 3000) this.onProfile(s.profile); this.onSnap(s); };
+    ws.onopen = () => { this.heard = performance.now(); this.velho = false; this.send(`mapa:${city.versao}`); this.onStatus('open'); };
+    ws.onmessage = (m) => { if (this.ws !== ws) return; this.heard = performance.now(); this.tries = 0; if (typeof m.data !== 'string') { this.onVoice(new Uint8Array(m.data as ArrayBuffer)); return; } const s = JSON.parse(m.data) as Snap; if (s.profile && performance.now() - this.actGuard > 3000) this.onProfile(s.profile); if (this.mesmoMapa(s.mapa ?? 1)) this.onSnap(s); };
     ws.onclose = (e) => { if (this.dead || this.ws !== ws) return; if (e.code === 4001) { this.dead = true; this.onStatus('closed', 'Sua conta entrou em outro aparelho.'); return; } void this.retry(); };
+  }
+  /** Site e servidor sobem em minutos diferentes: enquanto os mapas não batem, ninguém anda por dentro de parede. */
+  private mesmoMapa(v: number) {
+    if (v === city.versao) { if (this.velho) { this.velho = false; this.onStatus('open'); } return true; }
+    if (v > city.versao) { const k = 'gororoba.recarrega'; let foi = ''; try { foi = sessionStorage.getItem(k) ?? ''; sessionStorage.setItem(k, String(v)); } catch { foi = String(v); } if (foi !== String(v)) { this.stop(); location.reload(); } else if (!this.dead) { this.stop(); this.onStatus('closed', 'O mapa mudou. Feche e abra o jogo para ver o novo.'); } return false; }
+    if (!this.velho) { this.velho = true; this.onStatus('retry', 'O mundo está recebendo o mapa novo. Leva uns minutinhos.'); } return false;
   }
   private async retry() {
     if (this.busy) return; this.busy = true; this.onStatus('retry');

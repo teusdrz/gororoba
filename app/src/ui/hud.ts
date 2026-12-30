@@ -6,9 +6,11 @@ import { DAY, EMOTES, GameView } from '../game/view';
 import { radar } from '../game/minimap';
 import type { Session, Snap } from '../net/session';
 import { act, num, onProfile, S } from './state';
-import { actor, fmt, h, ico, npcActor, pic, toast } from './dom';
+import { actor, fmt, h, ico, jogoPic, npcActor, pic, toast } from './dom';
 import { isMobile, joystick, stickPref } from './joystick';
 import { goalText, type Panel, type Where } from './panels';
+import { CartaoEvento } from './evento';
+import { EVENTOS } from '../game/eventos';
 import { BotaoVoz } from './voz';
 import type { Voz } from '../audio/voz';
 
@@ -18,8 +20,9 @@ const seen = { get: () => { try { return sessionStorage.getItem(seenKey); } catc
 /** Painel sobre o jogo: vida, missão, poderes, falas, avisos e tutorial. */
 export class Hud {
   el: HTMLElement; private off: () => void; private heart = h('i'); private hp = h('span'); private xp = h('i'); private lvl = h('span', { class: 'lv' }); private coins = h('span'); private goal = h('button', { class: 'alvo' }); private combo = h('div', { class: 'combo', hidden: true }); private comboN = 0; private face = h('div', { class: 'retrato' }); private faceKey = '';
+  private acao = h('button', { class: 'acao', hidden: true }); private acaoKey = ''; private quadro = h('div', { class: 'quadro', role: 'status', hidden: true }); private quadroKey = ''; private quadroT = h('b', { class: 'tempo' }); private quadroS = h('span');
   private boss = h('div', { class: 'chefe', hidden: true }); private pw: { b: HTMLButtonElement; id: string; cd: HTMLElement; max: number }[] = []; private shop: HTMLButtonElement; private talkEl: HTMLElement | null = null; private queue: { npc: string; text: string }[] = []; private tip: HTMLElement | null = null; private tut = 0; private tutCount = 0; private playT = 0; private nextRest = 90 * 60; private n = 0;
-  private mic: BotaoVoz | null; private map = h('canvas', { 'aria-hidden': 'true' }); private clock = h('canvas', { class: 'hora', width: 102, height: 102, 'aria-hidden': 'true' }); private clockKey = '';
+  private evento!: CartaoEvento; private mic: BotaoVoz | null; private map = h('canvas', { 'aria-hidden': 'true' }); private clock = h('canvas', { class: 'hora', width: 102, height: 102, 'aria-hidden': 'true' }); private clockKey = '';
   constructor(private view: GameView, session: Session, open: (p: Panel) => void, pause: () => void, leaveGame?: () => void, voz?: Voz | null) {
     this.mic = voz ? new BotaoVoz(voz) : null;
     this.shop = h('button', { class: 'gbtn', 'aria-label': 'Oficina', onclick: () => { sound.sfx('click'); open('oficina'); } });
@@ -31,11 +34,23 @@ export class Hud {
     this.el = h('div', { class: 'hud' }, h('div', { class: 'eu' }, h('button', { style: 'position:relative', 'aria-label': 'Meu treco', onclick: () => { sound.sfx('click'); open('treco'); } }, this.face, this.lvl), h('div', { class: 'barras' }, h('div', { class: 'n' }, h('span', { style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:9em' }, S.profile?.name ?? ''), this.hp), h('div', { class: 'bar' }, this.heart), h('div', { class: 'bar xp' }, this.xp))),
       h('div', { class: 'cofre' }, h('span', { class: 'vid' }, pic('moeda', 1, 24), this.coins), h('button', { class: 'vid so', 'aria-label': 'Menu', onclick: () => { sound.sfx('click'); pause(); } }, ico('menu')), leaveGame ? h('button', { class: 'vid so', 'aria-label': 'Sair', onclick: () => { sound.sfx('click'); leaveGame(); } }, ico('sair')) : null, session.online ? h('span', { class: 'vid chip', style: 'padding:0 12px' }, 'Mundo ', session.code) : null),
       h('div', { class: 'canto' }, h('button', { class: 'radar', 'aria-label': 'Mapa', onclick: () => { sound.sfx('click'); open('mapa'); } }, this.map, this.clock), this.goal),
-      this.mic?.el ?? null, this.boss, this.combo, h('div', { class: 'baixo' }, this.shop, emo, h('div', { class: 'sp', style: 'pointer-events:none' }), this.pw[1].b, this.pw[0].b));
+      this.mic?.el ?? null, this.combo, this.acao, h('div', { class: 'baixo' }, this.shop, emo, h('div', { class: 'sp', style: 'pointer-events:none' }), this.pw[1].b, this.pw[0].b));
+    this.evento = new CartaoEvento(this.el, session, () => this.tut < 6); this.el.append(h('div', { class: 'hudmeio' }, this.evento.el, this.quadro, this.boss));
+    // O botão da vez responde no toque, sem esperar o dedo sair: na pescaria cada instante conta.
+    this.acao.addEventListener('pointerdown', (e) => { e.preventDefault(); this.usa(); }); this.acao.addEventListener('click', (e) => { if (e.detail === 0) this.usa(); }); addEventListener('keydown', this.tecla);
     this.goal.addEventListener('click', () => { sound.sfx('click'); open('missoes'); }); view.onHud = (s, n) => this.tick(s, n); view.onEvent = (e) => this.event(e); view.onNpc = (id) => this.npc(id); view.onInput = (k) => this.input(k);
     const offP = onProfile((p) => this.profile(p)), offS = stickPref.watch(() => this.controls()); this.off = () => { offP(); offS(); }; this.controls(); if (S.profile) this.profile(S.profile); this.tut = num('tut'); if (this.tut < 6) this.showTip(); else this.story();
   }
-  destroy() { this.off(); this.stick?.release(); this.el.remove(); }
+  destroy() { removeEventListener('keydown', this.tecla); this.off(); this.stick?.release(); this.el.remove(); }
+  private tecla = (e: KeyboardEvent) => { if (e.code === 'KeyE' && !e.repeat && (e.target as HTMLElement).tagName !== 'INPUT') this.usa(); };
+  private usa() { if (this.acao.hidden || this.acao.classList.contains('espera')) return; this.view.session.send('usa'); sound.sfx('tap'); this.acao.classList.remove('foi'); void this.acao.offsetWidth; this.acao.classList.add('foi'); }
+  /** Botão e quadro das brincadeiras do bairro, do jeito que o servidor manda. */
+  private festa(s: Snap) {
+    const a = s.me.acao, k = a ? a.join('|') : ''; if (k !== this.acaoKey) { const mudou = a?.[0] !== this.acaoKey.split('|')[0]; this.acaoKey = k; this.acao.hidden = !a; if (a) { const texto = h('span', null, a[1]); if (mudou || !this.acao.children.length) this.acao.replaceChildren(jogoPic(a[0], 46), texto, isMobile() ? '' : h('kbd', null, 'E')); else this.acao.children[1].replaceWith(texto); this.acao.classList.toggle('espera', !a[2]); this.acao.classList.toggle('ja', a[1] === 'PUXA!'); } }
+    const f = s.me.festa, q = f ? f[0] : ''; if (q !== this.quadroKey) { this.quadroKey = q; this.quadro.hidden = !f; if (f) this.quadro.replaceChildren(jogoPic(f[0], 44), h('div', { class: 'sp' }, h('i', null, f[1]), this.quadroS), this.quadroT); }
+    if (!f) return; if (this.quadroS.textContent !== f[2]) this.quadroS.textContent = f[2]; const n = Math.max(0, Math.ceil(f[3])), t = f[3] < 0 ? '' : n > 59 ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}` : String(n); if (this.quadroT.textContent !== t) { this.quadroT.textContent = t; this.quadroT.hidden = !t; }
+    this.quadro.classList.toggle('alerta', f[2].startsWith('ESTÁ COM VOCÊ') || f[2].startsWith('PAROU!') || (t !== '' && n < 6 && f[1] !== 'Trono do Castelo'));
+  }
   /** Liga ou desliga o analógico na hora, conforme a escolha em Ajustes. */
   private stick: ReturnType<typeof joystick> | null = null;
   private controls() { const on = isMobile() && stickPref.get(); this.el.classList.toggle('analogico-dir', on && stickPref.side() === 'dir'); if (on === !!this.stick) return; if (this.stick) { this.stick.release(); this.stick.el.remove(); this.stick = null; } else { this.stick = joystick((d) => this.view.setStick(d)); this.el.prepend(this.stick.el); } this.el.classList.toggle('com-analogico', on); }
@@ -57,8 +72,8 @@ export class Hud {
     this.n++; const pct = `${((100 * s.me.hp) / s.me.max).toFixed(1)}%`; if (this.heart.style.width !== pct) { this.heart.style.width = pct; this.hp.textContent = fmt(Math.max(0, Math.ceil(s.me.hp))); }
     this.pw.forEach((q, i) => { const left = s.me.pw[i]; const on = left > 0 && !!q.id; if (q.cd.hidden === on) { q.cd.hidden = !on; q.max = left; } if (on) { q.max = Math.max(q.max, left); q.cd.style.setProperty('--p', `${(100 * left) / q.max}%`); q.cd.textContent = String(Math.ceil(left)); } q.b.classList.toggle('cheia', !on && !!q.id); q.b.classList.toggle('pronto', !on && !!q.id && this.tut === 5); });
     if (s.me.combo > 1) { if (this.comboN !== s.me.combo) { this.comboN = s.me.combo; this.combo.hidden = false; this.combo.replaceChildren(h('b', null, `${s.me.combo}`), h('span', null, 'combo'), h('div', { class: 'bar' }, h('i'))); this.combo.classList.remove('pula'); void this.combo.offsetWidth; this.combo.classList.add('pula'); } const i = this.combo.querySelector('i'); if (i) i.style.width = `${100 * s.me.comboT}%`; } else if (!this.combo.hidden) { this.combo.hidden = true; this.comboN = 0; }
-    const me = s.P.find((p) => p[0] === s.me.id); const b = s.E.some((e) => enemyBy.get(e[1])?.boss), mini = s.E.some((e) => enemyBy.get(e[1])?.miniboss); this.bosses(s, me, b);
-    if (me && this.n % 4 === 0) { const c = this.map.getContext('2d')!; c.setTransform(3, 0, 0, 3, 0, 0); c.clearRect(0, 0, 104, 104); const dots: [number, number, string, number][] = []; for (const e of s.E) { const kind = enemyBy.get(e[1]); dots.push([e[2], e[3], kind?.boss || kind?.miniboss ? '#a066ff' : '#f0524e', kind?.boss || kind?.miniboss ? 5 : 2.2]); } for (const q of s.S) if (q[5] === '') dots.push([q[2], q[3], '#fff6c4', 3]); for (const q of s.P) if (q[0] !== s.me.id) { dots.push([q[2], q[3], '#fff', 4.6]); dots.push([q[2], q[3], '#2f9be0', 3.2]); } radar(c, 104, me[2], me[3], me[5], dots, s.me.goal, s.T, s.tc, s.P.map((p) => p[0])); }
+    const me = s.P.find((p) => p[0] === s.me.id); const b = s.E.some((e) => enemyBy.get(e[1])?.boss), mini = s.E.some((e) => enemyBy.get(e[1])?.miniboss); this.bosses(s, me, b); this.festa(s); this.evento.tick(s);
+    if (me && this.n % 4 === 0) { const c = this.map.getContext('2d')!; c.setTransform(3, 0, 0, 3, 0, 0); c.clearRect(0, 0, 104, 104); const dots: [number, number, string, number][] = []; for (const e of s.E) { const kind = enemyBy.get(e[1]); dots.push([e[2], e[3], kind?.boss || kind?.miniboss ? '#a066ff' : '#f0524e', kind?.boss || kind?.miniboss ? 5 : 2.2]); } for (const q of s.S) if (q[5] === '') dots.push([q[2], q[3], '#fff6c4', 3]); for (const q of s.P) if (q[0] !== s.me.id) { dots.push([q[2], q[3], '#fff', 4.6]); dots.push([q[2], q[3], '#2f9be0', 3.2]); } for (const g of s.G ?? []) if (g[1] === 'cupom' || g[1].startsWith('ing:')) { dots.push([g[2], g[3], '#7a3a10', 3.4]); dots.push([g[2], g[3], '#ffb52e', 2.4]); } for (const g of s.G ?? []) if (g[1].startsWith('galinha') || g[1].startsWith('peca:')) { dots.push([g[2], g[3], '#17141c', 3]); dots.push([g[2], g[3], g[1] === 'galinhaouro' || /engrenagem|cristal|gema/.test(g[1]) ? '#ffd23a' : '#fff', 2]); } if (s.R && s.R[0] !== s.me.id) { dots.push([s.R[1], s.R[2], '#7a3a10', 6]); dots.push([s.R[1], s.R[2], '#ffd23a', 4.6]); } radar(c, 104, me[2], me[3], me[5], dots, s.me.goal, s.T, s.tc, s.P.map((p) => p[0]), s.W?.lugar && this.tut >= 6 ? [s.W.x, s.W.y, EVENTOS[s.W.k]?.cor ?? '#ffc52f', (this.n / 60) % 1] : undefined); }
     if (this.n % 5 === 0) this.mic?.tick();
     if (this.n % 60 === 1) this.hour(s.now, night);
     // A trilha acompanha o que está acontecendo com você: perigo, vida, chefão, queda e noite.
@@ -80,7 +95,8 @@ export class Hud {
 
   private banner(title: string, sub = '') { this.el.querySelectorAll('.aviso').forEach((n) => n.remove()); const el = h('div', { class: 'aviso' }, h('div', { class: 'tit' }, title), sub ? h('span', { class: 'chip' }, sub) : null); this.el.append(el); setTimeout(() => el.remove(), 2700); }
   private event(e: (string | number)[]) {
-    if (e[0] === 'msg') { const [, k, text, extra] = e as string[]; if (this.tut < 6 && (k === 'place' || k === 'base' || k === 'horde')) toast(text); else if (k === 'place') this.banner(text, 'Lugar novo, +5 moedas'); else if (k === 'base') this.banner('Base aberta', text); else if (k === 'boss') { this.banner(text, `Apareceu em: ${extra}`); sound.sfx('horde'); } else if (k === 'raid') { this.banner(`Invasão ${extra}!`, text); sound.sfx('horde'); } else if (k === 'duel') { toast(text, 3000); sound.sfx('horde'); } else if (k === 'horde') { this.banner('Horda!', extra); sound.sfx('horde'); } else if (k === 'wave') toast(text); else if (k === 'hordewin') { this.banner('Horda vencida', `${extra} moedas`); sound.sfx('mission'); } else if (k === 'left') toast(`${text} saiu do mundo`); else if (k === 'combo') toast(`${text} Moeda extra!`, 1400); else if (k === 'no') { toast(text); sound.sfx('no'); } }
+    if (this.evento.event(e)) return;
+    if (e[0] === 'msg') { const [, k, text, extra] = e as string[]; if (this.tut < 6 && (k === 'place' || k === 'base' || k === 'horde')) toast(text); else if (k === 'place') this.banner(text, 'Lugar novo, +5 moedas'); else if (k === 'base') this.banner('Base aberta', text); else if (k === 'boss') { this.banner(text, `Apareceu em: ${extra}`); sound.sfx('horde'); } else if (k === 'raid') { this.banner(`Invasão ${extra}!`, text); sound.sfx('horde'); } else if (k === 'duel') { toast(text, 3000); sound.sfx('horde'); } else if (k === 'horde') { this.banner('Horda!', extra); sound.sfx('horde'); } else if (k === 'wave') toast(text); else if (k === 'hordewin') { this.banner('Horda vencida', `${extra} moedas`); sound.sfx('mission'); } else if (k === 'festa') toast(text, 3000, extra ? jogoPic(extra, 34) : undefined); else if (k === 'left') toast(`${text} saiu do mundo`); else if (k === 'combo') toast(`${text} Moeda extra!`, 1400); else if (k === 'no') { toast(text); sound.sfx('no'); } }
     if (e[0] === 'mission') { const story = e[1] === 1; if (story) { this.banner('Missão cumprida', `${e[3]} moedas, ${e[4]} XP`); this.queue.push({ npc: e[5] as string, text: e[6] as string }); setTimeout(() => this.story(), 2200); } else toast(`Bico feito! +${e[3]} moedas`); sound.sfx('mission'); }
     if (e[0] === 'join' && e[1] !== S.profile?.id) toast(`${e[2]} entrou no mundo`);
     if (this.tut === 4 && e[0] === 'chest') this.count(1); if (this.tut === 2 && e[0] === 'hit' && (e[3] as number) & 1) this.count(2);
@@ -102,6 +118,6 @@ export class Hud {
   private count(n: number) { if (++this.tutCount >= n) this.step(); }
   private step() { this.tut++; this.view.hint = null; this.tutCount = 0; void act('tutorial', String(this.tut)); sound.sfx('part'); this.tip?.remove(); this.tip = null; if (this.tut >= 6) { this.banner('Bora jogar!'); setTimeout(() => this.story(), 1800); } else setTimeout(() => this.showTip(), 500); }
   private input(k: 'move' | 'attack' | 'head' | 'dash') { if (this.tip === null && this.tut < 6) return; if (this.tut === 0 && k === 'move') this.count(3); else if (this.tut === 1 && (k === 'attack' || k === 'head')) this.count(2); else if (this.tut === 3 && k === 'dash') this.count(2); }
-  where(): Where | null { const s = this.view.snap; if (!s) return null; const me = s.P.find((p) => p[0] === s.me.id); if (!me) return null; return { x: me[2], y: me[3], friends: s.P.filter((p) => p[0] !== s.me.id).map((p) => [p[1], p[2], p[3]] as [string, number, number]), goal: s.me.goal }; }
+  where(): Where | null { const s = this.view.snap; if (!s) return null; const me = s.P.find((p) => p[0] === s.me.id); if (!me) return null; return { x: me[2], y: me[3], friends: s.P.filter((p) => p[0] !== s.me.id).map((p) => [p[1], p[2], p[3]] as [string, number, number]), goal: s.me.goal, evento: s.W?.lugar ? [s.W.k, s.W.x, s.W.y] : undefined }; }
 }
 export { city, powerBy };

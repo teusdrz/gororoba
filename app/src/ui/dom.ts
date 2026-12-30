@@ -8,6 +8,7 @@ import { iconesPoder } from '../art/icones-poder';
 import { C, type Ctx, begin, ell, INK, limb, line, p2, star, svg } from '../art/pen';
 import { sound } from '../audio/audio';
 import { catalog, isRanged } from '../core';
+import { corDe, icone } from '../game/festa';
 
 type Kid = Node | string | number | null | undefined | false | Kid[];
 type Props = Record<string, unknown> & { onclick?: (e: MouseEvent) => void };
@@ -37,6 +38,11 @@ export function pic(kind: 'arma' | 'peca' | 'poder' | 'moeda', id: string | numb
     if (kind === 'arma') fitArm(c, String(id), size, size, -0.62); else if (kind === 'peca') { c.scale(size / 58, size / 58); parts[id]?.(c, 0); } else if (kind === 'poder') { c.scale(size / 60, size / 60); iconesPoder[id]?.(c, 0); } else coin(c, Number(id), 0, size * 0.4); };
   if (kind === 'poder') comPoderes(paint); else paint(); if (kind === 'arma' && weapons[id]) { let tries = 40; const again = () => { if (armReady(String(id))) paint(); else if (tries-- > 0) setTimeout(again, 150); else paint(); }; if (!armReady(String(id))) setTimeout(again, 60); }
   return cv;
+}
+/** Desenho de uma brincadeira de bairro. Enquanto a folha não chega usa a miniatura e depois troca sozinho. */
+export function jogoPic(chave: string, size: number, chapa = true) {
+  const { cv, c } = sheet(size, size); const paint = () => { c.setTransform(ratio, 0, 0, ratio, 0, 0); c.clearRect(0, 0, size, size); c.translate(size / 2, size / 2); c.scale(size / 80, size / 80); begin(c); if (chapa) { ell(c, 0, 0, 37, 37, corDe(chave), 4); ell(c, 0, 0, 30, 30, '#fffaf0', 0); c.beginPath(); c.arc(0, 0, 30, 0, 7); c.clip(); } icone(c, chave, 0, 0, chapa ? 0.88 : 1.15); };
+  paint(); for (const q of [250, 900, 2500]) setTimeout(() => { if (cv.isConnected || q < 900) paint(); }, q); return cv;
 }
 /** Arma em destaque para o cartão da Oficina: balança de leve e sai da mão de quem segura. */
 export function weaponPic(id: string, w: number, hh: number) {
@@ -93,7 +99,7 @@ document.documentElement.style.setProperty('--topo', topo());
 
 // ---------- avisos ----------
 const toasts = h('div', { class: 'brindes', 'aria-live': 'polite' });
-export function toast(text: string, ms = 2400) { if (!text) return; const ui = document.getElementById('ui')!; if (!toasts.isConnected) ui.append(toasts); const t = h('div', { class: 'brinde' }, text); toasts.append(t); while (toasts.children.length > 3) toasts.firstChild!.remove(); setTimeout(() => t.remove(), ms); }
+export function toast(text: string, ms = 2400, desenho?: Node) { if (!text) return; const ui = document.getElementById('ui')!; if (!toasts.isConnected) ui.append(toasts); const t = h('div', { class: `brinde${desenho ? ' festa' : ''}` }, desenho ?? null, text); toasts.append(t); while (toasts.children.length > 3) toasts.firstChild!.remove(); setTimeout(() => t.remove(), ms); }
 export function modal(cls: string, ...kids: Kid[]) { const v = h('div', { class: 'veu', role: 'dialog', 'aria-modal': 'true', onclick: (e: MouseEvent) => { if (e.target === v) v.remove(); } }, h('div', { class: `carta ${cls}` }, kids)); document.getElementById('ui')!.append(v); return v; }
 export function ask(title: string, text: string, yes: string, go: () => void, cls = 'v2') { const v = modal(cls, h('h2', null, title), h('p', { style: 'margin:10px 0 18px;font-weight:700' }, text), h('div', { class: 'linha' }, h('button', { class: 'b claro sp', onclick: () => v.remove() }, 'Voltar'), h('button', { class: 'b sp', onclick: () => { v.remove(); go(); } }, yes))); }
 export { p2, svg, type Ctx };

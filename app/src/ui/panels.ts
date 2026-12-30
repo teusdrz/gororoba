@@ -4,7 +4,9 @@ import { NPC } from '../art/npc';
 import { sound } from '../audio/audio';
 import { account, api, ApiError, type Friend } from '../net/api';
 import { act, num, onProfile, S, tierReady } from './state';
-import { actor, ask, fmt, foeActor, h, ico, modal, npcActor, pic, price, toast, weaponPic } from './dom';
+import { actor, ask, fmt, foeActor, h, ico, jogoPic, modal, npcActor, pic, price, toast, weaponPic } from './dom';
+import { EVENTOS } from '../game/eventos';
+import { JOGOS, LUGARES } from '../game/festa';
 import { mapImage } from '../game/minimap';
 import { isMobile, stickPref } from './joystick';
 import { legal } from './legal';
@@ -12,7 +14,7 @@ import { cartaPoder, donoAtual } from './poderes';
 export { atelie } from './atelie';
 
 export type Panel = 'treco' | 'atelie' | 'oficina' | 'missoes' | 'amigos' | 'ajustes' | 'guia' | 'mapa';
-export interface Nav { close: () => void; open: (p: Panel) => void; joinTicket: (t: Promise<{ code: string; ticket: string }>) => void; signOut: () => void; trip: (id: number) => void; login: () => void; inGame: () => boolean }
+export interface Nav { close: () => void; open: (p: Panel) => void; joinTicket: (t: Promise<{ code: string; ticket: string }>) => void; signOut: () => void; trip: (id: number) => void; ir: (x: number, y: number, nome: string) => void; login: () => void; inGame: () => boolean }
 const click = (f: () => void) => () => { sound.sfx('click'); f(); };
 
 /** Cabeçalho das telas: voltar, moedas no meio e um atalho. O título vem grande, embaixo. */
@@ -90,16 +92,21 @@ export function missoes(nav: Nav) {
 }
 
 // ---------- Mapa ----------
-export interface Where { x: number; y: number; friends: [string, number, number][]; goal?: [number, number, number] }
+export interface Where { x: number; y: number; friends: [string, number, number][]; goal?: [number, number, number]; evento?: [string, number, number] }
 let pin = -1;
 export function mapa(nav: Nav, where: () => Where | null) {
   const w = where(); const W = 1000, H = Math.round((W * city.h) / city.w), k = W / city.w; const dist = (b: { x: number; y: number }) => (w ? Math.hypot(b.x - w.x, b.y - w.y) : 0); const near = w ? [...city.bases].sort((a, b) => dist(a) - dist(b))[0].id : 0; pin = near;
   const img = h('canvas', { width: W * 1.5, height: H * 1.5, style: `width:${W}px;height:${H}px;display:block` }); img.getContext('2d')!.drawImage(mapImage(), 0, 0, W * 1.5, H * 1.5); const info = h('div', { class: 'carta', style: 'margin-top:12px' });
   const pins = city.bases.map((b) => { const known = num(`base:${b.id}`) > 0; return h('button', { class: `pino ${known ? '' : 'off'}`, style: `left:${b.x * k}px;top:${b.y * k}px`, onclick: () => { sound.sfx('tap'); pin = b.id; draw(); } }, h('i', null, ico(known ? 'casa' : 'cadeado', 2.4)), city.districts[b.id].name); });
-  const draw = () => { pins.forEach((q, i) => q.setAttribute('aria-current', String(i === pin))); const d = city.districts[pin], b = city.bases[pin], known = num(`base:${pin}`) > 0; info.replaceChildren(h('div', { class: 'linha' }, h('span', { style: `width:44px;height:44px;border-radius:50%;flex:none;background:${DISTRICT_COLOR[pin]}` }), h('div', { class: 'sp' }, h('h3', null, d.name), h('div', { class: 'sub', style: 'margin-top:3px' }, known ? (w ? `Base aberta, a ${Math.round(dist(b) / 100)} metros` : 'Base aberta') : 'Visite a base para viajar até aqui')), known && w && dist(b) > 500 ? h('button', { class: 'b min', onclick: click(() => nav.trip(pin)) }, 'Viajar', ico('seta')) : null)); };
-  const box = h('div', { class: 'mundo' }, h('div', { style: `width:${W}px;height:${H}px` }, img, pins, w ? w.friends.map((f) => h('span', { class: 'gente', style: `left:${f[1] * k}px;top:${f[2] * k}px`, title: f[0] })) : null, w ? h('span', { class: 'gente eu2', style: `left:${w.x * k}px;top:${w.y * k}px`, title: 'Você' }) : null)); draw();
+  // cada brincadeira aparece uma vez: a que estiver mais perto de você
+  const brincar = Object.keys(JOGOS).map((j) => LUGARES.filter((l) => l[0] === j).sort((a, b) => (w ? Math.hypot(a[2] - w.x, a[3] - w.y) - Math.hypot(b[2] - w.x, b[3] - w.y) : 0))[0]).filter(Boolean);
+  const festas = brincar.map((l) => h('button', { class: 'brinca', style: `left:${l[2] * k}px;top:${l[3] * k}px`, 'aria-label': JOGOS[l[0]].nome, onclick: () => { sound.sfx('tap'); pins.forEach((q) => q.setAttribute('aria-current', 'false')); festas.forEach((q, i) => q.setAttribute('aria-current', String(brincar[i] === l))); const j = JOGOS[l[0]], d = w ? Math.hypot(l[2] - w.x, l[3] - w.y) : 0; info.replaceChildren(h('div', { class: 'linha', style: 'align-items:flex-start' }, jogoPic(l[0], 52), h('div', { class: 'sp' }, h('h3', null, j.nome), h('div', { class: 'sub', style: 'margin-top:3px' }, `${city.districts[l[1]].name}${w ? `, a ${Math.round(d / 100)} metros` : ''}`), h('p', { style: 'margin-top:8px;font-size:14.5px' }, j.como), w && d > 400 ? h('button', { class: 'b min', style: 'margin-top:12px', onclick: click(() => nav.ir(l[2], l[3], j.nome)) }, 'Me leva até lá', ico('seta')) : null))); } }, jogoPic(l[0], 34)));
+  // o acontecimento do mundo que está valendo agora
+  const ev = w?.evento, acontece = ev && EVENTOS[ev[0]] ? h('button', { class: 'brinca agora', style: `left:${ev[1] * k}px;top:${ev[2] * k}px;--cor:${EVENTOS[ev[0]].cor}`, 'aria-label': EVENTOS[ev[0]].nome, onclick: () => { sound.sfx('tap'); [...pins, ...festas].forEach((q) => q.setAttribute('aria-current', 'false')); info.replaceChildren(h('div', { class: 'linha', style: 'align-items:flex-start' }, jogoPic(ev[0], 52), h('div', { class: 'sp' }, h('h3', null, EVENTOS[ev[0]].nome), h('div', { class: 'sub', style: 'margin-top:3px' }, Math.hypot(ev[1] - w!.x, ev[2] - w!.y) < 300 ? 'Acontecendo agora, bem do seu lado' : `Acontecendo agora, a ${Math.round(Math.hypot(ev[1] - w!.x, ev[2] - w!.y) / 100)} metros`), h('p', { style: 'margin-top:8px;font-size:14.5px' }, EVENTOS[ev[0]].como), h('button', { class: 'b min', style: 'margin-top:12px', onclick: click(() => nav.ir(ev[1], ev[2], EVENTOS[ev[0]].nome)) }, 'Me leva até lá', ico('seta'))))); } }, jogoPic(ev[0], 46)) : null;
+  const draw = () => { festas.forEach((q) => q.setAttribute('aria-current', 'false')); pins.forEach((q, i) => q.setAttribute('aria-current', String(i === pin))); const d = city.districts[pin], b = city.bases[pin], known = num(`base:${pin}`) > 0; info.replaceChildren(h('div', { class: 'linha' }, h('span', { style: `width:44px;height:44px;border-radius:50%;flex:none;background:${DISTRICT_COLOR[pin]}` }), h('div', { class: 'sp' }, h('h3', null, d.name), h('div', { class: 'sub', style: 'margin-top:3px' }, known ? (w ? `Base aberta, a ${Math.round(dist(b) / 100)} metros` : 'Base aberta') : 'Visite a base para viajar até aqui')), known && w && dist(b) > 500 ? h('button', { class: 'b min', onclick: click(() => nav.trip(pin)) }, 'Viajar', ico('seta')) : null)); };
+  const box = h('div', { class: 'mundo' }, h('div', { style: `width:${W}px;height:${H}px` }, img, festas, pins, acontece, w ? w.friends.map((f) => h('span', { class: 'gente', style: `left:${f[1] * k}px;top:${f[2] * k}px`, title: f[0] })) : null, w ? h('span', { class: 'gente eu2', style: `left:${w.x * k}px;top:${w.y * k}px`, title: 'Você' }) : null)); draw();
   requestAnimationFrame(() => { const cx = (w?.x ?? city.bases[0].x) * k, cy = (w?.y ?? city.bases[0].y) * k; box.scrollLeft = cx - box.clientWidth / 2; box.scrollTop = cy - box.clientHeight / 2; });
-  return frame('papel', 'Mapa', nav, [box, info, h('p', { class: 'sub', style: 'margin-top:14px' }, 'Arraste o mapa para ver tudo. Toda base que você visita vira ponto de viagem, desde que não tenha inimigo por perto.')], false);
+  return frame('papel', 'Mapa', nav, [box, info, h('p', { class: 'sub', style: 'margin-top:14px' }, 'Arraste o mapa para ver tudo. Toque num desenho redondo para saber como se brinca ali. Toda base que você visita vira ponto de viagem, desde que não tenha inimigo por perto.')], false);
 }
 
 // ---------- Amigos ----------
@@ -132,7 +139,9 @@ export function guia(nav: Nav) {
     card('v1', 'Chame o bonde', 'Até 12 pessoas no mesmo mundo. Moeda, peça e abate valem para quem estiver perto. Amigo caiu? Fique do lado dele para levantar.', actor('gota,chiclete,normal,lingua,nenhum,bone,nenhum,moletom,tenis,nenhum', 130, 140, { cheer: true })),
     card('v4', 'Salve o povo', 'Achou alguém gritando AJUDA? Encoste e leve até uma base. Base também cura você e abre viagem no mapa.', npcActor('marmita', 130, 140)),
     card('v7', 'Olho no capacete', 'Quem chega de panela na cabeça aguenta mais: mire na cabeça para quebrar. De aura vermelha é mais rápido, e o gigante bate forte.', foeActor('zumbi', 130, 140, 1, 1, 1)),
-    card('v3', 'Dia e noite', 'São 3 horas de dia e 3 de noite, no relógio de verdade. À noite aparecem mais inimigos e mais tesouro.', foeActor('olhudo', 130, 130)))], false);
+    card('v3', 'Dia e noite', 'São 3 horas de dia e 3 de noite, no relógio de verdade. À noite aparecem mais inimigos e mais tesouro.', foeActor('olhudo', 130, 130))),
+    h('h3', { style: 'margin:26px 2px 4px' }, 'Acontecimentos do mundo'), h('p', { class: 'sub', style: 'margin:0 2px 12px' }, 'De tempos em tempos toca a chamada para todo mundo. Os três primeiros sobem no pódio e ganham peças boas e moedas.'), h('div', { class: 'carta', style: 'display:grid;gap:16px;padding:18px' }, Object.entries(EVENTOS).map(([k, j]) => h('div', { class: 'linha', style: 'align-items:flex-start;gap:12px' }, jogoPic(k, 48), h('div', { class: 'sp' }, h('b', { style: 'font-weight:760' }, j.nome), h('p', { class: 'sub', style: 'margin-top:2px' }, j.como))))),
+    h('h3', { style: 'margin:26px 2px 12px' }, 'Brincadeiras dos bairros'), h('div', { class: 'carta', style: 'display:grid;gap:16px;padding:18px' }, Object.entries(JOGOS).map(([k, j]) => h('div', { class: 'linha', style: 'align-items:flex-start;gap:12px' }, jogoPic(k, 48), h('div', { class: 'sp' }, h('b', { style: 'font-weight:760' }, j.nome), h('p', { class: 'sub', style: 'margin-top:2px' }, j.como)))))], false);
 }
 
 // ---------- Ajustes ----------

@@ -25,7 +25,7 @@ data class Cosmetic(
     val rarity: Rarity = Rarity.COMMON, val strengthBonus: Double = 0.0, val healthBonus: Int = 0,
 )
 
-enum class Brain { WALKER, RUNNER, TANK, CHARGER, FLYER, BOMBER, SHOOTER, SPLITTER, MINIBOSS, BOSS }
+enum class Brain { WALKER, RUNNER, TANK, CHARGER, FLYER, BOMBER, SHOOTER, SPLITTER, MINIBOSS, BOSS, FUJAO }
 
 /** Golpe especial de cada chefão da invasão, além do poder de perto. */
 enum class Raid { NUVEM, CHUVA, INVESTIDA, ONDA, AJUDANTES }
@@ -247,7 +247,9 @@ object Catalog {
         EnemyKind("brocolisbruto", "Brócolis Brutamonte", false, Brain.BOSS, 1550.0, 30.0, 56.0, 200.0, 410.0, 300.0, 90, 300, raid = Raid.ONDA),
         EnemyKind("reichorume", "Rei Chorume", false, Brain.BOSS, 2000.0, 33.0, 56.0, 220.0, 480.0, 340.0, 140, 450, raid = Raid.NUVEM),
     )
-    val enemyById = enemies.associateBy { it.id }
+    /** Bichos dos acontecimentos do mundo: não atacam nem entram na lista de inimigos. */
+    val bichos = listOf(EnemyKind("larapio", "Larápio", false, Brain.FUJAO, 20.0, 0.0, 260.0, 60.0, 128.0, 86.0, 0, 0))
+    val enemyById = (enemies + bichos).associateBy { it.id }
     /** Chefões da história e das missões. */
     val bosses = enemies.filter { it.brain == Brain.BOSS && it.raid == null }.map { it.id }
     val raids = enemies.filter { it.raid != null }
@@ -468,7 +470,7 @@ object Catalog {
         }
         arr("upgrades", upgrades) { obj { s("id", it.id); s("name", it.name); s("desc", it.desc); n("max", it.max) } }
         arr("cosmetics", cosmetics) { obj { s("id", it.id); s("slot", it.slot); s("name", it.name); s("rarity", it.rarity.name.lowercase()); n("strength", it.strengthBonus); n("health", it.healthBonus); n("price", it.price); n("cloth", it.cloth); n("lvl", it.minLevel) } }
-        arr("enemies", enemies) { obj { s("id", it.id); s("name", it.name); n("h", it.height); n("w", it.width); b("boss", it.brain == Brain.BOSS); b("raid", it.raid != null); b("miniboss", it.brain == Brain.MINIBOSS); b("zombie", it.zombie); b("fly", it.brain == Brain.FLYER) } }
+        arr("enemies", enemies + bichos) { obj { s("id", it.id); s("name", it.name); n("h", it.height); n("w", it.width); b("boss", it.brain == Brain.BOSS); b("raid", it.raid != null); b("miniboss", it.brain == Brain.MINIBOSS); b("zombie", it.zombie); b("fly", it.brain == Brain.FLYER) } }
         arr("achievements", achievements) { obj { s("id", it.id); s("stat", it.stat); s("name", it.name); s("text", it.text) } }
         arr("presets", presets) { obj { s("id", it.id); s("name", it.name); s("desc", it.desc); n("price", it.price); n("lvl", it.minLevel); s("look", it.look.joinToString(",") { c -> c.substringAfter('.') }); arr("powers", Poderes.de(it.id)) { p -> v(p.id) } } }
         arr("premiumCosmetics", premiumCosmetics) { obj { s("id", it.id); s("slot", it.slot); s("name", it.name); s("rarity", it.rarity.name.lowercase()); n("strength", it.strengthBonus); n("health", it.healthBonus); n("price", it.price); n("cloth", it.cloth); n("lvl", it.minLevel) } }

@@ -61,6 +61,17 @@ if (typeof Math.clz32 === 'undefined') {
     };
   }(Math.log, Math.LN2);
 }
+if (typeof String.prototype.endsWith === 'undefined') {
+  Object.defineProperty(String.prototype, 'endsWith', {value: function (searchString, position) {
+    var subjectString = this.toString();
+    if (position === undefined || position > subjectString.length) {
+      position = subjectString.length;
+    }
+    position -= searchString.length;
+    var lastIndex = subjectString.indexOf(searchString, position);
+    return lastIndex !== -1 && lastIndex === position;
+  }});
+}
 if (typeof String.prototype.startsWith === 'undefined') {
   Object.defineProperty(String.prototype, 'startsWith', {value: function (searchString, position) {
     position = position || 0;
@@ -97,24 +108,24 @@ initMetadataForClass(AbstractCollection, 'AbstractCollection', VOID, VOID, [Coll
 initMetadataForClass(AbstractMutableCollection, 'AbstractMutableCollection', VOID, AbstractCollection, [Collection, MutableIterable]);
 initMetadataForClass(IteratorImpl, 'IteratorImpl');
 initMetadataForClass(ListIteratorImpl, 'ListIteratorImpl', VOID, IteratorImpl);
-initMetadataForClass(AbstractMutableList, 'AbstractMutableList', VOID, AbstractMutableCollection, [KtList, MutableIterable, Collection]);
+initMetadataForClass(AbstractMutableList, 'AbstractMutableList', VOID, AbstractMutableCollection, [KtList, Collection, MutableIterable]);
 initMetadataForInterface(RandomAccess, 'RandomAccess');
 initMetadataForClass(SubList, 'SubList', VOID, AbstractMutableList, [RandomAccess]);
 initMetadataForClass(AbstractMap, 'AbstractMap', VOID, VOID, [KtMap]);
 initMetadataForClass(AbstractMutableMap, 'AbstractMutableMap', VOID, AbstractMap, [KtMap]);
-initMetadataForClass(AbstractMutableSet, 'AbstractMutableSet', VOID, AbstractMutableCollection, [MutableIterable, Collection, KtSet]);
+initMetadataForClass(AbstractMutableSet, 'AbstractMutableSet', VOID, AbstractMutableCollection, [Collection, KtSet, MutableIterable]);
 initMetadataForCompanion(Companion_1);
-initMetadataForClass(ArrayList, 'ArrayList', ArrayList_init_$Create$, AbstractMutableList, [KtList, MutableIterable, Collection, RandomAccess]);
+initMetadataForClass(ArrayList, 'ArrayList', ArrayList_init_$Create$, AbstractMutableList, [KtList, Collection, MutableIterable, RandomAccess]);
 initMetadataForClass(HashMap, 'HashMap', HashMap_init_$Create$, AbstractMutableMap, [KtMap]);
-initMetadataForClass(HashMapKeys, 'HashMapKeys', VOID, AbstractMutableSet, [MutableIterable, Collection, KtSet]);
+initMetadataForClass(HashMapKeys, 'HashMapKeys', VOID, AbstractMutableSet, [Collection, KtSet, MutableIterable]);
 initMetadataForClass(HashMapValues, 'HashMapValues', VOID, AbstractMutableCollection, [Collection, MutableIterable]);
-initMetadataForClass(HashMapEntrySetBase, 'HashMapEntrySetBase', VOID, AbstractMutableSet, [MutableIterable, Collection, KtSet]);
+initMetadataForClass(HashMapEntrySetBase, 'HashMapEntrySetBase', VOID, AbstractMutableSet, [Collection, KtSet, MutableIterable]);
 initMetadataForClass(HashMapEntrySet, 'HashMapEntrySet', VOID, HashMapEntrySetBase);
 initMetadataForClass(HashMapKeysDefault$iterator$1);
 initMetadataForClass(HashMapKeysDefault, 'HashMapKeysDefault', VOID, AbstractMutableSet);
 initMetadataForClass(HashMapValuesDefault$iterator$1);
 initMetadataForClass(HashMapValuesDefault, 'HashMapValuesDefault', VOID, AbstractMutableCollection);
-initMetadataForClass(HashSet, 'HashSet', HashSet_init_$Create$, AbstractMutableSet, [MutableIterable, Collection, KtSet]);
+initMetadataForClass(HashSet, 'HashSet', HashSet_init_$Create$, AbstractMutableSet, [Collection, KtSet, MutableIterable]);
 initMetadataForCompanion(Companion_2);
 initMetadataForClass(Itr, 'Itr');
 initMetadataForClass(KeysItr, 'KeysItr', VOID, Itr);
@@ -127,7 +138,7 @@ function containsAllEntries(m) {
     // Inline function 'kotlin.collections.all' call
     var tmp;
     if (isInterface(m, Collection)) {
-      tmp = m.p();
+      tmp = m.o();
     } else {
       tmp = false;
     }
@@ -135,15 +146,15 @@ function containsAllEntries(m) {
       tmp$ret$0 = true;
       break $l$block_0;
     }
-    var _iterator__ex2g4s = m.g();
-    while (_iterator__ex2g4s.h()) {
-      var element = _iterator__ex2g4s.i();
+    var _iterator__ex2g4s = m.j();
+    while (_iterator__ex2g4s.k()) {
+      var element = _iterator__ex2g4s.l();
       // Inline function 'kotlin.js.unsafeCast' call
       // Inline function 'kotlin.js.asDynamic' call
       var entry = element;
       var tmp_0;
       if (!(entry == null) ? isInterface(entry, Entry) : false) {
-        tmp_0 = this.b6(entry);
+        tmp_0 = this.i6(entry);
       } else {
         tmp_0 = false;
       }
@@ -159,7 +170,12 @@ function containsAllEntries(m) {
 initMetadataForInterface(InternalMap, 'InternalMap');
 initMetadataForClass(InternalHashMap, 'InternalHashMap', InternalHashMap_init_$Create$, VOID, [InternalMap]);
 initMetadataForClass(LinkedHashMap, 'LinkedHashMap', LinkedHashMap_init_$Create$, HashMap, [KtMap]);
-initMetadataForClass(LinkedHashSet, 'LinkedHashSet', LinkedHashSet_init_$Create$, HashSet, [MutableIterable, Collection, KtSet]);
+initMetadataForClass(LinkedHashSet, 'LinkedHashSet', LinkedHashSet_init_$Create$, HashSet, [Collection, KtSet, MutableIterable]);
+initMetadataForInterface(Continuation, 'Continuation');
+initMetadataForClass(InterceptedCoroutine, 'InterceptedCoroutine', VOID, VOID, [Continuation]);
+initMetadataForClass(CoroutineImpl, 'CoroutineImpl', VOID, InterceptedCoroutine, [Continuation]);
+initMetadataForObject(CompletedContinuation, 'CompletedContinuation', VOID, VOID, [Continuation]);
+initMetadataForClass(createCoroutineUnintercepted$$inlined$createCoroutineFromSuspendFunction$1, VOID, VOID, CoroutineImpl);
 initMetadataForClass(Exception, 'Exception', Exception_init_$Create$, Error);
 initMetadataForClass(RuntimeException, 'RuntimeException', RuntimeException_init_$Create$, Exception);
 initMetadataForClass(UnsupportedOperationException, 'UnsupportedOperationException', UnsupportedOperationException_init_$Create$, RuntimeException);
@@ -167,9 +183,10 @@ initMetadataForClass(IllegalStateException, 'IllegalStateException', IllegalStat
 initMetadataForClass(IllegalArgumentException, 'IllegalArgumentException', IllegalArgumentException_init_$Create$, RuntimeException);
 initMetadataForClass(NoSuchElementException, 'NoSuchElementException', NoSuchElementException_init_$Create$, RuntimeException);
 initMetadataForClass(IndexOutOfBoundsException, 'IndexOutOfBoundsException', IndexOutOfBoundsException_init_$Create$, RuntimeException);
-initMetadataForClass(NumberFormatException, 'NumberFormatException', NumberFormatException_init_$Create$, IllegalArgumentException);
 initMetadataForClass(ArithmeticException, 'ArithmeticException', ArithmeticException_init_$Create$, RuntimeException);
+initMetadataForClass(NumberFormatException, 'NumberFormatException', NumberFormatException_init_$Create$, IllegalArgumentException);
 initMetadataForClass(ConcurrentModificationException, 'ConcurrentModificationException', ConcurrentModificationException_init_$Create$, RuntimeException);
+initMetadataForClass(Error_0, 'Error', Error_init_$Create$, Error);
 initMetadataForClass(NoWhenBranchMatchedException, 'NoWhenBranchMatchedException', NoWhenBranchMatchedException_init_$Create$, RuntimeException);
 initMetadataForClass(NullPointerException, 'NullPointerException', NullPointerException_init_$Create$, RuntimeException);
 initMetadataForClass(ClassCastException, 'ClassCastException', ClassCastException_init_$Create$, RuntimeException);
@@ -179,12 +196,16 @@ initMetadataForObject(NothingKClassImpl, 'NothingKClassImpl', VOID, KClassImpl);
 initMetadataForInterface(KProperty1, 'KProperty1');
 initMetadataForClass(StringBuilder, 'StringBuilder', StringBuilder_init_$Create$_0, VOID, [CharSequence]);
 initMetadataForClass(sam$kotlin_Comparator$0, 'sam$kotlin_Comparator$0', VOID, VOID, [Comparator, FunctionAdapter]);
+initMetadataForClass(AbstractIterator, 'AbstractIterator');
 initMetadataForClass(AbstractList, 'AbstractList', VOID, AbstractCollection, [KtList]);
 initMetadataForClass(SubList_0, 'SubList', VOID, AbstractList, [RandomAccess]);
 initMetadataForClass(IteratorImpl_0, 'IteratorImpl');
 initMetadataForClass(ListIteratorImpl_0, 'ListIteratorImpl', VOID, IteratorImpl_0);
 initMetadataForCompanion(Companion_3);
+initMetadataForClass(AbstractMap$keys$1$iterator$1);
 initMetadataForCompanion(Companion_4);
+initMetadataForClass(AbstractSet, 'AbstractSet', VOID, AbstractCollection, [KtSet]);
+initMetadataForClass(AbstractMap$keys$1, VOID, VOID, AbstractSet);
 initMetadataForCompanion(Companion_5);
 initMetadataForObject(EmptyList, 'EmptyList', VOID, VOID, [KtList, RandomAccess]);
 initMetadataForObject(EmptyIterator, 'EmptyIterator');
@@ -194,8 +215,19 @@ initMetadataForClass(IndexingIterator, 'IndexingIterator');
 initMetadataForInterface(MapWithDefault, 'MapWithDefault', VOID, VOID, [KtMap]);
 initMetadataForObject(EmptyMap, 'EmptyMap', VOID, VOID, [KtMap]);
 initMetadataForClass(IntIterator, 'IntIterator');
+initMetadataForClass(SequenceScope, 'SequenceScope', VOID, VOID, VOID, [1]);
+initMetadataForClass(SequenceBuilderIterator, 'SequenceBuilderIterator', SequenceBuilderIterator, SequenceScope, [Continuation], [1]);
 initMetadataForObject(EmptySet, 'EmptySet', VOID, VOID, [KtSet]);
+initMetadataForClass(RingBuffer$iterator$1, VOID, VOID, AbstractIterator);
+initMetadataForClass(RingBuffer, 'RingBuffer', VOID, AbstractList, [RandomAccess]);
+initMetadataForLambda(windowedIterator$slambda, CoroutineImpl, VOID, [1]);
 initMetadataForClass(sam$kotlin_Comparator$0_0, 'sam$kotlin_Comparator$0', VOID, VOID, [Comparator, FunctionAdapter]);
+initMetadataForObject(Key, 'Key');
+function releaseInterceptedContinuation(continuation) {
+}
+initMetadataForInterface(ContinuationInterceptor, 'ContinuationInterceptor');
+initMetadataForObject(EmptyCoroutineContext, 'EmptyCoroutineContext');
+initMetadataForClass(CoroutineSingletons, 'CoroutineSingletons', VOID, Enum);
 initMetadataForClass(EnumEntriesList, 'EnumEntriesList', VOID, AbstractList, [KtList, RandomAccess]);
 initMetadataForClass(Random, 'Random');
 initMetadataForObject(Default, 'Default', VOID, Random);
@@ -206,13 +238,16 @@ initMetadataForClass(IntProgression, 'IntProgression');
 initMetadataForClass(IntRange, 'IntRange', VOID, IntProgression);
 initMetadataForClass(IntProgressionIterator, 'IntProgressionIterator', VOID, IntIterator);
 initMetadataForCompanion(Companion_8);
-initMetadataForObject(State, 'State');
-initMetadataForClass(LinesIterator, 'LinesIterator');
 initMetadataForClass(DelimitedRangesSequence$iterator$1);
 initMetadataForClass(DelimitedRangesSequence, 'DelimitedRangesSequence');
+initMetadataForObject(State, 'State');
+initMetadataForClass(LinesIterator, 'LinesIterator');
 initMetadataForClass(lineSequence$$inlined$Sequence$1);
 initMetadataForClass(UnsafeLazyImpl, 'UnsafeLazyImpl');
 initMetadataForObject(UNINITIALIZED_VALUE, 'UNINITIALIZED_VALUE');
+initMetadataForCompanion(Companion_9);
+initMetadataForClass(Failure, 'Failure');
+initMetadataForClass(NotImplementedError, 'NotImplementedError', NotImplementedError, Error_0);
 initMetadataForClass(Pair, 'Pair');
 initMetadataForClass(Triple, 'Triple');
 //endregion
@@ -223,6 +258,16 @@ function Comparable() {
 function Number_0() {
 }
 function toList(_this__u8e3s4) {
+  switch (_this__u8e3s4.length) {
+    case 0:
+      return emptyList();
+    case 1:
+      return listOf(_this__u8e3s4[0]);
+    default:
+      return toMutableList(_this__u8e3s4);
+  }
+}
+function toList_0(_this__u8e3s4) {
   var tmp;
   switch (_this__u8e3s4.length) {
     case 0:
@@ -241,19 +286,6 @@ function toList(_this__u8e3s4) {
       var tmp$ret$0 = _this__u8e3s4.slice();
       tmp = asList(tmp$ret$0);
       break;
-  }
-  return tmp;
-}
-function single(_this__u8e3s4) {
-  var tmp;
-  switch (_this__u8e3s4.length) {
-    case 0:
-      throw NoSuchElementException_init_$Create$_0('Array is empty.');
-    case 1:
-      tmp = _this__u8e3s4[0];
-      break;
-    default:
-      throw IllegalArgumentException_init_$Create$_0('Array has more than one element.');
   }
   return tmp;
 }
@@ -285,18 +317,52 @@ function indexOf(_this__u8e3s4, element) {
   }
   return -1;
 }
+function toMutableList(_this__u8e3s4) {
+  var list = ArrayList_init_$Create$_0(_this__u8e3s4.length);
+  var inductionVariable = 0;
+  var last = _this__u8e3s4.length;
+  while (inductionVariable < last) {
+    var item = _this__u8e3s4[inductionVariable];
+    inductionVariable = inductionVariable + 1 | 0;
+    list.h(item);
+  }
+  return list;
+}
+function get_lastIndex(_this__u8e3s4) {
+  return _this__u8e3s4.length - 1 | 0;
+}
+function single(_this__u8e3s4) {
+  var tmp;
+  switch (_this__u8e3s4.length) {
+    case 0:
+      throw NoSuchElementException_init_$Create$_0('Array is empty.');
+    case 1:
+      tmp = _this__u8e3s4[0];
+      break;
+    default:
+      throw IllegalArgumentException_init_$Create$_0('Array has more than one element.');
+  }
+  return tmp;
+}
+function toSet(_this__u8e3s4) {
+  switch (_this__u8e3s4.length) {
+    case 0:
+      return emptySet();
+    case 1:
+      return setOf(_this__u8e3s4[0]);
+    default:
+      return toCollection(_this__u8e3s4, LinkedHashSet_init_$Create$_1(mapCapacity(_this__u8e3s4.length)));
+  }
+}
 function toCollection(_this__u8e3s4, destination) {
   var inductionVariable = 0;
   var last = _this__u8e3s4.length;
   while (inductionVariable < last) {
     var item = _this__u8e3s4[inductionVariable];
     inductionVariable = inductionVariable + 1 | 0;
-    destination.e(item);
+    destination.h(item);
   }
   return destination;
-}
-function get_lastIndex(_this__u8e3s4) {
-  return _this__u8e3s4.length - 1 | 0;
 }
 function joinToString(_this__u8e3s4, separator, prefix, postfix, limit, truncated, transform) {
   separator = separator === VOID ? ', ' : separator;
@@ -314,7 +380,7 @@ function joinTo(_this__u8e3s4, buffer, separator, prefix, postfix, limit, trunca
   limit = limit === VOID ? -1 : limit;
   truncated = truncated === VOID ? '...' : truncated;
   transform = transform === VOID ? null : transform;
-  buffer.f(prefix);
+  buffer.i(prefix);
   var count = 0;
   var inductionVariable = 0;
   var last = _this__u8e3s4.length;
@@ -323,7 +389,7 @@ function joinTo(_this__u8e3s4, buffer, separator, prefix, postfix, limit, trunca
     inductionVariable = inductionVariable + 1 | 0;
     count = count + 1 | 0;
     if (count > 1) {
-      buffer.f(separator);
+      buffer.i(separator);
     }
     if (limit < 0 || count <= limit) {
       appendElement(buffer, element, transform);
@@ -331,9 +397,9 @@ function joinTo(_this__u8e3s4, buffer, separator, prefix, postfix, limit, trunca
       break $l$loop;
   }
   if (limit >= 0 && count > limit) {
-    buffer.f(truncated);
+    buffer.i(truncated);
   }
-  buffer.f(postfix);
+  buffer.i(postfix);
   return buffer;
 }
 function getOrNull(_this__u8e3s4, index) {
@@ -355,14 +421,14 @@ function joinTo_0(_this__u8e3s4, buffer, separator, prefix, postfix, limit, trun
   limit = limit === VOID ? -1 : limit;
   truncated = truncated === VOID ? '...' : truncated;
   transform = transform === VOID ? null : transform;
-  buffer.f(prefix);
+  buffer.i(prefix);
   var count = 0;
-  var _iterator__ex2g4s = _this__u8e3s4.g();
-  $l$loop: while (_iterator__ex2g4s.h()) {
-    var element = _iterator__ex2g4s.i();
+  var _iterator__ex2g4s = _this__u8e3s4.j();
+  $l$loop: while (_iterator__ex2g4s.k()) {
+    var element = _iterator__ex2g4s.l();
     count = count + 1 | 0;
     if (count > 1) {
-      buffer.f(separator);
+      buffer.i(separator);
     }
     if (limit < 0 || count <= limit) {
       appendElement(buffer, element, transform);
@@ -370,15 +436,55 @@ function joinTo_0(_this__u8e3s4, buffer, separator, prefix, postfix, limit, trun
       break $l$loop;
   }
   if (limit >= 0 && count > limit) {
-    buffer.f(truncated);
+    buffer.i(truncated);
   }
-  buffer.f(postfix);
+  buffer.i(postfix);
   return buffer;
+}
+function chunked(_this__u8e3s4, size) {
+  return windowed(_this__u8e3s4, size, size, true);
+}
+function getOrNull_0(_this__u8e3s4, index) {
+  return (0 <= index ? index < _this__u8e3s4.n() : false) ? _this__u8e3s4.m(index) : null;
+}
+function lastOrNull(_this__u8e3s4) {
+  return _this__u8e3s4.o() ? null : _this__u8e3s4.m(_this__u8e3s4.n() - 1 | 0);
+}
+function first(_this__u8e3s4) {
+  if (_this__u8e3s4.o())
+    throw NoSuchElementException_init_$Create$_0('List is empty.');
+  return _this__u8e3s4.m(0);
+}
+function firstOrNull(_this__u8e3s4) {
+  if (isInterface(_this__u8e3s4, KtList)) {
+    if (_this__u8e3s4.o())
+      return null;
+    else
+      return _this__u8e3s4.m(0);
+  } else {
+    var iterator = _this__u8e3s4.j();
+    if (!iterator.k())
+      return null;
+    return iterator.l();
+  }
+}
+function random(_this__u8e3s4, random) {
+  if (_this__u8e3s4.o())
+    throw NoSuchElementException_init_$Create$_0('Collection is empty.');
+  return elementAt(_this__u8e3s4, random.p(_this__u8e3s4.n()));
+}
+function randomOrNull(_this__u8e3s4, random) {
+  if (_this__u8e3s4.o())
+    return null;
+  return elementAt(_this__u8e3s4, random.p(_this__u8e3s4.n()));
+}
+function firstOrNull_0(_this__u8e3s4) {
+  return _this__u8e3s4.o() ? null : _this__u8e3s4.m(0);
 }
 function sortedWith(_this__u8e3s4, comparator) {
   if (isInterface(_this__u8e3s4, Collection)) {
-    if (_this__u8e3s4.j() <= 1)
-      return toList_0(_this__u8e3s4);
+    if (_this__u8e3s4.n() <= 1)
+      return toList_1(_this__u8e3s4);
     // Inline function 'kotlin.collections.toTypedArray' call
     var tmp = copyToArray(_this__u8e3s4);
     // Inline function 'kotlin.apply' call
@@ -387,29 +493,29 @@ function sortedWith(_this__u8e3s4, comparator) {
     return asList(this_0);
   }
   // Inline function 'kotlin.apply' call
-  var this_1 = toMutableList(_this__u8e3s4);
+  var this_1 = toMutableList_0(_this__u8e3s4);
   sortWith_0(this_1, comparator);
   return this_1;
 }
-function toSet(_this__u8e3s4) {
+function toSet_0(_this__u8e3s4) {
   if (isInterface(_this__u8e3s4, Collection)) {
     var tmp;
-    switch (_this__u8e3s4.j()) {
+    switch (_this__u8e3s4.n()) {
       case 0:
         tmp = emptySet();
         break;
       case 1:
         var tmp_0;
         if (isInterface(_this__u8e3s4, KtList)) {
-          tmp_0 = _this__u8e3s4.k(0);
+          tmp_0 = _this__u8e3s4.m(0);
         } else {
-          tmp_0 = _this__u8e3s4.g().i();
+          tmp_0 = _this__u8e3s4.j().l();
         }
 
         tmp = setOf(tmp_0);
         break;
       default:
-        tmp = toCollection_0(_this__u8e3s4, LinkedHashSet_init_$Create$_1(mapCapacity(_this__u8e3s4.j())));
+        tmp = toCollection_0(_this__u8e3s4, LinkedHashSet_init_$Create$_1(mapCapacity(_this__u8e3s4.n())));
         break;
     }
     return tmp;
@@ -418,9 +524,9 @@ function toSet(_this__u8e3s4) {
 }
 function plus(_this__u8e3s4, elements) {
   if (isInterface(elements, Collection)) {
-    var result = ArrayList_init_$Create$_0(_this__u8e3s4.j() + elements.j() | 0);
-    result.o(_this__u8e3s4);
-    result.o(elements);
+    var result = ArrayList_init_$Create$_0(_this__u8e3s4.n() + elements.n() | 0);
+    result.q(_this__u8e3s4);
+    result.q(elements);
     return result;
   } else {
     var result_0 = ArrayList_init_$Create$_1(_this__u8e3s4);
@@ -429,51 +535,61 @@ function plus(_this__u8e3s4, elements) {
   }
 }
 function last(_this__u8e3s4) {
-  if (_this__u8e3s4.p())
+  if (_this__u8e3s4.o())
     throw NoSuchElementException_init_$Create$_0('List is empty.');
-  return _this__u8e3s4.k(get_lastIndex_0(_this__u8e3s4));
+  return _this__u8e3s4.m(get_lastIndex_0(_this__u8e3s4));
 }
-function withIndex(_this__u8e3s4) {
-  return new IndexingIterable(withIndex$lambda(_this__u8e3s4));
-}
-function takeLast(_this__u8e3s4, n) {
+function drop(_this__u8e3s4, n) {
   // Inline function 'kotlin.require' call
   if (!(n >= 0)) {
     var message = 'Requested element count ' + n + ' is less than zero.';
     throw IllegalArgumentException_init_$Create$_0(toString_1(message));
   }
   if (n === 0)
-    return emptyList();
-  var size = _this__u8e3s4.j();
-  if (n >= size)
-    return toList_0(_this__u8e3s4);
-  if (n === 1)
-    return listOf(last(_this__u8e3s4));
-  var list = ArrayList_init_$Create$_0(n);
-  if (isInterface(_this__u8e3s4, RandomAccess)) {
-    var inductionVariable = size - n | 0;
-    if (inductionVariable < size)
-      do {
-        var index = inductionVariable;
-        inductionVariable = inductionVariable + 1 | 0;
-        list.e(_this__u8e3s4.k(index));
+    return toList_1(_this__u8e3s4);
+  var list;
+  if (isInterface(_this__u8e3s4, Collection)) {
+    var resultSize = _this__u8e3s4.n() - n | 0;
+    if (resultSize <= 0)
+      return emptyList();
+    if (resultSize === 1)
+      return listOf(last_0(_this__u8e3s4));
+    list = ArrayList_init_$Create$_0(resultSize);
+    if (isInterface(_this__u8e3s4, KtList)) {
+      if (isInterface(_this__u8e3s4, RandomAccess)) {
+        var inductionVariable = n;
+        var last = _this__u8e3s4.n();
+        if (inductionVariable < last)
+          do {
+            var index = inductionVariable;
+            inductionVariable = inductionVariable + 1 | 0;
+            list.h(_this__u8e3s4.m(index));
+          }
+           while (inductionVariable < last);
+      } else {
+        // Inline function 'kotlin.collections.iterator' call
+        var _iterator__ex2g4s = _this__u8e3s4.r(n);
+        while (_iterator__ex2g4s.k()) {
+          var item = _iterator__ex2g4s.l();
+          list.h(item);
+        }
       }
-       while (inductionVariable < size);
+      return list;
+    }
   } else {
-    // Inline function 'kotlin.collections.iterator' call
-    var _iterator__ex2g4s = _this__u8e3s4.q(size - n | 0);
-    while (_iterator__ex2g4s.h()) {
-      var item = _iterator__ex2g4s.i();
-      list.e(item);
+    list = ArrayList_init_$Create$();
+  }
+  var count = 0;
+  var _iterator__ex2g4s_0 = _this__u8e3s4.j();
+  while (_iterator__ex2g4s_0.k()) {
+    var item_0 = _iterator__ex2g4s_0.l();
+    if (count >= n)
+      list.h(item_0);
+    else {
+      count = count + 1 | 0;
     }
   }
-  return list;
-}
-function distinct(_this__u8e3s4) {
-  return toList_0(toMutableSet(_this__u8e3s4));
-}
-function getOrNull_0(_this__u8e3s4, index) {
-  return (0 <= index ? index < _this__u8e3s4.j() : false) ? _this__u8e3s4.k(index) : null;
+  return optimizeReadOnlyList(list);
 }
 function take(_this__u8e3s4, n) {
   // Inline function 'kotlin.require' call
@@ -484,54 +600,68 @@ function take(_this__u8e3s4, n) {
   if (n === 0)
     return emptyList();
   if (isInterface(_this__u8e3s4, Collection)) {
-    if (n >= _this__u8e3s4.j())
-      return toList_0(_this__u8e3s4);
+    if (n >= _this__u8e3s4.n())
+      return toList_1(_this__u8e3s4);
     if (n === 1)
-      return listOf(first(_this__u8e3s4));
+      return listOf(first_0(_this__u8e3s4));
   }
   var count = 0;
   var list = ArrayList_init_$Create$_0(n);
-  var _iterator__ex2g4s = _this__u8e3s4.g();
-  $l$loop: while (_iterator__ex2g4s.h()) {
-    var item = _iterator__ex2g4s.i();
-    list.e(item);
+  var _iterator__ex2g4s = _this__u8e3s4.j();
+  $l$loop: while (_iterator__ex2g4s.k()) {
+    var item = _iterator__ex2g4s.l();
+    list.h(item);
     count = count + 1 | 0;
     if (count === n)
       break $l$loop;
   }
   return optimizeReadOnlyList(list);
 }
-function firstOrNull(_this__u8e3s4) {
-  return _this__u8e3s4.p() ? null : _this__u8e3s4.k(0);
+function distinct(_this__u8e3s4) {
+  return toList_1(toMutableSet(_this__u8e3s4));
 }
-function toList_0(_this__u8e3s4) {
+function withIndex(_this__u8e3s4) {
+  return new IndexingIterable(withIndex$lambda(_this__u8e3s4));
+}
+function shuffle(_this__u8e3s4, random) {
+  var inductionVariable = get_lastIndex_0(_this__u8e3s4);
+  if (1 <= inductionVariable)
+    do {
+      var i = inductionVariable;
+      inductionVariable = inductionVariable + -1 | 0;
+      var j = random.p(i + 1 | 0);
+      _this__u8e3s4.s(j, _this__u8e3s4.s(i, _this__u8e3s4.m(j)));
+    }
+     while (1 <= inductionVariable);
+}
+function toList_1(_this__u8e3s4) {
   if (isInterface(_this__u8e3s4, Collection)) {
     var tmp;
-    switch (_this__u8e3s4.j()) {
+    switch (_this__u8e3s4.n()) {
       case 0:
         tmp = emptyList();
         break;
       case 1:
         var tmp_0;
         if (isInterface(_this__u8e3s4, KtList)) {
-          tmp_0 = _this__u8e3s4.k(0);
+          tmp_0 = _this__u8e3s4.m(0);
         } else {
-          tmp_0 = _this__u8e3s4.g().i();
+          tmp_0 = _this__u8e3s4.j().l();
         }
 
         tmp = listOf(tmp_0);
         break;
       default:
-        tmp = toMutableList_0(_this__u8e3s4);
+        tmp = toMutableList_1(_this__u8e3s4);
         break;
     }
     return tmp;
   }
-  return optimizeReadOnlyList(toMutableList(_this__u8e3s4));
+  return optimizeReadOnlyList(toMutableList_0(_this__u8e3s4));
 }
 function elementAt(_this__u8e3s4, index) {
   if (isInterface(_this__u8e3s4, KtList))
-    return _this__u8e3s4.k(index);
+    return _this__u8e3s4.m(index);
   return elementAtOrElse(_this__u8e3s4, index, elementAt$lambda(index));
 }
 function dropLast(_this__u8e3s4, n) {
@@ -540,31 +670,90 @@ function dropLast(_this__u8e3s4, n) {
     var message = 'Requested element count ' + n + ' is less than zero.';
     throw IllegalArgumentException_init_$Create$_0(toString_1(message));
   }
-  return take(_this__u8e3s4, coerceAtLeast(_this__u8e3s4.j() - n | 0, 0));
+  return take(_this__u8e3s4, coerceAtLeast(_this__u8e3s4.n() - n | 0, 0));
 }
-function toMutableList(_this__u8e3s4) {
+function windowed(_this__u8e3s4, size, step, partialWindows) {
+  step = step === VOID ? 1 : step;
+  partialWindows = partialWindows === VOID ? false : partialWindows;
+  checkWindowSizeStep(size, step);
+  var tmp;
+  if (isInterface(_this__u8e3s4, RandomAccess)) {
+    tmp = isInterface(_this__u8e3s4, KtList);
+  } else {
+    tmp = false;
+  }
+  if (tmp) {
+    var thisSize = _this__u8e3s4.n();
+    var resultCapacity = (thisSize / step | 0) + ((thisSize % step | 0) === 0 ? 0 : 1) | 0;
+    var result = ArrayList_init_$Create$_0(resultCapacity);
+    var index = 0;
+    $l$loop: while (0 <= index ? index < thisSize : false) {
+      var windowSize = coerceAtMost_1(size, thisSize - index | 0);
+      if (windowSize < size && !partialWindows)
+        break $l$loop;
+      // Inline function 'kotlin.collections.List' call
+      // Inline function 'kotlin.collections.MutableList' call
+      var list = ArrayList_init_$Create$_0(windowSize);
+      // Inline function 'kotlin.repeat' call
+      var inductionVariable = 0;
+      if (inductionVariable < windowSize)
+        do {
+          var index_0 = inductionVariable;
+          inductionVariable = inductionVariable + 1 | 0;
+          var tmp$ret$4 = _this__u8e3s4.m(index_0 + index | 0);
+          list.h(tmp$ret$4);
+        }
+         while (inductionVariable < windowSize);
+      result.h(list);
+      index = index + step | 0;
+    }
+    return result;
+  }
+  var result_0 = ArrayList_init_$Create$();
+  // Inline function 'kotlin.collections.forEach' call
+  // Inline function 'kotlin.collections.iterator' call
+  var _iterator__ex2g4s = windowedIterator(_this__u8e3s4.j(), size, step, partialWindows, false);
+  while (_iterator__ex2g4s.k()) {
+    var element = _iterator__ex2g4s.l();
+    result_0.h(element);
+  }
+  return result_0;
+}
+function toMutableList_0(_this__u8e3s4) {
   if (isInterface(_this__u8e3s4, Collection))
-    return toMutableList_0(_this__u8e3s4);
+    return toMutableList_1(_this__u8e3s4);
   return toCollection_0(_this__u8e3s4, ArrayList_init_$Create$());
 }
-function shuffle(_this__u8e3s4, random) {
-  var inductionVariable = get_lastIndex_0(_this__u8e3s4);
-  if (1 <= inductionVariable)
-    do {
-      var i = inductionVariable;
-      inductionVariable = inductionVariable + -1 | 0;
-      var j = random.r(i + 1 | 0);
-      _this__u8e3s4.s(j, _this__u8e3s4.s(i, _this__u8e3s4.k(j)));
-    }
-     while (1 <= inductionVariable);
-}
 function toCollection_0(_this__u8e3s4, destination) {
-  var _iterator__ex2g4s = _this__u8e3s4.g();
-  while (_iterator__ex2g4s.h()) {
-    var item = _iterator__ex2g4s.i();
-    destination.e(item);
+  var _iterator__ex2g4s = _this__u8e3s4.j();
+  while (_iterator__ex2g4s.k()) {
+    var item = _iterator__ex2g4s.l();
+    destination.h(item);
   }
   return destination;
+}
+function last_0(_this__u8e3s4) {
+  if (isInterface(_this__u8e3s4, KtList))
+    return last(_this__u8e3s4);
+  else {
+    var iterator = _this__u8e3s4.j();
+    if (!iterator.k())
+      throw NoSuchElementException_init_$Create$_0('Collection is empty.');
+    var last_0 = iterator.l();
+    while (iterator.k())
+      last_0 = iterator.l();
+    return last_0;
+  }
+}
+function first_0(_this__u8e3s4) {
+  if (isInterface(_this__u8e3s4, KtList))
+    return first(_this__u8e3s4);
+  else {
+    var iterator = _this__u8e3s4.j();
+    if (!iterator.k())
+      throw NoSuchElementException_init_$Create$_0('Collection is empty.');
+    return iterator.l();
+  }
 }
 function toMutableSet(_this__u8e3s4) {
   var tmp;
@@ -575,30 +764,20 @@ function toMutableSet(_this__u8e3s4) {
   }
   return tmp;
 }
-function first(_this__u8e3s4) {
-  if (isInterface(_this__u8e3s4, KtList))
-    return first_0(_this__u8e3s4);
-  else {
-    var iterator = _this__u8e3s4.g();
-    if (!iterator.h())
-      throw NoSuchElementException_init_$Create$_0('Collection is empty.');
-    return iterator.i();
-  }
-}
-function toMutableList_0(_this__u8e3s4) {
+function toMutableList_1(_this__u8e3s4) {
   return ArrayList_init_$Create$_1(_this__u8e3s4);
 }
 function elementAtOrElse(_this__u8e3s4, index, defaultValue) {
   if (isInterface(_this__u8e3s4, KtList)) {
     // Inline function 'kotlin.collections.getOrElse' call
-    return (0 <= index ? index < _this__u8e3s4.j() : false) ? _this__u8e3s4.k(index) : defaultValue(index);
+    return (0 <= index ? index < _this__u8e3s4.n() : false) ? _this__u8e3s4.m(index) : defaultValue(index);
   }
   if (index < 0)
     return defaultValue(index);
-  var iterator = _this__u8e3s4.g();
+  var iterator = _this__u8e3s4.j();
   var count = 0;
-  while (iterator.h()) {
-    var element = iterator.i();
+  while (iterator.k()) {
+    var element = iterator.l();
     var _unary__edvuaz = count;
     count = _unary__edvuaz + 1 | 0;
     if (index === _unary__edvuaz)
@@ -606,14 +785,35 @@ function elementAtOrElse(_this__u8e3s4, index, defaultValue) {
   }
   return defaultValue(index);
 }
-function first_0(_this__u8e3s4) {
-  if (_this__u8e3s4.p())
-    throw NoSuchElementException_init_$Create$_0('List is empty.');
-  return _this__u8e3s4.k(0);
+function single_0(_this__u8e3s4) {
+  if (isInterface(_this__u8e3s4, KtList))
+    return single_1(_this__u8e3s4);
+  else {
+    var iterator = _this__u8e3s4.j();
+    if (!iterator.k())
+      throw NoSuchElementException_init_$Create$_0('Collection is empty.');
+    var single = iterator.l();
+    if (iterator.k())
+      throw IllegalArgumentException_init_$Create$_0('Collection has more than one element.');
+    return single;
+  }
+}
+function single_1(_this__u8e3s4) {
+  var tmp;
+  switch (_this__u8e3s4.n()) {
+    case 0:
+      throw NoSuchElementException_init_$Create$_0('List is empty.');
+    case 1:
+      tmp = _this__u8e3s4.m(0);
+      break;
+    default:
+      throw IllegalArgumentException_init_$Create$_0('List has more than one element.');
+  }
+  return tmp;
 }
 function withIndex$lambda($this_withIndex) {
   return function () {
-    return $this_withIndex.g();
+    return $this_withIndex.j();
   };
 }
 function elementAt$lambda($index) {
@@ -621,13 +821,41 @@ function elementAt$lambda($index) {
     throw IndexOutOfBoundsException_init_$Create$_0("Collection doesn't contain element at index " + $index + '.');
   };
 }
+function toList_2(_this__u8e3s4) {
+  if (_this__u8e3s4.n() === 0)
+    return emptyList();
+  var iterator = _this__u8e3s4.t().j();
+  if (!iterator.k())
+    return emptyList();
+  var first = iterator.l();
+  if (!iterator.k()) {
+    // Inline function 'kotlin.collections.toPair' call
+    var tmp$ret$0 = new Pair(first.u(), first.v());
+    return listOf(tmp$ret$0);
+  }
+  var result = ArrayList_init_$Create$_0(_this__u8e3s4.n());
+  // Inline function 'kotlin.collections.toPair' call
+  var tmp$ret$1 = new Pair(first.u(), first.v());
+  result.h(tmp$ret$1);
+  do {
+    // Inline function 'kotlin.collections.toPair' call
+    var this_0 = iterator.l();
+    var tmp$ret$2 = new Pair(this_0.u(), this_0.v());
+    result.h(tmp$ret$2);
+  }
+   while (iterator.k());
+  return result;
+}
 function until(_this__u8e3s4, to) {
   if (to <= -2147483648)
-    return Companion_getInstance_7().t_1;
+    return Companion_getInstance_7().w_1;
   return numberRangeToNumber(_this__u8e3s4, to - 1 | 0);
 }
 function coerceAtMost(_this__u8e3s4, maximumValue) {
-  return compare(_this__u8e3s4, maximumValue) > 0 ? maximumValue : _this__u8e3s4;
+  return _this__u8e3s4 > maximumValue ? maximumValue : _this__u8e3s4;
+}
+function coerceAtLeast(_this__u8e3s4, minimumValue) {
+  return _this__u8e3s4 < minimumValue ? minimumValue : _this__u8e3s4;
 }
 function coerceIn(_this__u8e3s4, minimumValue, maximumValue) {
   if (minimumValue > maximumValue)
@@ -638,11 +866,17 @@ function coerceIn(_this__u8e3s4, minimumValue, maximumValue) {
     return maximumValue;
   return _this__u8e3s4;
 }
+function coerceAtMost_0(_this__u8e3s4, maximumValue) {
+  return compare(_this__u8e3s4, maximumValue) > 0 ? maximumValue : _this__u8e3s4;
+}
 function step(_this__u8e3s4, step) {
   checkStepIsPositive(step > 0, step);
-  return Companion_instance_8.x(_this__u8e3s4.u_1, _this__u8e3s4.v_1, _this__u8e3s4.w_1 > 0 ? step : -step | 0);
+  return Companion_instance_8.a1(_this__u8e3s4.x_1, _this__u8e3s4.y_1, _this__u8e3s4.z_1 > 0 ? step : -step | 0);
 }
-function coerceAtLeast(_this__u8e3s4, minimumValue) {
+function coerceAtMost_1(_this__u8e3s4, maximumValue) {
+  return _this__u8e3s4 > maximumValue ? maximumValue : _this__u8e3s4;
+}
+function coerceAtLeast_0(_this__u8e3s4, minimumValue) {
   return _this__u8e3s4 < minimumValue ? minimumValue : _this__u8e3s4;
 }
 function coerceIn_0(_this__u8e3s4, minimumValue, maximumValue) {
@@ -654,9 +888,6 @@ function coerceIn_0(_this__u8e3s4, minimumValue, maximumValue) {
     return maximumValue;
   return _this__u8e3s4;
 }
-function coerceAtMost_0(_this__u8e3s4, maximumValue) {
-  return _this__u8e3s4 > maximumValue ? maximumValue : _this__u8e3s4;
-}
 function coerceIn_1(_this__u8e3s4, minimumValue, maximumValue) {
   if (compare(minimumValue, maximumValue) > 0)
     throw IllegalArgumentException_init_$Create$_0('Cannot coerce value to an empty range: maximum ' + maximumValue.toString() + ' is less than minimum ' + minimumValue.toString() + '.');
@@ -666,38 +897,35 @@ function coerceIn_1(_this__u8e3s4, minimumValue, maximumValue) {
     return maximumValue;
   return _this__u8e3s4;
 }
-function coerceAtMost_1(_this__u8e3s4, maximumValue) {
-  return _this__u8e3s4 > maximumValue ? maximumValue : _this__u8e3s4;
-}
-function coerceAtLeast_0(_this__u8e3s4, minimumValue) {
+function coerceAtLeast_1(_this__u8e3s4, minimumValue) {
   return compare(_this__u8e3s4, minimumValue) < 0 ? minimumValue : _this__u8e3s4;
 }
 function downTo(_this__u8e3s4, to) {
-  return Companion_instance_8.x(_this__u8e3s4, to, -1);
-}
-function toList_1(_this__u8e3s4) {
-  var it = _this__u8e3s4.g();
-  if (!it.h())
-    return emptyList();
-  var element = it.i();
-  if (!it.h())
-    return listOf(element);
-  var dst = ArrayList_init_$Create$();
-  dst.e(element);
-  while (it.h()) {
-    dst.e(it.i());
-  }
-  return dst;
+  return Companion_instance_8.a1(_this__u8e3s4, to, -1);
 }
 function asIterable(_this__u8e3s4) {
   // Inline function 'kotlin.collections.Iterable' call
   return new asIterable$$inlined$Iterable$1(_this__u8e3s4);
 }
-function asIterable$$inlined$Iterable$1($this_asIterable) {
-  this.y_1 = $this_asIterable;
+function toList_3(_this__u8e3s4) {
+  var it = _this__u8e3s4.j();
+  if (!it.k())
+    return emptyList();
+  var element = it.l();
+  if (!it.k())
+    return listOf(element);
+  var dst = ArrayList_init_$Create$();
+  dst.h(element);
+  while (it.k()) {
+    dst.h(it.l());
+  }
+  return dst;
 }
-protoOf(asIterable$$inlined$Iterable$1).g = function () {
-  return this.y_1.g();
+function asIterable$$inlined$Iterable$1($this_asIterable) {
+  this.b1_1 = $this_asIterable;
+}
+protoOf(asIterable$$inlined$Iterable$1).j = function () {
+  return this.b1_1.j();
 };
 function _Char___init__impl__6a9atx(value) {
   return value;
@@ -739,14 +967,14 @@ function Companion_getInstance() {
   return Companion_instance;
 }
 function Enum(name, ordinal) {
-  this.j1_1 = name;
-  this.k1_1 = ordinal;
+  this.k1_1 = name;
+  this.l1_1 = ordinal;
 }
-protoOf(Enum).l1 = function (other) {
-  return compareTo(this.k1_1, other.k1_1);
+protoOf(Enum).m1 = function (other) {
+  return compareTo(this.l1_1, other.l1_1);
 };
 protoOf(Enum).d = function (other) {
-  return this.l1(other instanceof Enum ? other : THROW_CCE());
+  return this.m1(other instanceof Enum ? other : THROW_CCE());
 };
 protoOf(Enum).equals = function (other) {
   return this === other;
@@ -755,7 +983,7 @@ protoOf(Enum).hashCode = function () {
   return identityHashCode(this);
 };
 protoOf(Enum).toString = function () {
-  return this.j1_1;
+  return this.k1_1;
 };
 function toString_0(_this__u8e3s4) {
   var tmp1_elvis_lhs = _this__u8e3s4 == null ? null : toString_1(_this__u8e3s4);
@@ -763,10 +991,10 @@ function toString_0(_this__u8e3s4) {
 }
 function Companion_0() {
   Companion_instance_0 = this;
-  this.m1_1 = new Long(0, -2147483648);
-  this.n1_1 = new Long(-1, 2147483647);
-  this.o1_1 = 8;
-  this.p1_1 = 64;
+  this.n1_1 = new Long(0, -2147483648);
+  this.o1_1 = new Long(-1, 2147483647);
+  this.p1_1 = 8;
+  this.q1_1 = 64;
 }
 var Companion_instance_0;
 function Companion_getInstance_0() {
@@ -777,14 +1005,14 @@ function Companion_getInstance_0() {
 function Long(low, high) {
   Companion_getInstance_0();
   Number_0.call(this);
-  this.q1_1 = low;
-  this.r1_1 = high;
+  this.r1_1 = low;
+  this.s1_1 = high;
 }
-protoOf(Long).s1 = function (other) {
+protoOf(Long).t1 = function (other) {
   return compare(this, other);
 };
 protoOf(Long).d = function (other) {
-  return this.s1(other instanceof Long ? other : THROW_CCE());
+  return this.t1(other instanceof Long ? other : THROW_CCE());
 };
 protoOf(Long).toString = function () {
   return toStringImpl(this, 10);
@@ -946,11 +1174,11 @@ function compare(_this__u8e3s4, other) {
 }
 function convertToInt(_this__u8e3s4) {
   _init_properties_boxedLong_kt__v24qrw();
-  return _this__u8e3s4.q1_1;
+  return _this__u8e3s4.r1_1;
 }
 function toNumber(_this__u8e3s4) {
   _init_properties_boxedLong_kt__v24qrw();
-  return _this__u8e3s4.r1_1 * 4.294967296E9 + getLowBitsUnsigned(_this__u8e3s4);
+  return _this__u8e3s4.s1_1 * 4.294967296E9 + getLowBitsUnsigned(_this__u8e3s4);
 }
 function toStringImpl(_this__u8e3s4, radix) {
   _init_properties_boxedLong_kt__v24qrw();
@@ -993,11 +1221,11 @@ function toStringImpl(_this__u8e3s4, radix) {
 }
 function equalsLong(_this__u8e3s4, other) {
   _init_properties_boxedLong_kt__v24qrw();
-  return _this__u8e3s4.r1_1 === other.r1_1 && _this__u8e3s4.q1_1 === other.q1_1;
+  return _this__u8e3s4.s1_1 === other.s1_1 && _this__u8e3s4.r1_1 === other.r1_1;
 }
 function hashCode(l) {
   _init_properties_boxedLong_kt__v24qrw();
-  return l.q1_1 ^ l.r1_1;
+  return l.r1_1 ^ l.s1_1;
 }
 function fromInt(value) {
   _init_properties_boxedLong_kt__v24qrw();
@@ -1005,7 +1233,7 @@ function fromInt(value) {
 }
 function isNegative(_this__u8e3s4) {
   _init_properties_boxedLong_kt__v24qrw();
-  return _this__u8e3s4.r1_1 < 0;
+  return _this__u8e3s4.s1_1 < 0;
 }
 function subtract(_this__u8e3s4, other) {
   _init_properties_boxedLong_kt__v24qrw();
@@ -1013,11 +1241,11 @@ function subtract(_this__u8e3s4, other) {
 }
 function getLowBitsUnsigned(_this__u8e3s4) {
   _init_properties_boxedLong_kt__v24qrw();
-  return _this__u8e3s4.q1_1 >= 0 ? _this__u8e3s4.q1_1 : 4.294967296E9 + _this__u8e3s4.q1_1;
+  return _this__u8e3s4.r1_1 >= 0 ? _this__u8e3s4.r1_1 : 4.294967296E9 + _this__u8e3s4.r1_1;
 }
 function isZero(_this__u8e3s4) {
   _init_properties_boxedLong_kt__v24qrw();
-  return _this__u8e3s4.r1_1 === 0 && _this__u8e3s4.q1_1 === 0;
+  return _this__u8e3s4.s1_1 === 0 && _this__u8e3s4.r1_1 === 0;
 }
 function multiply(_this__u8e3s4, other) {
   _init_properties_boxedLong_kt__v24qrw();
@@ -1045,14 +1273,14 @@ function multiply(_this__u8e3s4, other) {
   if (lessThan(_this__u8e3s4, get_TWO_PWR_24_()) && lessThan(other, get_TWO_PWR_24_())) {
     return fromNumber(toNumber(_this__u8e3s4) * toNumber(other));
   }
-  var a48 = _this__u8e3s4.r1_1 >>> 16 | 0;
-  var a32 = _this__u8e3s4.r1_1 & 65535;
-  var a16 = _this__u8e3s4.q1_1 >>> 16 | 0;
-  var a00 = _this__u8e3s4.q1_1 & 65535;
-  var b48 = other.r1_1 >>> 16 | 0;
-  var b32 = other.r1_1 & 65535;
-  var b16 = other.q1_1 >>> 16 | 0;
-  var b00 = other.q1_1 & 65535;
+  var a48 = _this__u8e3s4.s1_1 >>> 16 | 0;
+  var a32 = _this__u8e3s4.s1_1 & 65535;
+  var a16 = _this__u8e3s4.r1_1 >>> 16 | 0;
+  var a00 = _this__u8e3s4.r1_1 & 65535;
+  var b48 = other.s1_1 >>> 16 | 0;
+  var b32 = other.s1_1 & 65535;
+  var b16 = other.r1_1 >>> 16 | 0;
+  var b00 = other.r1_1 & 65535;
   var c48 = 0;
   var c32 = 0;
   var c16 = 0;
@@ -1104,14 +1332,14 @@ function fromNumber(value) {
 }
 function add(_this__u8e3s4, other) {
   _init_properties_boxedLong_kt__v24qrw();
-  var a48 = _this__u8e3s4.r1_1 >>> 16 | 0;
-  var a32 = _this__u8e3s4.r1_1 & 65535;
-  var a16 = _this__u8e3s4.q1_1 >>> 16 | 0;
-  var a00 = _this__u8e3s4.q1_1 & 65535;
-  var b48 = other.r1_1 >>> 16 | 0;
-  var b32 = other.r1_1 & 65535;
-  var b16 = other.q1_1 >>> 16 | 0;
-  var b00 = other.q1_1 & 65535;
+  var a48 = _this__u8e3s4.s1_1 >>> 16 | 0;
+  var a32 = _this__u8e3s4.s1_1 & 65535;
+  var a16 = _this__u8e3s4.r1_1 >>> 16 | 0;
+  var a00 = _this__u8e3s4.r1_1 & 65535;
+  var b48 = other.s1_1 >>> 16 | 0;
+  var b32 = other.s1_1 & 65535;
+  var b16 = other.r1_1 >>> 16 | 0;
+  var b00 = other.r1_1 & 65535;
   var c48 = 0;
   var c32 = 0;
   var c16 = 0;
@@ -1131,7 +1359,7 @@ function add(_this__u8e3s4, other) {
 }
 function isOdd(_this__u8e3s4) {
   _init_properties_boxedLong_kt__v24qrw();
-  return (_this__u8e3s4.q1_1 & 1) === 1;
+  return (_this__u8e3s4.r1_1 & 1) === 1;
 }
 function lessThan(_this__u8e3s4, other) {
   _init_properties_boxedLong_kt__v24qrw();
@@ -1139,7 +1367,7 @@ function lessThan(_this__u8e3s4, other) {
 }
 function invert(_this__u8e3s4) {
   _init_properties_boxedLong_kt__v24qrw();
-  return new Long(~_this__u8e3s4.q1_1, ~_this__u8e3s4.r1_1);
+  return new Long(~_this__u8e3s4.r1_1, ~_this__u8e3s4.s1_1);
 }
 function divide(_this__u8e3s4, other) {
   _init_properties_boxedLong_kt__v24qrw();
@@ -1206,9 +1434,9 @@ function shiftRight(_this__u8e3s4, numBits) {
     return _this__u8e3s4;
   } else {
     if (numBits_0 < 32) {
-      return new Long(_this__u8e3s4.q1_1 >>> numBits_0 | 0 | _this__u8e3s4.r1_1 << (32 - numBits_0 | 0), _this__u8e3s4.r1_1 >> numBits_0);
+      return new Long(_this__u8e3s4.r1_1 >>> numBits_0 | 0 | _this__u8e3s4.s1_1 << (32 - numBits_0 | 0), _this__u8e3s4.s1_1 >> numBits_0);
     } else {
-      return new Long(_this__u8e3s4.r1_1 >> (numBits_0 - 32 | 0), _this__u8e3s4.r1_1 >= 0 ? 0 : -1);
+      return new Long(_this__u8e3s4.s1_1 >> (numBits_0 - 32 | 0), _this__u8e3s4.s1_1 >= 0 ? 0 : -1);
     }
   }
 }
@@ -1219,9 +1447,9 @@ function shiftLeft(_this__u8e3s4, numBits) {
     return _this__u8e3s4;
   } else {
     if (numBits_0 < 32) {
-      return new Long(_this__u8e3s4.q1_1 << numBits_0, _this__u8e3s4.r1_1 << numBits_0 | (_this__u8e3s4.q1_1 >>> (32 - numBits_0 | 0) | 0));
+      return new Long(_this__u8e3s4.r1_1 << numBits_0, _this__u8e3s4.s1_1 << numBits_0 | (_this__u8e3s4.r1_1 >>> (32 - numBits_0 | 0) | 0));
     } else {
-      return new Long(0, _this__u8e3s4.q1_1 << (numBits_0 - 32 | 0));
+      return new Long(0, _this__u8e3s4.r1_1 << (numBits_0 - 32 | 0));
     }
   }
 }
@@ -1239,7 +1467,7 @@ function modulo(_this__u8e3s4, other) {
 }
 function bitwiseAnd(_this__u8e3s4, other) {
   _init_properties_boxedLong_kt__v24qrw();
-  return new Long(_this__u8e3s4.q1_1 & other.q1_1, _this__u8e3s4.r1_1 & other.r1_1);
+  return new Long(_this__u8e3s4.r1_1 & other.r1_1, _this__u8e3s4.s1_1 & other.s1_1);
 }
 function numberToLong(a) {
   _init_properties_boxedLong_kt__v24qrw();
@@ -1840,6 +2068,14 @@ function _init_properties_void_kt__3zg9as() {
     VOID = void 0;
   }
 }
+function fill(_this__u8e3s4, element, fromIndex, toIndex) {
+  fromIndex = fromIndex === VOID ? 0 : fromIndex;
+  toIndex = toIndex === VOID ? _this__u8e3s4.length : toIndex;
+  Companion_instance_3.w1(fromIndex, toIndex, _this__u8e3s4.length);
+  // Inline function 'kotlin.js.nativeFill' call
+  // Inline function 'kotlin.js.asDynamic' call
+  _this__u8e3s4.fill(element, fromIndex, toIndex);
+}
 function asList(_this__u8e3s4) {
   // Inline function 'kotlin.js.unsafeCast' call
   // Inline function 'kotlin.js.asDynamic' call
@@ -1856,7 +2092,15 @@ function copyOf(_this__u8e3s4, newSize) {
     var message = 'Invalid new array size: ' + newSize + '.';
     throw IllegalArgumentException_init_$Create$_0(toString_1(message));
   }
-  return fillFrom(_this__u8e3s4, new Int32Array(newSize));
+  return arrayCopyResize(_this__u8e3s4, newSize, null);
+}
+function fill_0(_this__u8e3s4, element, fromIndex, toIndex) {
+  fromIndex = fromIndex === VOID ? 0 : fromIndex;
+  toIndex = toIndex === VOID ? _this__u8e3s4.length : toIndex;
+  Companion_instance_3.w1(fromIndex, toIndex, _this__u8e3s4.length);
+  // Inline function 'kotlin.js.nativeFill' call
+  // Inline function 'kotlin.js.asDynamic' call
+  _this__u8e3s4.fill(element, fromIndex, toIndex);
 }
 function copyOf_0(_this__u8e3s4, newSize) {
   // Inline function 'kotlin.require' call
@@ -1864,10 +2108,10 @@ function copyOf_0(_this__u8e3s4, newSize) {
     var message = 'Invalid new array size: ' + newSize + '.';
     throw IllegalArgumentException_init_$Create$_0(toString_1(message));
   }
-  return arrayCopyResize(_this__u8e3s4, newSize, null);
+  return fillFrom(_this__u8e3s4, new Int32Array(newSize));
 }
 function reverse(_this__u8e3s4) {
-  var midPoint = (_this__u8e3s4.j() / 2 | 0) - 1 | 0;
+  var midPoint = (_this__u8e3s4.n() / 2 | 0) - 1 | 0;
   if (midPoint < 0)
     return Unit_instance;
   var reverseIndex = get_lastIndex_0(_this__u8e3s4);
@@ -1876,18 +2120,21 @@ function reverse(_this__u8e3s4) {
     do {
       var index = inductionVariable;
       inductionVariable = inductionVariable + 1 | 0;
-      var tmp = _this__u8e3s4.k(index);
-      _this__u8e3s4.s(index, _this__u8e3s4.k(reverseIndex));
+      var tmp = _this__u8e3s4.m(index);
+      _this__u8e3s4.s(index, _this__u8e3s4.m(reverseIndex));
       _this__u8e3s4.s(reverseIndex, tmp);
       reverseIndex = reverseIndex - 1 | 0;
     }
      while (!(index === midPoint));
 }
+function isDigitImpl(_this__u8e3s4) {
+  return digitToIntImpl(_this__u8e3s4) >= 0;
+}
 function digitToIntImpl(_this__u8e3s4) {
   // Inline function 'kotlin.code' call
   var ch = Char__toInt_impl_vasixd(_this__u8e3s4);
-  var index = binarySearchRange(Digit_getInstance().u1_1, ch);
-  var diff = ch - Digit_getInstance().u1_1[index] | 0;
+  var index = binarySearchRange(Digit_getInstance().x1_1, ch);
+  var diff = ch - Digit_getInstance().x1_1[index] | 0;
   return diff < 10 ? diff : -1;
 }
 function binarySearchRange(array, needle) {
@@ -1911,7 +2158,7 @@ function Digit() {
   Digit_instance = this;
   var tmp = this;
   // Inline function 'kotlin.intArrayOf' call
-  tmp.u1_1 = new Int32Array([48, 1632, 1776, 1984, 2406, 2534, 2662, 2790, 2918, 3046, 3174, 3302, 3430, 3558, 3664, 3792, 3872, 4160, 4240, 6112, 6160, 6470, 6608, 6784, 6800, 6992, 7088, 7232, 7248, 42528, 43216, 43264, 43472, 43504, 43600, 44016, 65296]);
+  tmp.x1_1 = new Int32Array([48, 1632, 1776, 1984, 2406, 2534, 2662, 2790, 2918, 3046, 3174, 3302, 3430, 3558, 3664, 3792, 3872, 4160, 4240, 6112, 6160, 6470, 6608, 6784, 6800, 6992, 7088, 7232, 7248, 42528, 43216, 43264, 43472, 43504, 43600, 44016, 65296]);
 }
 var Digit_instance;
 function Digit_getInstance() {
@@ -1954,6 +2201,9 @@ function Unit_getInstance() {
 function collectionToArray(collection) {
   return collectionToArrayCommonImpl(collection);
 }
+function terminateCollectionToArray(collectionSize, array) {
+  return array;
+}
 function listOf(element) {
   // Inline function 'kotlin.arrayOf' call
   // Inline function 'kotlin.js.unsafeCast' call
@@ -1978,20 +2228,11 @@ function copyToArray(collection) {
   }
   return tmp;
 }
-function sortWith_0(_this__u8e3s4, comparator) {
-  collectionsSort(_this__u8e3s4, comparator);
-}
 function checkIndexOverflow(index) {
   if (index < 0) {
     throwIndexOverflow();
   }
   return index;
-}
-function setOf(element) {
-  return hashSetOf([element]);
-}
-function mapCapacity(expectedSize) {
-  return expectedSize;
 }
 function checkCountOverflow(count) {
   if (count < 0) {
@@ -1999,8 +2240,17 @@ function checkCountOverflow(count) {
   }
   return count;
 }
+function sortWith_0(_this__u8e3s4, comparator) {
+  collectionsSort(_this__u8e3s4, comparator);
+}
+function setOf(element) {
+  return hashSetOf([element]);
+}
+function mapCapacity(expectedSize) {
+  return expectedSize;
+}
 function collectionsSort(list, comparator) {
-  if (list.j() <= 1)
+  if (list.n() <= 1)
     return Unit_instance;
   var array = copyToArray(list);
   sortArrayWith(array, comparator);
@@ -2017,13 +2267,24 @@ function collectionsSort(list, comparator) {
 function AbstractMutableCollection() {
   AbstractCollection.call(this);
 }
-protoOf(AbstractMutableCollection).o = function (elements) {
-  this.v1();
+protoOf(AbstractMutableCollection).y1 = function (element) {
+  this.z1();
+  var iterator = this.j();
+  while (iterator.k()) {
+    if (equals(iterator.l(), element)) {
+      iterator.a2();
+      return true;
+    }
+  }
+  return false;
+};
+protoOf(AbstractMutableCollection).q = function (elements) {
+  this.z1();
   var modified = false;
-  var _iterator__ex2g4s = elements.g();
-  while (_iterator__ex2g4s.h()) {
-    var element = _iterator__ex2g4s.i();
-    if (this.e(element))
+  var _iterator__ex2g4s = elements.j();
+  while (_iterator__ex2g4s.k()) {
+    var element = _iterator__ex2g4s.l();
+    if (this.h(element))
       modified = true;
   }
   return modified;
@@ -2031,97 +2292,97 @@ protoOf(AbstractMutableCollection).o = function (elements) {
 protoOf(AbstractMutableCollection).toJSON = function () {
   return this.toArray();
 };
-protoOf(AbstractMutableCollection).v1 = function () {
+protoOf(AbstractMutableCollection).z1 = function () {
 };
 function IteratorImpl($outer) {
-  this.y1_1 = $outer;
-  this.w1_1 = 0;
-  this.x1_1 = -1;
+  this.d2_1 = $outer;
+  this.b2_1 = 0;
+  this.c2_1 = -1;
 }
-protoOf(IteratorImpl).h = function () {
-  return this.w1_1 < this.y1_1.j();
+protoOf(IteratorImpl).k = function () {
+  return this.b2_1 < this.d2_1.n();
 };
-protoOf(IteratorImpl).i = function () {
-  if (!this.h())
+protoOf(IteratorImpl).l = function () {
+  if (!this.k())
     throw NoSuchElementException_init_$Create$();
   var tmp = this;
-  var _unary__edvuaz = this.w1_1;
-  this.w1_1 = _unary__edvuaz + 1 | 0;
-  tmp.x1_1 = _unary__edvuaz;
-  return this.y1_1.k(this.x1_1);
+  var _unary__edvuaz = this.b2_1;
+  this.b2_1 = _unary__edvuaz + 1 | 0;
+  tmp.c2_1 = _unary__edvuaz;
+  return this.d2_1.m(this.c2_1);
 };
-protoOf(IteratorImpl).z1 = function () {
+protoOf(IteratorImpl).a2 = function () {
   // Inline function 'kotlin.check' call
-  if (!!(this.x1_1 === -1)) {
+  if (!!(this.c2_1 === -1)) {
     var message = 'Call next() or previous() before removing element from the iterator.';
     throw IllegalStateException_init_$Create$_0(toString_1(message));
   }
-  this.y1_1.b2(this.x1_1);
-  this.w1_1 = this.x1_1;
-  this.x1_1 = -1;
+  this.d2_1.f2(this.c2_1);
+  this.b2_1 = this.c2_1;
+  this.c2_1 = -1;
 };
 function ListIteratorImpl($outer, index) {
-  this.f2_1 = $outer;
+  this.j2_1 = $outer;
   IteratorImpl.call(this, $outer);
-  Companion_instance_3.h2(index, this.f2_1.j());
-  this.w1_1 = index;
+  Companion_instance_3.k2(index, this.j2_1.n());
+  this.b2_1 = index;
 }
 function SubList(list, fromIndex, toIndex) {
   AbstractMutableList.call(this);
-  this.j2_1 = list;
-  this.k2_1 = fromIndex;
-  this.l2_1 = 0;
-  Companion_instance_3.m2(this.k2_1, toIndex, this.j2_1.j());
-  this.l2_1 = toIndex - this.k2_1 | 0;
+  this.m2_1 = list;
+  this.n2_1 = fromIndex;
+  this.o2_1 = 0;
+  Companion_instance_3.w1(this.n2_1, toIndex, this.m2_1.n());
+  this.o2_1 = toIndex - this.n2_1 | 0;
 }
-protoOf(SubList).n2 = function (index, element) {
-  Companion_instance_3.h2(index, this.l2_1);
-  this.j2_1.n2(this.k2_1 + index | 0, element);
-  this.l2_1 = this.l2_1 + 1 | 0;
+protoOf(SubList).p2 = function (index, element) {
+  Companion_instance_3.k2(index, this.o2_1);
+  this.m2_1.p2(this.n2_1 + index | 0, element);
+  this.o2_1 = this.o2_1 + 1 | 0;
 };
-protoOf(SubList).k = function (index) {
-  Companion_instance_3.o2(index, this.l2_1);
-  return this.j2_1.k(this.k2_1 + index | 0);
+protoOf(SubList).m = function (index) {
+  Companion_instance_3.q2(index, this.o2_1);
+  return this.m2_1.m(this.n2_1 + index | 0);
 };
-protoOf(SubList).b2 = function (index) {
-  Companion_instance_3.o2(index, this.l2_1);
-  var result = this.j2_1.b2(this.k2_1 + index | 0);
-  this.l2_1 = this.l2_1 - 1 | 0;
+protoOf(SubList).f2 = function (index) {
+  Companion_instance_3.q2(index, this.o2_1);
+  var result = this.m2_1.f2(this.n2_1 + index | 0);
+  this.o2_1 = this.o2_1 - 1 | 0;
   return result;
 };
 protoOf(SubList).s = function (index, element) {
-  Companion_instance_3.o2(index, this.l2_1);
-  return this.j2_1.s(this.k2_1 + index | 0, element);
+  Companion_instance_3.q2(index, this.o2_1);
+  return this.m2_1.s(this.n2_1 + index | 0, element);
 };
-protoOf(SubList).j = function () {
-  return this.l2_1;
+protoOf(SubList).n = function () {
+  return this.o2_1;
 };
-protoOf(SubList).v1 = function () {
-  return this.j2_1.v1();
+protoOf(SubList).z1 = function () {
+  return this.m2_1.z1();
 };
 function AbstractMutableList() {
   AbstractMutableCollection.call(this);
-  this.a2_1 = 0;
+  this.e2_1 = 0;
 }
-protoOf(AbstractMutableList).e = function (element) {
-  this.v1();
-  this.n2(this.j(), element);
+protoOf(AbstractMutableList).h = function (element) {
+  this.z1();
+  this.p2(this.n(), element);
   return true;
 };
-protoOf(AbstractMutableList).g = function () {
+protoOf(AbstractMutableList).j = function () {
   return new IteratorImpl(this);
 };
-protoOf(AbstractMutableList).z = function (element) {
-  return this.a1(element) >= 0;
+protoOf(AbstractMutableList).c1 = function (element) {
+  return this.d1(element) >= 0;
 };
-protoOf(AbstractMutableList).a1 = function (element) {
+protoOf(AbstractMutableList).d1 = function (element) {
   var tmp$ret$0;
   $l$block: {
     // Inline function 'kotlin.collections.indexOfFirst' call
     var index = 0;
-    var _iterator__ex2g4s = this.g();
-    while (_iterator__ex2g4s.h()) {
-      var item = _iterator__ex2g4s.i();
+    var _iterator__ex2g4s = this.j();
+    while (_iterator__ex2g4s.k()) {
+      var item = _iterator__ex2g4s.l();
       if (equals(item, element)) {
         tmp$ret$0 = index;
         break $l$block;
@@ -2132,10 +2393,10 @@ protoOf(AbstractMutableList).a1 = function (element) {
   }
   return tmp$ret$0;
 };
-protoOf(AbstractMutableList).q = function (index) {
+protoOf(AbstractMutableList).r = function (index) {
   return new ListIteratorImpl(this, index);
 };
-protoOf(AbstractMutableList).b1 = function (fromIndex, toIndex) {
+protoOf(AbstractMutableList).e1 = function (fromIndex, toIndex) {
   return new SubList(this, fromIndex, toIndex);
 };
 protoOf(AbstractMutableList).equals = function (other) {
@@ -2143,49 +2404,63 @@ protoOf(AbstractMutableList).equals = function (other) {
     return true;
   if (!(!(other == null) ? isInterface(other, KtList) : false))
     return false;
-  return Companion_instance_3.p2(this, other);
+  return Companion_instance_3.r2(this, other);
 };
 protoOf(AbstractMutableList).hashCode = function () {
-  return Companion_instance_3.q2(this);
+  return Companion_instance_3.s2(this);
 };
 function AbstractMutableMap() {
   AbstractMap.call(this);
-  this.t2_1 = null;
-  this.u2_1 = null;
+  this.v2_1 = null;
+  this.w2_1 = null;
 }
-protoOf(AbstractMutableMap).v2 = function () {
+protoOf(AbstractMutableMap).x2 = function () {
   return new HashMapKeysDefault(this);
 };
-protoOf(AbstractMutableMap).w2 = function () {
+protoOf(AbstractMutableMap).y2 = function () {
   return new HashMapValuesDefault(this);
 };
-protoOf(AbstractMutableMap).x2 = function () {
-  var tmp0_elvis_lhs = this.t2_1;
+protoOf(AbstractMutableMap).j1 = function () {
+  var tmp0_elvis_lhs = this.v2_1;
   var tmp;
   if (tmp0_elvis_lhs == null) {
     // Inline function 'kotlin.also' call
-    var this_0 = this.v2();
-    this.t2_1 = this_0;
+    var this_0 = this.x2();
+    this.v2_1 = this_0;
     tmp = this_0;
   } else {
     tmp = tmp0_elvis_lhs;
   }
   return tmp;
 };
-protoOf(AbstractMutableMap).y2 = function () {
-  var tmp0_elvis_lhs = this.u2_1;
+protoOf(AbstractMutableMap).z2 = function () {
+  var tmp0_elvis_lhs = this.w2_1;
   var tmp;
   if (tmp0_elvis_lhs == null) {
     // Inline function 'kotlin.also' call
-    var this_0 = this.w2();
-    this.u2_1 = this_0;
+    var this_0 = this.y2();
+    this.w2_1 = this_0;
     tmp = this_0;
   } else {
     tmp = tmp0_elvis_lhs;
   }
   return tmp;
 };
-protoOf(AbstractMutableMap).v1 = function () {
+protoOf(AbstractMutableMap).b3 = function (key) {
+  this.z1();
+  var iter = this.t().j();
+  while (iter.k()) {
+    var entry = iter.l();
+    var k = entry.u();
+    if (equals(key, k)) {
+      var value = entry.v();
+      iter.a2();
+      return value;
+    }
+  }
+  return null;
+};
+protoOf(AbstractMutableMap).z1 = function () {
 };
 function AbstractMutableSet() {
   AbstractMutableCollection.call(this);
@@ -2195,10 +2470,10 @@ protoOf(AbstractMutableSet).equals = function (other) {
     return true;
   if (!(!(other == null) ? isInterface(other, KtSet) : false))
     return false;
-  return Companion_instance_5.d3(this, other);
+  return Companion_instance_5.f3(this, other);
 };
 protoOf(AbstractMutableSet).hashCode = function () {
-  return Companion_instance_5.e3(this);
+  return Companion_instance_5.g3(this);
 };
 function arrayOfUninitializedElements(capacity) {
   // Inline function 'kotlin.require' call
@@ -2219,7 +2494,7 @@ function resetRange(_this__u8e3s4, fromIndex, toIndex) {
 function copyOfUninitializedElements(_this__u8e3s4, newSize) {
   // Inline function 'kotlin.js.unsafeCast' call
   // Inline function 'kotlin.js.asDynamic' call
-  return copyOf_0(_this__u8e3s4, newSize);
+  return copyOf(_this__u8e3s4, newSize);
 }
 function resetAt(_this__u8e3s4, index) {
   // Inline function 'kotlin.js.unsafeCast' call
@@ -2231,8 +2506,8 @@ function Companion_1() {
   var tmp = this;
   // Inline function 'kotlin.also' call
   var this_0 = ArrayList_init_$Create$_0(0);
-  this_0.n_1 = true;
-  tmp.f3_1 = this_0;
+  this_0.g_1 = true;
+  tmp.h3_1 = this_0;
 }
 var Companion_instance_1;
 function Companion_getInstance_1() {
@@ -2273,107 +2548,130 @@ function ArrayList_init_$Create$_1(elements) {
   return ArrayList_init_$Init$_1(elements, objectCreate(protoOf(ArrayList)));
 }
 function increaseLength($this, amount) {
-  var previous = $this.j();
+  var previous = $this.n();
   // Inline function 'kotlin.js.asDynamic' call
-  $this.m_1.length = $this.j() + amount | 0;
+  $this.f_1.length = $this.n() + amount | 0;
   return previous;
 }
 function rangeCheck($this, index) {
   // Inline function 'kotlin.apply' call
-  Companion_instance_3.o2(index, $this.j());
+  Companion_instance_3.q2(index, $this.n());
   return index;
 }
 function insertionRangeCheck($this, index) {
   // Inline function 'kotlin.apply' call
-  Companion_instance_3.h2(index, $this.j());
+  Companion_instance_3.k2(index, $this.n());
   return index;
 }
 function ArrayList(array) {
   Companion_getInstance_1();
   AbstractMutableList.call(this);
-  this.m_1 = array;
-  this.n_1 = false;
+  this.f_1 = array;
+  this.g_1 = false;
 }
-protoOf(ArrayList).j = function () {
-  return this.m_1.length;
+protoOf(ArrayList).i3 = function () {
+  this.z1();
+  this.g_1 = true;
+  return this.n() > 0 ? this : Companion_getInstance_1().h3_1;
 };
-protoOf(ArrayList).k = function (index) {
-  return this.m_1[rangeCheck(this, index)];
+protoOf(ArrayList).n = function () {
+  return this.f_1.length;
+};
+protoOf(ArrayList).m = function (index) {
+  return this.f_1[rangeCheck(this, index)];
 };
 protoOf(ArrayList).s = function (index, element) {
-  this.v1();
+  this.z1();
   rangeCheck(this, index);
   // Inline function 'kotlin.apply' call
-  var this_0 = this.m_1[index];
-  this.m_1[index] = element;
+  var this_0 = this.f_1[index];
+  this.f_1[index] = element;
   return this_0;
 };
-protoOf(ArrayList).e = function (element) {
-  this.v1();
+protoOf(ArrayList).h = function (element) {
+  this.z1();
   // Inline function 'kotlin.js.asDynamic' call
-  this.m_1.push(element);
-  this.a2_1 = this.a2_1 + 1 | 0;
+  this.f_1.push(element);
+  this.e2_1 = this.e2_1 + 1 | 0;
   return true;
 };
-protoOf(ArrayList).n2 = function (index, element) {
-  this.v1();
+protoOf(ArrayList).p2 = function (index, element) {
+  this.z1();
   // Inline function 'kotlin.js.asDynamic' call
-  this.m_1.splice(insertionRangeCheck(this, index), 0, element);
-  this.a2_1 = this.a2_1 + 1 | 0;
+  this.f_1.splice(insertionRangeCheck(this, index), 0, element);
+  this.e2_1 = this.e2_1 + 1 | 0;
 };
-protoOf(ArrayList).o = function (elements) {
-  this.v1();
-  if (elements.p())
+protoOf(ArrayList).q = function (elements) {
+  this.z1();
+  if (elements.o())
     return false;
-  var offset = increaseLength(this, elements.j());
+  var offset = increaseLength(this, elements.n());
   // Inline function 'kotlin.collections.forEachIndexed' call
   var index = 0;
-  var _iterator__ex2g4s = elements.g();
-  while (_iterator__ex2g4s.h()) {
-    var item = _iterator__ex2g4s.i();
+  var _iterator__ex2g4s = elements.j();
+  while (_iterator__ex2g4s.k()) {
+    var item = _iterator__ex2g4s.l();
     var _unary__edvuaz = index;
     index = _unary__edvuaz + 1 | 0;
     var index_0 = checkIndexOverflow(_unary__edvuaz);
-    this.m_1[offset + index_0 | 0] = item;
+    this.f_1[offset + index_0 | 0] = item;
   }
-  this.a2_1 = this.a2_1 + 1 | 0;
+  this.e2_1 = this.e2_1 + 1 | 0;
   return true;
 };
-protoOf(ArrayList).b2 = function (index) {
-  this.v1();
+protoOf(ArrayList).f2 = function (index) {
+  this.z1();
   rangeCheck(this, index);
-  this.a2_1 = this.a2_1 + 1 | 0;
+  this.e2_1 = this.e2_1 + 1 | 0;
   var tmp;
   if (index === get_lastIndex_0(this)) {
     // Inline function 'kotlin.js.asDynamic' call
-    tmp = this.m_1.pop();
+    tmp = this.f_1.pop();
   } else {
     // Inline function 'kotlin.js.asDynamic' call
-    tmp = this.m_1.splice(index, 1)[0];
+    tmp = this.f_1.splice(index, 1)[0];
   }
   return tmp;
 };
-protoOf(ArrayList).g3 = function () {
-  this.v1();
+protoOf(ArrayList).y1 = function (element) {
+  this.z1();
+  var inductionVariable = 0;
+  var last = this.f_1.length - 1 | 0;
+  if (inductionVariable <= last)
+    do {
+      var index = inductionVariable;
+      inductionVariable = inductionVariable + 1 | 0;
+      if (equals(this.f_1[index], element)) {
+        // Inline function 'kotlin.js.asDynamic' call
+        this.f_1.splice(index, 1);
+        this.e2_1 = this.e2_1 + 1 | 0;
+        return true;
+      }
+    }
+     while (inductionVariable <= last);
+  return false;
+};
+protoOf(ArrayList).j3 = function () {
+  this.z1();
   var tmp = this;
   // Inline function 'kotlin.emptyArray' call
-  tmp.m_1 = [];
-  this.a2_1 = this.a2_1 + 1 | 0;
+  tmp.f_1 = [];
+  this.e2_1 = this.e2_1 + 1 | 0;
 };
-protoOf(ArrayList).a1 = function (element) {
-  return indexOf(this.m_1, element);
+protoOf(ArrayList).d1 = function (element) {
+  return indexOf(this.f_1, element);
 };
 protoOf(ArrayList).toString = function () {
-  return arrayToString(this.m_1);
+  return arrayToString(this.f_1);
 };
-protoOf(ArrayList).h3 = function () {
-  return [].slice.call(this.m_1);
+protoOf(ArrayList).k3 = function () {
+  return [].slice.call(this.f_1);
 };
 protoOf(ArrayList).toArray = function () {
-  return this.h3();
+  return this.k3();
 };
-protoOf(ArrayList).v1 = function () {
-  if (this.n_1)
+protoOf(ArrayList).z1 = function () {
+  if (this.g_1)
     throw UnsupportedOperationException_init_$Create$();
 };
 var _stableSortingIsSupported;
@@ -2491,7 +2789,7 @@ function getStableSortingIsSupported$lambda(a, b) {
 function HashMap_init_$Init$(internalMap, $this) {
   AbstractMutableMap.call($this);
   HashMap.call($this);
-  $this.m3_1 = internalMap;
+  $this.p3_1 = internalMap;
   return $this;
 }
 function HashMap_init_$Init$_0($this) {
@@ -2512,230 +2810,265 @@ function HashMap_init_$Init$_2(initialCapacity, $this) {
 function HashMap_init_$Create$_0(initialCapacity) {
   return HashMap_init_$Init$_2(initialCapacity, objectCreate(protoOf(HashMap)));
 }
-protoOf(HashMap).f1 = function (key) {
-  return this.m3_1.o3(key);
+protoOf(HashMap).j3 = function () {
+  this.p3_1.j3();
 };
-protoOf(HashMap).g1 = function (value) {
-  return this.m3_1.g1(value);
+protoOf(HashMap).g1 = function (key) {
+  return this.p3_1.r3(key);
 };
-protoOf(HashMap).v2 = function () {
-  return new HashMapKeys(this.m3_1);
+protoOf(HashMap).h1 = function (value) {
+  return this.p3_1.h1(value);
 };
-protoOf(HashMap).w2 = function () {
-  return new HashMapValues(this.m3_1);
+protoOf(HashMap).x2 = function () {
+  return new HashMapKeys(this.p3_1);
 };
-protoOf(HashMap).i1 = function () {
-  var tmp0_elvis_lhs = this.n3_1;
+protoOf(HashMap).y2 = function () {
+  return new HashMapValues(this.p3_1);
+};
+protoOf(HashMap).t = function () {
+  var tmp0_elvis_lhs = this.q3_1;
   var tmp;
   if (tmp0_elvis_lhs == null) {
     // Inline function 'kotlin.also' call
-    var this_0 = new HashMapEntrySet(this.m3_1);
-    this.n3_1 = this_0;
+    var this_0 = new HashMapEntrySet(this.p3_1);
+    this.q3_1 = this_0;
     tmp = this_0;
   } else {
     tmp = tmp0_elvis_lhs;
   }
   return tmp;
 };
-protoOf(HashMap).h1 = function (key) {
-  return this.m3_1.h1(key);
+protoOf(HashMap).i1 = function (key) {
+  return this.p3_1.i1(key);
 };
-protoOf(HashMap).z2 = function (key, value) {
-  return this.m3_1.z2(key, value);
+protoOf(HashMap).a3 = function (key, value) {
+  return this.p3_1.a3(key, value);
 };
-protoOf(HashMap).p3 = function (key) {
-  return this.m3_1.p3(key);
+protoOf(HashMap).b3 = function (key) {
+  return this.p3_1.b3(key);
 };
-protoOf(HashMap).j = function () {
-  return this.m3_1.j();
+protoOf(HashMap).n = function () {
+  return this.p3_1.n();
 };
 function HashMap() {
-  this.n3_1 = null;
+  this.q3_1 = null;
 }
 function HashMapKeys(backing) {
   AbstractMutableSet.call(this);
-  this.q3_1 = backing;
+  this.s3_1 = backing;
 }
+protoOf(HashMapKeys).n = function () {
+  return this.s3_1.n();
+};
+protoOf(HashMapKeys).o = function () {
+  return this.s3_1.n() === 0;
+};
+protoOf(HashMapKeys).c1 = function (element) {
+  return this.s3_1.r3(element);
+};
+protoOf(HashMapKeys).h = function (element) {
+  throw UnsupportedOperationException_init_$Create$();
+};
+protoOf(HashMapKeys).q = function (elements) {
+  throw UnsupportedOperationException_init_$Create$();
+};
+protoOf(HashMapKeys).y1 = function (element) {
+  return this.s3_1.t3(element);
+};
 protoOf(HashMapKeys).j = function () {
-  return this.q3_1.j();
+  return this.s3_1.u3();
 };
-protoOf(HashMapKeys).p = function () {
-  return this.q3_1.j() === 0;
-};
-protoOf(HashMapKeys).z = function (element) {
-  return this.q3_1.o3(element);
-};
-protoOf(HashMapKeys).e = function (element) {
-  throw UnsupportedOperationException_init_$Create$();
-};
-protoOf(HashMapKeys).o = function (elements) {
-  throw UnsupportedOperationException_init_$Create$();
-};
-protoOf(HashMapKeys).g = function () {
-  return this.q3_1.r3();
-};
-protoOf(HashMapKeys).v1 = function () {
-  return this.q3_1.s3();
+protoOf(HashMapKeys).z1 = function () {
+  return this.s3_1.v3();
 };
 function HashMapValues(backing) {
   AbstractMutableCollection.call(this);
-  this.t3_1 = backing;
+  this.w3_1 = backing;
 }
-protoOf(HashMapValues).j = function () {
-  return this.t3_1.j();
+protoOf(HashMapValues).n = function () {
+  return this.w3_1.n();
 };
-protoOf(HashMapValues).p = function () {
-  return this.t3_1.j() === 0;
+protoOf(HashMapValues).o = function () {
+  return this.w3_1.n() === 0;
 };
-protoOf(HashMapValues).u3 = function (element) {
-  return this.t3_1.g1(element);
+protoOf(HashMapValues).x3 = function (element) {
+  return this.w3_1.h1(element);
 };
-protoOf(HashMapValues).z = function (element) {
+protoOf(HashMapValues).c1 = function (element) {
   if (!true)
     return false;
-  return this.u3(element);
+  return this.x3(element);
 };
-protoOf(HashMapValues).v3 = function (element) {
+protoOf(HashMapValues).y3 = function (element) {
   throw UnsupportedOperationException_init_$Create$();
 };
-protoOf(HashMapValues).e = function (element) {
-  return this.v3(element);
+protoOf(HashMapValues).h = function (element) {
+  return this.y3(element);
 };
-protoOf(HashMapValues).w3 = function (elements) {
+protoOf(HashMapValues).z3 = function (elements) {
   throw UnsupportedOperationException_init_$Create$();
 };
-protoOf(HashMapValues).o = function (elements) {
-  return this.w3(elements);
+protoOf(HashMapValues).q = function (elements) {
+  return this.z3(elements);
 };
-protoOf(HashMapValues).g = function () {
-  return this.t3_1.x3();
+protoOf(HashMapValues).j = function () {
+  return this.w3_1.a4();
 };
-protoOf(HashMapValues).v1 = function () {
-  return this.t3_1.s3();
+protoOf(HashMapValues).b4 = function (element) {
+  return this.w3_1.c4(element);
+};
+protoOf(HashMapValues).y1 = function (element) {
+  if (!true)
+    return false;
+  return this.b4(element);
+};
+protoOf(HashMapValues).z1 = function () {
+  return this.w3_1.v3();
 };
 function HashMapEntrySet(backing) {
   HashMapEntrySetBase.call(this, backing);
 }
-protoOf(HashMapEntrySet).g = function () {
-  return this.z3_1.a4();
+protoOf(HashMapEntrySet).j = function () {
+  return this.e4_1.f4();
 };
 function HashMapEntrySetBase(backing) {
   AbstractMutableSet.call(this);
-  this.z3_1 = backing;
+  this.e4_1 = backing;
 }
-protoOf(HashMapEntrySetBase).j = function () {
-  return this.z3_1.j();
+protoOf(HashMapEntrySetBase).n = function () {
+  return this.e4_1.n();
 };
-protoOf(HashMapEntrySetBase).p = function () {
-  return this.z3_1.j() === 0;
+protoOf(HashMapEntrySetBase).o = function () {
+  return this.e4_1.n() === 0;
 };
-protoOf(HashMapEntrySetBase).b4 = function (element) {
-  return this.z3_1.d4(element);
+protoOf(HashMapEntrySetBase).g4 = function (element) {
+  return this.e4_1.j4(element);
 };
-protoOf(HashMapEntrySetBase).z = function (element) {
+protoOf(HashMapEntrySetBase).c1 = function (element) {
   if (!(!(element == null) ? isInterface(element, Entry) : false))
     return false;
-  return this.b4((!(element == null) ? isInterface(element, Entry) : false) ? element : THROW_CCE());
+  return this.g4((!(element == null) ? isInterface(element, Entry) : false) ? element : THROW_CCE());
 };
-protoOf(HashMapEntrySetBase).c4 = function (element) {
+protoOf(HashMapEntrySetBase).h4 = function (element) {
   throw UnsupportedOperationException_init_$Create$();
 };
-protoOf(HashMapEntrySetBase).e = function (element) {
-  return this.c4((!(element == null) ? isInterface(element, Entry) : false) ? element : THROW_CCE());
+protoOf(HashMapEntrySetBase).h = function (element) {
+  return this.h4((!(element == null) ? isInterface(element, Entry) : false) ? element : THROW_CCE());
 };
-protoOf(HashMapEntrySetBase).o = function (elements) {
+protoOf(HashMapEntrySetBase).q = function (elements) {
   throw UnsupportedOperationException_init_$Create$();
 };
-protoOf(HashMapEntrySetBase).c1 = function (elements) {
-  return this.z3_1.e4(elements);
+protoOf(HashMapEntrySetBase).i4 = function (element) {
+  return this.e4_1.k4(element);
 };
-protoOf(HashMapEntrySetBase).v1 = function () {
-  return this.z3_1.s3();
+protoOf(HashMapEntrySetBase).y1 = function (element) {
+  if (!(!(element == null) ? isInterface(element, Entry) : false))
+    return false;
+  return this.i4((!(element == null) ? isInterface(element, Entry) : false) ? element : THROW_CCE());
+};
+protoOf(HashMapEntrySetBase).f1 = function (elements) {
+  return this.e4_1.l4(elements);
+};
+protoOf(HashMapEntrySetBase).z1 = function () {
+  return this.e4_1.v3();
 };
 function HashMapKeysDefault$iterator$1($entryIterator) {
-  this.f4_1 = $entryIterator;
+  this.m4_1 = $entryIterator;
 }
-protoOf(HashMapKeysDefault$iterator$1).h = function () {
-  return this.f4_1.h();
+protoOf(HashMapKeysDefault$iterator$1).k = function () {
+  return this.m4_1.k();
 };
-protoOf(HashMapKeysDefault$iterator$1).i = function () {
-  return this.f4_1.i().d1();
+protoOf(HashMapKeysDefault$iterator$1).l = function () {
+  return this.m4_1.l().u();
 };
-protoOf(HashMapKeysDefault$iterator$1).z1 = function () {
-  return this.f4_1.z1();
+protoOf(HashMapKeysDefault$iterator$1).a2 = function () {
+  return this.m4_1.a2();
 };
 function HashMapKeysDefault(backingMap) {
   AbstractMutableSet.call(this);
-  this.g4_1 = backingMap;
+  this.n4_1 = backingMap;
 }
-protoOf(HashMapKeysDefault).h4 = function (element) {
+protoOf(HashMapKeysDefault).o4 = function (element) {
   throw UnsupportedOperationException_init_$Create$_0('Add is not supported on keys');
 };
-protoOf(HashMapKeysDefault).e = function (element) {
-  return this.h4(element);
+protoOf(HashMapKeysDefault).h = function (element) {
+  return this.o4(element);
 };
-protoOf(HashMapKeysDefault).o3 = function (element) {
-  return this.g4_1.f1(element);
+protoOf(HashMapKeysDefault).r3 = function (element) {
+  return this.n4_1.g1(element);
 };
-protoOf(HashMapKeysDefault).z = function (element) {
+protoOf(HashMapKeysDefault).c1 = function (element) {
   if (!true)
     return false;
-  return this.o3(element);
-};
-protoOf(HashMapKeysDefault).g = function () {
-  var entryIterator = this.g4_1.i1().g();
-  return new HashMapKeysDefault$iterator$1(entryIterator);
+  return this.r3(element);
 };
 protoOf(HashMapKeysDefault).j = function () {
-  return this.g4_1.j();
+  var entryIterator = this.n4_1.t().j();
+  return new HashMapKeysDefault$iterator$1(entryIterator);
 };
-protoOf(HashMapKeysDefault).v1 = function () {
-  return this.g4_1.v1();
+protoOf(HashMapKeysDefault).b3 = function (element) {
+  this.z1();
+  if (this.n4_1.g1(element)) {
+    this.n4_1.b3(element);
+    return true;
+  }
+  return false;
+};
+protoOf(HashMapKeysDefault).y1 = function (element) {
+  if (!true)
+    return false;
+  return this.b3(element);
+};
+protoOf(HashMapKeysDefault).n = function () {
+  return this.n4_1.n();
+};
+protoOf(HashMapKeysDefault).z1 = function () {
+  return this.n4_1.z1();
 };
 function HashMapValuesDefault$iterator$1($entryIterator) {
-  this.i4_1 = $entryIterator;
+  this.p4_1 = $entryIterator;
 }
-protoOf(HashMapValuesDefault$iterator$1).h = function () {
-  return this.i4_1.h();
+protoOf(HashMapValuesDefault$iterator$1).k = function () {
+  return this.p4_1.k();
 };
-protoOf(HashMapValuesDefault$iterator$1).i = function () {
-  return this.i4_1.i().e1();
+protoOf(HashMapValuesDefault$iterator$1).l = function () {
+  return this.p4_1.l().v();
 };
-protoOf(HashMapValuesDefault$iterator$1).z1 = function () {
-  return this.i4_1.z1();
+protoOf(HashMapValuesDefault$iterator$1).a2 = function () {
+  return this.p4_1.a2();
 };
 function HashMapValuesDefault(backingMap) {
   AbstractMutableCollection.call(this);
-  this.j4_1 = backingMap;
+  this.q4_1 = backingMap;
 }
-protoOf(HashMapValuesDefault).v3 = function (element) {
+protoOf(HashMapValuesDefault).y3 = function (element) {
   throw UnsupportedOperationException_init_$Create$_0('Add is not supported on values');
 };
-protoOf(HashMapValuesDefault).e = function (element) {
-  return this.v3(element);
+protoOf(HashMapValuesDefault).h = function (element) {
+  return this.y3(element);
 };
-protoOf(HashMapValuesDefault).u3 = function (element) {
-  return this.j4_1.g1(element);
+protoOf(HashMapValuesDefault).x3 = function (element) {
+  return this.q4_1.h1(element);
 };
-protoOf(HashMapValuesDefault).z = function (element) {
+protoOf(HashMapValuesDefault).c1 = function (element) {
   if (!true)
     return false;
-  return this.u3(element);
-};
-protoOf(HashMapValuesDefault).g = function () {
-  var entryIterator = this.j4_1.i1().g();
-  return new HashMapValuesDefault$iterator$1(entryIterator);
+  return this.x3(element);
 };
 protoOf(HashMapValuesDefault).j = function () {
-  return this.j4_1.j();
+  var entryIterator = this.q4_1.t().j();
+  return new HashMapValuesDefault$iterator$1(entryIterator);
 };
-protoOf(HashMapValuesDefault).v1 = function () {
-  return this.j4_1.v1();
+protoOf(HashMapValuesDefault).n = function () {
+  return this.q4_1.n();
+};
+protoOf(HashMapValuesDefault).z1 = function () {
+  return this.q4_1.z1();
 };
 function HashSet_init_$Init$(map, $this) {
   AbstractMutableSet.call($this);
   HashSet.call($this);
-  $this.k4_1 = map;
+  $this.r4_1 = map;
   return $this;
 }
 function HashSet_init_$Init$_0($this) {
@@ -2746,11 +3079,11 @@ function HashSet_init_$Create$() {
   return HashSet_init_$Init$_0(objectCreate(protoOf(HashSet)));
 }
 function HashSet_init_$Init$_1(elements, $this) {
-  HashSet_init_$Init$(InternalHashMap_init_$Create$_0(elements.j()), $this);
-  var _iterator__ex2g4s = elements.g();
-  while (_iterator__ex2g4s.h()) {
-    var element = _iterator__ex2g4s.i();
-    $this.k4_1.z2(element, true);
+  HashSet_init_$Init$(InternalHashMap_init_$Create$_0(elements.n()), $this);
+  var _iterator__ex2g4s = elements.j();
+  while (_iterator__ex2g4s.k()) {
+    var element = _iterator__ex2g4s.l();
+    $this.r4_1.a3(element, true);
   }
   return $this;
 }
@@ -2765,23 +3098,26 @@ function HashSet_init_$Init$_3(initialCapacity, $this) {
 function HashSet_init_$Create$_0(initialCapacity) {
   return HashSet_init_$Init$_3(initialCapacity, objectCreate(protoOf(HashSet)));
 }
-protoOf(HashSet).e = function (element) {
-  return this.k4_1.z2(element, true) == null;
+protoOf(HashSet).h = function (element) {
+  return this.r4_1.a3(element, true) == null;
 };
-protoOf(HashSet).g3 = function () {
-  this.k4_1.g3();
+protoOf(HashSet).j3 = function () {
+  this.r4_1.j3();
 };
-protoOf(HashSet).z = function (element) {
-  return this.k4_1.o3(element);
+protoOf(HashSet).c1 = function (element) {
+  return this.r4_1.r3(element);
 };
-protoOf(HashSet).p = function () {
-  return this.k4_1.j() === 0;
-};
-protoOf(HashSet).g = function () {
-  return this.k4_1.r3();
+protoOf(HashSet).o = function () {
+  return this.r4_1.n() === 0;
 };
 protoOf(HashSet).j = function () {
-  return this.k4_1.j();
+  return this.r4_1.u3();
+};
+protoOf(HashSet).y1 = function (element) {
+  return !(this.r4_1.b3(element) == null);
+};
+protoOf(HashSet).n = function () {
+  return this.r4_1.n();
 };
 function HashSet() {
 }
@@ -2793,7 +3129,7 @@ function computeShift($this, hashSize) {
   return clz32(hashSize) + 1 | 0;
 }
 function checkForComodification($this) {
-  if (!($this.v4_1.s4_1 === $this.x4_1))
+  if (!($this.c5_1.z4_1 === $this.e5_1))
     throw ConcurrentModificationException_init_$Create$_0('The backing map has been modified after this entry was obtained.');
 }
 function InternalHashMap_init_$Init$($this) {
@@ -2823,36 +3159,36 @@ function InternalHashMap_init_$Create$_1(initialCapacity, loadFactor) {
   return InternalHashMap_init_$Init$_1(initialCapacity, loadFactor, objectCreate(protoOf(InternalHashMap)));
 }
 function _get_capacity__a9k9f3($this) {
-  return $this.l4_1.length;
+  return $this.s4_1.length;
 }
 function _get_hashSize__tftcho($this) {
-  return $this.o4_1.length;
+  return $this.v4_1.length;
 }
 function registerModification($this) {
-  $this.s4_1 = $this.s4_1 + 1 | 0;
+  $this.z4_1 = $this.z4_1 + 1 | 0;
 }
 function ensureExtraCapacity($this, n) {
   if (shouldCompact($this, n)) {
     compact($this, true);
   } else {
-    ensureCapacity($this, $this.q4_1 + n | 0);
+    ensureCapacity($this, $this.x4_1 + n | 0);
   }
 }
 function shouldCompact($this, extraCapacity) {
-  var spareCapacity = _get_capacity__a9k9f3($this) - $this.q4_1 | 0;
-  var gaps = $this.q4_1 - $this.j() | 0;
+  var spareCapacity = _get_capacity__a9k9f3($this) - $this.x4_1 | 0;
+  var gaps = $this.x4_1 - $this.n() | 0;
   return spareCapacity < extraCapacity && (gaps + spareCapacity | 0) >= extraCapacity && gaps >= (_get_capacity__a9k9f3($this) / 4 | 0);
 }
 function ensureCapacity($this, minCapacity) {
   if (minCapacity < 0)
     throw RuntimeException_init_$Create$_0('too many elements');
   if (minCapacity > _get_capacity__a9k9f3($this)) {
-    var newSize = Companion_instance_3.y4(_get_capacity__a9k9f3($this), minCapacity);
-    $this.l4_1 = copyOfUninitializedElements($this.l4_1, newSize);
+    var newSize = Companion_instance_3.f5(_get_capacity__a9k9f3($this), minCapacity);
+    $this.s4_1 = copyOfUninitializedElements($this.s4_1, newSize);
     var tmp = $this;
-    var tmp0_safe_receiver = $this.m4_1;
-    tmp.m4_1 = tmp0_safe_receiver == null ? null : copyOfUninitializedElements(tmp0_safe_receiver, newSize);
-    $this.n4_1 = copyOf($this.n4_1, newSize);
+    var tmp0_safe_receiver = $this.t4_1;
+    tmp.t4_1 = tmp0_safe_receiver == null ? null : copyOfUninitializedElements(tmp0_safe_receiver, newSize);
+    $this.u4_1 = copyOf_0($this.u4_1, newSize);
     var newHashSize = computeHashSize(Companion_instance_2, newSize);
     if (newHashSize > _get_hashSize__tftcho($this)) {
       rehash($this, newHashSize);
@@ -2860,52 +3196,52 @@ function ensureCapacity($this, minCapacity) {
   }
 }
 function allocateValuesArray($this) {
-  var curValuesArray = $this.m4_1;
+  var curValuesArray = $this.t4_1;
   if (!(curValuesArray == null))
     return curValuesArray;
   var newValuesArray = arrayOfUninitializedElements(_get_capacity__a9k9f3($this));
-  $this.m4_1 = newValuesArray;
+  $this.t4_1 = newValuesArray;
   return newValuesArray;
 }
 function hash($this, key) {
-  return key == null ? 0 : imul_0(hashCode_0(key), -1640531527) >>> $this.r4_1 | 0;
+  return key == null ? 0 : imul_0(hashCode_0(key), -1640531527) >>> $this.y4_1 | 0;
 }
 function compact($this, updateHashArray) {
   var i = 0;
   var j = 0;
-  var valuesArray = $this.m4_1;
-  while (i < $this.q4_1) {
-    var hash = $this.n4_1[i];
+  var valuesArray = $this.t4_1;
+  while (i < $this.x4_1) {
+    var hash = $this.u4_1[i];
     if (hash >= 0) {
-      $this.l4_1[j] = $this.l4_1[i];
+      $this.s4_1[j] = $this.s4_1[i];
       if (!(valuesArray == null)) {
         valuesArray[j] = valuesArray[i];
       }
       if (updateHashArray) {
-        $this.n4_1[j] = hash;
-        $this.o4_1[hash] = j + 1 | 0;
+        $this.u4_1[j] = hash;
+        $this.v4_1[hash] = j + 1 | 0;
       }
       j = j + 1 | 0;
     }
     i = i + 1 | 0;
   }
-  resetRange($this.l4_1, j, $this.q4_1);
+  resetRange($this.s4_1, j, $this.x4_1);
   if (valuesArray == null)
     null;
   else {
-    resetRange(valuesArray, j, $this.q4_1);
+    resetRange(valuesArray, j, $this.x4_1);
   }
-  $this.q4_1 = j;
+  $this.x4_1 = j;
 }
 function rehash($this, newHashSize) {
   registerModification($this);
-  if ($this.q4_1 > $this.t4_1) {
+  if ($this.x4_1 > $this.a5_1) {
     compact($this, false);
   }
-  $this.o4_1 = new Int32Array(newHashSize);
-  $this.r4_1 = computeShift(Companion_instance_2, newHashSize);
+  $this.v4_1 = new Int32Array(newHashSize);
+  $this.y4_1 = computeShift(Companion_instance_2, newHashSize);
   var i = 0;
-  while (i < $this.q4_1) {
+  while (i < $this.x4_1) {
     var _unary__edvuaz = i;
     i = _unary__edvuaz + 1 | 0;
     if (!putRehash($this, _unary__edvuaz)) {
@@ -2914,13 +3250,13 @@ function rehash($this, newHashSize) {
   }
 }
 function putRehash($this, i) {
-  var hash_0 = hash($this, $this.l4_1[i]);
-  var probesLeft = $this.p4_1;
+  var hash_0 = hash($this, $this.s4_1[i]);
+  var probesLeft = $this.w4_1;
   while (true) {
-    var index = $this.o4_1[hash_0];
+    var index = $this.v4_1[hash_0];
     if (index === 0) {
-      $this.o4_1[hash_0] = i + 1 | 0;
-      $this.n4_1[i] = hash_0;
+      $this.v4_1[hash_0] = i + 1 | 0;
+      $this.u4_1[i] = hash_0;
       return true;
     }
     probesLeft = probesLeft - 1 | 0;
@@ -2934,12 +3270,12 @@ function putRehash($this, i) {
 }
 function findKey($this, key) {
   var hash_0 = hash($this, key);
-  var probesLeft = $this.p4_1;
+  var probesLeft = $this.w4_1;
   while (true) {
-    var index = $this.o4_1[hash_0];
+    var index = $this.v4_1[hash_0];
     if (index === 0)
       return -1;
-    if (equals($this.l4_1[index - 1 | 0], key))
+    if (equals($this.s4_1[index - 1 | 0], key))
       return index - 1 | 0;
     probesLeft = probesLeft - 1 | 0;
     if (probesLeft < 0)
@@ -2951,43 +3287,43 @@ function findKey($this, key) {
   }
 }
 function findValue($this, value) {
-  var i = $this.q4_1;
+  var i = $this.x4_1;
   $l$loop: while (true) {
     i = i - 1 | 0;
     if (!(i >= 0)) {
       break $l$loop;
     }
-    if ($this.n4_1[i] >= 0 && equals(ensureNotNull($this.m4_1)[i], value))
+    if ($this.u4_1[i] >= 0 && equals(ensureNotNull($this.t4_1)[i], value))
       return i;
   }
   return -1;
 }
 function addKey($this, key) {
-  $this.s3();
+  $this.v3();
   retry: while (true) {
     var hash_0 = hash($this, key);
-    var tentativeMaxProbeDistance = coerceAtMost_1(imul_0($this.p4_1, 2), _get_hashSize__tftcho($this) / 2 | 0);
+    var tentativeMaxProbeDistance = coerceAtMost_1(imul_0($this.w4_1, 2), _get_hashSize__tftcho($this) / 2 | 0);
     var probeDistance = 0;
     while (true) {
-      var index = $this.o4_1[hash_0];
+      var index = $this.v4_1[hash_0];
       if (index === 0) {
-        if ($this.q4_1 >= _get_capacity__a9k9f3($this)) {
+        if ($this.x4_1 >= _get_capacity__a9k9f3($this)) {
           ensureExtraCapacity($this, 1);
           continue retry;
         }
-        var _unary__edvuaz = $this.q4_1;
-        $this.q4_1 = _unary__edvuaz + 1 | 0;
+        var _unary__edvuaz = $this.x4_1;
+        $this.x4_1 = _unary__edvuaz + 1 | 0;
         var putIndex = _unary__edvuaz;
-        $this.l4_1[putIndex] = key;
-        $this.n4_1[putIndex] = hash_0;
-        $this.o4_1[hash_0] = putIndex + 1 | 0;
-        $this.t4_1 = $this.t4_1 + 1 | 0;
+        $this.s4_1[putIndex] = key;
+        $this.u4_1[putIndex] = hash_0;
+        $this.v4_1[hash_0] = putIndex + 1 | 0;
+        $this.a5_1 = $this.a5_1 + 1 | 0;
         registerModification($this);
-        if (probeDistance > $this.p4_1)
-          $this.p4_1 = probeDistance;
+        if (probeDistance > $this.w4_1)
+          $this.w4_1 = probeDistance;
         return putIndex;
       }
-      if (equals($this.l4_1[index - 1 | 0], key)) {
+      if (equals($this.s4_1[index - 1 | 0], key)) {
         return -index | 0;
       }
       probeDistance = probeDistance + 1 | 0;
@@ -3003,16 +3339,16 @@ function addKey($this, key) {
   }
 }
 function removeEntryAt($this, index) {
-  resetAt($this.l4_1, index);
-  var tmp0_safe_receiver = $this.m4_1;
+  resetAt($this.s4_1, index);
+  var tmp0_safe_receiver = $this.t4_1;
   if (tmp0_safe_receiver == null)
     null;
   else {
     resetAt(tmp0_safe_receiver, index);
   }
-  removeHashAt($this, $this.n4_1[index]);
-  $this.n4_1[index] = -1;
-  $this.t4_1 = $this.t4_1 - 1 | 0;
+  removeHashAt($this, $this.u4_1[index]);
+  $this.u4_1[index] = -1;
+  $this.a5_1 = $this.a5_1 - 1 | 0;
   registerModification($this);
 }
 function removeHashAt($this, removedHash) {
@@ -3024,175 +3360,175 @@ function removeHashAt($this, removedHash) {
     hash_0 = _unary__edvuaz - 1 | 0;
     if (_unary__edvuaz === 0)
       hash_0 = _get_hashSize__tftcho($this) - 1 | 0;
-    var index = $this.o4_1[hash_0];
+    var index = $this.v4_1[hash_0];
     probeDistance = probeDistance + 1 | 0;
-    if (probeDistance > $this.p4_1) {
-      $this.o4_1[hole] = 0;
+    if (probeDistance > $this.w4_1) {
+      $this.v4_1[hole] = 0;
       return Unit_instance;
     }
     if (index === 0) {
-      $this.o4_1[hole] = 0;
+      $this.v4_1[hole] = 0;
       return Unit_instance;
     }
-    var otherHash = hash($this, $this.l4_1[index - 1 | 0]);
+    var otherHash = hash($this, $this.s4_1[index - 1 | 0]);
     if (((otherHash - hash_0 | 0) & (_get_hashSize__tftcho($this) - 1 | 0)) >= probeDistance) {
-      $this.o4_1[hole] = index;
-      $this.n4_1[index - 1 | 0] = hole;
+      $this.v4_1[hole] = index;
+      $this.u4_1[index - 1 | 0] = hole;
       hole = hash_0;
       probeDistance = 0;
     }
   }
 }
 function contentEquals($this, other) {
-  return $this.t4_1 === other.j() && $this.e4(other.i1());
+  return $this.a5_1 === other.n() && $this.l4(other.t());
 }
 function Companion_2() {
-  this.z4_1 = -1640531527;
-  this.a5_1 = 8;
-  this.b5_1 = 2;
-  this.c5_1 = -1;
+  this.g5_1 = -1640531527;
+  this.h5_1 = 8;
+  this.i5_1 = 2;
+  this.j5_1 = -1;
 }
 var Companion_instance_2;
 function Companion_getInstance_2() {
   return Companion_instance_2;
 }
 function Itr(map) {
-  this.d5_1 = map;
-  this.e5_1 = 0;
-  this.f5_1 = -1;
-  this.g5_1 = this.d5_1.s4_1;
-  this.h5();
+  this.k5_1 = map;
+  this.l5_1 = 0;
+  this.m5_1 = -1;
+  this.n5_1 = this.k5_1.z4_1;
+  this.o5();
 }
-protoOf(Itr).h5 = function () {
-  while (this.e5_1 < this.d5_1.q4_1 && this.d5_1.n4_1[this.e5_1] < 0) {
-    this.e5_1 = this.e5_1 + 1 | 0;
+protoOf(Itr).o5 = function () {
+  while (this.l5_1 < this.k5_1.x4_1 && this.k5_1.u4_1[this.l5_1] < 0) {
+    this.l5_1 = this.l5_1 + 1 | 0;
   }
 };
-protoOf(Itr).h = function () {
-  return this.e5_1 < this.d5_1.q4_1;
+protoOf(Itr).k = function () {
+  return this.l5_1 < this.k5_1.x4_1;
 };
-protoOf(Itr).z1 = function () {
-  this.i5();
+protoOf(Itr).a2 = function () {
+  this.p5();
   // Inline function 'kotlin.check' call
-  if (!!(this.f5_1 === -1)) {
+  if (!!(this.m5_1 === -1)) {
     var message = 'Call next() before removing element from the iterator.';
     throw IllegalStateException_init_$Create$_0(toString_1(message));
   }
-  this.d5_1.s3();
-  removeEntryAt(this.d5_1, this.f5_1);
-  this.f5_1 = -1;
-  this.g5_1 = this.d5_1.s4_1;
+  this.k5_1.v3();
+  removeEntryAt(this.k5_1, this.m5_1);
+  this.m5_1 = -1;
+  this.n5_1 = this.k5_1.z4_1;
 };
-protoOf(Itr).i5 = function () {
-  if (!(this.d5_1.s4_1 === this.g5_1))
+protoOf(Itr).p5 = function () {
+  if (!(this.k5_1.z4_1 === this.n5_1))
     throw ConcurrentModificationException_init_$Create$();
 };
 function KeysItr(map) {
   Itr.call(this, map);
 }
-protoOf(KeysItr).i = function () {
-  this.i5();
-  if (this.e5_1 >= this.d5_1.q4_1)
+protoOf(KeysItr).l = function () {
+  this.p5();
+  if (this.l5_1 >= this.k5_1.x4_1)
     throw NoSuchElementException_init_$Create$();
   var tmp = this;
-  var _unary__edvuaz = this.e5_1;
-  this.e5_1 = _unary__edvuaz + 1 | 0;
-  tmp.f5_1 = _unary__edvuaz;
-  var result = this.d5_1.l4_1[this.f5_1];
-  this.h5();
+  var _unary__edvuaz = this.l5_1;
+  this.l5_1 = _unary__edvuaz + 1 | 0;
+  tmp.m5_1 = _unary__edvuaz;
+  var result = this.k5_1.s4_1[this.m5_1];
+  this.o5();
   return result;
 };
 function ValuesItr(map) {
   Itr.call(this, map);
 }
-protoOf(ValuesItr).i = function () {
-  this.i5();
-  if (this.e5_1 >= this.d5_1.q4_1)
+protoOf(ValuesItr).l = function () {
+  this.p5();
+  if (this.l5_1 >= this.k5_1.x4_1)
     throw NoSuchElementException_init_$Create$();
   var tmp = this;
-  var _unary__edvuaz = this.e5_1;
-  this.e5_1 = _unary__edvuaz + 1 | 0;
-  tmp.f5_1 = _unary__edvuaz;
-  var result = ensureNotNull(this.d5_1.m4_1)[this.f5_1];
-  this.h5();
+  var _unary__edvuaz = this.l5_1;
+  this.l5_1 = _unary__edvuaz + 1 | 0;
+  tmp.m5_1 = _unary__edvuaz;
+  var result = ensureNotNull(this.k5_1.t4_1)[this.m5_1];
+  this.o5();
   return result;
 };
 function EntriesItr(map) {
   Itr.call(this, map);
 }
-protoOf(EntriesItr).i = function () {
-  this.i5();
-  if (this.e5_1 >= this.d5_1.q4_1)
+protoOf(EntriesItr).l = function () {
+  this.p5();
+  if (this.l5_1 >= this.k5_1.x4_1)
     throw NoSuchElementException_init_$Create$();
   var tmp = this;
-  var _unary__edvuaz = this.e5_1;
-  this.e5_1 = _unary__edvuaz + 1 | 0;
-  tmp.f5_1 = _unary__edvuaz;
-  var result = new EntryRef(this.d5_1, this.f5_1);
-  this.h5();
+  var _unary__edvuaz = this.l5_1;
+  this.l5_1 = _unary__edvuaz + 1 | 0;
+  tmp.m5_1 = _unary__edvuaz;
+  var result = new EntryRef(this.k5_1, this.m5_1);
+  this.o5();
   return result;
 };
-protoOf(EntriesItr).v5 = function () {
-  if (this.e5_1 >= this.d5_1.q4_1)
+protoOf(EntriesItr).c6 = function () {
+  if (this.l5_1 >= this.k5_1.x4_1)
     throw NoSuchElementException_init_$Create$();
   var tmp = this;
-  var _unary__edvuaz = this.e5_1;
-  this.e5_1 = _unary__edvuaz + 1 | 0;
-  tmp.f5_1 = _unary__edvuaz;
+  var _unary__edvuaz = this.l5_1;
+  this.l5_1 = _unary__edvuaz + 1 | 0;
+  tmp.m5_1 = _unary__edvuaz;
   // Inline function 'kotlin.hashCode' call
-  var tmp0_safe_receiver = this.d5_1.l4_1[this.f5_1];
+  var tmp0_safe_receiver = this.k5_1.s4_1[this.m5_1];
   var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : hashCode_0(tmp0_safe_receiver);
   var tmp_0 = tmp1_elvis_lhs == null ? 0 : tmp1_elvis_lhs;
   // Inline function 'kotlin.hashCode' call
-  var tmp0_safe_receiver_0 = ensureNotNull(this.d5_1.m4_1)[this.f5_1];
+  var tmp0_safe_receiver_0 = ensureNotNull(this.k5_1.t4_1)[this.m5_1];
   var tmp1_elvis_lhs_0 = tmp0_safe_receiver_0 == null ? null : hashCode_0(tmp0_safe_receiver_0);
   var result = tmp_0 ^ (tmp1_elvis_lhs_0 == null ? 0 : tmp1_elvis_lhs_0);
-  this.h5();
+  this.o5();
   return result;
 };
-protoOf(EntriesItr).w5 = function (sb) {
-  if (this.e5_1 >= this.d5_1.q4_1)
+protoOf(EntriesItr).d6 = function (sb) {
+  if (this.l5_1 >= this.k5_1.x4_1)
     throw NoSuchElementException_init_$Create$();
   var tmp = this;
-  var _unary__edvuaz = this.e5_1;
-  this.e5_1 = _unary__edvuaz + 1 | 0;
-  tmp.f5_1 = _unary__edvuaz;
-  var key = this.d5_1.l4_1[this.f5_1];
-  if (equals(key, this.d5_1))
-    sb.z5('(this Map)');
+  var _unary__edvuaz = this.l5_1;
+  this.l5_1 = _unary__edvuaz + 1 | 0;
+  tmp.m5_1 = _unary__edvuaz;
+  var key = this.k5_1.s4_1[this.m5_1];
+  if (equals(key, this.k5_1))
+    sb.g6('(this Map)');
   else
-    sb.y5(key);
-  sb.a6(_Char___init__impl__6a9atx(61));
-  var value = ensureNotNull(this.d5_1.m4_1)[this.f5_1];
-  if (equals(value, this.d5_1))
-    sb.z5('(this Map)');
+    sb.f6(key);
+  sb.h6(_Char___init__impl__6a9atx(61));
+  var value = ensureNotNull(this.k5_1.t4_1)[this.m5_1];
+  if (equals(value, this.k5_1))
+    sb.g6('(this Map)');
   else
-    sb.y5(value);
-  this.h5();
+    sb.f6(value);
+  this.o5();
 };
 function EntryRef(map, index) {
-  this.v4_1 = map;
-  this.w4_1 = index;
-  this.x4_1 = this.v4_1.s4_1;
+  this.c5_1 = map;
+  this.d5_1 = index;
+  this.e5_1 = this.c5_1.z4_1;
 }
-protoOf(EntryRef).d1 = function () {
+protoOf(EntryRef).u = function () {
   checkForComodification(this);
-  return this.v4_1.l4_1[this.w4_1];
+  return this.c5_1.s4_1[this.d5_1];
 };
-protoOf(EntryRef).e1 = function () {
+protoOf(EntryRef).v = function () {
   checkForComodification(this);
-  return ensureNotNull(this.v4_1.m4_1)[this.w4_1];
+  return ensureNotNull(this.c5_1.t4_1)[this.d5_1];
 };
 protoOf(EntryRef).equals = function (other) {
   var tmp;
   var tmp_0;
   if (!(other == null) ? isInterface(other, Entry) : false) {
-    tmp_0 = equals(other.d1(), this.d1());
+    tmp_0 = equals(other.u(), this.u());
   } else {
     tmp_0 = false;
   }
   if (tmp_0) {
-    tmp = equals(other.e1(), this.e1());
+    tmp = equals(other.v(), this.v());
   } else {
     tmp = false;
   }
@@ -3200,45 +3536,45 @@ protoOf(EntryRef).equals = function (other) {
 };
 protoOf(EntryRef).hashCode = function () {
   // Inline function 'kotlin.hashCode' call
-  var tmp0_safe_receiver = this.d1();
+  var tmp0_safe_receiver = this.u();
   var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : hashCode_0(tmp0_safe_receiver);
   var tmp = tmp1_elvis_lhs == null ? 0 : tmp1_elvis_lhs;
   // Inline function 'kotlin.hashCode' call
-  var tmp0_safe_receiver_0 = this.e1();
+  var tmp0_safe_receiver_0 = this.v();
   var tmp1_elvis_lhs_0 = tmp0_safe_receiver_0 == null ? null : hashCode_0(tmp0_safe_receiver_0);
   return tmp ^ (tmp1_elvis_lhs_0 == null ? 0 : tmp1_elvis_lhs_0);
 };
 protoOf(EntryRef).toString = function () {
-  return toString_0(this.d1()) + '=' + toString_0(this.e1());
+  return toString_0(this.u()) + '=' + toString_0(this.v());
 };
 function InternalHashMap(keysArray, valuesArray, presenceArray, hashArray, maxProbeDistance, length) {
-  this.l4_1 = keysArray;
-  this.m4_1 = valuesArray;
-  this.n4_1 = presenceArray;
-  this.o4_1 = hashArray;
-  this.p4_1 = maxProbeDistance;
-  this.q4_1 = length;
-  this.r4_1 = computeShift(Companion_instance_2, _get_hashSize__tftcho(this));
-  this.s4_1 = 0;
-  this.t4_1 = 0;
-  this.u4_1 = false;
+  this.s4_1 = keysArray;
+  this.t4_1 = valuesArray;
+  this.u4_1 = presenceArray;
+  this.v4_1 = hashArray;
+  this.w4_1 = maxProbeDistance;
+  this.x4_1 = length;
+  this.y4_1 = computeShift(Companion_instance_2, _get_hashSize__tftcho(this));
+  this.z4_1 = 0;
+  this.a5_1 = 0;
+  this.b5_1 = false;
 }
-protoOf(InternalHashMap).j = function () {
-  return this.t4_1;
+protoOf(InternalHashMap).n = function () {
+  return this.a5_1;
 };
-protoOf(InternalHashMap).g1 = function (value) {
+protoOf(InternalHashMap).h1 = function (value) {
   return findValue(this, value) >= 0;
 };
-protoOf(InternalHashMap).h1 = function (key) {
+protoOf(InternalHashMap).i1 = function (key) {
   var index = findKey(this, key);
   if (index < 0)
     return null;
-  return ensureNotNull(this.m4_1)[index];
+  return ensureNotNull(this.t4_1)[index];
 };
-protoOf(InternalHashMap).o3 = function (key) {
+protoOf(InternalHashMap).r3 = function (key) {
   return findKey(this, key) >= 0;
 };
-protoOf(InternalHashMap).z2 = function (key, value) {
+protoOf(InternalHashMap).a3 = function (key, value) {
   var index = addKey(this, key);
   var valuesArray = allocateValuesArray(this);
   if (index < 0) {
@@ -3250,39 +3586,39 @@ protoOf(InternalHashMap).z2 = function (key, value) {
     return null;
   }
 };
-protoOf(InternalHashMap).p3 = function (key) {
-  this.s3();
+protoOf(InternalHashMap).b3 = function (key) {
+  this.v3();
   var index = findKey(this, key);
   if (index < 0)
     return null;
-  var oldValue = ensureNotNull(this.m4_1)[index];
+  var oldValue = ensureNotNull(this.t4_1)[index];
   removeEntryAt(this, index);
   return oldValue;
 };
-protoOf(InternalHashMap).g3 = function () {
-  this.s3();
+protoOf(InternalHashMap).j3 = function () {
+  this.v3();
   var inductionVariable = 0;
-  var last = this.q4_1 - 1 | 0;
+  var last = this.x4_1 - 1 | 0;
   if (inductionVariable <= last)
     do {
       var i = inductionVariable;
       inductionVariable = inductionVariable + 1 | 0;
-      var hash = this.n4_1[i];
+      var hash = this.u4_1[i];
       if (hash >= 0) {
-        this.o4_1[hash] = 0;
-        this.n4_1[i] = -1;
+        this.v4_1[hash] = 0;
+        this.u4_1[i] = -1;
       }
     }
      while (!(i === last));
-  resetRange(this.l4_1, 0, this.q4_1);
-  var tmp0_safe_receiver = this.m4_1;
+  resetRange(this.s4_1, 0, this.x4_1);
+  var tmp0_safe_receiver = this.t4_1;
   if (tmp0_safe_receiver == null)
     null;
   else {
-    resetRange(tmp0_safe_receiver, 0, this.q4_1);
+    resetRange(tmp0_safe_receiver, 0, this.x4_1);
   }
-  this.t4_1 = 0;
-  this.q4_1 = 0;
+  this.a5_1 = 0;
+  this.x4_1 = 0;
   registerModification(this);
 };
 protoOf(InternalHashMap).equals = function (other) {
@@ -3302,47 +3638,73 @@ protoOf(InternalHashMap).equals = function (other) {
 };
 protoOf(InternalHashMap).hashCode = function () {
   var result = 0;
-  var it = this.a4();
-  while (it.h()) {
-    result = result + it.v5() | 0;
+  var it = this.f4();
+  while (it.k()) {
+    result = result + it.c6() | 0;
   }
   return result;
 };
 protoOf(InternalHashMap).toString = function () {
-  var sb = StringBuilder_init_$Create$(2 + imul_0(this.t4_1, 3) | 0);
-  sb.z5('{');
+  var sb = StringBuilder_init_$Create$(2 + imul_0(this.a5_1, 3) | 0);
+  sb.g6('{');
   var i = 0;
-  var it = this.a4();
-  while (it.h()) {
+  var it = this.f4();
+  while (it.k()) {
     if (i > 0) {
-      sb.z5(', ');
+      sb.g6(', ');
     }
-    it.w5(sb);
+    it.d6(sb);
     i = i + 1 | 0;
   }
-  sb.z5('}');
+  sb.g6('}');
   return sb.toString();
 };
-protoOf(InternalHashMap).s3 = function () {
-  if (this.u4_1)
+protoOf(InternalHashMap).v3 = function () {
+  if (this.b5_1)
     throw UnsupportedOperationException_init_$Create$();
 };
-protoOf(InternalHashMap).d4 = function (entry) {
-  var index = findKey(this, entry.d1());
+protoOf(InternalHashMap).t3 = function (key) {
+  this.v3();
+  var index = findKey(this, key);
   if (index < 0)
     return false;
-  return equals(ensureNotNull(this.m4_1)[index], entry.e1());
+  removeEntryAt(this, index);
+  return true;
 };
-protoOf(InternalHashMap).b6 = function (entry) {
-  return this.d4(isInterface(entry, Entry) ? entry : THROW_CCE());
+protoOf(InternalHashMap).j4 = function (entry) {
+  var index = findKey(this, entry.u());
+  if (index < 0)
+    return false;
+  return equals(ensureNotNull(this.t4_1)[index], entry.v());
 };
-protoOf(InternalHashMap).r3 = function () {
+protoOf(InternalHashMap).i6 = function (entry) {
+  return this.j4(isInterface(entry, Entry) ? entry : THROW_CCE());
+};
+protoOf(InternalHashMap).k4 = function (entry) {
+  this.v3();
+  var index = findKey(this, entry.u());
+  if (index < 0)
+    return false;
+  if (!equals(ensureNotNull(this.t4_1)[index], entry.v()))
+    return false;
+  removeEntryAt(this, index);
+  return true;
+};
+protoOf(InternalHashMap).c4 = function (value) {
+  this.v3();
+  var index = findValue(this, value);
+  if (index < 0)
+    return false;
+  removeEntryAt(this, index);
+  return true;
+};
+protoOf(InternalHashMap).u3 = function () {
   return new KeysItr(this);
 };
-protoOf(InternalHashMap).x3 = function () {
+protoOf(InternalHashMap).a4 = function () {
   return new ValuesItr(this);
 };
-protoOf(InternalHashMap).a4 = function () {
+protoOf(InternalHashMap).f4 = function () {
   return new EntriesItr(this);
 };
 function InternalMap() {
@@ -3363,8 +3725,8 @@ function LinkedHashMap_init_$Init$_0(initialCapacity, $this) {
 function LinkedHashMap_init_$Create$_0(initialCapacity) {
   return LinkedHashMap_init_$Init$_0(initialCapacity, objectCreate(protoOf(LinkedHashMap)));
 }
-protoOf(LinkedHashMap).v1 = function () {
-  return this.m3_1.s3();
+protoOf(LinkedHashMap).z1 = function () {
+  return this.p3_1.v3();
 };
 function LinkedHashMap() {
 }
@@ -3396,13 +3758,131 @@ function LinkedHashSet_init_$Init$_2(initialCapacity, $this) {
 function LinkedHashSet_init_$Create$_1(initialCapacity) {
   return LinkedHashSet_init_$Init$_2(initialCapacity, objectCreate(protoOf(LinkedHashSet)));
 }
-protoOf(LinkedHashSet).v1 = function () {
-  return this.k4_1.s3();
+protoOf(LinkedHashSet).z1 = function () {
+  return this.r4_1.v3();
 };
 function LinkedHashSet() {
 }
 function RandomAccess() {
 }
+function CoroutineImpl(resultContinuation) {
+  InterceptedCoroutine.call(this);
+  this.r6_1 = resultContinuation;
+  this.s6_1 = 0;
+  this.t6_1 = 0;
+  this.u6_1 = null;
+  this.v6_1 = null;
+  this.w6_1 = null;
+  var tmp = this;
+  var tmp0_safe_receiver = this.r6_1;
+  tmp.x6_1 = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.y6();
+}
+protoOf(CoroutineImpl).y6 = function () {
+  return ensureNotNull(this.x6_1);
+};
+protoOf(CoroutineImpl).z6 = function (result) {
+  var current = this;
+  // Inline function 'kotlin.Result.getOrNull' call
+  var currentResult = _Result___get_isFailure__impl__jpiriv(result) ? null : _Result___get_value__impl__bjfvqg(result);
+  var currentException = Result__exceptionOrNull_impl_p6xea9(result);
+  while (true) {
+    // Inline function 'kotlin.with' call
+    var $this$with = current;
+    if (currentException == null) {
+      $this$with.u6_1 = currentResult;
+    } else {
+      $this$with.s6_1 = $this$with.t6_1;
+      $this$with.v6_1 = currentException;
+    }
+    try {
+      var outcome = $this$with.a7();
+      if (outcome === get_COROUTINE_SUSPENDED())
+        return Unit_instance;
+      currentResult = outcome;
+      currentException = null;
+    } catch ($p) {
+      var exception = $p;
+      currentResult = null;
+      // Inline function 'kotlin.js.unsafeCast' call
+      currentException = exception;
+    }
+    $this$with.c7();
+    var completion = ensureNotNull($this$with.r6_1);
+    if (completion instanceof CoroutineImpl) {
+      current = completion;
+    } else {
+      if (!(currentException == null)) {
+        // Inline function 'kotlin.coroutines.resumeWithException' call
+        // Inline function 'kotlin.Companion.failure' call
+        var exception_0 = currentException;
+        var tmp$ret$5 = _Result___init__impl__xyqfz8(createFailure(exception_0));
+        completion.d7(tmp$ret$5);
+      } else {
+        // Inline function 'kotlin.coroutines.resume' call
+        // Inline function 'kotlin.Companion.success' call
+        var value = currentResult;
+        var tmp$ret$7 = _Result___init__impl__xyqfz8(value);
+        completion.d7(tmp$ret$7);
+      }
+      return Unit_instance;
+    }
+  }
+};
+protoOf(CoroutineImpl).d7 = function (result) {
+  return this.z6(result);
+};
+function CompletedContinuation() {
+}
+protoOf(CompletedContinuation).y6 = function () {
+  // Inline function 'kotlin.error' call
+  var message = 'This continuation is already complete';
+  throw IllegalStateException_init_$Create$_0(toString_1(message));
+};
+protoOf(CompletedContinuation).z6 = function (result) {
+  // Inline function 'kotlin.error' call
+  var message = 'This continuation is already complete';
+  throw IllegalStateException_init_$Create$_0(toString_1(message));
+};
+protoOf(CompletedContinuation).d7 = function (result) {
+  return this.z6(result);
+};
+protoOf(CompletedContinuation).toString = function () {
+  return 'This continuation is already complete';
+};
+var CompletedContinuation_instance;
+function CompletedContinuation_getInstance() {
+  return CompletedContinuation_instance;
+}
+function InterceptedCoroutine() {
+  this.b7_1 = null;
+}
+protoOf(InterceptedCoroutine).c7 = function () {
+  var intercepted = this.b7_1;
+  if (!(intercepted == null) && !(intercepted === this)) {
+    ensureNotNull(this.y6().e7(Key_instance)).f7(intercepted);
+  }
+  this.b7_1 = CompletedContinuation_instance;
+};
+function createCoroutineUnintercepted(_this__u8e3s4, receiver, completion) {
+  // Inline function 'kotlin.coroutines.intrinsics.createCoroutineFromSuspendFunction' call
+  return new createCoroutineUnintercepted$$inlined$createCoroutineFromSuspendFunction$1(completion, _this__u8e3s4, receiver, completion);
+}
+function invokeSuspendSuperTypeWithReceiver(_this__u8e3s4, receiver, completion) {
+  throw new NotImplementedError('It is intrinsic method');
+}
+function createCoroutineUnintercepted$$inlined$createCoroutineFromSuspendFunction$1($completion, $this_createCoroutineUnintercepted, $receiver, $completion$1) {
+  this.o7_1 = $this_createCoroutineUnintercepted;
+  this.p7_1 = $receiver;
+  this.q7_1 = $completion$1;
+  CoroutineImpl.call(this, isInterface($completion, Continuation) ? $completion : THROW_CCE());
+}
+protoOf(createCoroutineUnintercepted$$inlined$createCoroutineFromSuspendFunction$1).a7 = function () {
+  if (this.v6_1 != null)
+    throw this.v6_1;
+  // Inline function 'kotlin.js.asDynamic' call
+  var a = this.o7_1;
+  return typeof a === 'function' ? a(this.p7_1, this.q7_1) : this.o7_1.r7(this.p7_1, this.q7_1);
+};
 function UnsupportedOperationException_init_$Init$($this) {
   RuntimeException_init_$Init$($this);
   UnsupportedOperationException.call($this);
@@ -3564,29 +4044,6 @@ function IndexOutOfBoundsException_init_$Create$_0(message) {
 function IndexOutOfBoundsException() {
   captureStack(this, IndexOutOfBoundsException);
 }
-function NumberFormatException_init_$Init$($this) {
-  IllegalArgumentException_init_$Init$($this);
-  NumberFormatException.call($this);
-  return $this;
-}
-function NumberFormatException_init_$Create$() {
-  var tmp = NumberFormatException_init_$Init$(objectCreate(protoOf(NumberFormatException)));
-  captureStack(tmp, NumberFormatException_init_$Create$);
-  return tmp;
-}
-function NumberFormatException_init_$Init$_0(message, $this) {
-  IllegalArgumentException_init_$Init$_0(message, $this);
-  NumberFormatException.call($this);
-  return $this;
-}
-function NumberFormatException_init_$Create$_0(message) {
-  var tmp = NumberFormatException_init_$Init$_0(message, objectCreate(protoOf(NumberFormatException)));
-  captureStack(tmp, NumberFormatException_init_$Create$_0);
-  return tmp;
-}
-function NumberFormatException() {
-  captureStack(this, NumberFormatException);
-}
 function ArithmeticException_init_$Init$($this) {
   RuntimeException_init_$Init$($this);
   ArithmeticException.call($this);
@@ -3610,6 +4067,29 @@ function ArithmeticException_init_$Create$_0(message) {
 function ArithmeticException() {
   captureStack(this, ArithmeticException);
 }
+function NumberFormatException_init_$Init$($this) {
+  IllegalArgumentException_init_$Init$($this);
+  NumberFormatException.call($this);
+  return $this;
+}
+function NumberFormatException_init_$Create$() {
+  var tmp = NumberFormatException_init_$Init$(objectCreate(protoOf(NumberFormatException)));
+  captureStack(tmp, NumberFormatException_init_$Create$);
+  return tmp;
+}
+function NumberFormatException_init_$Init$_0(message, $this) {
+  IllegalArgumentException_init_$Init$_0(message, $this);
+  NumberFormatException.call($this);
+  return $this;
+}
+function NumberFormatException_init_$Create$_0(message) {
+  var tmp = NumberFormatException_init_$Init$_0(message, objectCreate(protoOf(NumberFormatException)));
+  captureStack(tmp, NumberFormatException_init_$Create$_0);
+  return tmp;
+}
+function NumberFormatException() {
+  captureStack(this, NumberFormatException);
+}
 function ConcurrentModificationException_init_$Init$($this) {
   RuntimeException_init_$Init$($this);
   ConcurrentModificationException.call($this);
@@ -3632,6 +4112,24 @@ function ConcurrentModificationException_init_$Create$_0(message) {
 }
 function ConcurrentModificationException() {
   captureStack(this, ConcurrentModificationException);
+}
+function Error_init_$Init$($this) {
+  extendThrowable($this);
+  Error_0.call($this);
+  return $this;
+}
+function Error_init_$Create$() {
+  var tmp = Error_init_$Init$(objectCreate(protoOf(Error_0)));
+  captureStack(tmp, Error_init_$Create$);
+  return tmp;
+}
+function Error_init_$Init$_0(message, $this) {
+  extendThrowable($this, message);
+  Error_0.call($this);
+  return $this;
+}
+function Error_0() {
+  captureStack(this, Error_0);
 }
 function NoWhenBranchMatchedException_init_$Init$($this) {
   RuntimeException_init_$Init$($this);
@@ -3675,20 +4173,6 @@ function ClassCastException() {
 function lazy(initializer) {
   return new UnsafeLazyImpl(initializer);
 }
-function fillFrom(src, dst) {
-  var srcLen = src.length;
-  var dstLen = dst.length;
-  var index = 0;
-  // Inline function 'kotlin.js.unsafeCast' call
-  var arr = dst;
-  while (index < srcLen && index < dstLen) {
-    var tmp = index;
-    var _unary__edvuaz = index;
-    index = _unary__edvuaz + 1 | 0;
-    arr[tmp] = src[_unary__edvuaz];
-  }
-  return dst;
-}
 function arrayCopyResize(source, newSize, defaultValue) {
   // Inline function 'kotlin.js.unsafeCast' call
   var result = source.slice(0, newSize);
@@ -3707,6 +4191,20 @@ function arrayCopyResize(source, newSize, defaultValue) {
     }
   }
   return result;
+}
+function fillFrom(src, dst) {
+  var srcLen = src.length;
+  var dstLen = dst.length;
+  var index = 0;
+  // Inline function 'kotlin.js.unsafeCast' call
+  var arr = dst;
+  while (index < srcLen && index < dstLen) {
+    var tmp = index;
+    var _unary__edvuaz = index;
+    index = _unary__edvuaz + 1 | 0;
+    arr[tmp] = src[_unary__edvuaz];
+  }
+  return dst;
 }
 function round(x) {
   if (!(x % 0.5 === 0.0)) {
@@ -3771,20 +4269,20 @@ function _init_properties_PlatformRandom_kt__6kjv62() {
 }
 function PrimitiveKClassImpl(jClass, givenSimpleName, isInstanceFunction) {
   KClassImpl.call(this);
-  this.l6_1 = jClass;
-  this.m6_1 = givenSimpleName;
-  this.n6_1 = isInstanceFunction;
+  this.u7_1 = jClass;
+  this.v7_1 = givenSimpleName;
+  this.w7_1 = isInstanceFunction;
 }
-protoOf(PrimitiveKClassImpl).o6 = function () {
-  return this.l6_1;
+protoOf(PrimitiveKClassImpl).x7 = function () {
+  return this.u7_1;
 };
 protoOf(PrimitiveKClassImpl).equals = function (other) {
   if (!(other instanceof PrimitiveKClassImpl))
     return false;
-  return protoOf(KClassImpl).equals.call(this, other) && this.m6_1 === other.m6_1;
+  return protoOf(KClassImpl).equals.call(this, other) && this.v7_1 === other.v7_1;
 };
-protoOf(PrimitiveKClassImpl).p6 = function () {
-  return this.m6_1;
+protoOf(PrimitiveKClassImpl).y7 = function () {
+  return this.v7_1;
 };
 function KClassImpl() {
 }
@@ -3794,7 +4292,7 @@ protoOf(KClassImpl).equals = function (other) {
     tmp = false;
   } else {
     if (other instanceof KClassImpl) {
-      tmp = equals(this.o6(), other.o6());
+      tmp = equals(this.x7(), other.x7());
     } else {
       tmp = false;
     }
@@ -3802,12 +4300,12 @@ protoOf(KClassImpl).equals = function (other) {
   return tmp;
 };
 protoOf(KClassImpl).hashCode = function () {
-  var tmp0_safe_receiver = this.p6();
+  var tmp0_safe_receiver = this.y7();
   var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : getStringHashCode(tmp0_safe_receiver);
   return tmp1_elvis_lhs == null ? 0 : tmp1_elvis_lhs;
 };
 protoOf(KClassImpl).toString = function () {
-  return 'class ' + this.p6();
+  return 'class ' + this.y7();
 };
 function NothingKClassImpl() {
 }
@@ -3828,15 +4326,15 @@ function StringBuilder_init_$Create$_0() {
   return StringBuilder_init_$Init$_0(objectCreate(protoOf(StringBuilder)));
 }
 function StringBuilder(content) {
-  this.x5_1 = content;
+  this.e6_1 = content;
 }
 protoOf(StringBuilder).a = function () {
   // Inline function 'kotlin.js.asDynamic' call
-  return this.x5_1.length;
+  return this.e6_1.length;
 };
 protoOf(StringBuilder).b = function (index) {
   // Inline function 'kotlin.text.getOrElse' call
-  var this_0 = this.x5_1;
+  var this_0 = this.e6_1;
   var tmp;
   if (0 <= index ? index <= (charSequenceLength(this_0) - 1 | 0) : false) {
     tmp = charSequenceGet(this_0, index);
@@ -3846,38 +4344,38 @@ protoOf(StringBuilder).b = function (index) {
   return tmp;
 };
 protoOf(StringBuilder).c = function (startIndex, endIndex) {
-  return substring(this.x5_1, startIndex, endIndex);
+  return substring(this.e6_1, startIndex, endIndex);
 };
-protoOf(StringBuilder).a6 = function (value) {
-  this.x5_1 = this.x5_1 + toString(value);
+protoOf(StringBuilder).h6 = function (value) {
+  this.e6_1 = this.e6_1 + toString(value);
   return this;
 };
-protoOf(StringBuilder).f = function (value) {
-  this.x5_1 = this.x5_1 + toString_0(value);
+protoOf(StringBuilder).i = function (value) {
+  this.e6_1 = this.e6_1 + toString_0(value);
   return this;
 };
-protoOf(StringBuilder).y5 = function (value) {
-  this.x5_1 = this.x5_1 + toString_0(value);
+protoOf(StringBuilder).f6 = function (value) {
+  this.e6_1 = this.e6_1 + toString_0(value);
   return this;
 };
-protoOf(StringBuilder).q6 = function (value) {
-  this.x5_1 = this.x5_1 + value;
+protoOf(StringBuilder).z7 = function (value) {
+  this.e6_1 = this.e6_1 + value;
   return this;
 };
-protoOf(StringBuilder).r6 = function (value) {
-  return this.z5(value.toString());
+protoOf(StringBuilder).a8 = function (value) {
+  return this.g6(value.toString());
 };
-protoOf(StringBuilder).s6 = function (value) {
-  return this.z5(value.toString());
+protoOf(StringBuilder).b8 = function (value) {
+  return this.g6(value.toString());
 };
-protoOf(StringBuilder).z5 = function (value) {
+protoOf(StringBuilder).g6 = function (value) {
   var tmp = this;
-  var tmp_0 = this.x5_1;
-  tmp.x5_1 = tmp_0 + (value == null ? 'null' : value);
+  var tmp_0 = this.e6_1;
+  tmp.e6_1 = tmp_0 + (value == null ? 'null' : value);
   return this;
 };
 protoOf(StringBuilder).toString = function () {
-  return this.x5_1;
+  return this.e6_1;
 };
 function uppercaseChar(_this__u8e3s4) {
   // Inline function 'kotlin.text.uppercase' call
@@ -3885,6 +4383,15 @@ function uppercaseChar(_this__u8e3s4) {
   // Inline function 'kotlin.js.unsafeCast' call
   var uppercase = toString(_this__u8e3s4).toUpperCase();
   return uppercase.length > 1 ? _this__u8e3s4 : charCodeAt(uppercase, 0);
+}
+function isDigit(_this__u8e3s4) {
+  if (_Char___init__impl__6a9atx(48) <= _this__u8e3s4 ? _this__u8e3s4 <= _Char___init__impl__6a9atx(57) : false) {
+    return true;
+  }
+  if (Char__compareTo_impl_ypi4mb(_this__u8e3s4, _Char___init__impl__6a9atx(128)) < 0) {
+    return false;
+  }
+  return isDigitImpl(_this__u8e3s4);
 }
 function isWhitespace(_this__u8e3s4) {
   return isWhitespaceImpl(_this__u8e3s4);
@@ -3955,6 +4462,11 @@ function substring(_this__u8e3s4, startIndex, endIndex) {
   // Inline function 'kotlin.js.asDynamic' call
   return _this__u8e3s4.substring(startIndex, endIndex);
 }
+function substring_0(_this__u8e3s4, startIndex) {
+  _init_properties_stringJs_kt__bg7zye();
+  // Inline function 'kotlin.js.asDynamic' call
+  return _this__u8e3s4.substring(startIndex);
+}
 function compareTo_0(_this__u8e3s4, other, ignoreCase) {
   ignoreCase = ignoreCase === VOID ? false : ignoreCase;
   _init_properties_stringJs_kt__bg7zye();
@@ -4003,23 +4515,23 @@ function compareTo_0(_this__u8e3s4, other, ignoreCase) {
   }
 }
 function sam$kotlin_Comparator$0(function_0) {
-  this.t6_1 = function_0;
+  this.c8_1 = function_0;
 }
-protoOf(sam$kotlin_Comparator$0).u6 = function (a, b) {
-  return this.t6_1(a, b);
+protoOf(sam$kotlin_Comparator$0).d8 = function (a, b) {
+  return this.c8_1(a, b);
 };
 protoOf(sam$kotlin_Comparator$0).compare = function (a, b) {
-  return this.u6(a, b);
+  return this.d8(a, b);
 };
-protoOf(sam$kotlin_Comparator$0).t1 = function () {
-  return this.t6_1;
+protoOf(sam$kotlin_Comparator$0).u1 = function () {
+  return this.c8_1;
 };
 protoOf(sam$kotlin_Comparator$0).equals = function (other) {
   var tmp;
   if (!(other == null) ? isInterface(other, Comparator) : false) {
     var tmp_0;
     if (!(other == null) ? isInterface(other, FunctionAdapter) : false) {
-      tmp_0 = equals(this.t1(), other.t1());
+      tmp_0 = equals(this.u1(), other.u1());
     } else {
       tmp_0 = false;
     }
@@ -4030,7 +4542,7 @@ protoOf(sam$kotlin_Comparator$0).equals = function (other) {
   return tmp;
 };
 protoOf(sam$kotlin_Comparator$0).hashCode = function () {
-  return hashCode_0(this.t1());
+  return hashCode_0(this.u1());
 };
 function STRING_CASE_INSENSITIVE_ORDER$lambda(a, b) {
   _init_properties_stringJs_kt__bg7zye();
@@ -4053,6 +4565,15 @@ function startsWith(_this__u8e3s4, prefix, ignoreCase) {
   } else
     return regionMatches(_this__u8e3s4, 0, prefix, 0, prefix.length, ignoreCase);
 }
+function endsWith(_this__u8e3s4, suffix, ignoreCase) {
+  ignoreCase = ignoreCase === VOID ? false : ignoreCase;
+  if (!ignoreCase) {
+    // Inline function 'kotlin.text.nativeEndsWith' call
+    // Inline function 'kotlin.js.asDynamic' call
+    return _this__u8e3s4.endsWith(suffix);
+  } else
+    return regionMatches(_this__u8e3s4, _this__u8e3s4.length - suffix.length | 0, suffix, 0, suffix.length, ignoreCase);
+}
 function regionMatches(_this__u8e3s4, thisOffset, other, otherOffset, length, ignoreCase) {
   ignoreCase = ignoreCase === VOID ? false : ignoreCase;
   return regionMatchesImpl(_this__u8e3s4, thisOffset, other, otherOffset, length, ignoreCase);
@@ -4064,13 +4585,13 @@ function AbstractCollection$toString$lambda(this$0) {
 }
 function AbstractCollection() {
 }
-protoOf(AbstractCollection).z = function (element) {
+protoOf(AbstractCollection).c1 = function (element) {
   var tmp$ret$0;
   $l$block_0: {
     // Inline function 'kotlin.collections.any' call
     var tmp;
     if (isInterface(this, Collection)) {
-      tmp = this.p();
+      tmp = this.o();
     } else {
       tmp = false;
     }
@@ -4078,9 +4599,9 @@ protoOf(AbstractCollection).z = function (element) {
       tmp$ret$0 = false;
       break $l$block_0;
     }
-    var _iterator__ex2g4s = this.g();
-    while (_iterator__ex2g4s.h()) {
-      var element_0 = _iterator__ex2g4s.i();
+    var _iterator__ex2g4s = this.j();
+    while (_iterator__ex2g4s.k()) {
+      var element_0 = _iterator__ex2g4s.l();
       if (equals(element_0, element)) {
         tmp$ret$0 = true;
         break $l$block_0;
@@ -4090,13 +4611,13 @@ protoOf(AbstractCollection).z = function (element) {
   }
   return tmp$ret$0;
 };
-protoOf(AbstractCollection).c1 = function (elements) {
+protoOf(AbstractCollection).f1 = function (elements) {
   var tmp$ret$0;
   $l$block_0: {
     // Inline function 'kotlin.collections.all' call
     var tmp;
     if (isInterface(elements, Collection)) {
-      tmp = elements.p();
+      tmp = elements.o();
     } else {
       tmp = false;
     }
@@ -4104,10 +4625,10 @@ protoOf(AbstractCollection).c1 = function (elements) {
       tmp$ret$0 = true;
       break $l$block_0;
     }
-    var _iterator__ex2g4s = elements.g();
-    while (_iterator__ex2g4s.h()) {
-      var element = _iterator__ex2g4s.i();
-      if (!this.z(element)) {
+    var _iterator__ex2g4s = elements.j();
+    while (_iterator__ex2g4s.k()) {
+      var element = _iterator__ex2g4s.l();
+      if (!this.c1(element)) {
         tmp$ret$0 = false;
         break $l$block_0;
       }
@@ -4116,8 +4637,8 @@ protoOf(AbstractCollection).c1 = function (elements) {
   }
   return tmp$ret$0;
 };
-protoOf(AbstractCollection).p = function () {
-  return this.j() === 0;
+protoOf(AbstractCollection).o = function () {
+  return this.n() === 0;
 };
 protoOf(AbstractCollection).toString = function () {
   return joinToString_0(this, ', ', '[', ']', VOID, VOID, AbstractCollection$toString$lambda(this));
@@ -4125,59 +4646,103 @@ protoOf(AbstractCollection).toString = function () {
 protoOf(AbstractCollection).toArray = function () {
   return collectionToArray(this);
 };
+function tryToComputeNext($this) {
+  $this.e8_1 = 3;
+  $this.g8();
+  return $this.e8_1 === 1;
+}
+function AbstractIterator() {
+  this.e8_1 = 0;
+  this.f8_1 = null;
+}
+protoOf(AbstractIterator).k = function () {
+  var tmp;
+  switch (this.e8_1) {
+    case 2:
+      tmp = false;
+      break;
+    case 1:
+      tmp = true;
+      break;
+    case 0:
+      tmp = tryToComputeNext(this);
+      break;
+    default:
+      throw IllegalArgumentException_init_$Create$_0('hasNext called when the iterator is in the FAILED state.');
+  }
+  return tmp;
+};
+protoOf(AbstractIterator).l = function () {
+  if (this.e8_1 === 1) {
+    this.e8_1 = 0;
+    return this.f8_1;
+  }
+  if (this.e8_1 === 2 || !tryToComputeNext(this)) {
+    throw NoSuchElementException_init_$Create$();
+  }
+  this.e8_1 = 0;
+  return this.f8_1;
+};
+protoOf(AbstractIterator).h8 = function (value) {
+  this.f8_1 = value;
+  this.e8_1 = 1;
+};
+protoOf(AbstractIterator).i8 = function () {
+  this.e8_1 = 2;
+};
 function SubList_0(list, fromIndex, toIndex) {
   AbstractList.call(this);
-  this.v6_1 = list;
-  this.w6_1 = fromIndex;
-  this.x6_1 = 0;
-  Companion_instance_3.m2(this.w6_1, toIndex, this.v6_1.j());
-  this.x6_1 = toIndex - this.w6_1 | 0;
+  this.j8_1 = list;
+  this.k8_1 = fromIndex;
+  this.l8_1 = 0;
+  Companion_instance_3.w1(this.k8_1, toIndex, this.j8_1.n());
+  this.l8_1 = toIndex - this.k8_1 | 0;
 }
-protoOf(SubList_0).k = function (index) {
-  Companion_instance_3.o2(index, this.x6_1);
-  return this.v6_1.k(this.w6_1 + index | 0);
+protoOf(SubList_0).m = function (index) {
+  Companion_instance_3.q2(index, this.l8_1);
+  return this.j8_1.m(this.k8_1 + index | 0);
 };
-protoOf(SubList_0).j = function () {
-  return this.x6_1;
+protoOf(SubList_0).n = function () {
+  return this.l8_1;
 };
-protoOf(SubList_0).b1 = function (fromIndex, toIndex) {
-  Companion_instance_3.m2(fromIndex, toIndex, this.x6_1);
-  return new SubList_0(this.v6_1, this.w6_1 + fromIndex | 0, this.w6_1 + toIndex | 0);
+protoOf(SubList_0).e1 = function (fromIndex, toIndex) {
+  Companion_instance_3.w1(fromIndex, toIndex, this.l8_1);
+  return new SubList_0(this.j8_1, this.k8_1 + fromIndex | 0, this.k8_1 + toIndex | 0);
 };
 function IteratorImpl_0($outer) {
-  this.z6_1 = $outer;
-  this.y6_1 = 0;
+  this.n8_1 = $outer;
+  this.m8_1 = 0;
 }
-protoOf(IteratorImpl_0).h = function () {
-  return this.y6_1 < this.z6_1.j();
+protoOf(IteratorImpl_0).k = function () {
+  return this.m8_1 < this.n8_1.n();
 };
-protoOf(IteratorImpl_0).i = function () {
-  if (!this.h())
+protoOf(IteratorImpl_0).l = function () {
+  if (!this.k())
     throw NoSuchElementException_init_$Create$();
-  var _unary__edvuaz = this.y6_1;
-  this.y6_1 = _unary__edvuaz + 1 | 0;
-  return this.z6_1.k(_unary__edvuaz);
+  var _unary__edvuaz = this.m8_1;
+  this.m8_1 = _unary__edvuaz + 1 | 0;
+  return this.n8_1.m(_unary__edvuaz);
 };
 function ListIteratorImpl_0($outer, index) {
-  this.c7_1 = $outer;
+  this.q8_1 = $outer;
   IteratorImpl_0.call(this, $outer);
-  Companion_instance_3.h2(index, this.c7_1.j());
-  this.y6_1 = index;
+  Companion_instance_3.k2(index, this.q8_1.n());
+  this.m8_1 = index;
 }
 function Companion_3() {
-  this.g2_1 = 2147483639;
+  this.v1_1 = 2147483639;
 }
-protoOf(Companion_3).o2 = function (index, size) {
+protoOf(Companion_3).q2 = function (index, size) {
   if (index < 0 || index >= size) {
     throw IndexOutOfBoundsException_init_$Create$_0('index: ' + index + ', size: ' + size);
   }
 };
-protoOf(Companion_3).h2 = function (index, size) {
+protoOf(Companion_3).k2 = function (index, size) {
   if (index < 0 || index > size) {
     throw IndexOutOfBoundsException_init_$Create$_0('index: ' + index + ', size: ' + size);
   }
 };
-protoOf(Companion_3).m2 = function (fromIndex, toIndex, size) {
+protoOf(Companion_3).w1 = function (fromIndex, toIndex, size) {
   if (fromIndex < 0 || toIndex > size) {
     throw IndexOutOfBoundsException_init_$Create$_0('fromIndex: ' + fromIndex + ', toIndex: ' + toIndex + ', size: ' + size);
   }
@@ -4185,7 +4750,7 @@ protoOf(Companion_3).m2 = function (fromIndex, toIndex, size) {
     throw IllegalArgumentException_init_$Create$_0('fromIndex: ' + fromIndex + ' > toIndex: ' + toIndex);
   }
 };
-protoOf(Companion_3).y4 = function (oldCapacity, minCapacity) {
+protoOf(Companion_3).f5 = function (oldCapacity, minCapacity) {
   var newCapacity = oldCapacity + (oldCapacity >> 1) | 0;
   if ((newCapacity - minCapacity | 0) < 0)
     newCapacity = minCapacity;
@@ -4193,25 +4758,25 @@ protoOf(Companion_3).y4 = function (oldCapacity, minCapacity) {
     newCapacity = minCapacity > 2147483639 ? 2147483647 : 2147483639;
   return newCapacity;
 };
-protoOf(Companion_3).q2 = function (c) {
+protoOf(Companion_3).s2 = function (c) {
   var hashCode = 1;
-  var _iterator__ex2g4s = c.g();
-  while (_iterator__ex2g4s.h()) {
-    var e = _iterator__ex2g4s.i();
+  var _iterator__ex2g4s = c.j();
+  while (_iterator__ex2g4s.k()) {
+    var e = _iterator__ex2g4s.l();
     var tmp = imul_0(31, hashCode);
     var tmp1_elvis_lhs = e == null ? null : hashCode_0(e);
     hashCode = tmp + (tmp1_elvis_lhs == null ? 0 : tmp1_elvis_lhs) | 0;
   }
   return hashCode;
 };
-protoOf(Companion_3).p2 = function (c, other) {
-  if (!(c.j() === other.j()))
+protoOf(Companion_3).r2 = function (c, other) {
+  if (!(c.n() === other.n()))
     return false;
-  var otherIterator = other.g();
-  var _iterator__ex2g4s = c.g();
-  while (_iterator__ex2g4s.h()) {
-    var elem = _iterator__ex2g4s.i();
-    var elemOther = otherIterator.i();
+  var otherIterator = other.j();
+  var _iterator__ex2g4s = c.j();
+  while (_iterator__ex2g4s.k()) {
+    var elem = _iterator__ex2g4s.l();
+    var elemOther = otherIterator.l();
     if (!equals(elem, elemOther)) {
       return false;
     }
@@ -4225,17 +4790,17 @@ function Companion_getInstance_3() {
 function AbstractList() {
   AbstractCollection.call(this);
 }
-protoOf(AbstractList).g = function () {
+protoOf(AbstractList).j = function () {
   return new IteratorImpl_0(this);
 };
-protoOf(AbstractList).a1 = function (element) {
+protoOf(AbstractList).d1 = function (element) {
   var tmp$ret$0;
   $l$block: {
     // Inline function 'kotlin.collections.indexOfFirst' call
     var index = 0;
-    var _iterator__ex2g4s = this.g();
-    while (_iterator__ex2g4s.h()) {
-      var item = _iterator__ex2g4s.i();
+    var _iterator__ex2g4s = this.j();
+    while (_iterator__ex2g4s.k()) {
+      var item = _iterator__ex2g4s.l();
       if (equals(item, element)) {
         tmp$ret$0 = index;
         break $l$block;
@@ -4246,10 +4811,10 @@ protoOf(AbstractList).a1 = function (element) {
   }
   return tmp$ret$0;
 };
-protoOf(AbstractList).q = function (index) {
+protoOf(AbstractList).r = function (index) {
   return new ListIteratorImpl_0(this, index);
 };
-protoOf(AbstractList).b1 = function (fromIndex, toIndex) {
+protoOf(AbstractList).e1 = function (fromIndex, toIndex) {
   return new SubList_0(this, fromIndex, toIndex);
 };
 protoOf(AbstractList).equals = function (other) {
@@ -4257,26 +4822,35 @@ protoOf(AbstractList).equals = function (other) {
     return true;
   if (!(!(other == null) ? isInterface(other, KtList) : false))
     return false;
-  return Companion_instance_3.p2(this, other);
+  return Companion_instance_3.r2(this, other);
 };
 protoOf(AbstractList).hashCode = function () {
-  return Companion_instance_3.q2(this);
+  return Companion_instance_3.s2(this);
+};
+function AbstractMap$keys$1$iterator$1($entryIterator) {
+  this.r8_1 = $entryIterator;
+}
+protoOf(AbstractMap$keys$1$iterator$1).k = function () {
+  return this.r8_1.k();
+};
+protoOf(AbstractMap$keys$1$iterator$1).l = function () {
+  return this.r8_1.l().u();
 };
 function toString_3($this, entry) {
-  return toString_4($this, entry.d1()) + '=' + toString_4($this, entry.e1());
+  return toString_4($this, entry.u()) + '=' + toString_4($this, entry.v());
 }
 function toString_4($this, o) {
   return o === $this ? '(this Map)' : toString_0(o);
 }
 function implFindEntry($this, key) {
-  var tmp0 = $this.i1();
+  var tmp0 = $this.t();
   var tmp$ret$0;
   $l$block: {
     // Inline function 'kotlin.collections.firstOrNull' call
-    var _iterator__ex2g4s = tmp0.g();
-    while (_iterator__ex2g4s.h()) {
-      var element = _iterator__ex2g4s.i();
-      if (equals(element.d1(), key)) {
+    var _iterator__ex2g4s = tmp0.j();
+    while (_iterator__ex2g4s.k()) {
+      var element = _iterator__ex2g4s.l();
+      if (equals(element.u(), key)) {
         tmp$ret$0 = element;
         break $l$block;
       }
@@ -4291,26 +4865,45 @@ var Companion_instance_4;
 function Companion_getInstance_4() {
   return Companion_instance_4;
 }
+function AbstractMap$keys$1(this$0) {
+  this.s8_1 = this$0;
+  AbstractSet.call(this);
+}
+protoOf(AbstractMap$keys$1).r3 = function (element) {
+  return this.s8_1.g1(element);
+};
+protoOf(AbstractMap$keys$1).c1 = function (element) {
+  if (!true)
+    return false;
+  return this.r3(element);
+};
+protoOf(AbstractMap$keys$1).j = function () {
+  var entryIterator = this.s8_1.t().j();
+  return new AbstractMap$keys$1$iterator$1(entryIterator);
+};
+protoOf(AbstractMap$keys$1).n = function () {
+  return this.s8_1.n();
+};
 function AbstractMap$toString$lambda(this$0) {
   return function (it) {
     return toString_3(this$0, it);
   };
 }
 function AbstractMap() {
-  this.a3_1 = null;
-  this.b3_1 = null;
+  this.c3_1 = null;
+  this.d3_1 = null;
 }
-protoOf(AbstractMap).f1 = function (key) {
+protoOf(AbstractMap).g1 = function (key) {
   return !(implFindEntry(this, key) == null);
 };
-protoOf(AbstractMap).g1 = function (value) {
-  var tmp0 = this.i1();
+protoOf(AbstractMap).h1 = function (value) {
+  var tmp0 = this.t();
   var tmp$ret$0;
   $l$block_0: {
     // Inline function 'kotlin.collections.any' call
     var tmp;
     if (isInterface(tmp0, Collection)) {
-      tmp = tmp0.p();
+      tmp = tmp0.o();
     } else {
       tmp = false;
     }
@@ -4318,10 +4911,10 @@ protoOf(AbstractMap).g1 = function (value) {
       tmp$ret$0 = false;
       break $l$block_0;
     }
-    var _iterator__ex2g4s = tmp0.g();
-    while (_iterator__ex2g4s.h()) {
-      var element = _iterator__ex2g4s.i();
-      if (equals(element.e1(), value)) {
+    var _iterator__ex2g4s = tmp0.j();
+    while (_iterator__ex2g4s.k()) {
+      var element = _iterator__ex2g4s.l();
+      if (equals(element.v(), value)) {
         tmp$ret$0 = true;
         break $l$block_0;
       }
@@ -4330,20 +4923,20 @@ protoOf(AbstractMap).g1 = function (value) {
   }
   return tmp$ret$0;
 };
-protoOf(AbstractMap).c3 = function (entry) {
+protoOf(AbstractMap).e3 = function (entry) {
   if (!(!(entry == null) ? isInterface(entry, Entry) : false))
     return false;
-  var key = entry.d1();
-  var value = entry.e1();
+  var key = entry.u();
+  var value = entry.v();
   // Inline function 'kotlin.collections.get' call
-  var ourValue = (isInterface(this, KtMap) ? this : THROW_CCE()).h1(key);
+  var ourValue = (isInterface(this, KtMap) ? this : THROW_CCE()).i1(key);
   if (!equals(value, ourValue)) {
     return false;
   }
   var tmp;
   if (ourValue == null) {
     // Inline function 'kotlin.collections.containsKey' call
-    tmp = !(isInterface(this, KtMap) ? this : THROW_CCE()).f1(key);
+    tmp = !(isInterface(this, KtMap) ? this : THROW_CCE()).g1(key);
   } else {
     tmp = false;
   }
@@ -4357,15 +4950,15 @@ protoOf(AbstractMap).equals = function (other) {
     return true;
   if (!(!(other == null) ? isInterface(other, KtMap) : false))
     return false;
-  if (!(this.j() === other.j()))
+  if (!(this.n() === other.n()))
     return false;
-  var tmp0 = other.i1();
+  var tmp0 = other.t();
   var tmp$ret$0;
   $l$block_0: {
     // Inline function 'kotlin.collections.all' call
     var tmp;
     if (isInterface(tmp0, Collection)) {
-      tmp = tmp0.p();
+      tmp = tmp0.o();
     } else {
       tmp = false;
     }
@@ -4373,10 +4966,10 @@ protoOf(AbstractMap).equals = function (other) {
       tmp$ret$0 = true;
       break $l$block_0;
     }
-    var _iterator__ex2g4s = tmp0.g();
-    while (_iterator__ex2g4s.h()) {
-      var element = _iterator__ex2g4s.i();
-      if (!this.c3(element)) {
+    var _iterator__ex2g4s = tmp0.j();
+    while (_iterator__ex2g4s.k()) {
+      var element = _iterator__ex2g4s.l();
+      if (!this.e3(element)) {
         tmp$ret$0 = false;
         break $l$block_0;
       }
@@ -4385,59 +4978,79 @@ protoOf(AbstractMap).equals = function (other) {
   }
   return tmp$ret$0;
 };
-protoOf(AbstractMap).h1 = function (key) {
+protoOf(AbstractMap).i1 = function (key) {
   var tmp0_safe_receiver = implFindEntry(this, key);
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e1();
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.v();
 };
 protoOf(AbstractMap).hashCode = function () {
-  return hashCode_0(this.i1());
+  return hashCode_0(this.t());
 };
-protoOf(AbstractMap).p = function () {
-  return this.j() === 0;
+protoOf(AbstractMap).o = function () {
+  return this.n() === 0;
 };
-protoOf(AbstractMap).j = function () {
-  return this.i1().j();
+protoOf(AbstractMap).n = function () {
+  return this.t().n();
+};
+protoOf(AbstractMap).j1 = function () {
+  if (this.c3_1 == null) {
+    var tmp = this;
+    tmp.c3_1 = new AbstractMap$keys$1(this);
+  }
+  return ensureNotNull(this.c3_1);
 };
 protoOf(AbstractMap).toString = function () {
-  var tmp = this.i1();
+  var tmp = this.t();
   return joinToString_0(tmp, ', ', '{', '}', VOID, VOID, AbstractMap$toString$lambda(this));
 };
 function Companion_5() {
 }
-protoOf(Companion_5).e3 = function (c) {
+protoOf(Companion_5).g3 = function (c) {
   var hashCode = 0;
-  var _iterator__ex2g4s = c.g();
-  while (_iterator__ex2g4s.h()) {
-    var element = _iterator__ex2g4s.i();
+  var _iterator__ex2g4s = c.j();
+  while (_iterator__ex2g4s.k()) {
+    var element = _iterator__ex2g4s.l();
     var tmp = hashCode;
     var tmp1_elvis_lhs = element == null ? null : hashCode_0(element);
     hashCode = tmp + (tmp1_elvis_lhs == null ? 0 : tmp1_elvis_lhs) | 0;
   }
   return hashCode;
 };
-protoOf(Companion_5).d3 = function (c, other) {
-  if (!(c.j() === other.j()))
+protoOf(Companion_5).f3 = function (c, other) {
+  if (!(c.n() === other.n()))
     return false;
-  return c.c1(other);
+  return c.f1(other);
 };
 var Companion_instance_5;
 function Companion_getInstance_5() {
   return Companion_instance_5;
 }
+function AbstractSet() {
+  AbstractCollection.call(this);
+}
+protoOf(AbstractSet).equals = function (other) {
+  if (other === this)
+    return true;
+  if (!(!(other == null) ? isInterface(other, KtSet) : false))
+    return false;
+  return Companion_instance_5.f3(this, other);
+};
+protoOf(AbstractSet).hashCode = function () {
+  return Companion_instance_5.g3(this);
+};
 function collectionToArrayCommonImpl(collection) {
-  if (collection.p()) {
+  if (collection.o()) {
     // Inline function 'kotlin.emptyArray' call
     return [];
   }
   // Inline function 'kotlin.arrayOfNulls' call
-  var size = collection.j();
+  var size = collection.n();
   var destination = Array(size);
-  var iterator = collection.g();
+  var iterator = collection.j();
   var index = 0;
-  while (iterator.h()) {
+  while (iterator.k()) {
     var _unary__edvuaz = index;
     index = _unary__edvuaz + 1 | 0;
-    destination[_unary__edvuaz] = iterator.i();
+    destination[_unary__edvuaz] = iterator.l();
   }
   return destination;
 }
@@ -4448,22 +5061,53 @@ function emptyList() {
   return EmptyList_getInstance();
 }
 function get_indices(_this__u8e3s4) {
-  return numberRangeToNumber(0, _this__u8e3s4.j() - 1 | 0);
+  return numberRangeToNumber(0, _this__u8e3s4.n() - 1 | 0);
+}
+function arrayListOf(elements) {
+  var tmp;
+  if (elements.length === 0) {
+    tmp = ArrayList_init_$Create$();
+  } else {
+    // Inline function 'kotlin.collections.asArrayList' call
+    // Inline function 'kotlin.js.unsafeCast' call
+    // Inline function 'kotlin.js.asDynamic' call
+    tmp = new ArrayList(elements);
+  }
+  return tmp;
 }
 function shuffled(_this__u8e3s4, random) {
   // Inline function 'kotlin.apply' call
-  var this_0 = toMutableList(_this__u8e3s4);
+  var this_0 = toMutableList_0(_this__u8e3s4);
   shuffle(this_0, random);
   return this_0;
 }
+function get_lastIndex_0(_this__u8e3s4) {
+  return _this__u8e3s4.n() - 1 | 0;
+}
+function optimizeReadOnlyList(_this__u8e3s4) {
+  switch (_this__u8e3s4.n()) {
+    case 0:
+      return emptyList();
+    case 1:
+      return listOf(_this__u8e3s4.m(0));
+    default:
+      return _this__u8e3s4;
+  }
+}
+function throwIndexOverflow() {
+  throw ArithmeticException_init_$Create$_0('Index overflow has happened.');
+}
+function throwCountOverflow() {
+  throw ArithmeticException_init_$Create$_0('Count overflow has happened.');
+}
 function EmptyList() {
   EmptyList_instance = this;
-  this.d7_1 = new Long(-1478467534, -1720727600);
+  this.t8_1 = new Long(-1478467534, -1720727600);
 }
 protoOf(EmptyList).equals = function (other) {
   var tmp;
   if (!(other == null) ? isInterface(other, KtList) : false) {
-    tmp = other.p();
+    tmp = other.o();
   } else {
     tmp = false;
   }
@@ -4475,16 +5119,16 @@ protoOf(EmptyList).hashCode = function () {
 protoOf(EmptyList).toString = function () {
   return '[]';
 };
-protoOf(EmptyList).j = function () {
+protoOf(EmptyList).n = function () {
   return 0;
 };
-protoOf(EmptyList).p = function () {
+protoOf(EmptyList).o = function () {
   return true;
 };
-protoOf(EmptyList).e7 = function (element) {
+protoOf(EmptyList).u8 = function (element) {
   return false;
 };
-protoOf(EmptyList).z = function (element) {
+protoOf(EmptyList).c1 = function (element) {
   if (!false)
     return false;
   var tmp;
@@ -4493,15 +5137,15 @@ protoOf(EmptyList).z = function (element) {
   } else {
     tmp = THROW_CCE();
   }
-  return this.e7(tmp);
+  return this.u8(tmp);
 };
-protoOf(EmptyList).k = function (index) {
+protoOf(EmptyList).m = function (index) {
   throw IndexOutOfBoundsException_init_$Create$_0("Empty list doesn't contain element at index " + index + '.');
 };
-protoOf(EmptyList).f7 = function (element) {
+protoOf(EmptyList).v8 = function (element) {
   return -1;
 };
-protoOf(EmptyList).a1 = function (element) {
+protoOf(EmptyList).d1 = function (element) {
   if (!false)
     return -1;
   var tmp;
@@ -4510,17 +5154,17 @@ protoOf(EmptyList).a1 = function (element) {
   } else {
     tmp = THROW_CCE();
   }
-  return this.f7(tmp);
+  return this.v8(tmp);
 };
-protoOf(EmptyList).g = function () {
+protoOf(EmptyList).j = function () {
   return EmptyIterator_instance;
 };
-protoOf(EmptyList).q = function (index) {
+protoOf(EmptyList).r = function (index) {
   if (!(index === 0))
     throw IndexOutOfBoundsException_init_$Create$_0('Index: ' + index);
   return EmptyIterator_instance;
 };
-protoOf(EmptyList).b1 = function (fromIndex, toIndex) {
+protoOf(EmptyList).e1 = function (fromIndex, toIndex) {
   if (fromIndex === 0 && toIndex === 0)
     return this;
   throw IndexOutOfBoundsException_init_$Create$_0('fromIndex: ' + fromIndex + ', toIndex: ' + toIndex);
@@ -4533,51 +5177,32 @@ function EmptyList_getInstance() {
 }
 function EmptyIterator() {
 }
-protoOf(EmptyIterator).h = function () {
+protoOf(EmptyIterator).k = function () {
   return false;
 };
-protoOf(EmptyIterator).i = function () {
+protoOf(EmptyIterator).l = function () {
   throw NoSuchElementException_init_$Create$();
 };
 var EmptyIterator_instance;
 function EmptyIterator_getInstance() {
   return EmptyIterator_instance;
 }
-function get_lastIndex_0(_this__u8e3s4) {
-  return _this__u8e3s4.j() - 1 | 0;
-}
-function optimizeReadOnlyList(_this__u8e3s4) {
-  switch (_this__u8e3s4.j()) {
-    case 0:
-      return emptyList();
-    case 1:
-      return listOf(_this__u8e3s4.k(0));
-    default:
-      return _this__u8e3s4;
-  }
-}
-function throwIndexOverflow() {
-  throw ArithmeticException_init_$Create$_0('Index overflow has happened.');
-}
-function throwCountOverflow() {
-  throw ArithmeticException_init_$Create$_0('Count overflow has happened.');
-}
 function IndexedValue(index, value) {
-  this.g7_1 = index;
-  this.h7_1 = value;
+  this.w8_1 = index;
+  this.x8_1 = value;
 }
-protoOf(IndexedValue).i7 = function () {
-  return this.g7_1;
+protoOf(IndexedValue).y8 = function () {
+  return this.w8_1;
 };
-protoOf(IndexedValue).j7 = function () {
-  return this.h7_1;
+protoOf(IndexedValue).z8 = function () {
+  return this.x8_1;
 };
 protoOf(IndexedValue).toString = function () {
-  return 'IndexedValue(index=' + this.g7_1 + ', value=' + toString_0(this.h7_1) + ')';
+  return 'IndexedValue(index=' + this.w8_1 + ', value=' + toString_0(this.x8_1) + ')';
 };
 protoOf(IndexedValue).hashCode = function () {
-  var result = this.g7_1;
-  result = imul_0(result, 31) + (this.h7_1 == null ? 0 : hashCode_0(this.h7_1)) | 0;
+  var result = this.w8_1;
+  result = imul_0(result, 31) + (this.x8_1 == null ? 0 : hashCode_0(this.x8_1)) | 0;
   return result;
 };
 protoOf(IndexedValue).equals = function (other) {
@@ -4585,47 +5210,56 @@ protoOf(IndexedValue).equals = function (other) {
     return true;
   if (!(other instanceof IndexedValue))
     return false;
-  if (!(this.g7_1 === other.g7_1))
+  if (!(this.w8_1 === other.w8_1))
     return false;
-  if (!equals(this.h7_1, other.h7_1))
+  if (!equals(this.x8_1, other.x8_1))
     return false;
   return true;
 };
+function flatten(_this__u8e3s4) {
+  var result = ArrayList_init_$Create$();
+  var _iterator__ex2g4s = _this__u8e3s4.j();
+  while (_iterator__ex2g4s.k()) {
+    var element = _iterator__ex2g4s.l();
+    addAll(result, element);
+  }
+  return result;
+}
 function collectionSizeOrDefault(_this__u8e3s4, default_0) {
   var tmp;
   if (isInterface(_this__u8e3s4, Collection)) {
-    tmp = _this__u8e3s4.j();
+    tmp = _this__u8e3s4.n();
   } else {
     tmp = default_0;
   }
   return tmp;
 }
 function IndexingIterable(iteratorFactory) {
-  this.k7_1 = iteratorFactory;
+  this.a9_1 = iteratorFactory;
 }
-protoOf(IndexingIterable).g = function () {
-  return new IndexingIterator(this.k7_1());
+protoOf(IndexingIterable).j = function () {
+  return new IndexingIterator(this.a9_1());
 };
 function IndexingIterator(iterator) {
-  this.l7_1 = iterator;
-  this.m7_1 = 0;
+  this.b9_1 = iterator;
+  this.c9_1 = 0;
 }
-protoOf(IndexingIterator).h = function () {
-  return this.l7_1.h();
+protoOf(IndexingIterator).k = function () {
+  return this.b9_1.k();
 };
-protoOf(IndexingIterator).i = function () {
-  var _unary__edvuaz = this.m7_1;
-  this.m7_1 = _unary__edvuaz + 1 | 0;
-  return new IndexedValue(checkIndexOverflow(_unary__edvuaz), this.l7_1.i());
+protoOf(IndexingIterator).l = function () {
+  var _unary__edvuaz = this.c9_1;
+  this.c9_1 = _unary__edvuaz + 1 | 0;
+  return new IndexedValue(checkIndexOverflow(_unary__edvuaz), this.b9_1.l());
 };
 function getOrImplicitDefault(_this__u8e3s4, key) {
   if (isInterface(_this__u8e3s4, MapWithDefault))
-    return _this__u8e3s4.n7(key);
+    return _this__u8e3s4.d9(key);
   var tmp$ret$0;
   $l$block_0: {
     // Inline function 'kotlin.collections.getOrElseNullable' call
-    var value = _this__u8e3s4.h1(key);
-    if (value == null && !_this__u8e3s4.f1(key)) {
+    var value = _this__u8e3s4.i1(key);
+    if (value == null && !_this__u8e3s4.g1(key)) {
       throw NoSuchElementException_init_$Create$_0('Key ' + toString_0(key) + ' is missing in the map.');
     } else {
       tmp$ret$0 = value;
@@ -4639,15 +5273,21 @@ function MapWithDefault() {
 function mapOf_0(pairs) {
   return pairs.length > 0 ? toMap(pairs, LinkedHashMap_init_$Create$_0(mapCapacity(pairs.length))) : emptyMap();
 }
-function linkedMapOf(pairs) {
-  return toMap(pairs, LinkedHashMap_init_$Create$_0(mapCapacity(pairs.length)));
-}
 function getValue(_this__u8e3s4, key) {
   return getOrImplicitDefault(_this__u8e3s4, key);
+}
+function linkedMapOf(pairs) {
+  return toMap(pairs, LinkedHashMap_init_$Create$_0(mapCapacity(pairs.length)));
 }
 function emptyMap() {
   var tmp = EmptyMap_getInstance();
   return isInterface(tmp, KtMap) ? tmp : THROW_CCE();
+}
+function hashMapOf(pairs) {
+  // Inline function 'kotlin.apply' call
+  var this_0 = HashMap_init_$Create$_0(mapCapacity(pairs.length));
+  putAll(this_0, pairs);
+  return this_0;
 }
 function toMap(_this__u8e3s4, destination) {
   // Inline function 'kotlin.apply' call
@@ -4656,12 +5296,12 @@ function toMap(_this__u8e3s4, destination) {
 }
 function EmptyMap() {
   EmptyMap_instance = this;
-  this.o7_1 = new Long(-888910638, 1920087921);
+  this.e9_1 = new Long(-888910638, 1920087921);
 }
 protoOf(EmptyMap).equals = function (other) {
   var tmp;
   if (!(other == null) ? isInterface(other, KtMap) : false) {
-    tmp = other.p();
+    tmp = other.o();
   } else {
     tmp = false;
   }
@@ -4673,29 +5313,32 @@ protoOf(EmptyMap).hashCode = function () {
 protoOf(EmptyMap).toString = function () {
   return '{}';
 };
-protoOf(EmptyMap).j = function () {
+protoOf(EmptyMap).n = function () {
   return 0;
 };
-protoOf(EmptyMap).p = function () {
+protoOf(EmptyMap).o = function () {
   return true;
 };
-protoOf(EmptyMap).p7 = function (key) {
+protoOf(EmptyMap).f9 = function (key) {
   return false;
 };
-protoOf(EmptyMap).f1 = function (key) {
+protoOf(EmptyMap).g1 = function (key) {
   if (!true)
     return false;
-  return this.p7(key);
+  return this.f9(key);
 };
-protoOf(EmptyMap).q7 = function (key) {
+protoOf(EmptyMap).g9 = function (key) {
   return null;
 };
-protoOf(EmptyMap).h1 = function (key) {
+protoOf(EmptyMap).i1 = function (key) {
   if (!true)
     return null;
-  return this.q7(key);
+  return this.g9(key);
 };
-protoOf(EmptyMap).i1 = function () {
+protoOf(EmptyMap).t = function () {
+  return EmptySet_getInstance();
+};
+protoOf(EmptyMap).j1 = function () {
   return EmptySet_getInstance();
 };
 var EmptyMap_instance;
@@ -4710,29 +5353,26 @@ function putAll(_this__u8e3s4, pairs) {
   while (inductionVariable < last) {
     var _destruct__k2r9zo = pairs[inductionVariable];
     inductionVariable = inductionVariable + 1 | 0;
-    var key = _destruct__k2r9zo.i7();
-    var value = _destruct__k2r9zo.j7();
-    _this__u8e3s4.z2(key, value);
+    var key = _destruct__k2r9zo.y8();
+    var value = _destruct__k2r9zo.z8();
+    _this__u8e3s4.a3(key, value);
   }
-}
-function hashMapOf(pairs) {
-  // Inline function 'kotlin.apply' call
-  var this_0 = HashMap_init_$Create$_0(mapCapacity(pairs.length));
-  putAll(this_0, pairs);
-  return this_0;
 }
 function removeAll(_this__u8e3s4, predicate) {
   return filterInPlace(_this__u8e3s4, predicate, true);
 }
+function removeAll_0(_this__u8e3s4, predicate) {
+  return filterInPlace_0(_this__u8e3s4, predicate, true);
+}
 function addAll(_this__u8e3s4, elements) {
   if (isInterface(elements, Collection))
-    return _this__u8e3s4.o(elements);
+    return _this__u8e3s4.q(elements);
   else {
     var result = false;
-    var _iterator__ex2g4s = elements.g();
-    while (_iterator__ex2g4s.h()) {
-      var item = _iterator__ex2g4s.i();
-      if (_this__u8e3s4.e(item))
+    var _iterator__ex2g4s = elements.j();
+    while (_iterator__ex2g4s.k()) {
+      var item = _iterator__ex2g4s.l();
+      if (_this__u8e3s4.h(item))
         result = true;
     }
     return result;
@@ -4749,7 +5389,7 @@ function filterInPlace(_this__u8e3s4, predicate, predicateResultToRemove) {
     $l$loop: do {
       var readIndex = inductionVariable;
       inductionVariable = inductionVariable + 1 | 0;
-      var element = _this__u8e3s4.k(readIndex);
+      var element = _this__u8e3s4.m(readIndex);
       if (predicate(element) === predicateResultToRemove)
         continue $l$loop;
       if (!(writeIndex === readIndex)) {
@@ -4758,14 +5398,14 @@ function filterInPlace(_this__u8e3s4, predicate, predicateResultToRemove) {
       writeIndex = writeIndex + 1 | 0;
     }
      while (!(readIndex === last));
-  if (writeIndex < _this__u8e3s4.j()) {
+  if (writeIndex < _this__u8e3s4.n()) {
     var inductionVariable_0 = get_lastIndex_0(_this__u8e3s4);
     var last_0 = writeIndex;
     if (last_0 <= inductionVariable_0)
       do {
         var removeIndex = inductionVariable_0;
         inductionVariable_0 = inductionVariable_0 + -1 | 0;
-        _this__u8e3s4.b2(removeIndex);
+        _this__u8e3s4.f2(removeIndex);
       }
        while (!(removeIndex === last_0));
     return true;
@@ -4776,40 +5416,142 @@ function filterInPlace(_this__u8e3s4, predicate, predicateResultToRemove) {
 function filterInPlace_0(_this__u8e3s4, predicate, predicateResultToRemove) {
   var result = false;
   // Inline function 'kotlin.with' call
-  var $this$with = _this__u8e3s4.g();
-  while ($this$with.h())
-    if (predicate($this$with.i()) === predicateResultToRemove) {
-      $this$with.z1();
+  var $this$with = _this__u8e3s4.j();
+  while ($this$with.k())
+    if (predicate($this$with.l()) === predicateResultToRemove) {
+      $this$with.a2();
       result = true;
     }
   return result;
 }
 function IntIterator() {
 }
-protoOf(IntIterator).i = function () {
-  return this.t7();
+protoOf(IntIterator).l = function () {
+  return this.j9();
 };
+function iterator(block) {
+  var iterator = new SequenceBuilderIterator();
+  iterator.n9_1 = createCoroutineUnintercepted(block, iterator, iterator);
+  return iterator;
+}
+function SequenceScope() {
+}
+function nextNotReady($this) {
+  if (!$this.k())
+    throw NoSuchElementException_init_$Create$();
+  else
+    return $this.l();
+}
+function exceptionalState($this) {
+  switch ($this.k9_1) {
+    case 4:
+      return NoSuchElementException_init_$Create$();
+    case 5:
+      return IllegalStateException_init_$Create$_0('Iterator has failed.');
+    default:
+      return IllegalStateException_init_$Create$_0('Unexpected state of the iterator: ' + $this.k9_1);
+  }
+}
+function SequenceBuilderIterator() {
+  SequenceScope.call(this);
+  this.k9_1 = 0;
+  this.l9_1 = null;
+  this.m9_1 = null;
+  this.n9_1 = null;
+}
+protoOf(SequenceBuilderIterator).k = function () {
+  while (true) {
+    switch (this.k9_1) {
+      case 0:
+        break;
+      case 1:
+        if (ensureNotNull(this.m9_1).k()) {
+          this.k9_1 = 2;
+          return true;
+        } else {
+          this.m9_1 = null;
+        }
+
+        break;
+      case 4:
+        return false;
+      case 3:
+      case 2:
+        return true;
+      default:
+        throw exceptionalState(this);
+    }
+    this.k9_1 = 5;
+    var step = ensureNotNull(this.n9_1);
+    this.n9_1 = null;
+    // Inline function 'kotlin.coroutines.resume' call
+    // Inline function 'kotlin.Companion.success' call
+    var tmp$ret$1 = _Result___init__impl__xyqfz8(Unit_instance);
+    step.d7(tmp$ret$1);
+  }
+};
+protoOf(SequenceBuilderIterator).l = function () {
+  switch (this.k9_1) {
+    case 0:
+    case 1:
+      return nextNotReady(this);
+    case 2:
+      this.k9_1 = 1;
+      return ensureNotNull(this.m9_1).l();
+    case 3:
+      this.k9_1 = 0;
+      var result = this.l9_1;
+      this.l9_1 = null;
+      return result;
+    default:
+      throw exceptionalState(this);
+  }
+};
+protoOf(SequenceBuilderIterator).o9 = function (value, $completion) {
+  this.l9_1 = value;
+  this.k9_1 = 3;
+  this.n9_1 = $completion;
+  return get_COROUTINE_SUSPENDED();
+};
+protoOf(SequenceBuilderIterator).p9 = function (result) {
+  // Inline function 'kotlin.getOrThrow' call
+  throwOnFailure(result);
+  _Result___get_value__impl__bjfvqg(result);
+  this.k9_1 = 4;
+};
+protoOf(SequenceBuilderIterator).d7 = function (result) {
+  return this.p9(result);
+};
+protoOf(SequenceBuilderIterator).y6 = function () {
+  return EmptyCoroutineContext_getInstance();
+};
+function setOf_0(elements) {
+  return toSet(elements);
+}
 function emptySet() {
   return EmptySet_getInstance();
 }
 function optimizeReadOnlySet(_this__u8e3s4) {
-  switch (_this__u8e3s4.j()) {
+  switch (_this__u8e3s4.n()) {
     case 0:
       return emptySet();
     case 1:
-      return setOf(_this__u8e3s4.g().i());
+      return setOf(_this__u8e3s4.j().l());
     default:
       return _this__u8e3s4;
   }
 }
+function hashSetOf(elements) {
+  return toCollection(elements, HashSet_init_$Create$_0(mapCapacity(elements.length)));
+}
 function EmptySet() {
   EmptySet_instance = this;
-  this.u7_1 = new Long(1993859828, 793161749);
+  this.q9_1 = new Long(1993859828, 793161749);
 }
 protoOf(EmptySet).equals = function (other) {
   var tmp;
   if (!(other == null) ? isInterface(other, KtSet) : false) {
-    tmp = other.p();
+    tmp = other.o();
   } else {
     tmp = false;
   }
@@ -4821,16 +5563,16 @@ protoOf(EmptySet).hashCode = function () {
 protoOf(EmptySet).toString = function () {
   return '[]';
 };
-protoOf(EmptySet).j = function () {
+protoOf(EmptySet).n = function () {
   return 0;
 };
-protoOf(EmptySet).p = function () {
+protoOf(EmptySet).o = function () {
   return true;
 };
-protoOf(EmptySet).e7 = function (element) {
+protoOf(EmptySet).u8 = function (element) {
   return false;
 };
-protoOf(EmptySet).z = function (element) {
+protoOf(EmptySet).c1 = function (element) {
   if (!false)
     return false;
   var tmp;
@@ -4839,15 +5581,15 @@ protoOf(EmptySet).z = function (element) {
   } else {
     tmp = THROW_CCE();
   }
-  return this.e7(tmp);
+  return this.u8(tmp);
 };
-protoOf(EmptySet).v7 = function (elements) {
-  return elements.p();
+protoOf(EmptySet).r9 = function (elements) {
+  return elements.o();
 };
-protoOf(EmptySet).c1 = function (elements) {
-  return this.v7(elements);
+protoOf(EmptySet).f1 = function (elements) {
+  return this.r9(elements);
 };
-protoOf(EmptySet).g = function () {
+protoOf(EmptySet).j = function () {
   return EmptyIterator_instance;
 };
 var EmptySet_instance;
@@ -4856,8 +5598,385 @@ function EmptySet_getInstance() {
     new EmptySet();
   return EmptySet_instance;
 }
-function hashSetOf(elements) {
-  return toCollection(elements, HashSet_init_$Create$_0(mapCapacity(elements.length)));
+function checkWindowSizeStep(size, step) {
+  // Inline function 'kotlin.require' call
+  if (!(size > 0 && step > 0)) {
+    var message = !(size === step) ? 'Both size ' + size + ' and step ' + step + ' must be greater than zero.' : 'size ' + size + ' must be greater than zero.';
+    throw IllegalArgumentException_init_$Create$_0(toString_1(message));
+  }
+}
+function windowedIterator(iterator_0, size, step, partialWindows, reuseBuffer) {
+  if (!iterator_0.k())
+    return EmptyIterator_instance;
+  return iterator(windowedIterator$slambda_0(size, step, iterator_0, reuseBuffer, partialWindows, null));
+}
+function RingBuffer_init_$Init$(capacity, $this) {
+  // Inline function 'kotlin.arrayOfNulls' call
+  var tmp$ret$0 = Array(capacity);
+  RingBuffer.call($this, tmp$ret$0, 0);
+  return $this;
+}
+function RingBuffer_init_$Create$(capacity) {
+  return RingBuffer_init_$Init$(capacity, objectCreate(protoOf(RingBuffer)));
+}
+function RingBuffer$iterator$1(this$0) {
+  this.w9_1 = this$0;
+  AbstractIterator.call(this);
+  this.u9_1 = this$0.aa_1;
+  this.v9_1 = this$0.z9_1;
+}
+protoOf(RingBuffer$iterator$1).g8 = function () {
+  if (this.u9_1 === 0) {
+    this.i8();
+  } else {
+    this.h8(this.w9_1.x9_1[this.v9_1]);
+    var tmp = this;
+    var tmp0 = this.w9_1;
+    // Inline function 'kotlin.collections.RingBuffer.forward' call
+    tmp.v9_1 = (this.v9_1 + 1 | 0) % tmp0.y9_1 | 0;
+    this.u9_1 = this.u9_1 - 1 | 0;
+  }
+};
+function RingBuffer(buffer, filledSize) {
+  AbstractList.call(this);
+  this.x9_1 = buffer;
+  // Inline function 'kotlin.require' call
+  if (!(filledSize >= 0)) {
+    var message = 'ring buffer filled size should not be negative but it is ' + filledSize;
+    throw IllegalArgumentException_init_$Create$_0(toString_1(message));
+  }
+  // Inline function 'kotlin.require' call
+  if (!(filledSize <= this.x9_1.length)) {
+    var message_0 = 'ring buffer filled size: ' + filledSize + ' cannot be larger than the buffer size: ' + this.x9_1.length;
+    throw IllegalArgumentException_init_$Create$_0(toString_1(message_0));
+  }
+  this.y9_1 = this.x9_1.length;
+  this.z9_1 = 0;
+  this.aa_1 = filledSize;
+}
+protoOf(RingBuffer).n = function () {
+  return this.aa_1;
+};
+protoOf(RingBuffer).m = function (index) {
+  Companion_instance_3.q2(index, this.aa_1);
+  // Inline function 'kotlin.collections.RingBuffer.forward' call
+  var tmp$ret$0 = (this.z9_1 + index | 0) % this.y9_1 | 0;
+  return this.x9_1[tmp$ret$0];
+};
+protoOf(RingBuffer).ba = function () {
+  return this.aa_1 === this.y9_1;
+};
+protoOf(RingBuffer).j = function () {
+  return new RingBuffer$iterator$1(this);
+};
+protoOf(RingBuffer).ca = function (array) {
+  var tmp;
+  if (array.length < this.aa_1) {
+    // Inline function 'kotlin.collections.copyOf' call
+    var newSize = this.aa_1;
+    tmp = copyOf(array, newSize);
+  } else {
+    tmp = isArray(array) ? array : THROW_CCE();
+  }
+  var result = tmp;
+  var size = this.aa_1;
+  var widx = 0;
+  var idx = this.z9_1;
+  while (widx < size && idx < this.y9_1) {
+    result[widx] = this.x9_1[idx];
+    widx = widx + 1 | 0;
+    idx = idx + 1 | 0;
+  }
+  idx = 0;
+  while (widx < size) {
+    result[widx] = this.x9_1[idx];
+    widx = widx + 1 | 0;
+    idx = idx + 1 | 0;
+  }
+  var tmp_0 = terminateCollectionToArray(size, result);
+  return isArray(tmp_0) ? tmp_0 : THROW_CCE();
+};
+protoOf(RingBuffer).k3 = function () {
+  // Inline function 'kotlin.arrayOfNulls' call
+  var size = this.aa_1;
+  var tmp$ret$0 = Array(size);
+  return this.ca(tmp$ret$0);
+};
+protoOf(RingBuffer).toArray = function () {
+  return this.k3();
+};
+protoOf(RingBuffer).da = function (maxCapacity) {
+  var newCapacity = coerceAtMost_1((this.y9_1 + (this.y9_1 >> 1) | 0) + 1 | 0, maxCapacity);
+  var tmp;
+  if (this.z9_1 === 0) {
+    // Inline function 'kotlin.collections.copyOf' call
+    var this_0 = this.x9_1;
+    tmp = copyOf(this_0, newCapacity);
+  } else {
+    // Inline function 'kotlin.arrayOfNulls' call
+    var tmp$ret$1 = Array(newCapacity);
+    tmp = this.ca(tmp$ret$1);
+  }
+  var newBuffer = tmp;
+  return new RingBuffer(newBuffer, this.aa_1);
+};
+protoOf(RingBuffer).ea = function (element) {
+  if (this.ba()) {
+    throw IllegalStateException_init_$Create$_0('ring buffer is full');
+  }
+  // Inline function 'kotlin.collections.RingBuffer.forward' call
+  var tmp$ret$0 = (this.z9_1 + this.aa_1 | 0) % this.y9_1 | 0;
+  this.x9_1[tmp$ret$0] = element;
+  this.aa_1 = this.aa_1 + 1 | 0;
+};
+protoOf(RingBuffer).fa = function (n) {
+  // Inline function 'kotlin.require' call
+  if (!(n >= 0)) {
+    var message = "n shouldn't be negative but it is " + n;
+    throw IllegalArgumentException_init_$Create$_0(toString_1(message));
+  }
+  // Inline function 'kotlin.require' call
+  if (!(n <= this.aa_1)) {
+    var message_0 = "n shouldn't be greater than the buffer size: n = " + n + ', size = ' + this.aa_1;
+    throw IllegalArgumentException_init_$Create$_0(toString_1(message_0));
+  }
+  if (n > 0) {
+    var start = this.z9_1;
+    // Inline function 'kotlin.collections.RingBuffer.forward' call
+    var end = (start + n | 0) % this.y9_1 | 0;
+    if (start > end) {
+      fill_0(this.x9_1, null, start, this.y9_1);
+      fill_0(this.x9_1, null, 0, end);
+    } else {
+      fill_0(this.x9_1, null, start, end);
+    }
+    this.z9_1 = end;
+    this.aa_1 = this.aa_1 - n | 0;
+  }
+};
+function windowedIterator$slambda($size, $step, $iterator, $reuseBuffer, $partialWindows, resultContinuation) {
+  this.oa_1 = $size;
+  this.pa_1 = $step;
+  this.qa_1 = $iterator;
+  this.ra_1 = $reuseBuffer;
+  this.sa_1 = $partialWindows;
+  CoroutineImpl.call(this, resultContinuation);
+}
+protoOf(windowedIterator$slambda).bb = function ($this$iterator, $completion) {
+  var tmp = this.cb($this$iterator, $completion);
+  tmp.u6_1 = Unit_instance;
+  tmp.v6_1 = null;
+  return tmp.a7();
+};
+protoOf(windowedIterator$slambda).r7 = function (p1, $completion) {
+  return this.bb(p1 instanceof SequenceScope ? p1 : THROW_CCE(), $completion);
+};
+protoOf(windowedIterator$slambda).a7 = function () {
+  var suspendResult = this.u6_1;
+  $sm: do
+    try {
+      var tmp = this.s6_1;
+      switch (tmp) {
+        case 0:
+          this.t6_1 = 21;
+          var bufferInitialCapacity = coerceAtMost_1(this.oa_1, 1024);
+          this.wa_1 = this.pa_1 - this.oa_1 | 0;
+          if (this.wa_1 >= 0) {
+            this.ua_1 = ArrayList_init_$Create$_0(bufferInitialCapacity);
+            this.va_1 = 0;
+            var tmp_0 = this;
+            tmp_0.ya_1 = this.qa_1;
+            this.s6_1 = 12;
+            continue $sm;
+          } else {
+            this.za_1 = RingBuffer_init_$Create$(bufferInitialCapacity);
+            var tmp_1 = this;
+            tmp_1.ab_1 = this.qa_1;
+            this.s6_1 = 1;
+            continue $sm;
+          }
+
+        case 1:
+          if (!this.ab_1.k()) {
+            this.s6_1 = 5;
+            continue $sm;
+          }
+
+          var e = this.ab_1.l();
+          this.za_1.ea(e);
+          if (this.za_1.ba()) {
+            if (this.za_1.aa_1 < this.oa_1) {
+              this.za_1 = this.za_1.da(this.oa_1);
+              this.s6_1 = 1;
+              continue $sm;
+            } else {
+              this.s6_1 = 2;
+              continue $sm;
+            }
+          } else {
+            this.s6_1 = 4;
+            continue $sm;
+          }
+
+        case 2:
+          this.s6_1 = 3;
+          suspendResult = this.ta_1.o9(this.ra_1 ? this.za_1 : ArrayList_init_$Create$_1(this.za_1), this);
+          if (suspendResult === get_COROUTINE_SUSPENDED()) {
+            return suspendResult;
+          }
+
+          continue $sm;
+        case 3:
+          this.za_1.fa(this.pa_1);
+          this.s6_1 = 4;
+          continue $sm;
+        case 4:
+          this.s6_1 = 1;
+          continue $sm;
+        case 5:
+          if (this.sa_1) {
+            this.s6_1 = 6;
+            continue $sm;
+          } else {
+            this.s6_1 = 11;
+            continue $sm;
+          }
+
+        case 6:
+          if (!(this.za_1.aa_1 > this.pa_1)) {
+            this.s6_1 = 8;
+            continue $sm;
+          }
+
+          this.s6_1 = 7;
+          suspendResult = this.ta_1.o9(this.ra_1 ? this.za_1 : ArrayList_init_$Create$_1(this.za_1), this);
+          if (suspendResult === get_COROUTINE_SUSPENDED()) {
+            return suspendResult;
+          }
+
+          continue $sm;
+        case 7:
+          this.za_1.fa(this.pa_1);
+          this.s6_1 = 6;
+          continue $sm;
+        case 8:
+          if (!this.za_1.o()) {
+            this.s6_1 = 9;
+            suspendResult = this.ta_1.o9(this.za_1, this);
+            if (suspendResult === get_COROUTINE_SUSPENDED()) {
+              return suspendResult;
+            }
+            continue $sm;
+          } else {
+            this.s6_1 = 10;
+            continue $sm;
+          }
+
+        case 9:
+          this.s6_1 = 10;
+          continue $sm;
+        case 10:
+          this.s6_1 = 11;
+          continue $sm;
+        case 11:
+          this.s6_1 = 20;
+          continue $sm;
+        case 12:
+          if (!this.ya_1.k()) {
+            this.s6_1 = 16;
+            continue $sm;
+          }
+
+          this.xa_1 = this.ya_1.l();
+          if (this.va_1 > 0) {
+            this.va_1 = this.va_1 - 1 | 0;
+            this.s6_1 = 12;
+            continue $sm;
+          } else {
+            this.s6_1 = 13;
+            continue $sm;
+          }
+
+        case 13:
+          this.ua_1.h(this.xa_1);
+          if (this.ua_1.n() === this.oa_1) {
+            this.s6_1 = 14;
+            suspendResult = this.ta_1.o9(this.ua_1, this);
+            if (suspendResult === get_COROUTINE_SUSPENDED()) {
+              return suspendResult;
+            }
+            continue $sm;
+          } else {
+            this.s6_1 = 15;
+            continue $sm;
+          }
+
+        case 14:
+          if (this.ra_1) {
+            this.ua_1.j3();
+          } else
+            this.ua_1 = ArrayList_init_$Create$_0(this.oa_1);
+          this.va_1 = this.wa_1;
+          this.s6_1 = 15;
+          continue $sm;
+        case 15:
+          this.s6_1 = 12;
+          continue $sm;
+        case 16:
+          if (!this.ua_1.o()) {
+            if (this.sa_1 || this.ua_1.n() === this.oa_1) {
+              this.s6_1 = 17;
+              suspendResult = this.ta_1.o9(this.ua_1, this);
+              if (suspendResult === get_COROUTINE_SUSPENDED()) {
+                return suspendResult;
+              }
+              continue $sm;
+            } else {
+              this.s6_1 = 18;
+              continue $sm;
+            }
+          } else {
+            this.s6_1 = 19;
+            continue $sm;
+          }
+
+        case 17:
+          this.s6_1 = 18;
+          continue $sm;
+        case 18:
+          this.s6_1 = 19;
+          continue $sm;
+        case 19:
+          this.s6_1 = 20;
+          continue $sm;
+        case 20:
+          return Unit_instance;
+        case 21:
+          throw this.v6_1;
+      }
+    } catch ($p) {
+      var e_0 = $p;
+      if (this.t6_1 === 21) {
+        throw e_0;
+      } else {
+        this.s6_1 = this.t6_1;
+        this.v6_1 = e_0;
+      }
+    }
+   while (true);
+};
+protoOf(windowedIterator$slambda).cb = function ($this$iterator, completion) {
+  var i = new windowedIterator$slambda(this.oa_1, this.pa_1, this.qa_1, this.ra_1, this.sa_1, completion);
+  i.ta_1 = $this$iterator;
+  return i;
+};
+function windowedIterator$slambda_0($size, $step, $iterator, $reuseBuffer, $partialWindows, resultContinuation) {
+  var i = new windowedIterator$slambda($size, $step, $iterator, $reuseBuffer, $partialWindows, resultContinuation);
+  var l = function ($this$iterator, $completion) {
+    return i.bb($this$iterator, $completion);
+  };
+  l.$arity = 1;
+  return l;
 }
 function compareBy(selectors) {
   // Inline function 'kotlin.require' call
@@ -4893,23 +6012,23 @@ function compareValuesByImpl(a, b, selectors) {
   return 0;
 }
 function sam$kotlin_Comparator$0_0(function_0) {
-  this.w7_1 = function_0;
+  this.db_1 = function_0;
 }
-protoOf(sam$kotlin_Comparator$0_0).u6 = function (a, b) {
-  return this.w7_1(a, b);
+protoOf(sam$kotlin_Comparator$0_0).d8 = function (a, b) {
+  return this.db_1(a, b);
 };
 protoOf(sam$kotlin_Comparator$0_0).compare = function (a, b) {
-  return this.u6(a, b);
+  return this.d8(a, b);
 };
-protoOf(sam$kotlin_Comparator$0_0).t1 = function () {
-  return this.w7_1;
+protoOf(sam$kotlin_Comparator$0_0).u1 = function () {
+  return this.db_1;
 };
 protoOf(sam$kotlin_Comparator$0_0).equals = function (other) {
   var tmp;
   if (!(other == null) ? isInterface(other, Comparator) : false) {
     var tmp_0;
     if (!(other == null) ? isInterface(other, FunctionAdapter) : false) {
-      tmp_0 = equals(this.t1(), other.t1());
+      tmp_0 = equals(this.u1(), other.u1());
     } else {
       tmp_0 = false;
     }
@@ -4920,46 +6039,97 @@ protoOf(sam$kotlin_Comparator$0_0).equals = function (other) {
   return tmp;
 };
 protoOf(sam$kotlin_Comparator$0_0).hashCode = function () {
-  return hashCode_0(this.t1());
+  return hashCode_0(this.u1());
 };
 function compareBy$lambda($selectors) {
   return function (a, b) {
     return compareValuesByImpl(a, b, $selectors);
   };
 }
+function Continuation() {
+}
+function Key() {
+}
+var Key_instance;
+function Key_getInstance() {
+  return Key_instance;
+}
+function ContinuationInterceptor() {
+}
+function EmptyCoroutineContext() {
+  EmptyCoroutineContext_instance = this;
+  this.eb_1 = new Long(0, 0);
+}
+protoOf(EmptyCoroutineContext).e7 = function (key) {
+  return null;
+};
+protoOf(EmptyCoroutineContext).hashCode = function () {
+  return 0;
+};
+protoOf(EmptyCoroutineContext).toString = function () {
+  return 'EmptyCoroutineContext';
+};
+var EmptyCoroutineContext_instance;
+function EmptyCoroutineContext_getInstance() {
+  if (EmptyCoroutineContext_instance == null)
+    new EmptyCoroutineContext();
+  return EmptyCoroutineContext_instance;
+}
+function get_COROUTINE_SUSPENDED() {
+  return CoroutineSingletons_COROUTINE_SUSPENDED_getInstance();
+}
+var CoroutineSingletons_COROUTINE_SUSPENDED_instance;
+var CoroutineSingletons_UNDECIDED_instance;
+var CoroutineSingletons_RESUMED_instance;
+var CoroutineSingletons_entriesInitialized;
+function CoroutineSingletons_initEntries() {
+  if (CoroutineSingletons_entriesInitialized)
+    return Unit_instance;
+  CoroutineSingletons_entriesInitialized = true;
+  CoroutineSingletons_COROUTINE_SUSPENDED_instance = new CoroutineSingletons('COROUTINE_SUSPENDED', 0);
+  CoroutineSingletons_UNDECIDED_instance = new CoroutineSingletons('UNDECIDED', 1);
+  CoroutineSingletons_RESUMED_instance = new CoroutineSingletons('RESUMED', 2);
+}
+function CoroutineSingletons(name, ordinal) {
+  Enum.call(this, name, ordinal);
+}
+function CoroutineSingletons_COROUTINE_SUSPENDED_getInstance() {
+  CoroutineSingletons_initEntries();
+  return CoroutineSingletons_COROUTINE_SUSPENDED_instance;
+}
 function EnumEntriesList(entries) {
   AbstractList.call(this);
-  this.x7_1 = entries;
+  this.fb_1 = entries;
 }
-protoOf(EnumEntriesList).j = function () {
-  return this.x7_1.length;
+protoOf(EnumEntriesList).n = function () {
+  return this.fb_1.length;
 };
-protoOf(EnumEntriesList).k = function (index) {
-  Companion_instance_3.o2(index, this.x7_1.length);
-  return this.x7_1[index];
+protoOf(EnumEntriesList).m = function (index) {
+  Companion_instance_3.q2(index, this.fb_1.length);
+  return this.fb_1[index];
 };
-protoOf(EnumEntriesList).y7 = function (element) {
+protoOf(EnumEntriesList).gb = function (element) {
   if (element === null)
     return false;
-  var target = getOrNull(this.x7_1, element.k1_1);
+  var target = getOrNull(this.fb_1, element.l1_1);
   return target === element;
 };
-protoOf(EnumEntriesList).z = function (element) {
+protoOf(EnumEntriesList).c1 = function (element) {
   if (!(element instanceof Enum))
     return false;
-  return this.y7(element instanceof Enum ? element : THROW_CCE());
+  return this.gb(element instanceof Enum ? element : THROW_CCE());
 };
-protoOf(EnumEntriesList).z7 = function (element) {
+protoOf(EnumEntriesList).hb = function (element) {
   if (element === null)
     return -1;
-  var ordinal = element.k1_1;
-  var target = getOrNull(this.x7_1, ordinal);
+  var ordinal = element.l1_1;
+  var target = getOrNull(this.fb_1, ordinal);
   return target === element ? ordinal : -1;
 };
-protoOf(EnumEntriesList).a1 = function (element) {
+protoOf(EnumEntriesList).d1 = function (element) {
   if (!(element instanceof Enum))
     return -1;
-  return this.z7(element instanceof Enum ? element : THROW_CCE());
+  return this.hb(element instanceof Enum ? element : THROW_CCE());
 };
 function enumEntries(entries) {
   return new EnumEntriesList(entries);
@@ -4985,25 +6155,25 @@ function mod(a, b) {
 function Default() {
   Default_instance = this;
   Random.call(this);
-  this.a8_1 = defaultPlatformRandom();
+  this.ib_1 = defaultPlatformRandom();
 }
-protoOf(Default).b8 = function (bitCount) {
-  return this.a8_1.b8(bitCount);
+protoOf(Default).jb = function (bitCount) {
+  return this.ib_1.jb(bitCount);
 };
-protoOf(Default).t7 = function () {
-  return this.a8_1.t7();
+protoOf(Default).j9 = function () {
+  return this.ib_1.j9();
 };
-protoOf(Default).r = function (until) {
-  return this.a8_1.r(until);
+protoOf(Default).p = function (until) {
+  return this.ib_1.p(until);
 };
-protoOf(Default).c8 = function (from, until) {
-  return this.a8_1.c8(from, until);
+protoOf(Default).kb = function (from, until) {
+  return this.ib_1.kb(from, until);
 };
-protoOf(Default).d8 = function () {
-  return this.a8_1.d8();
+protoOf(Default).lb = function () {
+  return this.ib_1.lb();
 };
-protoOf(Default).e8 = function () {
-  return this.a8_1.e8();
+protoOf(Default).mb = function () {
+  return this.ib_1.mb();
 };
 var Default_instance;
 function Default_getInstance() {
@@ -5014,24 +6184,24 @@ function Default_getInstance() {
 function Random() {
   Default_getInstance();
 }
-protoOf(Random).t7 = function () {
-  return this.b8(32);
+protoOf(Random).j9 = function () {
+  return this.jb(32);
 };
-protoOf(Random).r = function (until) {
-  return this.c8(0, until);
+protoOf(Random).p = function (until) {
+  return this.kb(0, until);
 };
-protoOf(Random).c8 = function (from, until) {
+protoOf(Random).kb = function (from, until) {
   checkRangeBounds(from, until);
   var n = until - from | 0;
   if (n > 0 || n === -2147483648) {
     var tmp;
     if ((n & (-n | 0)) === n) {
       var bitCount = fastLog2(n);
-      tmp = this.b8(bitCount);
+      tmp = this.jb(bitCount);
     } else {
       var v;
       do {
-        var bits = this.t7() >>> 1 | 0;
+        var bits = this.j9() >>> 1 | 0;
         v = bits % n | 0;
       }
        while (((bits - v | 0) + (n - 1 | 0) | 0) < 0);
@@ -5041,17 +6211,17 @@ protoOf(Random).c8 = function (from, until) {
     return from + rnd | 0;
   } else {
     while (true) {
-      var rnd_0 = this.t7();
+      var rnd_0 = this.j9();
       if (from <= rnd_0 ? rnd_0 < until : false)
         return rnd_0;
     }
   }
 };
-protoOf(Random).d8 = function () {
-  return !(this.b8(1) === 0);
+protoOf(Random).lb = function () {
+  return !(this.jb(1) === 0);
 };
-protoOf(Random).e8 = function () {
-  return doubleFromParts(this.b8(26), this.b8(27));
+protoOf(Random).mb = function () {
+  return doubleFromParts(this.jb(26), this.jb(27));
 };
 function Random_0(seed) {
   return XorWowRandom_init_$Create$(seed, seed >> 31);
@@ -5083,14 +6253,14 @@ function XorWowRandom_init_$Create$(seed1, seed2) {
 }
 function checkInvariants($this) {
   // Inline function 'kotlin.require' call
-  if (!!(($this.f8_1 | $this.g8_1 | $this.h8_1 | $this.i8_1 | $this.j8_1) === 0)) {
+  if (!!(($this.nb_1 | $this.ob_1 | $this.pb_1 | $this.qb_1 | $this.rb_1) === 0)) {
     var message = 'Initial state must have at least one non-zero element.';
     throw IllegalArgumentException_init_$Create$_0(toString_1(message));
   }
 }
 function Companion_6() {
   Companion_instance_6 = this;
-  this.l8_1 = new Long(0, 0);
+  this.tb_1 = new Long(0, 0);
 }
 var Companion_instance_6;
 function Companion_getInstance_6() {
@@ -5101,12 +6271,12 @@ function Companion_getInstance_6() {
 function XorWowRandom(x, y, z, w, v, addend) {
   Companion_getInstance_6();
   Random.call(this);
-  this.f8_1 = x;
-  this.g8_1 = y;
-  this.h8_1 = z;
-  this.i8_1 = w;
-  this.j8_1 = v;
-  this.k8_1 = addend;
+  this.nb_1 = x;
+  this.ob_1 = y;
+  this.pb_1 = z;
+  this.qb_1 = w;
+  this.rb_1 = v;
+  this.sb_1 = addend;
   checkInvariants(this);
   // Inline function 'kotlin.repeat' call
   var inductionVariable = 0;
@@ -5114,29 +6284,29 @@ function XorWowRandom(x, y, z, w, v, addend) {
     do {
       var index = inductionVariable;
       inductionVariable = inductionVariable + 1 | 0;
-      this.t7();
+      this.j9();
     }
      while (inductionVariable < 64);
 }
-protoOf(XorWowRandom).t7 = function () {
-  var t = this.f8_1;
+protoOf(XorWowRandom).j9 = function () {
+  var t = this.nb_1;
   t = t ^ (t >>> 2 | 0);
-  this.f8_1 = this.g8_1;
-  this.g8_1 = this.h8_1;
-  this.h8_1 = this.i8_1;
-  var v0 = this.j8_1;
-  this.i8_1 = v0;
+  this.nb_1 = this.ob_1;
+  this.ob_1 = this.pb_1;
+  this.pb_1 = this.qb_1;
+  var v0 = this.rb_1;
+  this.qb_1 = v0;
   t = t ^ t << 1 ^ v0 ^ v0 << 4;
-  this.j8_1 = t;
-  this.k8_1 = this.k8_1 + 362437 | 0;
-  return t + this.k8_1 | 0;
+  this.rb_1 = t;
+  this.sb_1 = this.sb_1 + 362437 | 0;
+  return t + this.sb_1 | 0;
 };
-protoOf(XorWowRandom).b8 = function (bitCount) {
-  return takeUpperBits(this.t7(), bitCount);
+protoOf(XorWowRandom).jb = function (bitCount) {
+  return takeUpperBits(this.j9(), bitCount);
 };
 function Companion_7() {
   Companion_instance_7 = this;
-  this.t_1 = new IntRange(1, 0);
+  this.w_1 = new IntRange(1, 0);
 }
 var Companion_instance_7;
 function Companion_getInstance_7() {
@@ -5148,54 +6318,54 @@ function IntRange(start, endInclusive) {
   Companion_getInstance_7();
   IntProgression.call(this, start, endInclusive, 1);
 }
-protoOf(IntRange).p8 = function () {
-  return this.u_1;
+protoOf(IntRange).xb = function () {
+  return this.x_1;
 };
-protoOf(IntRange).q8 = function () {
-  return this.v_1;
+protoOf(IntRange).yb = function () {
+  return this.y_1;
 };
-protoOf(IntRange).p = function () {
-  return this.u_1 > this.v_1;
+protoOf(IntRange).o = function () {
+  return this.x_1 > this.y_1;
 };
 protoOf(IntRange).equals = function (other) {
   var tmp;
   if (other instanceof IntRange) {
-    tmp = this.p() && other.p() || (this.u_1 === other.u_1 && this.v_1 === other.v_1);
+    tmp = this.o() && other.o() || (this.x_1 === other.x_1 && this.y_1 === other.y_1);
   } else {
     tmp = false;
   }
   return tmp;
 };
 protoOf(IntRange).hashCode = function () {
-  return this.p() ? -1 : imul_0(31, this.u_1) + this.v_1 | 0;
+  return this.o() ? -1 : imul_0(31, this.x_1) + this.y_1 | 0;
 };
 protoOf(IntRange).toString = function () {
-  return '' + this.u_1 + '..' + this.v_1;
+  return '' + this.x_1 + '..' + this.y_1;
 };
 function IntProgressionIterator(first, last, step) {
   IntIterator.call(this);
-  this.r8_1 = step;
-  this.s8_1 = last;
-  this.t8_1 = this.r8_1 > 0 ? first <= last : first >= last;
-  this.u8_1 = this.t8_1 ? first : this.s8_1;
+  this.zb_1 = step;
+  this.ac_1 = last;
+  this.bc_1 = this.zb_1 > 0 ? first <= last : first >= last;
+  this.cc_1 = this.bc_1 ? first : this.ac_1;
 }
-protoOf(IntProgressionIterator).h = function () {
-  return this.t8_1;
+protoOf(IntProgressionIterator).k = function () {
+  return this.bc_1;
 };
-protoOf(IntProgressionIterator).t7 = function () {
-  var value = this.u8_1;
-  if (value === this.s8_1) {
-    if (!this.t8_1)
+protoOf(IntProgressionIterator).j9 = function () {
+  var value = this.cc_1;
+  if (value === this.ac_1) {
+    if (!this.bc_1)
       throw NoSuchElementException_init_$Create$();
-    this.t8_1 = false;
+    this.bc_1 = false;
   } else {
-    this.u8_1 = this.u8_1 + this.r8_1 | 0;
+    this.cc_1 = this.cc_1 + this.zb_1 | 0;
   }
   return value;
 };
 function Companion_8() {
 }
-protoOf(Companion_8).x = function (rangeStart, rangeEnd, step) {
+protoOf(Companion_8).a1 = function (rangeStart, rangeEnd, step) {
   return new IntProgression(rangeStart, rangeEnd, step);
 };
 var Companion_instance_8;
@@ -5207,30 +6377,30 @@ function IntProgression(start, endInclusive, step) {
     throw IllegalArgumentException_init_$Create$_0('Step must be non-zero.');
   if (step === -2147483648)
     throw IllegalArgumentException_init_$Create$_0('Step must be greater than Int.MIN_VALUE to avoid overflow on negation.');
-  this.u_1 = start;
-  this.v_1 = getProgressionLastElement(start, endInclusive, step);
-  this.w_1 = step;
+  this.x_1 = start;
+  this.y_1 = getProgressionLastElement(start, endInclusive, step);
+  this.z_1 = step;
 }
-protoOf(IntProgression).g = function () {
-  return new IntProgressionIterator(this.u_1, this.v_1, this.w_1);
+protoOf(IntProgression).j = function () {
+  return new IntProgressionIterator(this.x_1, this.y_1, this.z_1);
 };
-protoOf(IntProgression).p = function () {
-  return this.w_1 > 0 ? this.u_1 > this.v_1 : this.u_1 < this.v_1;
+protoOf(IntProgression).o = function () {
+  return this.z_1 > 0 ? this.x_1 > this.y_1 : this.x_1 < this.y_1;
 };
 protoOf(IntProgression).equals = function (other) {
   var tmp;
   if (other instanceof IntProgression) {
-    tmp = this.p() && other.p() || (this.u_1 === other.u_1 && this.v_1 === other.v_1 && this.w_1 === other.w_1);
+    tmp = this.o() && other.o() || (this.x_1 === other.x_1 && this.y_1 === other.y_1 && this.z_1 === other.z_1);
   } else {
     tmp = false;
   }
   return tmp;
 };
 protoOf(IntProgression).hashCode = function () {
-  return this.p() ? -1 : imul_0(31, imul_0(31, this.u_1) + this.v_1 | 0) + this.w_1 | 0;
+  return this.o() ? -1 : imul_0(31, imul_0(31, this.x_1) + this.y_1 | 0) + this.z_1 | 0;
 };
 protoOf(IntProgression).toString = function () {
-  return this.w_1 > 0 ? '' + this.u_1 + '..' + this.v_1 + ' step ' + this.w_1 : '' + this.u_1 + ' downTo ' + this.v_1 + ' step ' + (-this.w_1 | 0);
+  return this.z_1 > 0 ? '' + this.x_1 + '..' + this.y_1 + ' step ' + this.z_1 : '' + this.x_1 + ' downTo ' + this.y_1 + ' step ' + (-this.z_1 | 0);
 };
 function checkStepIsPositive(isPositive, step) {
   if (!isPositive)
@@ -5238,15 +6408,15 @@ function checkStepIsPositive(isPositive, step) {
 }
 function appendElement(_this__u8e3s4, element, transform) {
   if (!(transform == null))
-    _this__u8e3s4.f(transform(element));
+    _this__u8e3s4.i(transform(element));
   else {
     if (element == null ? true : isCharSequence(element))
-      _this__u8e3s4.f(element);
+      _this__u8e3s4.i(element);
     else {
       if (element instanceof Char)
-        _this__u8e3s4.a6(element.v8_1);
+        _this__u8e3s4.h6(element.dc_1);
       else {
-        _this__u8e3s4.f(toString_1(element));
+        _this__u8e3s4.i(toString_1(element));
       }
     }
   }
@@ -5409,6 +6579,28 @@ function toLongOrNull_0(_this__u8e3s4, radix) {
      while (inductionVariable < length);
   return isNegative ? result : negate(result);
 }
+function split(_this__u8e3s4, delimiters, ignoreCase, limit) {
+  ignoreCase = ignoreCase === VOID ? false : ignoreCase;
+  limit = limit === VOID ? 0 : limit;
+  if (delimiters.length === 1) {
+    var delimiter = delimiters[0];
+    // Inline function 'kotlin.text.isEmpty' call
+    if (!(charSequenceLength(delimiter) === 0)) {
+      return split_1(_this__u8e3s4, delimiter, ignoreCase, limit);
+    }
+  }
+  // Inline function 'kotlin.collections.map' call
+  var this_0 = asIterable(rangesDelimitedBy(_this__u8e3s4, delimiters, VOID, ignoreCase, limit));
+  // Inline function 'kotlin.collections.mapTo' call
+  var destination = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_0, 10));
+  var _iterator__ex2g4s = this_0.j();
+  while (_iterator__ex2g4s.k()) {
+    var item = _iterator__ex2g4s.l();
+    var tmp$ret$3 = substring_1(_this__u8e3s4, item);
+    destination.h(tmp$ret$3);
+  }
+  return destination;
+}
 function padStart(_this__u8e3s4, length, padChar) {
   padChar = padChar === VOID ? _Char___init__impl__6a9atx(32) : padChar;
   return toString_1(padStart_0(isCharSequence(_this__u8e3s4) ? _this__u8e3s4 : THROW_CCE(), length, padChar));
@@ -5418,24 +6610,34 @@ function substringAfter(_this__u8e3s4, delimiter, missingDelimiterValue) {
   var index = indexOf_0(_this__u8e3s4, delimiter);
   return index === -1 ? missingDelimiterValue : substring(_this__u8e3s4, index + 1 | 0, _this__u8e3s4.length);
 }
-function lines(_this__u8e3s4) {
-  return toList_1(lineSequence(_this__u8e3s4));
+function contains(_this__u8e3s4, other, ignoreCase) {
+  ignoreCase = ignoreCase === VOID ? false : ignoreCase;
+  var tmp;
+  if (typeof other === 'string') {
+    tmp = indexOf_1(_this__u8e3s4, other, VOID, ignoreCase) >= 0;
+  } else {
+    tmp = indexOf_2(_this__u8e3s4, other, 0, charSequenceLength(_this__u8e3s4), ignoreCase) >= 0;
+  }
+  return tmp;
 }
-function split(_this__u8e3s4, delimiters, ignoreCase, limit) {
+function lines(_this__u8e3s4) {
+  return toList_3(lineSequence(_this__u8e3s4));
+}
+function split_0(_this__u8e3s4, delimiters, ignoreCase, limit) {
   ignoreCase = ignoreCase === VOID ? false : ignoreCase;
   limit = limit === VOID ? 0 : limit;
   if (delimiters.length === 1) {
-    return split_0(_this__u8e3s4, toString(delimiters[0]), ignoreCase, limit);
+    return split_1(_this__u8e3s4, toString(delimiters[0]), ignoreCase, limit);
   }
   // Inline function 'kotlin.collections.map' call
-  var this_0 = asIterable(rangesDelimitedBy(_this__u8e3s4, delimiters, VOID, ignoreCase, limit));
+  var this_0 = asIterable(rangesDelimitedBy_0(_this__u8e3s4, delimiters, VOID, ignoreCase, limit));
   // Inline function 'kotlin.collections.mapTo' call
   var destination = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_0, 10));
-  var _iterator__ex2g4s = this_0.g();
-  while (_iterator__ex2g4s.h()) {
-    var item = _iterator__ex2g4s.i();
-    var tmp$ret$2 = substring_0(_this__u8e3s4, item);
-    destination.e(tmp$ret$2);
+  var _iterator__ex2g4s = this_0.j();
+  while (_iterator__ex2g4s.k()) {
+    var item = _iterator__ex2g4s.l();
+    var tmp$ret$2 = substring_1(_this__u8e3s4, item);
+    destination.h(tmp$ret$2);
   }
   return destination;
 }
@@ -5443,6 +6645,45 @@ function substringBefore(_this__u8e3s4, delimiter, missingDelimiterValue) {
   missingDelimiterValue = missingDelimiterValue === VOID ? _this__u8e3s4 : missingDelimiterValue;
   var index = indexOf_0(_this__u8e3s4, delimiter);
   return index === -1 ? missingDelimiterValue : substring(_this__u8e3s4, 0, index);
+}
+function split_1(_this__u8e3s4, delimiter, ignoreCase, limit) {
+  requireNonNegativeLimit(limit);
+  var currentOffset = 0;
+  var nextIndex = indexOf_1(_this__u8e3s4, delimiter, currentOffset, ignoreCase);
+  if (nextIndex === -1 || limit === 1) {
+    return listOf(toString_1(_this__u8e3s4));
+  }
+  var isLimited = limit > 0;
+  var result = ArrayList_init_$Create$_0(isLimited ? coerceAtMost_1(limit, 10) : 10);
+  $l$loop: do {
+    var tmp2 = currentOffset;
+    // Inline function 'kotlin.text.substring' call
+    var endIndex = nextIndex;
+    var tmp$ret$0 = toString_1(charSequenceSubSequence(_this__u8e3s4, tmp2, endIndex));
+    result.h(tmp$ret$0);
+    currentOffset = nextIndex + delimiter.length | 0;
+    if (isLimited && result.n() === (limit - 1 | 0))
+      break $l$loop;
+    nextIndex = indexOf_1(_this__u8e3s4, delimiter, currentOffset, ignoreCase);
+  }
+   while (!(nextIndex === -1));
+  var tmp2_0 = currentOffset;
+  // Inline function 'kotlin.text.substring' call
+  var endIndex_0 = charSequenceLength(_this__u8e3s4);
+  var tmp$ret$1 = toString_1(charSequenceSubSequence(_this__u8e3s4, tmp2_0, endIndex_0));
+  result.h(tmp$ret$1);
+  return result;
+}
+function rangesDelimitedBy(_this__u8e3s4, delimiters, startIndex, ignoreCase, limit) {
+  startIndex = startIndex === VOID ? 0 : startIndex;
+  ignoreCase = ignoreCase === VOID ? false : ignoreCase;
+  limit = limit === VOID ? 0 : limit;
+  requireNonNegativeLimit(limit);
+  var delimitersList = asList(delimiters);
+  return new DelimitedRangesSequence(_this__u8e3s4, startIndex, limit, rangesDelimitedBy$lambda(delimitersList, ignoreCase));
+}
+function substring_1(_this__u8e3s4, range) {
+  return toString_1(charSequenceSubSequence(_this__u8e3s4, range.xb(), range.yb() + 1 | 0));
 }
 function padStart_0(_this__u8e3s4, length, padChar) {
   padChar = padChar === VOID ? _Char___init__impl__6a9atx(32) : padChar;
@@ -5457,10 +6698,10 @@ function padStart_0(_this__u8e3s4, length, padChar) {
     do {
       var i = inductionVariable;
       inductionVariable = inductionVariable + 1 | 0;
-      sb.a6(padChar);
+      sb.h6(padChar);
     }
      while (!(i === last));
-  sb.f(_this__u8e3s4);
+  sb.i(_this__u8e3s4);
   return sb;
 }
 function indexOf_0(_this__u8e3s4, char, startIndex, ignoreCase) {
@@ -5485,6 +6726,61 @@ function indexOf_0(_this__u8e3s4, char, startIndex, ignoreCase) {
     tmp = _this__u8e3s4.indexOf(str, startIndex);
   }
   return tmp;
+}
+function indexOf_1(_this__u8e3s4, string, startIndex, ignoreCase) {
+  startIndex = startIndex === VOID ? 0 : startIndex;
+  ignoreCase = ignoreCase === VOID ? false : ignoreCase;
+  var tmp;
+  var tmp_0;
+  if (ignoreCase) {
+    tmp_0 = true;
+  } else {
+    tmp_0 = !(typeof _this__u8e3s4 === 'string');
+  }
+  if (tmp_0) {
+    tmp = indexOf_2(_this__u8e3s4, string, startIndex, charSequenceLength(_this__u8e3s4), ignoreCase);
+  } else {
+    // Inline function 'kotlin.text.nativeIndexOf' call
+    // Inline function 'kotlin.js.asDynamic' call
+    tmp = _this__u8e3s4.indexOf(string, startIndex);
+  }
+  return tmp;
+}
+function indexOf_2(_this__u8e3s4, other, startIndex, endIndex, ignoreCase, last) {
+  last = last === VOID ? false : last;
+  var indices = !last ? numberRangeToNumber(coerceAtLeast(startIndex, 0), coerceAtMost_1(endIndex, charSequenceLength(_this__u8e3s4))) : downTo(coerceAtMost_1(startIndex, get_lastIndex_1(_this__u8e3s4)), coerceAtLeast(endIndex, 0));
+  var tmp;
+  if (typeof _this__u8e3s4 === 'string') {
+    tmp = typeof other === 'string';
+  } else {
+    tmp = false;
+  }
+  if (tmp) {
+    var inductionVariable = indices.x_1;
+    var last_0 = indices.y_1;
+    var step = indices.z_1;
+    if (step > 0 && inductionVariable <= last_0 || (step < 0 && last_0 <= inductionVariable))
+      do {
+        var index = inductionVariable;
+        inductionVariable = inductionVariable + step | 0;
+        if (regionMatches(other, 0, _this__u8e3s4, index, other.length, ignoreCase))
+          return index;
+      }
+       while (!(index === last_0));
+  } else {
+    var inductionVariable_0 = indices.x_1;
+    var last_1 = indices.y_1;
+    var step_0 = indices.z_1;
+    if (step_0 > 0 && inductionVariable_0 <= last_1 || (step_0 < 0 && last_1 <= inductionVariable_0))
+      do {
+        var index_0 = inductionVariable_0;
+        inductionVariable_0 = inductionVariable_0 + step_0 | 0;
+        if (regionMatchesImpl(other, 0, _this__u8e3s4, index_0, charSequenceLength(other), ignoreCase))
+          return index_0;
+      }
+       while (!(index_0 === last_1));
+  }
+  return -1;
 }
 function lineSequence(_this__u8e3s4) {
   // Inline function 'kotlin.sequences.Sequence' call
@@ -5513,43 +6809,154 @@ function trim(_this__u8e3s4) {
   }
   return charSequenceSubSequence(_this__u8e3s4, startIndex, endIndex + 1 | 0);
 }
-function split_0(_this__u8e3s4, delimiter, ignoreCase, limit) {
-  requireNonNegativeLimit(limit);
-  var currentOffset = 0;
-  var nextIndex = indexOf_1(_this__u8e3s4, delimiter, currentOffset, ignoreCase);
-  if (nextIndex === -1 || limit === 1) {
-    return listOf(toString_1(_this__u8e3s4));
-  }
-  var isLimited = limit > 0;
-  var result = ArrayList_init_$Create$_0(isLimited ? coerceAtMost_1(limit, 10) : 10);
-  $l$loop: do {
-    var tmp2 = currentOffset;
-    // Inline function 'kotlin.text.substring' call
-    var endIndex = nextIndex;
-    var tmp$ret$0 = toString_1(charSequenceSubSequence(_this__u8e3s4, tmp2, endIndex));
-    result.e(tmp$ret$0);
-    currentOffset = nextIndex + delimiter.length | 0;
-    if (isLimited && result.j() === (limit - 1 | 0))
-      break $l$loop;
-    nextIndex = indexOf_1(_this__u8e3s4, delimiter, currentOffset, ignoreCase);
-  }
-   while (!(nextIndex === -1));
-  var tmp2_0 = currentOffset;
-  // Inline function 'kotlin.text.substring' call
-  var endIndex_0 = charSequenceLength(_this__u8e3s4);
-  var tmp$ret$1 = toString_1(charSequenceSubSequence(_this__u8e3s4, tmp2_0, endIndex_0));
-  result.e(tmp$ret$1);
-  return result;
-}
-function rangesDelimitedBy(_this__u8e3s4, delimiters, startIndex, ignoreCase, limit) {
+function rangesDelimitedBy_0(_this__u8e3s4, delimiters, startIndex, ignoreCase, limit) {
   startIndex = startIndex === VOID ? 0 : startIndex;
   ignoreCase = ignoreCase === VOID ? false : ignoreCase;
   limit = limit === VOID ? 0 : limit;
   requireNonNegativeLimit(limit);
-  return new DelimitedRangesSequence(_this__u8e3s4, startIndex, limit, rangesDelimitedBy$lambda(delimiters, ignoreCase));
+  return new DelimitedRangesSequence(_this__u8e3s4, startIndex, limit, rangesDelimitedBy$lambda_0(delimiters, ignoreCase));
 }
-function substring_0(_this__u8e3s4, range) {
-  return toString_1(charSequenceSubSequence(_this__u8e3s4, range.p8(), range.q8() + 1 | 0));
+function requireNonNegativeLimit(limit) {
+  // Inline function 'kotlin.require' call
+  if (!(limit >= 0)) {
+    var message = 'Limit must be non-negative, but was ' + limit;
+    throw IllegalArgumentException_init_$Create$_0(toString_1(message));
+  }
+  return Unit_instance;
+}
+function calcNext($this) {
+  if ($this.gc_1 < 0) {
+    $this.ec_1 = 0;
+    $this.hc_1 = null;
+  } else {
+    var tmp;
+    var tmp_0;
+    if ($this.jc_1.mc_1 > 0) {
+      $this.ic_1 = $this.ic_1 + 1 | 0;
+      tmp_0 = $this.ic_1 >= $this.jc_1.mc_1;
+    } else {
+      tmp_0 = false;
+    }
+    if (tmp_0) {
+      tmp = true;
+    } else {
+      tmp = $this.gc_1 > charSequenceLength($this.jc_1.kc_1);
+    }
+    if (tmp) {
+      $this.hc_1 = numberRangeToNumber($this.fc_1, get_lastIndex_1($this.jc_1.kc_1));
+      $this.gc_1 = -1;
+    } else {
+      var match = $this.jc_1.nc_1($this.jc_1.kc_1, $this.gc_1);
+      if (match == null) {
+        $this.hc_1 = numberRangeToNumber($this.fc_1, get_lastIndex_1($this.jc_1.kc_1));
+        $this.gc_1 = -1;
+      } else {
+        var index = match.y8();
+        var length = match.z8();
+        $this.hc_1 = until($this.fc_1, index);
+        $this.fc_1 = index + length | 0;
+        $this.gc_1 = $this.fc_1 + (length === 0 ? 1 : 0) | 0;
+      }
+    }
+    $this.ec_1 = 1;
+  }
+}
+function DelimitedRangesSequence$iterator$1(this$0) {
+  this.jc_1 = this$0;
+  this.ec_1 = -1;
+  this.fc_1 = coerceIn_0(this$0.lc_1, 0, charSequenceLength(this$0.kc_1));
+  this.gc_1 = this.fc_1;
+  this.hc_1 = null;
+  this.ic_1 = 0;
+}
+protoOf(DelimitedRangesSequence$iterator$1).l = function () {
+  if (this.ec_1 === -1) {
+    calcNext(this);
+  }
+  if (this.ec_1 === 0)
+    throw NoSuchElementException_init_$Create$();
+  var tmp = this.hc_1;
+  var result = tmp instanceof IntRange ? tmp : THROW_CCE();
+  this.hc_1 = null;
+  this.ec_1 = -1;
+  return result;
+};
+protoOf(DelimitedRangesSequence$iterator$1).k = function () {
+  if (this.ec_1 === -1) {
+    calcNext(this);
+  }
+  return this.ec_1 === 1;
+};
+function DelimitedRangesSequence(input, startIndex, limit, getNextMatch) {
+  this.kc_1 = input;
+  this.lc_1 = startIndex;
+  this.mc_1 = limit;
+  this.nc_1 = getNextMatch;
+}
+protoOf(DelimitedRangesSequence).j = function () {
+  return new DelimitedRangesSequence$iterator$1(this);
+};
+function findAnyOf(_this__u8e3s4, strings, startIndex, ignoreCase, last) {
+  if (!ignoreCase && strings.n() === 1) {
+    var string = single_0(strings);
+    var index = !last ? indexOf_1(_this__u8e3s4, string, startIndex) : lastIndexOf(_this__u8e3s4, string, startIndex);
+    return index < 0 ? null : to(index, string);
+  }
+  var indices = !last ? numberRangeToNumber(coerceAtLeast(startIndex, 0), charSequenceLength(_this__u8e3s4)) : downTo(coerceAtMost_1(startIndex, get_lastIndex_1(_this__u8e3s4)), 0);
+  if (typeof _this__u8e3s4 === 'string') {
+    var inductionVariable = indices.x_1;
+    var last_0 = indices.y_1;
+    var step = indices.z_1;
+    if (step > 0 && inductionVariable <= last_0 || (step < 0 && last_0 <= inductionVariable))
+      do {
+        var index_0 = inductionVariable;
+        inductionVariable = inductionVariable + step | 0;
+        var tmp$ret$0;
+        $l$block: {
+          // Inline function 'kotlin.collections.firstOrNull' call
+          var _iterator__ex2g4s = strings.j();
+          while (_iterator__ex2g4s.k()) {
+            var element = _iterator__ex2g4s.l();
+            if (regionMatches(element, 0, _this__u8e3s4, index_0, element.length, ignoreCase)) {
+              tmp$ret$0 = element;
+              break $l$block;
+            }
+          }
+          tmp$ret$0 = null;
+        }
+        var matchingString = tmp$ret$0;
+        if (!(matchingString == null))
+          return to(index_0, matchingString);
+      }
+       while (!(index_0 === last_0));
+  } else {
+    var inductionVariable_0 = indices.x_1;
+    var last_1 = indices.y_1;
+    var step_0 = indices.z_1;
+    if (step_0 > 0 && inductionVariable_0 <= last_1 || (step_0 < 0 && last_1 <= inductionVariable_0))
+      do {
+        var index_1 = inductionVariable_0;
+        inductionVariable_0 = inductionVariable_0 + step_0 | 0;
+        var tmp$ret$2;
+        $l$block_0: {
+          // Inline function 'kotlin.collections.firstOrNull' call
+          var _iterator__ex2g4s_0 = strings.j();
+          while (_iterator__ex2g4s_0.k()) {
+            var element_0 = _iterator__ex2g4s_0.l();
+            if (regionMatchesImpl(element_0, 0, _this__u8e3s4, index_1, element_0.length, ignoreCase)) {
+              tmp$ret$2 = element_0;
+              break $l$block_0;
+            }
+          }
+          tmp$ret$2 = null;
+        }
+        var matchingString_0 = tmp$ret$2;
+        if (!(matchingString_0 == null))
+          return to(index_1, matchingString_0);
+      }
+       while (!(index_1 === last_1));
+  }
+  return null;
 }
 function indexOfAny(_this__u8e3s4, chars, startIndex, ignoreCase) {
   startIndex = startIndex === VOID ? 0 : startIndex;
@@ -5596,200 +7003,8 @@ function indexOfAny(_this__u8e3s4, chars, startIndex, ignoreCase) {
      while (!(index === last));
   return -1;
 }
-function State() {
-  this.w8_1 = 0;
-  this.x8_1 = 1;
-  this.y8_1 = 2;
-}
-var State_instance;
-function State_getInstance() {
-  return State_instance;
-}
-function LinesIterator(string) {
-  this.z8_1 = string;
-  this.a9_1 = 0;
-  this.b9_1 = 0;
-  this.c9_1 = 0;
-  this.d9_1 = 0;
-}
-protoOf(LinesIterator).h = function () {
-  if (!(this.a9_1 === 0)) {
-    return this.a9_1 === 1;
-  }
-  if (this.d9_1 < 0) {
-    this.a9_1 = 2;
-    return false;
-  }
-  var _delimiterLength = -1;
-  var _delimiterStartIndex = charSequenceLength(this.z8_1);
-  var inductionVariable = this.b9_1;
-  var last = charSequenceLength(this.z8_1);
-  if (inductionVariable < last)
-    $l$loop: do {
-      var idx = inductionVariable;
-      inductionVariable = inductionVariable + 1 | 0;
-      var c = charSequenceGet(this.z8_1, idx);
-      if (c === _Char___init__impl__6a9atx(10) || c === _Char___init__impl__6a9atx(13)) {
-        _delimiterLength = c === _Char___init__impl__6a9atx(13) && (idx + 1 | 0) < charSequenceLength(this.z8_1) && charSequenceGet(this.z8_1, idx + 1 | 0) === _Char___init__impl__6a9atx(10) ? 2 : 1;
-        _delimiterStartIndex = idx;
-        break $l$loop;
-      }
-    }
-     while (inductionVariable < last);
-  this.a9_1 = 1;
-  this.d9_1 = _delimiterLength;
-  this.c9_1 = _delimiterStartIndex;
-  return true;
-};
-protoOf(LinesIterator).i = function () {
-  if (!this.h()) {
-    throw NoSuchElementException_init_$Create$();
-  }
-  this.a9_1 = 0;
-  var lastIndex = this.c9_1;
-  var firstIndex = this.b9_1;
-  this.b9_1 = this.c9_1 + this.d9_1 | 0;
-  // Inline function 'kotlin.text.substring' call
-  var this_0 = this.z8_1;
-  return toString_1(charSequenceSubSequence(this_0, firstIndex, lastIndex));
-};
-function requireNonNegativeLimit(limit) {
-  // Inline function 'kotlin.require' call
-  if (!(limit >= 0)) {
-    var message = 'Limit must be non-negative, but was ' + limit;
-    throw IllegalArgumentException_init_$Create$_0(toString_1(message));
-  }
-  return Unit_instance;
-}
-function indexOf_1(_this__u8e3s4, string, startIndex, ignoreCase) {
-  startIndex = startIndex === VOID ? 0 : startIndex;
-  ignoreCase = ignoreCase === VOID ? false : ignoreCase;
-  var tmp;
-  var tmp_0;
-  if (ignoreCase) {
-    tmp_0 = true;
-  } else {
-    tmp_0 = !(typeof _this__u8e3s4 === 'string');
-  }
-  if (tmp_0) {
-    tmp = indexOf_2(_this__u8e3s4, string, startIndex, charSequenceLength(_this__u8e3s4), ignoreCase);
-  } else {
-    // Inline function 'kotlin.text.nativeIndexOf' call
-    // Inline function 'kotlin.js.asDynamic' call
-    tmp = _this__u8e3s4.indexOf(string, startIndex);
-  }
-  return tmp;
-}
-function calcNext($this) {
-  if ($this.g9_1 < 0) {
-    $this.e9_1 = 0;
-    $this.h9_1 = null;
-  } else {
-    var tmp;
-    var tmp_0;
-    if ($this.j9_1.m9_1 > 0) {
-      $this.i9_1 = $this.i9_1 + 1 | 0;
-      tmp_0 = $this.i9_1 >= $this.j9_1.m9_1;
-    } else {
-      tmp_0 = false;
-    }
-    if (tmp_0) {
-      tmp = true;
-    } else {
-      tmp = $this.g9_1 > charSequenceLength($this.j9_1.k9_1);
-    }
-    if (tmp) {
-      $this.h9_1 = numberRangeToNumber($this.f9_1, get_lastIndex_1($this.j9_1.k9_1));
-      $this.g9_1 = -1;
-    } else {
-      var match = $this.j9_1.n9_1($this.j9_1.k9_1, $this.g9_1);
-      if (match == null) {
-        $this.h9_1 = numberRangeToNumber($this.f9_1, get_lastIndex_1($this.j9_1.k9_1));
-        $this.g9_1 = -1;
-      } else {
-        var index = match.i7();
-        var length = match.j7();
-        $this.h9_1 = until($this.f9_1, index);
-        $this.f9_1 = index + length | 0;
-        $this.g9_1 = $this.f9_1 + (length === 0 ? 1 : 0) | 0;
-      }
-    }
-    $this.e9_1 = 1;
-  }
-}
-function DelimitedRangesSequence$iterator$1(this$0) {
-  this.j9_1 = this$0;
-  this.e9_1 = -1;
-  this.f9_1 = coerceIn_0(this$0.l9_1, 0, charSequenceLength(this$0.k9_1));
-  this.g9_1 = this.f9_1;
-  this.h9_1 = null;
-  this.i9_1 = 0;
-}
-protoOf(DelimitedRangesSequence$iterator$1).i = function () {
-  if (this.e9_1 === -1) {
-    calcNext(this);
-  }
-  if (this.e9_1 === 0)
-    throw NoSuchElementException_init_$Create$();
-  var tmp = this.h9_1;
-  var result = tmp instanceof IntRange ? tmp : THROW_CCE();
-  this.h9_1 = null;
-  this.e9_1 = -1;
-  return result;
-};
-protoOf(DelimitedRangesSequence$iterator$1).h = function () {
-  if (this.e9_1 === -1) {
-    calcNext(this);
-  }
-  return this.e9_1 === 1;
-};
-function DelimitedRangesSequence(input, startIndex, limit, getNextMatch) {
-  this.k9_1 = input;
-  this.l9_1 = startIndex;
-  this.m9_1 = limit;
-  this.n9_1 = getNextMatch;
-}
-protoOf(DelimitedRangesSequence).g = function () {
-  return new DelimitedRangesSequence$iterator$1(this);
-};
 function get_lastIndex_1(_this__u8e3s4) {
   return charSequenceLength(_this__u8e3s4) - 1 | 0;
-}
-function indexOf_2(_this__u8e3s4, other, startIndex, endIndex, ignoreCase, last) {
-  last = last === VOID ? false : last;
-  var indices = !last ? numberRangeToNumber(coerceAtLeast(startIndex, 0), coerceAtMost_1(endIndex, charSequenceLength(_this__u8e3s4))) : downTo(coerceAtMost_1(startIndex, get_lastIndex_1(_this__u8e3s4)), coerceAtLeast(endIndex, 0));
-  var tmp;
-  if (typeof _this__u8e3s4 === 'string') {
-    tmp = typeof other === 'string';
-  } else {
-    tmp = false;
-  }
-  if (tmp) {
-    var inductionVariable = indices.u_1;
-    var last_0 = indices.v_1;
-    var step = indices.w_1;
-    if (step > 0 && inductionVariable <= last_0 || (step < 0 && last_0 <= inductionVariable))
-      do {
-        var index = inductionVariable;
-        inductionVariable = inductionVariable + step | 0;
-        if (regionMatches(other, 0, _this__u8e3s4, index, other.length, ignoreCase))
-          return index;
-      }
-       while (!(index === last_0));
-  } else {
-    var inductionVariable_0 = indices.u_1;
-    var last_1 = indices.v_1;
-    var step_0 = indices.w_1;
-    if (step_0 > 0 && inductionVariable_0 <= last_1 || (step_0 < 0 && last_1 <= inductionVariable_0))
-      do {
-        var index_0 = inductionVariable_0;
-        inductionVariable_0 = inductionVariable_0 + step_0 | 0;
-        if (regionMatchesImpl(other, 0, _this__u8e3s4, index_0, charSequenceLength(other), ignoreCase))
-          return index_0;
-      }
-       while (!(index_0 === last_1));
-  }
-  return -1;
 }
 function regionMatchesImpl(_this__u8e3s4, thisOffset, other, otherOffset, length, ignoreCase) {
   if (otherOffset < 0 || thisOffset < 0 || thisOffset > (charSequenceLength(_this__u8e3s4) - length | 0) || otherOffset > (charSequenceLength(other) - length | 0)) {
@@ -5805,6 +7020,82 @@ function regionMatchesImpl(_this__u8e3s4, thisOffset, other, otherOffset, length
     }
      while (inductionVariable < length);
   return true;
+}
+function State() {
+  this.oc_1 = 0;
+  this.pc_1 = 1;
+  this.qc_1 = 2;
+}
+var State_instance;
+function State_getInstance() {
+  return State_instance;
+}
+function LinesIterator(string) {
+  this.rc_1 = string;
+  this.sc_1 = 0;
+  this.tc_1 = 0;
+  this.uc_1 = 0;
+  this.vc_1 = 0;
+}
+protoOf(LinesIterator).k = function () {
+  if (!(this.sc_1 === 0)) {
+    return this.sc_1 === 1;
+  }
+  if (this.vc_1 < 0) {
+    this.sc_1 = 2;
+    return false;
+  }
+  var _delimiterLength = -1;
+  var _delimiterStartIndex = charSequenceLength(this.rc_1);
+  var inductionVariable = this.tc_1;
+  var last = charSequenceLength(this.rc_1);
+  if (inductionVariable < last)
+    $l$loop: do {
+      var idx = inductionVariable;
+      inductionVariable = inductionVariable + 1 | 0;
+      var c = charSequenceGet(this.rc_1, idx);
+      if (c === _Char___init__impl__6a9atx(10) || c === _Char___init__impl__6a9atx(13)) {
+        _delimiterLength = c === _Char___init__impl__6a9atx(13) && (idx + 1 | 0) < charSequenceLength(this.rc_1) && charSequenceGet(this.rc_1, idx + 1 | 0) === _Char___init__impl__6a9atx(10) ? 2 : 1;
+        _delimiterStartIndex = idx;
+        break $l$loop;
+      }
+    }
+     while (inductionVariable < last);
+  this.sc_1 = 1;
+  this.vc_1 = _delimiterLength;
+  this.uc_1 = _delimiterStartIndex;
+  return true;
+};
+protoOf(LinesIterator).l = function () {
+  if (!this.k()) {
+    throw NoSuchElementException_init_$Create$();
+  }
+  this.sc_1 = 0;
+  var lastIndex = this.uc_1;
+  var firstIndex = this.tc_1;
+  this.tc_1 = this.uc_1 + this.vc_1 | 0;
+  // Inline function 'kotlin.text.substring' call
+  var this_0 = this.rc_1;
+  return toString_1(charSequenceSubSequence(this_0, firstIndex, lastIndex));
+};
+function lastIndexOf(_this__u8e3s4, string, startIndex, ignoreCase) {
+  startIndex = startIndex === VOID ? get_lastIndex_1(_this__u8e3s4) : startIndex;
+  ignoreCase = ignoreCase === VOID ? false : ignoreCase;
+  var tmp;
+  var tmp_0;
+  if (ignoreCase) {
+    tmp_0 = true;
+  } else {
+    tmp_0 = !(typeof _this__u8e3s4 === 'string');
+  }
+  if (tmp_0) {
+    tmp = indexOf_2(_this__u8e3s4, string, startIndex, 0, ignoreCase, true);
+  } else {
+    // Inline function 'kotlin.text.nativeLastIndexOf' call
+    // Inline function 'kotlin.js.asDynamic' call
+    tmp = _this__u8e3s4.lastIndexOf(string, startIndex);
+  }
+  return tmp;
 }
 function isBlank(_this__u8e3s4) {
   var tmp$ret$0;
@@ -5823,13 +7114,26 @@ function isBlank(_this__u8e3s4) {
   }
   return tmp$ret$0;
 }
-function lineSequence$$inlined$Sequence$1($this_lineSequence) {
-  this.o9_1 = $this_lineSequence;
+function rangesDelimitedBy$lambda($delimitersList, $ignoreCase) {
+  return function ($this$DelimitedRangesSequence, currentIndex) {
+    var tmp0_safe_receiver = findAnyOf($this$DelimitedRangesSequence, $delimitersList, currentIndex, $ignoreCase, false);
+    var tmp;
+    if (tmp0_safe_receiver == null) {
+      tmp = null;
+    } else {
+      // Inline function 'kotlin.let' call
+      tmp = to(tmp0_safe_receiver.h9_1, tmp0_safe_receiver.i9_1.length);
+    }
+    return tmp;
+  };
 }
-protoOf(lineSequence$$inlined$Sequence$1).g = function () {
-  return new LinesIterator(this.o9_1);
+function lineSequence$$inlined$Sequence$1($this_lineSequence) {
+  this.wc_1 = $this_lineSequence;
+}
+protoOf(lineSequence$$inlined$Sequence$1).j = function () {
+  return new LinesIterator(this.wc_1);
 };
-function rangesDelimitedBy$lambda($delimiters, $ignoreCase) {
+function rangesDelimitedBy$lambda_0($delimiters, $ignoreCase) {
   return function ($this$DelimitedRangesSequence, currentIndex) {
     // Inline function 'kotlin.let' call
     var it = indexOfAny($this$DelimitedRangesSequence, $delimiters, currentIndex, $ignoreCase);
@@ -5837,21 +7141,21 @@ function rangesDelimitedBy$lambda($delimiters, $ignoreCase) {
   };
 }
 function UnsafeLazyImpl(initializer) {
-  this.p9_1 = initializer;
-  this.q9_1 = UNINITIALIZED_VALUE_instance;
+  this.xc_1 = initializer;
+  this.yc_1 = UNINITIALIZED_VALUE_instance;
 }
-protoOf(UnsafeLazyImpl).e1 = function () {
-  if (this.q9_1 === UNINITIALIZED_VALUE_instance) {
-    this.q9_1 = ensureNotNull(this.p9_1)();
-    this.p9_1 = null;
+protoOf(UnsafeLazyImpl).v = function () {
+  if (this.yc_1 === UNINITIALIZED_VALUE_instance) {
+    this.yc_1 = ensureNotNull(this.xc_1)();
+    this.xc_1 = null;
   }
-  return this.q9_1;
+  return this.yc_1;
 };
-protoOf(UnsafeLazyImpl).r9 = function () {
-  return !(this.q9_1 === UNINITIALIZED_VALUE_instance);
+protoOf(UnsafeLazyImpl).zc = function () {
+  return !(this.yc_1 === UNINITIALIZED_VALUE_instance);
 };
 protoOf(UnsafeLazyImpl).toString = function () {
-  return this.r9() ? toString_0(this.e1()) : 'Lazy value not initialized yet.';
+  return this.zc() ? toString_0(this.v()) : 'Lazy value not initialized yet.';
 };
 function UNINITIALIZED_VALUE() {
 }
@@ -5859,22 +7163,78 @@ var UNINITIALIZED_VALUE_instance;
 function UNINITIALIZED_VALUE_getInstance() {
   return UNINITIALIZED_VALUE_instance;
 }
+function _Result___init__impl__xyqfz8(value) {
+  return value;
+}
+function _Result___get_value__impl__bjfvqg($this) {
+  return $this;
+}
+function _Result___get_isFailure__impl__jpiriv($this) {
+  var tmp = _Result___get_value__impl__bjfvqg($this);
+  return tmp instanceof Failure;
+}
+function Result__exceptionOrNull_impl_p6xea9($this) {
+  var tmp;
+  if (_Result___get_value__impl__bjfvqg($this) instanceof Failure) {
+    tmp = _Result___get_value__impl__bjfvqg($this).ad_1;
+  } else {
+    tmp = null;
+  }
+  return tmp;
+}
+function Companion_9() {
+}
+var Companion_instance_9;
+function Companion_getInstance_9() {
+  return Companion_instance_9;
+}
+function Failure(exception) {
+  this.ad_1 = exception;
+}
+protoOf(Failure).equals = function (other) {
+  var tmp;
+  if (other instanceof Failure) {
+    tmp = equals(this.ad_1, other.ad_1);
+  } else {
+    tmp = false;
+  }
+  return tmp;
+};
+protoOf(Failure).hashCode = function () {
+  return hashCode_0(this.ad_1);
+};
+protoOf(Failure).toString = function () {
+  return 'Failure(' + this.ad_1.toString() + ')';
+};
+function throwOnFailure(_this__u8e3s4) {
+  var tmp = _Result___get_value__impl__bjfvqg(_this__u8e3s4);
+  if (tmp instanceof Failure)
+    throw _Result___get_value__impl__bjfvqg(_this__u8e3s4).ad_1;
+}
+function createFailure(exception) {
+  return new Failure(exception);
+}
+function NotImplementedError(message) {
+  message = message === VOID ? 'An operation is not implemented.' : message;
+  Error_init_$Init$_0(message, this);
+  captureStack(this, NotImplementedError);
+}
 function Pair(first, second) {
-  this.r7_1 = first;
-  this.s7_1 = second;
+  this.h9_1 = first;
+  this.i9_1 = second;
 }
 protoOf(Pair).toString = function () {
-  return '(' + toString_0(this.r7_1) + ', ' + toString_0(this.s7_1) + ')';
+  return '(' + toString_0(this.h9_1) + ', ' + toString_0(this.i9_1) + ')';
 };
-protoOf(Pair).i7 = function () {
-  return this.r7_1;
+protoOf(Pair).y8 = function () {
+  return this.h9_1;
 };
-protoOf(Pair).j7 = function () {
-  return this.s7_1;
+protoOf(Pair).z8 = function () {
+  return this.i9_1;
 };
 protoOf(Pair).hashCode = function () {
-  var result = this.r7_1 == null ? 0 : hashCode_0(this.r7_1);
-  result = imul_0(result, 31) + (this.s7_1 == null ? 0 : hashCode_0(this.s7_1)) | 0;
+  var result = this.h9_1 == null ? 0 : hashCode_0(this.h9_1);
+  result = imul_0(result, 31) + (this.i9_1 == null ? 0 : hashCode_0(this.i9_1)) | 0;
   return result;
 };
 protoOf(Pair).equals = function (other) {
@@ -5882,9 +7242,9 @@ protoOf(Pair).equals = function (other) {
     return true;
   if (!(other instanceof Pair))
     return false;
-  if (!equals(this.r7_1, other.r7_1))
+  if (!equals(this.h9_1, other.h9_1))
     return false;
-  if (!equals(this.s7_1, other.s7_1))
+  if (!equals(this.i9_1, other.i9_1))
     return false;
   return true;
 };
@@ -5892,26 +7252,26 @@ function to(_this__u8e3s4, that) {
   return new Pair(_this__u8e3s4, that);
 }
 function Triple(first, second, third) {
-  this.s9_1 = first;
-  this.t9_1 = second;
-  this.u9_1 = third;
+  this.bd_1 = first;
+  this.cd_1 = second;
+  this.dd_1 = third;
 }
 protoOf(Triple).toString = function () {
-  return '(' + toString_0(this.s9_1) + ', ' + toString_0(this.t9_1) + ', ' + toString_0(this.u9_1) + ')';
+  return '(' + toString_0(this.bd_1) + ', ' + toString_0(this.cd_1) + ', ' + toString_0(this.dd_1) + ')';
 };
-protoOf(Triple).i7 = function () {
-  return this.s9_1;
+protoOf(Triple).y8 = function () {
+  return this.bd_1;
 };
-protoOf(Triple).j7 = function () {
-  return this.t9_1;
+protoOf(Triple).z8 = function () {
+  return this.cd_1;
 };
-protoOf(Triple).v9 = function () {
-  return this.u9_1;
+protoOf(Triple).ed = function () {
+  return this.dd_1;
 };
 protoOf(Triple).hashCode = function () {
-  var result = this.s9_1 == null ? 0 : hashCode_0(this.s9_1);
-  result = imul_0(result, 31) + (this.t9_1 == null ? 0 : hashCode_0(this.t9_1)) | 0;
-  result = imul_0(result, 31) + (this.u9_1 == null ? 0 : hashCode_0(this.u9_1)) | 0;
+  var result = this.bd_1 == null ? 0 : hashCode_0(this.bd_1);
+  result = imul_0(result, 31) + (this.cd_1 == null ? 0 : hashCode_0(this.cd_1)) | 0;
+  result = imul_0(result, 31) + (this.dd_1 == null ? 0 : hashCode_0(this.dd_1)) | 0;
   return result;
 };
 protoOf(Triple).equals = function (other) {
@@ -5919,29 +7279,32 @@ protoOf(Triple).equals = function (other) {
     return true;
   if (!(other instanceof Triple))
     return false;
-  if (!equals(this.s9_1, other.s9_1))
+  if (!equals(this.bd_1, other.bd_1))
     return false;
-  if (!equals(this.t9_1, other.t9_1))
+  if (!equals(this.cd_1, other.cd_1))
     return false;
-  if (!equals(this.u9_1, other.u9_1))
+  if (!equals(this.dd_1, other.dd_1))
     return false;
   return true;
 };
 //region block: post-declaration
-protoOf(InternalHashMap).e4 = containsAllEntries;
+protoOf(InternalHashMap).l4 = containsAllEntries;
 //endregion
 //region block: init
 Companion_instance = new Companion();
 Unit_instance = new Unit();
 _stableSortingIsSupported = null;
 Companion_instance_2 = new Companion_2();
+CompletedContinuation_instance = new CompletedContinuation();
 Companion_instance_3 = new Companion_3();
 Companion_instance_4 = new Companion_4();
 Companion_instance_5 = new Companion_5();
 EmptyIterator_instance = new EmptyIterator();
+Key_instance = new Key();
 Companion_instance_8 = new Companion_8();
 State_instance = new State();
 UNINITIALIZED_VALUE_instance = new UNINITIALIZED_VALUE();
+Companion_instance_9 = new Companion_9();
 //endregion
 //region block: exports
 export {
@@ -5949,33 +7312,43 @@ export {
   Unit_instance as Unit_instancev9v8hjid95df,
   ArrayList_init_$Create$_0 as ArrayList_init_$Create$2byt5m5yn22yy,
   ArrayList_init_$Create$ as ArrayList_init_$Create$37gc04va6yfo2,
-  ArrayList_init_$Create$_1 as ArrayList_init_$Create$vg5f8ev4m31b,
   HashMap_init_$Create$ as HashMap_init_$Create$9gwgc7kcvfl1,
   HashSet_init_$Create$ as HashSet_init_$Create$2w31ptb4ree5i,
   LinkedHashMap_init_$Create$_0 as LinkedHashMap_init_$Create$1gzy1x4a46gd4,
   LinkedHashMap_init_$Create$ as LinkedHashMap_init_$Create$2tibire69n089,
+  LinkedHashSet_init_$Create$ as LinkedHashSet_init_$Create$t7gzf3ihb6pk,
   StringBuilder_init_$Create$ as StringBuilder_init_$Create$3pdhqn0ol6juo,
   StringBuilder_init_$Create$_0 as StringBuilder_init_$Create$3ds9zx2kx9u4d,
+  IllegalStateException_init_$Create$_0 as IllegalStateException_init_$Create$1h4bcfod21ri0,
   NoSuchElementException_init_$Create$ as NoSuchElementException_init_$Create$3vc5gjbsu98p9,
   NoSuchElementException_init_$Create$_0 as NoSuchElementException_init_$Create$2qpmbgrjh4thr,
   _Char___init__impl__6a9atx as _Char___init__impl__6a9atx2gndcvjvc5pke,
   Char__compareTo_impl_ypi4mb as Char__compareTo_impl_ypi4mb28h1l6umahrlb,
   Char__toInt_impl_vasixd as Char__toInt_impl_vasixdnyockrdnmht5,
   Collection as Collection1k04j3hzsbod0,
+  KtMap as KtMap140uvy3s5zad8,
   addAll as addAll1k27qatfgp3k5,
+  arrayListOf as arrayListOf1fz8nib0ncbow,
   checkCountOverflow as checkCountOverflow1ro2fe1r4xvgf,
   checkIndexOverflow as checkIndexOverflow3frtmheghr0th,
+  chunked as chunked1umgsyuj0x9u1,
   collectionSizeOrDefault as collectionSizeOrDefault36dulx8yinfqm,
   distinct as distinct10qe1scfdvu5k,
   dropLast as dropLast1vpiyky649o34,
+  drop as drop3na99dw9feawf,
   elementAt as elementAt25xbs4efepell,
   emptyList as emptyList1g2z5xcrvp2zy,
   emptyMap as emptyMapr06gerzljqtm,
-  firstOrNull as firstOrNull1982767dljvdy,
+  fill as fill1ago2r0ijcfyb,
+  firstOrNull_0 as firstOrNull1982767dljvdy,
+  firstOrNull as firstOrNullf6vlo6vdgu1e,
+  first as first58ocm7j58k3q,
+  flatten as flatten2dh4kibw1u0qq,
   getOrNull_0 as getOrNull1go7ef9ldk0df,
   getValue as getValue48kllevslyh6,
   get_indices as get_indices3txodfl5wuu5j,
   joinToString_0 as joinToString1cxrrlmo0chqs,
+  lastOrNull as lastOrNull1aq5oz189qoe1,
   last as last1vo29oleiqj36,
   linkedMapOf as linkedMapOf1is69t4zkcfr3,
   listOf as listOfvhqybd2zx248,
@@ -5984,20 +7357,25 @@ export {
   mapOf as mapOf2zpbbmyqk8xpf,
   mapOf_0 as mapOf1xd03cq9cnmy8,
   plus as plus310ted5e4i90h,
+  randomOrNull as randomOrNullf3fcxooo3fr0,
+  random as random234odtwlu7lq2,
+  removeAll_0 as removeAll3cm9rh0qak2y6,
   removeAll as removeAll3o43e67jmwdpc,
   reverse as reversenv3adafjrtzo,
+  setOf_0 as setOf45ia9pnfhe90,
   shuffled as shuffled3grcsjfy8dw80,
+  shuffle as shuffle28202iiliqd4i,
   sortedWith as sortedWith2csnbbb21k0lg,
-  takeLast as takeLasttm5u17ojwaaq,
   take as take3onnpy6q7ctcz,
-  toList_0 as toList3jhuyej2anx2q,
-  toList as toList383f556t1dixk,
-  toSet as toSet2orjxp16sotqu,
+  toList as toList2z3tifmtru5ra,
+  toList_2 as toList2zksu85ukrmi,
+  toList_1 as toList3jhuyej2anx2q,
+  toList_0 as toList383f556t1dixk,
+  toSet_0 as toSet2orjxp16sotqu,
   withIndex as withIndex37cl61h9v5txo,
   compareBy as compareBy2697bq0ffft96,
   compareValues as compareValues1n2ayl87ihzfk,
   enumEntries as enumEntries20mr21zbe3az4,
-  getProgressionLastElement as getProgressionLastElement2w30kdy2w5nkt,
   add as add85si75olwt6n,
   bitwiseAnd as bitwiseAnd2g7wmsfd45l12,
   compare as compare2uud5j30pw5xc,
@@ -6015,6 +7393,7 @@ export {
   booleanArray as booleanArray2jdug9b51huk7,
   charArrayOf as charArrayOf27f4r3dozbrk1,
   charCodeAt as charCodeAt1yspne1d8erbm,
+  charSequenceGet as charSequenceGet1vxk1y5n17t1z,
   charSequenceLength as charSequenceLength3278n89t01tmv,
   compareTo as compareTo3ankvs086tmwq,
   equals as equals2au1ep9vhcato,
@@ -6038,10 +7417,11 @@ export {
   roundToInt as roundToInt1ue8x8yshtznx,
   round as round2mrvepag8eey0,
   Random_0 as Random2w0u2xak2xaqi,
-  coerceAtLeast_0 as coerceAtLeast3qxv4gros2xti,
+  coerceAtLeast_0 as coerceAtLeastklytehohcpeq,
+  coerceAtLeast_1 as coerceAtLeast3qxv4gros2xti,
   coerceAtLeast as coerceAtLeast2bkz8m9ik7hep,
-  coerceAtMost_0 as coerceAtMostfyc3emgaderp,
-  coerceAtMost as coerceAtMostmgknbongtqt,
+  coerceAtMost as coerceAtMostfyc3emgaderp,
+  coerceAtMost_0 as coerceAtMostmgknbongtqt,
   coerceAtMost_1 as coerceAtMost322komnqp70ag,
   coerceIn as coerceIn1xblvmyr0tby6,
   coerceIn_0 as coerceIn10f36k81le1mm,
@@ -6049,12 +7429,17 @@ export {
   step as step18s9qzr5xwxat,
   until as until1jbpn0z3f8lbg,
   KProperty1 as KProperty1ca4yb4wlo496,
+  contains as contains3ue2qo8xhmpf1,
+  endsWith as endsWith3cq61xxngobwh,
+  isDigit as isDigit3mimrri4wkzop,
   lines as lines3g90sq0zeq43v,
   padStart as padStart36w1507hs626a,
-  split as split3d3yeauc4rm2n,
+  split_0 as split3d3yeauc4rm2n,
+  split as split2bvyvnrlcifjv,
   startsWith as startsWith26w8qjqapeeq6,
   substringAfter as substringAfter1hku067gwr5ve,
   substringBefore as substringBefore3n7kj60w69hju,
+  substring_0 as substring3saq8ornu0luv,
   toDoubleOrNull as toDoubleOrNullkxwozihadygj,
   toIntOrNull as toIntOrNull3w2d066r9pvwm,
   toInt as toInt2q8uldh7sc951,

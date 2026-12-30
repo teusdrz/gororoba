@@ -5,6 +5,9 @@ import { catalogJson, mapJson, LocalWorld, routeOf } from '../../src/core/gororo
 
 const src = (f, ext = 'ts') => readFileSync(new URL(`../../src/art/${f}.${ext}`, import.meta.url), 'utf8');
 const catalog = JSON.parse(catalogJson()), map = JSON.parse(mapJson());
+/** O Larápio é bicho de acontecimento: corre em vez de atacar e usa as peças do mapa, não boneco de inimigo. */
+const BICHOS = ['larapio'], inimigos = catalog.enemies.filter((e) => !BICHOS.includes(e.id));
+const vila = JSON.parse(src('vila', 'json')), bairros = JSON.parse(src('bairros', 'json')), temPeca = (k) => k in vila || k in bairros.pecas;
 const items = src('items'), hero = src('hero'), foes = src('foes');
 
 test('toda peça do catálogo tem desenho', () => { for (const i of catalog.parts) assert.match(items, new RegExp(`\\n  ${i.id}: \\(`), i.id); });
@@ -38,12 +41,12 @@ test('catálogo tem pelo menos cinquenta armas por raridade, sem nome nem dano r
   for (const id of ['engrenagem', 'cristal', 'gema']) assert.ok(catalog.parts.some((p) => p.id === id), id);
   assert.ok(catalog.cosmetics.some((c) => c.rarity === 'legendary' && c.health > 0 && c.strength > 0));
 });
-test('todo inimigo tem desenho', () => { for (const e of catalog.enemies) assert.match(foes, new RegExp(`[ {]${e.id}: \\[`), e.id); });
+test('todo inimigo tem desenho', () => { for (const e of inimigos) assert.match(foes, new RegExp(`[ {]${e.id}: \\[`), e.id); });
 const cores = { zumbi: 6, apressado: 3, bujao: 3 }, bonecos = JSON.parse(src('bonecos', 'json')), objetos = JSON.parse(src('objetos', 'json'));
 const imagem = (id) => existsSync(new URL(`../../public/bonecos/${id}.webp`, import.meta.url));
 test('todo inimigo, em todas as cores, tem boneco, morte animada e um poder só dele', () => {
   const poderes = src('poderes') + src('poderes-podres'), mortes = src('mortes') + src('mortes-podres'), vistos = new Set();
-  for (const e of catalog.enemies) for (let i = 0; i < (cores[e.id] ?? 1); i++) {
+  for (const e of inimigos) for (let i = 0; i < (cores[e.id] ?? 1); i++) {
     const key = cores[e.id] ? `${e.id}_${i}` : e.id; assert.ok(bonecos[key]?.f && bonecos[key]?.c && imagem(key), `boneco: ${key}`); assert.match(mortes, new RegExp(`\\n  ${e.id}: \\[`), `morte: ${e.id}`);
     const p = poderes.match(new RegExp(`\\n  ${key}: \\{ sai:[\\s\\S]*?\\n    bate: ([^\\n]+)`)); assert.ok(p, `poder: ${key}`); assert.ok(!vistos.has(p[1]), `poder repetido: ${key}`); vistos.add(p[1]);
   }
@@ -55,7 +58,7 @@ test('todo personagem do jogo tem boneco e todo objeto dos poderes existe', () =
 test('o poder chega junto com o dano: alcance e preparo iguais aos do servidor', () => {
   const golpes = readFileSync(new URL('../../src/game/golpes.ts', import.meta.url), 'utf8'), k = readFileSync(new URL('../../../shared/src/commonMain/kotlin/br/com/gororoba/core/Catalog.kt', import.meta.url), 'utf8');
   const tempo = { TANK: 0.7, SHOOTER: 0.7, BOSS: 0.85, MINIBOSS: 0.72, BOMBER: 0.9, FLYER: 0.5 }; let n = 0;
-  for (const m of k.matchAll(/EnemyKind\("(\w+)", "[^"]+", \w+, Brain\.(\w+), [\d.]+, [\d.]+, [\d.]+, ([\d.]+)/g)) { n++; assert.ok(golpes.includes(`${m[1]}: [${+m[3]}, ${tempo[m[2]] ?? 0.45}]`), m[1]); } assert.equal(n, catalog.enemies.length);
+  for (const m of k.matchAll(/EnemyKind\("(\w+)", "[^"]+", \w+, Brain\.(\w+), [\d.]+, [\d.]+, [\d.]+, ([\d.]+)/g)) { if (BICHOS.includes(m[1])) continue; n++; assert.ok(golpes.includes(`${m[1]}: [${+m[3]}, ${tempo[m[2]] ?? 0.45}]`), m[1]); } assert.equal(n, inimigos.length);
 });
 test('toda peça de visual tem desenho', () => {
   const plain = new Set(['olhos.normal', 'boca.sorriso', 'bota.branca']);
@@ -67,9 +70,24 @@ test('novos biomas fazem parte do mapa renderizável', () => {
   assert.ok(map.districts.some((d) => d.id === 9 && d.name.includes('Montanha')));
   assert.ok(map.regions.includes('8') && map.regions.includes('9'));
 });
-test('tudo que existe no mapa sabe se desenhar', () => {
-  const nature = src('nature'), build = src('build'), scene = readFileSync(new URL('../../src/game/scene.ts', import.meta.url), 'utf8');
-  for (const k of map.kinds) assert.ok(new RegExp(`case '${k}'|\\n  ${k}: \\[|=== '${k}'`).test(nature + build + scene), k); for (const l of map.landmarks) assert.ok(build.includes(`case '${l[0]}'`), l[0]);
+test('tudo que existe no mapa tem peça desenhada, e toda peça tem folha', () => {
+  assert.ok(Object.keys(vila).length > 120); assert.ok(Object.keys(bairros.pecas).length > 500);
+  for (const k of map.kinds) assert.ok(temPeca(k), `objeto: ${k}`); for (const b of map.buildings) assert.ok(temPeca(b.st), `casa: ${b.st}`);
+  const folha = (n) => existsSync(new URL(`../../public/vila/${n}.webp`, import.meta.url)); for (const [k, p] of Object.entries(vila)) assert.ok(folha(p[0]), `folha de ${k}`); for (const n of bairros.folhas) assert.ok(folha(`b${n}`), `folha b${n}`); assert.ok(folha('mini'));
+  for (const [k, p] of Object.entries(bairros.pecas)) assert.ok(bairros.folhas[p[0]], k); for (const k of Object.keys(bairros.mini)) assert.ok(temPeca(k), `reserva: ${k}`);
+});
+test('cada bairro tem chão próprio e casas só dele', () => {
+  const n = map.districts.length, solo = src('ground').split('export const SOIL = [')[1].split('Fronteira')[0].match(/\['#/g).length; assert.equal(n, 13); assert.ok(solo >= n, 'chão');
+  assert.equal(map.regions.length, (map.w / 200) * (map.h / 200)); for (const c of new Set(map.regions)) assert.ok(parseInt(c, 36) < n, c);
+  const dono = new Map(); for (const b of map.buildings) { const d = dono.get(b.st) ?? b.d; assert.equal(d, b.d, `a casa ${b.st} aparece em dois bairros`); dono.set(b.st, d); }
+});
+test('os acontecimentos e as brincadeiras têm nome, explicação e desenho, e nenhum é esporte', () => {
+  const ler = (f) => readFileSync(new URL(`../../src/game/${f}.ts`, import.meta.url), 'utf8'), ev = ler('eventos').match(/EVENTOS[^=]*= \{([\s\S]*?)\n\};/)[1], jg = ler('festa').match(/JOGOS[^=]*= \{([\s\S]*?)\n\};/)[1];
+  const nomes = (t) => [...t.matchAll(/(\w+): \{ nome: '/g)].map((m) => m[1]); assert.deepEqual(nomes(ev).sort(), ['caixa', 'cacada', 'chuva', 'crianca', 'ladrao', 'pescaria', 'tesouro'].sort()); assert.ok(nomes(jg).length >= 8);
+  for (const t of [ev, jg]) for (const m of t.matchAll(/peca: '(\w+)'/g)) assert.ok(temPeca(m[1]), `ícone: ${m[1]}`); assert.doesNotMatch(ev + jg, /v[oô]lei|futebol|basquete|\bgol\b|p[eê]nalti/i); for (const k of ['13_lar_a', '13_lar_b', '13_lar_c', '13_pao_a', '13_mamae', '13_minhoca']) assert.ok(temPeca(k), k);
+});
+test('a vila tem casas únicas, telhado e luz em cada uma', () => {
+  const casas = map.buildings.filter((b) => b.st.startsWith('c_')); assert.equal(casas.length, 18); assert.equal(new Set(casas.map((b) => b.st)).size, 18); for (const b of casas) { assert.ok(vila[b.st], b.st); assert.ok(vila[b.st][9]?.luz?.length, `luz: ${b.st}`); }
 });
 test('dá para ir a pé de qualquer base a qualquer outra', () => { for (const a of map.bases) for (const b of map.bases) { if (a === b) continue; const r = routeOf(a.x, a.y, b.x, b.y); assert.ok(r.length >= 2 && Math.hypot(r[r.length - 2] - b.x, r[r.length - 1] - b.y) < 80, `${a.name} até ${b.name}`); } });
 test('a pupila nunca sai do olho nem some embaixo da pálpebra', async () => {

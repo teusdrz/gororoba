@@ -50,6 +50,13 @@ class Player(val p: Profile, var x: Double, var y: Double) {
     val alive get() = downT < 0
     /** Quem derrubou esta pessoa num duelo: não conta como ajuda para levantar. */
     var downBy = ""
+    // Brincadeiras dos bairros (Brincadeiras.kt).
+    var voo: Voo? = null; var leva = ""; var pedido: Pedido? = null; var linha: Linha? = null; val mole = DoubleArray(2); var passo = 0.0
+    var festa = 0.0; var brabo = 0.0; var pula = 0.0; var amassado = 0.0; var tostado = 0.0; var bolsa = 90.0; val dicas = HashSet<String>()
+    /** Desenho do mapa que o aparelho desta pessoa conhece; quem não avisa está com a página antiga aberta. */
+    var mapa = 0; var avisoT = 8.0
+    /** Segundos que faltam para terminar de cavar (caça ao tesouro). */
+    var cava = 0.0
 }
 
 /** Variações que aparecem conforme o jogo avança. */
@@ -128,23 +135,28 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
     val survivors = ArrayList<Survivor>(); val decoys = ArrayList<Decoy>(); val magias = ArrayList<Magia>(); val clouds = ArrayList<Cloud>()
     private val chestReady = DoubleArray(map.chests.size)
     private var ids = 1
-    private fun next() = ids++
+    internal fun next() = ids++
     var clock = 0.0
     private var spawnT = 0.0; private var miniBossT = 150.0; private var bossT = 420.0; private var hordeT = 240.0
     private var raidT = RAID_EVERY; var raidWave = 0; private val raidSeen = ArrayList<String>()
     var horde: Horde? = null
-    /*    * Mensagens de domínio para o servidor publicar. */
+    /** Mensagens de domínio para o servidor publicar. */
     val outbox = ArrayList<Triple<String, String, String>>()
     // Território: cada célula de 400×400 pode pertencer a um jogador.
     private val terrCols = MAP_W / TERR_CELL + 1
     private val terrRows = MAP_H / TERR_CELL + 1
     val territory = HashMap<Int, String>()
 
+    internal val brinca = Brincadeiras(this, Random(seed + 7))
+    internal val eventos = Eventos(this, Random(seed + 11))
+    /** Segundos até os chefões invadirem; negativo quando não há invasão nesta partida. */
+    internal fun invasaoEm() = if (online) raidT else -1.0
+
     class Horde(val id: Int, val x: Double, val y: Double, var wave: Int, var left: Int, val here: MutableSet<String> = HashSet())
     private class Ev(val x: Double, val y: Double, val to: String?, val write: JsonWriter.() -> Unit)
     private val events = ArrayList<Ev>()
-    private fun ev(x: Double, y: Double, to: String? = null, write: JsonWriter.() -> Unit) { events += Ev(x, y, to, write) }
-    private fun toast(to: String, kind: String, text: String, extra: String = "") = ev(0.0, 0.0, to) { v("msg"); v(kind); v(text); v(extra) }
+    internal fun ev(x: Double, y: Double, to: String? = null, write: JsonWriter.() -> Unit) { events += Ev(x, y, to, write) }
+    internal fun toast(to: String, kind: String, text: String, extra: String = "") = ev(0.0, 0.0, to) { v("msg"); v(kind); v(text); v(extra) }
     private fun dist(ax: Double, ay: Double, bx: Double, by: Double) = hypot(ax - bx, ay - by)
     private fun away(from: Double, to: Double): Double { var d = to - from; while (d > PI) d -= 2 * PI; while (d < -PI) d += 2 * PI; return d }
 
@@ -194,6 +206,9 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
                 if (target == null || target === pl || !target.alive) return
                 pl.pvpTarget = target.id; pl.pvpHead = a.getOrNull(2) == "1"; pl.target = 0; pl.chase = true; pl.pvpHold = 1e9
             }
+            "usa" -> brinca.usa(pl)
+            "vem" -> eventos.vem(pl)
+            "mapa" -> pl.mapa = a.getOrNull(1)?.toIntOrNull() ?: 0
             "pw" -> usePower(pl, if (a.getOrNull(1) == "1") 1 else 0)
             "trip" -> {
                 val b = map.bases.getOrNull(a.getOrNull(1)?.toIntOrNull() ?: return) ?: return
@@ -204,10 +219,10 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
             }
         }
     }
-    private fun teleport(pl: Player, b: Base) { pl.x = b.x + 20; pl.y = b.y + 110; pl.z = 0.0; pl.level = 0; pl.path = emptyList(); pl.moving = false; pl.climbing = false; pl.falling = false; pl.trail.clear() }
+    private fun teleport(pl: Player, b: Base) { pl.x = b.x + 20; pl.y = b.y + 110; pl.z = 0.0; pl.level = 0; pl.path = emptyList(); pl.moving = false; pl.climbing = false; pl.falling = false; pl.voo = null; pl.linha = null; pl.trail.clear() }
     private fun num(a: List<String>, i: Int) = a.getOrNull(i)?.toDoubleOrNull()?.takeIf { !it.isNaN() && !it.isInfinite() }
 
-    private fun goTo(pl: Player, x: Double, y: Double, z: Double) {
+    internal fun goTo(pl: Player, x: Double, y: Double, z: Double) {
         val lv = map.levelAt(x, y, z)
         if (pl.climbing || pl.falling) {
             // No meio da escada: termina o trecho atual e segue dali.
@@ -227,8 +242,8 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
         separate()
         stepShots(dt); stepMagias(dt); stepClouds(dt); stepPickups(dt); stepSurvivors(dt)
         decoys.forEach { it.life -= dt }; decoys.removeAll { it.life <= 0 }
-        enemies.removeAll { it.dead || (it.k.brain != Brain.BOSS && players.values.none { p -> dist(p.x, p.y, it.x, it.y) < 2100 }) }
-        director(dt)
+        enemies.removeAll { it.dead || (it.k.brain != Brain.BOSS && it.k.brain != Brain.FUJAO && players.values.none { p -> dist(p.x, p.y, it.x, it.y) < 2100 }) }
+        director(dt); brinca.tick(dt); eventos.tick(dt); eventos.adeus(dt)
         // Território de quem saiu decai devagar.
         if (clock.toLong() % 10 == 0L && territory.isNotEmpty()) { val present = players.keys; val iter = territory.entries.iterator(); var rem = 0; while (iter.hasNext() && rem < 3) { val (_, o) = iter.next(); if (o !in present) { iter.remove(); rem++ } } }
     }
@@ -239,6 +254,9 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
         val p = pl.p
         pl.cd -= dt; pl.attackT -= dt; pl.dashCd -= dt; pl.hurtT -= dt; pl.turbo -= dt; pl.bubble -= dt; pl.furia -= dt; pl.oculto -= dt; pl.emoteT -= dt; pl.calm += dt; pl.pvpCd -= dt; pl.duel -= dt; pl.pvpHold -= dt
         for (i in 0..1) pl.powerCd[i] = max(0.0, pl.powerCd[i] - dt)
+        brinca.jogador(pl, dt)
+        // Página aberta desde antes do mapa novo: os lugares não batem mais.
+        if (online && pl.mapa < Mundo.VERSAO) { pl.avisoT -= dt; if (pl.avisoT <= 0) { pl.avisoT = 40.0; toast(p.id, "no", "O mapa mudou! Recarregue a página para ver tudo no lugar") } }
         if (pl.combo > 0) { pl.comboT -= dt; if (pl.comboT <= 0) pl.combo = 0 }
         if (!pl.alive) {
             pl.downT += dt
@@ -261,8 +279,10 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
         }
         val bx = pl.x; val by = pl.y
         val speed = p.speed() * (if (pl.turbo > 0) 1.55 else 1.0)
-        if (pl.dashT > 0) { pl.dashT -= dt; shove(pl, cos(pl.dashA) * 980 * dt, sin(pl.dashA) * 980 * dt) } else follow(pl, speed, dt)
-        fight(pl); fightPvp(pl)
+        if (!brinca.voa(pl, dt)) {
+            if (pl.dashT > 0) { pl.dashT -= dt; shove(pl, cos(pl.dashA) * 980 * dt, sin(pl.dashA) * 980 * dt) } else follow(pl, speed, dt)
+            brinca.chao(pl, bx, by, dt); fight(pl); fightPvp(pl)
+        }
 
         pl.walked += dist(pl.x, pl.y, bx, by)
         if (pl.walked > 100) { p.add("stat:metros", (pl.walked / 100).toLong()); pl.walked %= 100.0 }
@@ -287,7 +307,7 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
     }
 
     /** Empurra respeitando paredes, água e a beirada do telhado. */
-    private fun shove(pl: Player, dx: Double, dy: Double) {
+    internal fun shove(pl: Player, dx: Double, dy: Double) {
         if (pl.level > 0) { val c = map.clampRoof(pl.level, pl.x + dx, pl.y + dy); pl.x = c[0]; pl.y = c[1]; return }
         if (!map.isBlocked(pl.x + dx, pl.y + dy)) { pl.x += dx; pl.y += dy } else if (!map.isBlocked(pl.x + dx, pl.y)) pl.x += dx else if (!map.isBlocked(pl.x, pl.y + dy)) pl.y += dy
     }
@@ -328,7 +348,8 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
             }
             t = null
         } else if (t != null && pl.moving && w.kind != WeaponKind.SPIN && !pl.climbing && !pl.falling) pl.moving = false
-        if (t == null) t = enemies.filter { !it.dead && inRange(pl, it, w) }.minByOrNull { dist(it.x, it.y, pl.x, pl.y) }
+        // no meio de uma brincadeira só briga quem escolhe um alvo: as mãos ficam livres para jogar
+        if (t == null && !brinca.emPaz(pl)) t = enemies.filter { !it.dead && inRange(pl, it, w) }.minByOrNull { dist(it.x, it.y, pl.x, pl.y) }
         if (t == null || pl.cd > 0 || pl.climbing || pl.falling || pl.dashT > 0) return
         val head = pl.aimHead && t.id == pl.target
         pl.ang = atan2(t.y - pl.y, t.x - pl.x)
@@ -380,7 +401,8 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
         if (head) dmg *= 1.5
         if (crit) dmg *= 1.5
         if (target.dashT > 0) { target.dodged = true; ev(target.x, target.y) { v("dodge"); v(target.x); v(target.y); v(target.z) }; return }
-        if (target.bubble > 0 || target.oculto > 0) { ev(pl.x, pl.y) { v("atk"); v(pl.id); v(w.id); v(target.x); v(target.y); v(target.z + 50) }; return }
+        if (target.bubble > 0 || target.oculto > 0 || target.voo != null) { ev(pl.x, pl.y) { v("atk"); v(pl.id); v(w.id); v(target.x); v(target.y); v(target.z + 50) }; return }
+        brinca.bateu(pl, target)
         target.hp -= dmg; target.hurtT = 0.18; target.calm = 0.0; target.duel = 6.0
         val push = 160.0; val a = atan2(target.y - pl.y, target.x - pl.x)
         // knockback: push the target using shove
@@ -419,7 +441,8 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
     private fun near(x: Double, y: Double, z: Double, rad: Double) = enemies.filter { !it.dead && dist(it.x, it.y, x, y) < rad + it.width * 0.4 && abs(it.z - z) < 130 }
 
     private fun strike(pl: Player, e: Enemy, base: Double, head: Boolean, w: Weapon?) {
-        if (e.dead) return
+        if (e.dead || eventos.acertou(pl, e)) return
+        pl.brabo = 4.0
         val crit = r.nextDouble() < pl.p.crit()
         var d = base * (0.92 + r.nextDouble() * 0.16); var block = false
         if (e.armor > 0) { if (head) { e.armor--; if (e.armor == 0) ev(e.x, e.y) { v("crack"); v(e.x); v(e.y); v(e.z + e.height) } } else { d *= 0.42; block = true } }
@@ -436,7 +459,7 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
             Effect.FIRE -> { e.burn = 2.4; e.burnDmg = base * 0.22 }
             Effect.ICE -> stun(e, if (big) 0.4 else 1.3)
             Effect.GOO -> stun(e, if (big) 0.25 else 0.6)
-            Effect.SHOCK -> near(e.x, e.y, e.z, 170.0).firstOrNull { it !== e }?.let { o -> o.hp -= d * 0.4; o.hurt = 0.16; o.lastHit = pl.id; o.lastWeapon = w.id; ev(e.x, e.y) { v("zap"); v(e.x); v(e.y); v(e.z + 50); v(o.x); v(o.y); v(o.z + 50) }; if (o.dead) kill(pl, o) }
+            Effect.SHOCK -> near(e.x, e.y, e.z, 170.0).firstOrNull { it !== e && it.k.brain != Brain.FUJAO }?.let { o -> o.hp -= d * 0.4; o.hurt = 0.16; o.lastHit = pl.id; o.lastWeapon = w.id; ev(e.x, e.y) { v("zap"); v(e.x); v(e.y); v(e.z + 50); v(o.x); v(o.y); v(o.z + 50) }; if (o.dead) kill(pl, o) }
             else -> {}
         }
         if (head) { pl.p.add("stat:cabeca", 1); fire(pl, "head", "", 1) }
@@ -445,10 +468,13 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
     }
 
     /** Depois de travado, o inimigo fica um tempo imune: arma rápida não congela ninguém para sempre. */
+    /** Dano de armadilha do mapa: conta para quem está por perto. */
+    internal fun machuca(pl: Player, e: Enemy, dano: Double) { val paz = pl.brabo; strike(pl, e, dano, false, null); pl.brabo = paz }
     private fun stun(e: Enemy, t: Double) { if (e.resist <= 0) { val q = t * (1 - 0.08 * e.iq); e.frozen = max(e.frozen, q); e.resist = q + 1.6 + 0.4 * e.iq } }
 
+    internal fun derruba(pl: Player, e: Enemy) = kill(pl, e)
     private fun kill(pl: Player, e: Enemy) {
-        e.hp = 0.0
+        e.hp = 0.0; eventos.derrubou(pl, e)
         ev(e.x, e.y) { v("die"); v(e.id); v(e.k.id); v(e.x); v(e.y); v(e.z); v(pl.id); v(e.size); v(if (e.k.zombie) 1 else 0) }
         pl.combo++; pl.comboT = 4.5; pl.p.max("max:combo", pl.combo.toLong()); fire(pl, "combo", "", pl.combo)
         if (pl.combo % 10 == 0) { pl.p.earn((pl.combo / 10).toLong().coerceAtMost(20), "combo"); toast(pl.id, "combo", "Combo ${pl.combo}!") }
@@ -503,6 +529,10 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
         var left = total; var n = 0
         while (left > 0 && n < 14) { val v = if (left >= 10) 10 else if (left >= 5) 5 else 1; drop("coin:$v", x, y, floor); left -= v; n++ }
     }
+    internal fun solta(kind: String, x: Double, y: Double) = drop(kind, x, y, 0.0)
+    /** Peça que vai direto para a mochila de uma pessoa só. */
+    internal fun ganha(pl: Player, id: String, n: Int) { pl.p.add("part:$id", n.toLong()); pl.p.add("stat:pecas", n.toLong()); fire(pl, "part", id, n) }
+    internal fun ganhaXp(pl: Player, n: Long) { if (pl.p.gainXp(n) > 0) levelUp(pl) }
     private fun drop(kind: String, x: Double, y: Double, floor: Double) { if (pickups.size < 160) pickups += Pickup(next(), kind, x, y, floor + 40, floor, r.nextInt(-150, 150).toDouble(), r.nextInt(-110, 130).toDouble(), r.nextInt(260, 480).toDouble(), 45.0) }
 
     private fun friends(pl: Player) = players.values.any { it !== pl && dist(it.x, it.y, pl.x, pl.y) < 6000 }
@@ -636,7 +666,7 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
     }
 
     fun damage(pl: Player, amount: Double): Boolean {
-        if (!pl.alive || pl.bubble > 0 || pl.oculto > 0) return false
+        if (!pl.alive || pl.bubble > 0 || pl.oculto > 0 || pl.voo != null) return false
         if (pl.dashT > 0) {
             if (!pl.dodged) { pl.dodged = true; pl.p.add("stat:esquivas", 1); fire(pl, "dodge", "", 1); ev(pl.x, pl.y) { v("dodge"); v(pl.id); v(pl.x); v(pl.y); v(pl.z + 120) } }
             return false
@@ -649,6 +679,7 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
         return true
     }
     private fun fall(pl: Player) {
+        brinca.caiu(pl)
         pl.hp = 0.0; pl.downT = 0.0; pl.reviveT = 0.0; pl.downBy = ""; pl.moving = false; pl.path = emptyList(); pl.combo = 0; pl.target = 0; pl.pvpTarget = ""
         if (pl.climbing || pl.falling) { pl.climbing = false; pl.falling = false; pl.z = map.heightOf(pl.level) }
         pl.p.add("stat:quedas", 1)
@@ -664,7 +695,7 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
     /** Sorteia uma variação forte. Chefões e pequenininhos ficam de fora. */
     private fun mod(lvl: Int, kind: String): Int { val k = Catalog.enemyById.getValue(kind); if (k.brain == Brain.BOSS || k.brain == Brain.MINIBOSS || k.brain == Brain.BOMBER || r.nextDouble() > Balance.special(lvl)) return 0; return when { lvl >= 12 && r.nextInt(100) < 22 -> Mod.GIANT; k.zombie && r.nextInt(100) < 55 -> Mod.ARMOR; else -> Mod.FURY } }
 
-    private fun slide(e: Enemy, dx: Double, dy: Double): Boolean {
+    internal fun slide(e: Enemy, dx: Double, dy: Double): Boolean {
         if (e.level > 0) { val c = map.clampRoof(e.level, e.x + dx, e.y + dy); e.x = c[0]; e.y = c[1]; return true }
         if (e.k.brain == Brain.FLYER) { e.x = (e.x + dx).coerceIn(40.0, map.width - 40); e.y = (e.y + dy).coerceIn(40.0, map.height - 40); return true }
         if (!map.isBlocked(e.x + dx, e.y + dy)) { e.x += dx; e.y += dy; return true }
@@ -682,11 +713,12 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
             if (e.dead) { val o = players[e.lastHit]; if (o != null) kill(o, e); return }
         }
         if (abs(e.kx) + abs(e.ky) > 5) { if (!e.climbing) slide(e, e.kx * dt, e.ky * dt); val q = 1 - min(1.0, 7 * dt); e.kx *= q; e.ky *= q }
+        if (e.k.brain == Brain.FUJAO) { if (e.frozen > 0) { e.frozen -= dt * 2; return }; return eventos.corre(e, dt) }
         if (e.frozen > 0) { e.frozen -= dt; if (e.state != 2) return }
         if (e.k.raid != null) return stepRaid(e, dt)
 
         val decoy = decoys.firstOrNull { dist(it.x, it.y, e.x, e.y) < 620 && abs(it.z - e.z) < 40 }
-        val foe = if (decoy != null) null else players.values.filter { it.alive && it.oculto <= 0 && dist(it.x, it.y, e.x, e.y) < 850 }.minByOrNull { dist(it.x, it.y, e.x, e.y) + abs(it.z - e.z) }
+        val foe = if (decoy != null) null else players.values.filter { it.alive && it.oculto <= 0 && !brinca.emPaz(it) && dist(it.x, it.y, e.x, e.y) < 850 }.minByOrNull { dist(it.x, it.y, e.x, e.y) + abs(it.z - e.z) }
         val tx = decoy?.x ?: foe?.x; val ty = decoy?.y ?: foe?.y; val tz = decoy?.z ?: foe?.z
         if (tx == null || ty == null || tz == null) return wander(e, dt)
         val boss = e.k.brain == Brain.BOSS; val miniboss = e.k.brain == Brain.MINIBOSS; val fly = e.k.brain == Brain.FLYER
@@ -1011,7 +1043,7 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
         val iq = e.iq; val had = e.guard > 0
         e.guard -= dt; e.guardCd -= dt; e.hopCd -= dt; e.special -= dt; e.flee -= dt; e.calm += dt; e.took = max(0.0, e.took - e.maxHp * 0.02 * dt)
         val bait = if (iq < 6) decoys.firstOrNull { dist(it.x, it.y, e.x, e.y) < 620 && abs(it.z - e.z) < 40 } else null
-        val foe = if (bait != null) null else players.values.filter { it.alive && it.oculto <= 0 && dist(it.x, it.y, e.x, e.y) < 3400 && !safe(it) }
+        val foe = if (bait != null) null else players.values.filter { it.alive && it.oculto <= 0 && !brinca.emPaz(it) && dist(it.x, it.y, e.x, e.y) < 3400 && !safe(it) }
             .minByOrNull { dist(it.x, it.y, e.x, e.y) + (if (iq >= 4) 600 * it.hp / it.p.maxHp() else 0.0) - (if (it.id == e.prey) 170 else 0) }
         val tx = bait?.x ?: foe?.x; val ty = bait?.y ?: foe?.y; val tz = bait?.z ?: foe?.z
         if (tx == null || ty == null || tz == null) { e.state = 0; e.prey = ""; return wander(e, dt) }
@@ -1142,17 +1174,19 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
 
     fun snapshot(me: Player, withProfile: Boolean): String { fun see(x: Double, y: Double) = abs(x - me.x) < VIEW_X && abs(y - me.y) < VIEW_Y
       return json {
-        n("t", clock); n("now", now)
+        n("t", clock); n("now", now); n("mapa", Mundo.VERSAO)
         key("me"); obj {
             s("id", me.id); n("hp", me.hp); n("max", me.p.maxHp()); n("dash", max(0.0, me.dashCd)); n("combo", me.combo); n("comboT", max(0.0, me.comboT) / 4.5); n("tense", tension(me))
             key("pw"); list { v(me.powerCd[0]); v(me.powerCd[1]) }
             n("target", me.target); n("down", if (me.alive) -1.0 else me.downT); n("revive", me.reviveT / 1.6); n("chest", if (me.chest >= 0) me.chestT / 0.55 else 0.0)
-            val g = guide(me); if (g != null) { key("goal"); list { v(g[0]); v(g[1]); v(g[2]) } }
+            brinca.acao(me)?.let { a -> key("acao"); list { v(a.id); v(a.texto); v(if (a.pronto) 1 else 0) } }
+            brinca.quadro(me)?.let { q -> key("festa"); list { v(q[0] as String); v(q[1] as String); v(q[2] as String); v(q[3] as Double) } }
+            val g = brinca.alvo(me) ?: eventos.alvo(me) ?: guide(me); if (g != null) { key("goal"); list { v(g[0]); v(g[1]); v(g[2]) } }
         }
         arr("P", players.values) { p ->
             list {
                 v(p.id); v(p.p.name); v(p.x); v(p.y); v(p.z); v(p.ang)
-                v(if (!p.alive) 5 else if (p.dashT > 0) 4 else if (p.climbing) 2 else if (p.falling) 3 else if (p.moving) 1 else 0)
+                v(if (!p.alive) 5 else if (p.voo?.jeito == "bonde") 0 else if (p.dashT > 0) 4 else if (p.climbing) 2 else if (p.falling) 3 else if (p.moving) 1 else 0)
                 v(p.hp / p.p.maxHp()); v(p.p.level); v(p.p.weapon().id); v(p.p.lookString()); v(p.attacks)
                 v((if (p.bubble > 0) 1 else 0) + (if (p.turbo > 0) 2 else 0) + (if (p.hurtT > 0) 4 else 0) + (if (p.furia > 0) 8 else 0) + (if (p.oculto > 0) 16 else 0)); v(if (p.emoteT > 0) p.emote else 0)
             }
@@ -1170,6 +1204,14 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
         arr("O", map.chests.filter { see(it.x, it.y) && chestReady[it.id] > clock }) { v(it.id) }
         arr("X", enemies.filter { !it.dead && it.k.brain == Brain.BOSS }) { list { v(it.x); v(it.y); v(it.k.id) } }
         arr("ev", events.filter { (it.to == null && see(it.x, it.y)) || it.to == me.id }) { e -> list { e.write(this) } }
+        // brincadeiras: coisas soltas, o que cada um carrega, o rei (todos sabem onde ele está) e o caldo do Panelão
+        val solto = (brinca.coisas + brinca.galinhas + eventos.coisas).filter { dist(it.x, it.y, me.x, me.y) < 2700 }
+        if (solto.isNotEmpty()) arr("G", solto) { list { v(it.id); v(it.tipo); v(it.x); v(it.y); v(it.z) } }
+        val marcas = players.values.map { it.id to brinca.marca(it) }.filter { it.second.isNotEmpty() }
+        if (marcas.isNotEmpty()) arr("L", marcas) { list { v(it.first); v(it.second) } }
+        players[brinca.rei]?.let { k -> key("R"); list { v(k.id); v(k.x); v(k.y) } }
+        eventos.escreve(me, this); brinca.boneca(me)?.let { b -> key("Q"); list { v(b[0]); v(b[1]) } }
+        if (brinca.naPanela > 0) { key("F"); list { v(brinca.naPanela); v(brinca.metaPanela()) } }
         if (territory.isNotEmpty()) { val byOwner = territory.entries.groupBy({ it.value }) { it.key }; key("T"); list { for ((pid, cells) in byOwner) { list { v(pid); list { for (ci in cells) v(ci) } } } } }
         n("tc", terrCols)
         if (withProfile) { key("profile"); raw(me.p.toJson()) }
