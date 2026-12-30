@@ -40,9 +40,11 @@ function lit(s: Slot) { if (!s.lit && s.img) { const q = document.createElement(
 
 /** Boneco pronto para desenhar: medidas em unidades do jogo, com os pés em 0,0. */
 export function boneco(id: string, up: boolean, white = false) {
-  const d = all[id], w = up ? d.c : d.f, s = ask(id), img = white ? lit(s) : s.img, q = white ? 0.5 : 1; const at = (n: string): V => [w.M[n][0], w.M[n][1]];
-  const raw = (c: Ctx, n: string) => { const b = (n === 'skate' ? d.f : w).P[n]; if (!b || !img) return; c.imageSmoothingQuality = 'high'; c.drawImage(img, b[0] * q, b[1] * q, b[2] * q, b[3] * q, b[4], b[5], b[6], b[7]); };
-  const has = (n: string) => !!w.P[n], mark = (n: string) => !!w.M[n];
+  const d = all[id], w = up ? d.c : d.f, s = ask(id), img = white ? lit(s) : s.img, q = white ? 0.5 : 1; const at = (n: string): V => { const p = (/^(bola|rod|ra|rf)$/.test(n) ? d.f : w).M[n]; return [p[0], p[1]]; };
+  const raw = (c: Ctx, n: string) => { const b = (n === 'skate' || n.startsWith('x_') ? d.f : w).P[n]; if (!b || !img) return; c.imageSmoothingQuality = 'high'; c.drawImage(img, b[0] * q, b[1] * q, b[2] * q, b[3] * q, b[4], b[5], b[6], b[7]); };
+  const has = (n: string) => !!(n.startsWith('x_') ? d.f : w).P[n], mark = (n: string) => !!w.M[n];
+  /** Pano solto (capa, cabelo comprido): cortado em faixas inclinadas, para ondular sem quebrar o contorno. leva(k) = quanto anda para o lado, k de 0 (em cima) a 1 (barra). */
+  const pano = (c: Ctx, n: string, leva: (k: number) => number, faixas = 9) => { const b = w.P[n]; if (!b || !img) return; c.imageSmoothingQuality = 'high'; const h = b[7] / faixas; for (let i = 0; i < faixas; i++) { const a = leva(i / faixas), z = leva((i + 1) / faixas), y = b[5] + h * i, e = i < faixas - 1 ? 0.5 : 0; c.save(); c.transform(1, 0, (z - a) / h, 1, a - (y * (z - a)) / h, 0); c.drawImage(img, b[0] * q, (b[1] + (b[3] * i) / faixas) * q, b[2] * q, (b[3] / faixas + (e * b[3]) / b[7]) * q, b[4], y, b[6], h + e); c.restore(); } };
   /** Peça girada em volta de um ponto e levada até outro. */
   const put = (c: Ctx, n: string, from: V, to: V, rot: number) => { if (!has(n)) return; c.save(); c.translate(to[0], to[1]); c.rotate(rot); c.translate(-from[0], -from[1]); raw(c, n); c.restore(); };
   /** Braço de borracha: gira no ombro e estica para a mão chegar; a dobra da luva segue o braço. grip = ângulo do cabo: mão fechada segurando. */
@@ -54,5 +56,5 @@ export function boneco(id: string, up: boolean, white = false) {
     if (grip !== undefined || fist) { behind?.(g); put(c, 'k' + sd, h, e, r); put(c, 'g' + sd, at('q' + sd), g, grip === undefined ? r * turn : Math.atan(Math.tan(grip))); }
     else { put(c, 'm' + sd, h, e, r * turn); put(c, 'k' + sd, h, e, r); }
   };
-  return { at, raw, has, mark, put, arm };
+  return { at, raw, pano, has, mark, put, arm };
 }

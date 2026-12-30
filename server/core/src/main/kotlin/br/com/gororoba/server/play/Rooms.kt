@@ -87,6 +87,7 @@ class RoomHub(
     private val progress: ProgressRepository, private val friends: FriendRepository, private val accounts: AccountRepository,
     internal val events: EventPublisher, internal val clock: Clock, threads: Int = Runtime.getRuntime().availableProcessors(),
     private val maxRooms: Int = 500, internal val graceMs: Long = 40_000, internal val onError: (Throwable) -> Unit = { it.printStackTrace() },
+    private val gifts: List<Gift> = Gift.all,
 ) : AutoCloseable {
     private val rooms = ConcurrentHashMap<String, Room>()
     private val where = ConcurrentHashMap<String, Room>()
@@ -192,7 +193,14 @@ class RoomHub(
         if (unsaved.containsKey(id)) { saver.submit { store(ProgressChange(id, emptyMap(), emptyMap(), emptyMap(), clock.instant())) }.get(5, TimeUnit.SECONDS); if (unsaved.containsKey(id)) fail(503, "Ainda estou salvando seu progresso. Tente de novo em instantes.") }
         val a = accounts.byId(id) ?: fail(401, "Entre de novo.")
         val d = progress.load(id)
-        if (d.nums.isEmpty()) Profile.fresh(id, a.username).also { persist(it); flush() } else Profile(id, a.username, HashMap(d.nums), HashMap(d.texts))
+        (if (d.nums.isEmpty()) Profile.fresh(id, a.username).also { persist(it); flush() } else Profile(id, a.username, HashMap(d.nums), HashMap(d.texts))).also { deliver(it) }
+    }
+    /** Entrega os presentes que faltam. Moedas e marca vão juntas para o banco: ou entram as duas, ou tenta de novo na próxima. */
+    private fun deliver(p: Profile) {
+        if (roomOf(p.id) != null) return // dentro do mundo o saldo que vale é o de lá
+        val due = gifts.filter { p[it.mark] == 0L && it.isFor(p.name) }; if (due.isEmpty()) return
+        val sum = due.sumOf { it.coins }; val c = ProgressChange(p.id, due.associate { it.mark to 1L } + ("coins" to p.coins + sum), emptyMap(), mapOf("presente" to sum), clock.instant())
+        if (retry { progress.save(c) }) p.nums.putAll(c.nums)
     }
     private fun flush() { try { saver.submit {}.get(5, TimeUnit.SECONDS) } catch (_: RejectedExecutionException) {} }
 

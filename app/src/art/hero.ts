@@ -1,6 +1,7 @@
 import { weapons } from './arms';
 import { boneco, estado, heroId } from './bonecos';
 import { enfeite, passo } from './andar';
+import { meiaVolta } from './andar-novos';
 import { massa, nuvem } from './efeitos';
 import { moveOf } from './attacks';
 import { C, Ctx, INK, LINE, begin, box, ell, eye, glove, ink, limb, line, p2, poly, shade, shadow, spark, star, svg, ticks, wedge, print } from './pen';
@@ -243,7 +244,7 @@ function glasses(c: Ctx, id: string, b: Body, t: number, front: number) {
 
 /** Desenha o personagem com os pés em (0,0), virado para a direita. */
 export function drawHero(c: Ctx, l: Look, p: Pose) {
-  const b = bodies[l.corpo] ?? bodies.feijao; const col = skin(l); const st = p.state ?? 'idle'; const t = p.t; const at = p.attack ?? 0; const up = (p.up ?? 0) > 0.500, front = p.front ?? 0;
+  const b = bodies[l.corpo] ?? bodies.feijao; const col = skin(l); const st = p.state ?? 'idle'; const t = p.t; const at = p.attack ?? 0; let up = (p.up ?? 0) > 0.500; const front = p.front ?? 0;
   begin(c); const nid = heroId(SLOTS.map((k) => l[k]).join(',')), como = nid ? estado(nid) : 'sem', rid = como === 'pronto' ? nid : '';
   if (como === 'vindo') { if (!p.noShadow) shadow(c, 40); massa(c, nuvem(0, -46, 38, 3, t), '#ffffff', 3); return; }
   const run = st === 'walk' || st === 'dash'; const mv = p.mv ?? (run ? 1 : 0); const ph = p.ph ?? t * (st === 'dash' ? 17 : 9.500);
@@ -299,6 +300,7 @@ export function drawHero(c: Ctx, l: Look, p: Pose) {
   if (st === 'climb') { hx = 16; hy = ay - 34 - Math.sin(t * 9) * 14; } else if (st === 'fall') { hx = ax + 20; hy = ay - 24; } else if (p.cheer) { hx = ax + 12; hy = ay - 44 + Math.sin(t * 7 + 1) * 3; ang = -1.400; } else if (st === 'down') { hx = ax + 8; hy = ay + 24; }
   const armed = p.weapon && weapons[p.weapon] && st !== 'climb' && st !== 'down';
   if (rid) {
+    if (meiaVolta(rid, t, st === 'walk' && mv > 0.9 && !(at > 0))) up = !up;
     const B = boneco(rid, up, !!p.hurt), W = st === 'walk' || (st === 'idle' && mv > 0) ? mv : 0, g = passo(rid, { ph, t, m: W, f: front, up, atk: at, armed: !!armed, dash: st === 'dash' }), plain = st === 'climb' || st === 'fall' || st === 'down' || st === 'dash' || !!p.cheer, n = plain ? 0 : 1;
     const mix = (a: number, z: number) => a + (z - a) * n; const tilt = mix(lean, g.tilt + (at > 0 ? 0.07 * Math.sin(at * Math.PI) : 0)), dy = mix(bob, g.dy + Math.sin(t * 2.2) * 1.3 * (1 - W)), q = mix(sq, g.sq + (p.sq ?? 0) + Math.sin(t * 2.2) * 0.012 * (1 - W));
     const body = (fn: () => void) => { c.save(); c.translate(0, dy); c.rotate(tilt); c.scale((1 - q) * mix(1, g.flip), 1 + q); fn(); c.restore(); };
@@ -306,13 +308,17 @@ export function drawHero(c: Ctx, l: Look, p: Pose) {
     const left = () => body(() => { const s = up ? 'D' : 'E', r = B.at('h' + s), k = up ? -1 : 1; B.arm(c, s, plain ? [r[0] + bh[0] + ax + 9, r[1] + bh[1] - ay - 24] : [r[0] + g.E[0] * k, r[1] + g.E[1]], 0.75, undefined, undefined, g.fist && !plain); });
     const right = () => body(() => { const s = up ? 'E' : 'D', r = B.at('h' + s), k = up ? -1 : 1; const to: [number, number] = armed ? [r[0] + hx - ax - 13, r[1] + hy - ay - 14] : plain ? [r[0] + k * (hx - ax - 13), r[1] + hy - ay - 14] : [r[0] + g.D[0] * k, r[1] + g.D[1]];
       B.arm(c, s, to, 0.75, armed ? ang : undefined, (w) => { if (!armed) return; c.save(); c.translate(w[0], w[1]); c.rotate(ang); c.scale(0.86 * own[0], 0.86 * own[1]); if (own[2]) { c.translate(42, 0); c.rotate(own[2]); c.translate(-42, 0); } weapons[p.weapon!](c, t); c.restore(); }, g.fist && !plain); });
-    const items = () => body(() => { const k = up ? -1 : 1; c.save(); c.translate(-30 * k, -58); c.rotate(mix(sway * 0.05, g.costas) * k); c.translate(30 * k, 58); B.raw(c, 'costas'); if (!B.has('skate') && !B.has('guitarra')) { c.restore(); return; } if (g.board < 0.02 || plain) B.raw(c, 'guitarra'); c.restore(); });
+    const solto = B.has('juba'), vento = st === 'dash' ? 1.35 : W * (1 - 0.8 * front);
+    const items = () => body(() => { if (solto) { const s = 1.2 + 3.6 * Math.min(1, st === 'dash' ? 1 : W), v = up ? 0 : Math.min(1, vento), voa = 0.1 * v * (1 + 0.35 * Math.sin(t * 2.7)); c.save(); c.translate(-14 * v, -84); c.rotate(voa * 1.6); c.scale(1 - 0.16 * v, 1 - voa * 0.5); c.translate(0, 84); B.pano(c, 'costas', (k) => -(up ? 30 : 44) * vento * k ** 1.2 + Math.sin(t * 5.4 - k * 4.2) * k * s * (1 + 0.5 * v)); c.restore(); B.pano(c, 'juba', (k) => -15 * vento * k ** 1.5 + Math.sin(t * 5.4 - k * 3.4 - 0.7) * k * s * 0.6); return; }
+      const k = up ? -1 : 1; c.save(); c.translate(-30 * k, -58); c.rotate(mix(sway * 0.05, g.costas) * k); c.translate(30 * k, 58); const asa = B.has('asas'), bate = (n: string) => { c.save(); c.translate(0, -58); c.scale(g.cx, g.cy); c.translate(0, 58); if (g.cx > 0.05) B.raw(c, n); c.restore(); }; if (asa && !up) bate('asas'); if (asa) B.raw(c, 'costas'); else bate('costas'); if (asa && up) bate('asas'); if (!B.has('skate') && !B.has('guitarra')) { c.restore(); return; } if (g.board < 0.02 || plain) B.raw(c, 'guitarra'); c.restore(); });
     const feet = () => { F('E', f1, g.f1, -1); F('D', f2, g.f2, 1); };
     const hatp = () => { const o = B.mark('t') ? B.at('t') : null; if (!o) return; c.save(); c.translate(o[0], o[1] + mix(0, g.hatY)); c.rotate(mix(0, g.hat)); c.translate(-o[0], -o[1]); B.raw(c, 'topo'); c.restore(); };
-    const main = () => body(() => { B.raw(c, 'corpo'); if (!up && Math.sin(t * 0.9 + rid.length) > 0.993) B.raw(c, 'pisca'); hatp(); });
-    if (!plain) enfeite(c, rid, B, g, { ph, t, m: W, f: front, up, atk: at, armed: !!armed, dash: false }, 0);
-    if (up) { right(); left(); feet(); main(); items(); } else { const tras = rid === 'ninja' && !armed && W > 0.5; items(); left(); if (tras) right(); feet(); main(); if (!tras) right(); }
-    if (!plain) enfeite(c, rid, B, g, { ph, t, m: W, f: front, up, atk: at, armed: !!armed, dash: false }, 1);
+    const main = () => body(() => { B.raw(c, 'corpo'); if (!up && Math.sin(t * 0.9 + rid.length) > 0.993) B.raw(c, 'pisca'); if (!up || !solto) hatp(); });
+    const extra = (fase: number) => { if (!plain) enfeite(c, rid, B, g, { ph, t, m: W, f: front, up, atk: at, armed: !!armed, dash: false }, fase); };
+    if (g.giro && !plain) { c.translate(g.eixo[0], g.eixo[1] + g.alto); c.rotate(g.giro); c.translate(-g.eixo[0], -g.eixo[1]); }
+    extra(0); if (up) extra(2);
+    if (up) { right(); left(); feet(); main(); items(); if (solto) body(hatp); } else { const tras = rid === 'ninja' && !armed && W > 0.5; items(); left(); if (tras) right(); feet(); main(); extra(2); if (!tras) right(); }
+    extra(1);
     c.restore(); return;
   }
   const hand = () => { c.save(); frame(); if (armed) { c.save(); c.translate(hx, hy); c.rotate(ang); c.scale(0.860 * own[0], 0.860 * own[1]); if (own[2]) { c.translate(42, 0); c.rotate(own[2]); c.translate(-42, 0); } weapons[p.weapon!](c, t); c.restore(); } if (two) { arm(ax - 6, ay + 2, bh[0], bh[1], 4); glove(c, bh[0], bh[1], 0.500); } arm(ax - 3, ay, hx, hy, 10); glove(c, hx, hy, armed ? 0.500 + ang * 0.300 : st === 'climb' ? -0.300 : 2.500); c.restore(); };

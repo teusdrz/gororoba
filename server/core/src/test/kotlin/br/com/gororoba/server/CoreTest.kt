@@ -36,6 +36,16 @@ class CoreTest {
         assertEquals(166_328L, hub.load(id).coins)
         assertTrue(hub.act(id, "buypreset", "monarca", "").first.ok); assertEquals(66_328L, progress.load(id).nums["coins"])
     }
+    @Test fun presente_entra_uma_vez_so_e_na_conta_certa() {
+        val id = new("Sortuda"); val outra = new("Vizinha"); val db = Unstable(); val gifts = listOf(Gift("teste", Gift.key("sortuda"), 45_000))
+        fun hub() = RoomHub(db, ties, repo, { events += it }, Clock.systemUTC(), 2, onError = {}, gifts = gifts).also { opened += it }
+        val h = hub(); rich(id); rich(outra)
+        db.down = true; assertEquals(166_328L, h.load(id).coins, "sem banco, o presente espera"); db.down = false
+        assertEquals(211_328L, h.load(id).coins); assertEquals(211_328L, h.load(id).coins); assertEquals(211_328L, hub().load(id).coins, "servidor reiniciado não repete")
+        assertEquals(211_328L, progress.load(id).nums["coins"]); assertEquals(listOf(45_000L), progress.ledger(id, 5).filter { it.reason == "presente" }.map { it.amount })
+        assertEquals(166_328L, h.load(outra).coins)
+        assertTrue(h.act(id, "buypreset", "princesagelo", "").first.ok); assertEquals(166_328L, h.load(id).coins)
+    }
     @Test fun compra_dentro_do_mundo_espera_o_banco_voltar() {
         val id = new("Nomundo"); val db = Unstable(); val hub = RoomHub(db, ties, repo, { events += it }, Clock.systemUTC(), 2, onError = {}).also { opened += it }
         hub.load(id); rich(id); val box = Box(); val c = hub.connect(hub.create(id, false).ticket, box)!!; until { box.got.isNotEmpty() }

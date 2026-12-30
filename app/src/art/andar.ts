@@ -1,18 +1,20 @@
 import { type Ctx, INK, ell } from './pen';
 import type { boneco } from './bonecos';
+import { enfeiteNovo, passoNovo } from './andar-novos';
 import { passoPodre } from './podre-vivo';
 /** O jeito de andar de cada personagem. Tudo volta ao repouso quando m = 0. */
-type V3 = [number, number, number]; type V2 = [number, number];
-export interface Passo { f1: V3; f2: V3; dy: number; tilt: number; sq: number; E: V2; D: V2; hat: number; hatY: number; costas: number; flip: number; board: number; fist: boolean }
-interface In { ph: number; t: number; m: number; f: number; up: boolean; atk: number; armed: boolean; dash: boolean }
+export type V3 = [number, number, number]; export type V2 = [number, number];
+/** cx e cy esticam o que vai nas costas (asa batendo, corda girando); giro roda o boneco inteiro em volta de `eixo`, subindo `alto`. */
+export interface Passo { f1: V3; f2: V3; dy: number; tilt: number; sq: number; E: V2; D: V2; hat: number; hatY: number; costas: number; flip: number; board: number; fist: boolean; cx: number; cy: number; giro: number; alto: number; eixo: V2 }
+export interface In { ph: number; t: number; m: number; f: number; up: boolean; atk: number; armed: boolean; dash: boolean }
 const { sin, cos, PI, max, min, abs } = Math; const cl = (x: number) => max(0, min(1, x)), ease = (x: number) => { x = cl(x); return x * x * (3 - 2 * x); };
 /** Pé: apoia e escorrega para trás (parte longa), sobe e volta (parte curta). duty = quanto fica no chão. */
 const pe = (ph: number, len: number, hi: number, duty = 0.56, toe = 0.5): V3 => { const u = (((ph / (2 * PI)) % 1) + 1) % 1; if (u < duty) { const k = u / duty; return [len * (1 - 2 * k), 0, k < 0.16 ? -0.32 * toe * (1 - k / 0.16) : k > 0.72 ? toe * 0.75 * ((k - 0.72) / 0.28) : 0]; } const k = (u - duty) / (1 - duty), e = ease(k); return [len * (-1 + 2 * e), -sin(k * PI) * hi, toe * (0.75 * (1 - k) - 0.32 * k) + sin(k * PI) * 0.22 * toe]; };
 export function passo(id: string, i: In): Passo {
   const { ph, t, m } = i, k = 1 - 0.5 * i.f, s = sin(ph), l = 0.5 - 0.5 * cos(ph * 2), hit = max(0, cos(ph * 2 - 0.5)) ** 4; const idle = sin(t * 2.2 - 0.6);
-  const g: Passo = { f1: pe(ph, 17 * k, 10), f2: pe(ph + PI, 17 * k, 10), dy: -l * 5, tilt: 0.05 + s * 0.02, sq: l * 0.025 - hit * 0.02, E: [s * 15, -abs(s) * 4], D: [-s * 13, -abs(s) * 4], hat: 0.05 * sin(ph * 2 - 1.2), hatY: 1.5 * sin(ph * 2 - 1.4), costas: 0.05 * s, flip: 1, board: 0, fist: false };
+  const g: Passo = { f1: pe(ph, 17 * k, 10), f2: pe(ph + PI, 17 * k, 10), dy: -l * 5, tilt: 0.05 + s * 0.02, sq: l * 0.025 - hit * 0.02, E: [s * 15, -abs(s) * 4], D: [-s * 13, -abs(s) * 4], hat: 0.05 * sin(ph * 2 - 1.2), hatY: 1.5 * sin(ph * 2 - 1.4), costas: 0.05 * s, flip: 1, board: 0, fist: false, cx: 1, cy: 1, giro: 0, alto: 0, eixo: [0, -62] };
   const feet = (len: number, hi: number, duty?: number, toe?: number) => { g.f1 = pe(ph, len * k, hi, duty, toe); g.f2 = pe(ph + PI, len * k, hi, duty, toe); };
-  switch (id) {
+  if (!passoNovo(id, i, g, pe)) switch (id) {
     case 'valentao': feet(21, 11); g.tilt = -0.06 + s * 0.055; g.dy = -l * 5; g.E = [s * 20, -4 - abs(s) * 7]; g.D = [-s * 17 - 4, -4 - abs(s) * 7]; g.fist = m > 0.5; g.hat = 0.07 * sin(ph * 2 - 1.5); break; // marrento: peito para trás, ombro gingando
     case 'tranquilo': feet(12, 4, 0.64, 0.25); g.tilt = 0.10 + s * 0.03; g.dy = 1.5 - l * 2; g.E = [sin(ph - 1) * 9 + 4, 3]; g.D = [-sin(ph - 1) * 9 + 4, 3]; g.sq = -0.02 + l * 0.015; break; // preguiçoso: arrasta o chinelo, braço mole
     case 'festeiro': feet(15, 21, 0.46, 0.8); g.dy = -abs(s) * 13; g.tilt = s * 0.09; g.sq = abs(s) * 0.05 - 0.035; g.E = [s * 12 - 5, -20 - s * 18]; g.D = [-s * 12 + 5, -20 + s * 18]; break; // saltitando
@@ -30,14 +32,14 @@ export function passo(id: string, i: In): Passo {
     case 'dragao': feet(16, 16, 0.6, 0.25); g.dy = -l * 7 + hit * 2; g.sq = l * 0.03 - hit * 0.05; g.tilt = 0.06 + s * 0.075; g.E = [s * 9 - 7, -3]; g.D = [-s * 8 - 1, -2]; g.costas = sin(ph - 0.9) * 0.24; g.fist = m > 0.5; break; // pisada pesada, cauda chicoteia
     case 'monarca': g.f1 = pe(ph, 19 * k, 15, 0.55, -0.7); g.f2 = pe(ph + PI, 19 * k, 15, 0.55, -0.7); g.tilt = -0.07; g.dy = -l * 6; g.E = [s * 16, -3 - abs(s) * 4]; g.D = [-s * 14 - 4, -3 - abs(s) * 4]; g.fist = m > 0.5; g.hatY = 4 * min(0, sin(ph * 2 - 1.6)); g.hat = 0.04 * s; g.costas = s * 0.12; break; // marcha real
   }
-  const z: Passo = { f1: [0, 0, 0], f2: [0, 0, 0], dy: 0, tilt: 0, sq: 0, E: [0, idle * 1.2], D: [0, idle * 1.2], hat: idle * 0.012, hatY: idle * 0.5, costas: idle * 0.02, flip: 1, board: 0, fist: false }; const x = (a: number, b: number) => a + (b - a) * m;
-  return { f1: g.f1.map((v, q) => x(z.f1[q], v)) as V3, f2: g.f2.map((v, q) => x(z.f2[q], v)) as V3, dy: x(0, g.dy), tilt: x(0, g.tilt), sq: x(0, g.sq), E: [x(z.E[0], g.E[0]), x(z.E[1], g.E[1])], D: [x(z.D[0], g.D[0]), x(z.D[1], g.D[1])], hat: x(z.hat, g.hat), hatY: x(z.hatY, g.hatY), costas: x(z.costas, g.costas), flip: m > 0.9 ? g.flip : 1, board: g.board, fist: g.fist };
+  const z: Passo = { f1: [0, 0, 0], f2: [0, 0, 0], dy: 0, tilt: 0, sq: 0, E: [0, idle * 1.2], D: [0, idle * 1.2], hat: idle * 0.012, hatY: idle * 0.5, costas: idle * 0.02, flip: 1, board: 0, fist: false, cx: 1, cy: 1, giro: 0, alto: 0, eixo: g.eixo }; const x = (a: number, b: number) => a + (b - a) * m;
+  return { f1: g.f1.map((v, q) => x(z.f1[q], v)) as V3, f2: g.f2.map((v, q) => x(z.f2[q], v)) as V3, dy: x(0, g.dy), tilt: x(0, g.tilt), sq: x(0, g.sq), E: [x(z.E[0], g.E[0]), x(z.E[1], g.E[1])], D: [x(z.D[0], g.D[0]), x(z.D[1], g.D[1])], hat: x(z.hat, g.hat), hatY: x(z.hatY, g.hatY), costas: x(z.costas, g.costas), flip: m > 0.9 ? g.flip : 1, board: g.board, fist: g.fist && m > 0.5, cx: g.cx, cy: x(1, g.cy), giro: m > 0.9 ? g.giro : 0, alto: m > 0.9 ? g.alto : 0, eixo: g.eixo };
 }
 const puff = (c: Ctx, x: number, y: number, r: number, a: number, col = '#fff7e6') => { if (a <= 0) return; c.globalAlpha = a; ell(c, x, y, r, r * 0.8, col, 2.2); c.globalAlpha = 1; };
 const risco = (c: Ctx, x: number, y: number, l: number, a: number) => { c.globalAlpha = a; c.strokeStyle = '#fff'; c.lineWidth = 2.6; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y); c.lineTo(x - l, y); c.stroke(); c.globalAlpha = 1; };
 /** O que acompanha o passo: skate, bolhas, fogo, poeira. fase 0 = atrás do boneco, 1 = na frente. */
 export function enfeite(c: Ctx, id: string, B: ReturnType<typeof boneco>, g: Passo, i: In, fase: number) {
-  const m = i.m, t = i.t;
+  const m = i.m, t = i.t; if (enfeiteNovo(c, id, B, g, i, fase) || fase === 2) return;
   if (id === 'punk' && fase === 0 && g.board >= 0.02) {
     // a guitarra sai das costas girando e cai de rodinhas no chão
     const e = ease(g.board), a = B.at('gt'); if (e < 0.86) { c.save(); c.translate(a[0] * (1 - e) - sin(e * PI) * 58, a[1] * (1 - e * e) - sin(e * PI) * 30 - 10 * e); c.rotate(-e * (PI * 2 - 1.1)); c.translate(-a[0], -a[1]); B.raw(c, 'guitarra'); c.restore(); }

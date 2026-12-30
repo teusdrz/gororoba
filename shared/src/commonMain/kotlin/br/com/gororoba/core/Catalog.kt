@@ -383,6 +383,29 @@ object Catalog {
         Preset("fofura", "Fofura", "Cor de manga e coração mole.",
             listOf("corpo.gota","cor.manga","olhos.normal","boca.sorriso","cabelo.franja","chapeu.nenhum","oculos.nenhum","roupa.listrada","bota.branca","costas.nenhum"), 0, 1),
     )
+    /** Personagens com andar próprio, da faixa de 5 mil a 45 mil moedas. */
+    val novos = listOf(
+        Preset("craque", "Craque da Várzea", "Camisa 10 de rua: anda fazendo embaixadinha.",
+            listOf("corpo.ovo","cor.cacau","olhos.normal","boca.sorriso","cabelo.black","chapeu.nenhum","oculos.nenhum","roupa.dez","bota.tenis","costas.nenhum"), 5000, 1),
+        Preset("bailarina", "Bailarina", "Na ponta do pé, salta de um lado ao outro da rua.",
+            listOf("corpo.gota","cor.cacau","olhos.brilho","boca.batom","cabelo.coque","chapeu.nenhum","oculos.nenhum","roupa.praia","bota.branca","costas.nenhum"), 8000, 1),
+        Preset("vaqueiro", "Vaqueiro", "Galopa no cavalinho de pau e gira o laço.",
+            listOf("corpo.feijao","cor.laranja","olhos.normal","boca.bigode","cabelo.topete","chapeu.palha","oculos.nenhum","roupa.junina","bota.galocha","costas.nenhum"), 11000, 2),
+        Preset("fada", "Fada das Flores", "Voa batendo as asas e deixa pétalas pelo caminho.",
+            listOf("corpo.gota","cor.manga","olhos.brilho","boca.sorriso","cabelo.cachos","chapeu.nenhum","oculos.nenhum","roupa.macacao","bota.pantufa","costas.borboleta"), 15000, 2),
+        Preset("capoeira", "Mestre Ginga", "Anda na ginga e, de vez em quando, solta um aú.",
+            listOf("corpo.feijao","cor.cacau","olhos.normal","boca.sorriso","cabelo.trancas","chapeu.nenhum","oculos.nenhum","roupa.nenhum","bota.chinelo","costas.violao"), 19000, 3),
+        Preset("bruxinha", "Bruxinha", "Vai de vassoura, com o gatinho na garupa.",
+            listOf("corpo.pera","cor.limao","olhos.brilho","boca.presa","cabelo.trancas","chapeu.cone","oculos.nenhum","roupa.moletom","bota.coturno","costas.capa"), 23000, 3),
+        Preset("robo", "Robô Sucata", "Recolhe os pés e roda em uma roda só.",
+            listOf("corpo.feijao","cor.menta","olhos.normal","boca.reta","cabelo.nenhum","chapeu.antena","oculos.visor","roupa.nenhum","bota.tenis","costas.mochila"), 28000, 4),
+        Preset("sereia", "Sereia do Rio", "Pega onda em plena calçada, com um siri na cabeça.",
+            listOf("corpo.gota","cor.menta","olhos.brilho","boca.sorriso","cabelo.franja","chapeu.nenhum","oculos.nenhum","roupa.nenhum","bota.branca","costas.cauda"), 33000, 4),
+        Preset("motoqueira", "Motoqueira", "Sobe na lambreta e empina no meio da rua.",
+            listOf("corpo.feijao","cor.chiclete","olhos.normal","boca.sorriso","cabelo.franja","chapeu.bone","oculos.redondo","roupa.moletom","bota.coturno","costas.nenhum"), 39000, 5),
+        Preset("princesagelo", "Princesa de Gelo", "Faz nascer uma prancha de gelo e sai deslizando.",
+            listOf("corpo.ovo","cor.nuvem","olhos.brilho","boca.sorriso","cabelo.trancas","chapeu.coroa","oculos.nenhum","roupa.chuva","bota.patins","costas.capa"), 45000, 6),
+    )
     val premiums = listOf(
         Preset("chef", "Chef Raiz", "Fogão no peito, panela na cabeça e bom humor de feira.",
             listOf("corpo.feijao","cor.menta","olhos.brilho","boca.bigode","cabelo.coque","chapeu.chef","oculos.nenhum","roupa.dolma","bota.coturno","costas.mochila"), 50000, 8),
@@ -407,7 +430,7 @@ object Catalog {
         Preset("monarca", "Monarca Lendário", "Coroa na cabeça e trono no coração.",
             listOf("corpo.estrela","cor.ouro","olhos.trio","boca.presa","cabelo.raio","chapeu.coroa","oculos.monoculo","roupa.armadura","bota.foguete","costas.cauda"), 100000, 30),
     )
-    val presets = starters + premiums
+    val presets = starters + novos + premiums
     val presetById = presets.associateBy { it.id }
 
     // ---------- itens premium (fora de venda; ficam para quem já tem) ----------

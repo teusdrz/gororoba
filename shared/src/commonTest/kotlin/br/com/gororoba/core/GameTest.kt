@@ -24,6 +24,20 @@ class GameTest {
         for ((_, same) in all.groupBy { it.kind }) for ((a, b) in same.sortedBy { it.damage }.zipWithNext()) assertTrue(a.damage / a.cooldown < b.damage / b.cooldown, "${b.id} rende menos que ${a.id}")
     }
 
+    /** Faixa nova: dez personagens de 5 mil a 45 mil, todos com visual próprio, que se compram uma vez só. */
+    @Test fun personagens_novos_comecam_em_cinco_mil_e_se_compram_uma_vez() {
+        val novos = Catalog.novos; assertEquals(10, novos.size); assertEquals(5_000, novos.first().price)
+        assertEquals(novos.sortedBy { it.price }, novos, "do mais barato para o mais caro"); assertTrue(novos.last().price < Catalog.premiums.minOf { it.price })
+        assertEquals(Catalog.presets.size, Catalog.presets.map { it.look }.toSet().size, "visual repetido"); assertEquals(Catalog.presets.size, Catalog.presets.map { it.id }.toSet().size, "nome repetido")
+        for (n in novos) {
+            for ((slot, peca) in Catalog.slots.zip(n.look)) assertTrue(peca.startsWith("$slot.") && Catalog.allCosmeticById[peca] != null, "${n.id}: $peca")
+            val p = Profile.fresh("novo", "Nina"); p["level"] = n.minLevel.toLong(); p["coins"] = n.price - 1L
+            assertFalse(Rules.act(p, "buypreset", n.id).ok, "${n.id} sem moedas"); assertEquals(n.price - 1L, p.coins)
+            p["coins"] = n.price + 7L; assertTrue(Rules.act(p, "buypreset", n.id).ok, n.id); assertEquals(7L, p.coins); assertEquals(n.look, Catalog.slots.map { p.texts["look:$it"] })
+            assertTrue(Rules.act(p, "buypreset", "valentao").ok); assertTrue(Rules.act(p, "buypreset", n.id).ok, "vestir de novo é de graça"); assertEquals(7L, p.coins)
+        }
+    }
+
     @Test fun catalogo_tem_cinquenta_armas_em_cada_raridade_e_roupas_com_bonus() {
         for (rarity in Rarity.values()) assertTrue(Catalog.weapons.count { it.rarity == rarity } >= 50, rarity.name)
         val p = Profile.fresh("roupa", "Rita"); rich(p)

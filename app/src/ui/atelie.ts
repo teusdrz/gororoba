@@ -30,9 +30,9 @@ function lookWith(base: string, c: Cosmetic): string {
 async function doAction(action: string, arg: string, arg2 = '') {
   if (busy) return;
   busy = true;
-  try {
-    if (await act(action, arg, arg2)) redrawNow();
-  } finally { busy = false; }
+  let ok = false;
+  try { ok = await act(action, arg, arg2); } finally { busy = false; }
+  if (ok) redrawNow(); // só redesenha depois de liberar, senão os cartões nascem travados
 }
 
 // ---------- abas ----------
