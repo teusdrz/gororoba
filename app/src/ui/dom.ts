@@ -98,8 +98,37 @@ export function topo(ink = 'rgba(19,19,19,.075)') {
 document.documentElement.style.setProperty('--topo', topo());
 
 // ---------- avisos ----------
+const saidas = new WeakMap<HTMLElement, () => void>(), saindo = new WeakSet<HTMLElement>();
+/** Todo aviso que entra na frente do jogo sai pelo X ou arrastado para cima. Devolve o X, para cada aviso pôr no lugar certo; `fim` tira o aviso da tela. */
+export function dispensavel(el: HTMLElement, fim: () => void) { el.dataset.sai = ''; saidas.set(el, fim); return h('button', { class: 'xis', 'aria-label': 'Fechar aviso', onclick: (e: MouseEvent) => { e.stopPropagation(); dispensa(el); } }, ico('fechar', 3)); }
+function dispensa(el: HTMLElement) {
+  const fim = saidas.get(el); if (!fim || saindo.has(el)) return; saindo.add(el); const ms = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 190;
+  const a = el.animate([{ translate: '0 -80px', opacity: 0 }], { duration: ms, easing: 'ease-in', fill: 'forwards' }); setTimeout(() => { fim(); saindo.delete(el); a.cancel(); }, ms);
+}
+/** O toque que fecha um aviso não pode apertar o botão que estava atrás dele. */
+function engole(x: number, y: number) { const f = (e: MouseEvent) => { if (Math.hypot(e.clientX - x, e.clientY - y) < 30) { e.stopPropagation(); e.preventDefault(); } }; addEventListener('click', f, true); setTimeout(() => removeEventListener('click', f, true), 400); }
+let fechou = -1; let dedo: { el: HTMLElement; alvo: Element; id: number; t: number; x: number; y: number; dx: number; dy: number } | null = null;
+const altura = (n: Element) => Number(getComputedStyle(n).zIndex) || Number(getComputedStyle(n.parentElement!).zIndex) || 0;
+// O aviso não segura o toque: quem só toca nele continua batendo e andando. O jogo só perde o dedo que subiu a partir de um aviso.
+addEventListener('pointerdown', (e) => {
+  const alvo = e.target as Element, noJogo = !!alvo.closest('#jogo'), dono = alvo.closest<HTMLElement>('[data-sai]'); let el = alvo.closest('button') ? dono : null;
+  // Com um aviso por cima do outro, sai o que está na frente.
+  if (!el && !alvo.closest('.analogico,.hud button')) el = [...document.querySelectorAll<HTMLElement>('[data-sai]')].filter((n) => { const r = n.getBoundingClientRect(); return (noJogo || n === dono || n.classList.contains('brinde')) && r.width > 0 && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; }).sort((p, q) => altura(q) - altura(p))[0] ?? null;
+  if (el) dedo = { el, alvo, id: e.pointerId, t: performance.now(), x: e.clientX, y: e.clientY, dx: 0, dy: 0 };
+}, true);
+addEventListener('pointermove', (e) => {
+  const d = dedo; if (d?.id !== e.pointerId) return; d.dx = e.clientX - d.x; d.dy = e.clientY - d.y; if (performance.now() - d.t > 900) { dedo = null; return; }
+  if (d.dy < -28 && -d.dy > Math.abs(d.dx)) { dedo = null; if (d.alvo instanceof HTMLCanvasElement) d.alvo.dispatchEvent(new PointerEvent('pointercancel', { pointerId: d.id })); dispensa(d.el); fechou = d.id; }
+}, true);
+// Com um dedo no analógico o celular não gera "click" para o segundo: o X responde quando o dedo sai.
+addEventListener('pointerup', (e) => {
+  if (fechou === e.pointerId) { fechou = -1; engole(e.clientX, e.clientY); } const d = dedo; if (d?.id !== e.pointerId) return; dedo = null;
+  if (d.alvo.closest('.xis') && Math.hypot(d.dx, d.dy) < 26) { engole(e.clientX, e.clientY); dispensa(d.el); }
+}, true);
+// Numa lista que rola, o navegador toma o dedo para rolar: se ele já ia para cima, vale como fechar.
+addEventListener('pointercancel', (e) => { if (e.isTrusted && fechou === e.pointerId) fechou = -1; const d = dedo; if (d?.id !== e.pointerId) return; dedo = null; if (d.dy < -6 && -d.dy > Math.abs(d.dx)) dispensa(d.el); }, true);
 const toasts = h('div', { class: 'brindes', 'aria-live': 'polite' });
-export function toast(text: string, ms = 2400, desenho?: Node) { if (!text) return; const ui = document.getElementById('ui')!; if (!toasts.isConnected) ui.append(toasts); const t = h('div', { class: `brinde${desenho ? ' festa' : ''}` }, desenho ?? null, text); toasts.append(t); while (toasts.children.length > 3) toasts.firstChild!.remove(); setTimeout(() => t.remove(), ms); }
+export function toast(text: string, ms = 2400, desenho?: Node) { if (!text) return; const ui = document.getElementById('ui')!; if (!toasts.isConnected) ui.append(toasts); const t = h('div', { class: `brinde${desenho ? ' festa' : ''}` }, desenho ?? null, h('span', null, text)); t.append(dispensavel(t, () => t.remove())); toasts.append(t); while (toasts.children.length > 3) toasts.firstChild!.remove(); setTimeout(() => t.remove(), ms); }
 export function modal(cls: string, ...kids: Kid[]) { const v = h('div', { class: 'veu', role: 'dialog', 'aria-modal': 'true', onclick: (e: MouseEvent) => { if (e.target === v) v.remove(); } }, h('div', { class: `carta ${cls}` }, kids)); document.getElementById('ui')!.append(v); return v; }
 export function ask(title: string, text: string, yes: string, go: () => void, cls = 'v2') { const v = modal(cls, h('h2', null, title), h('p', { style: 'margin:10px 0 18px;font-weight:700' }, text), h('div', { class: 'linha' }, h('button', { class: 'b claro sp', onclick: () => v.remove() }, 'Voltar'), h('button', { class: 'b sp', onclick: () => { v.remove(); go(); } }, yes))); }
 export { p2, svg, type Ctx };

@@ -153,7 +153,7 @@ export class GameView {
     const p = this.pointer; if (!p || p.id !== e.pointerId) return; this.pointer = null;
     if (!p.done && !p.sent) this.tap(p.x0, p.y0);
   };
-  private cancel = () => { this.pointer = null; };
+  private cancel = (e: PointerEvent) => { if (this.pointer?.id === e.pointerId) this.pointer = null; };
   private keyDown = (e: KeyboardEvent) => { if (e.repeat || (e.target as HTMLElement).tagName === 'INPUT') return; this.keys.add(e.code); };
   private keyUp = (e: KeyboardEvent) => { this.keys.delete(e.code); };
   private keyMove(dt: number) {

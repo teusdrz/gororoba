@@ -8,7 +8,7 @@ import { DAY, EMOTES, GameView } from '../game/view';
 import { radar } from '../game/minimap';
 import type { Session, Snap } from '../net/session';
 import { act, num, onProfile, S } from './state';
-import { actor, fmt, h, ico, jogoPic, npcActor, pic, toast } from './dom';
+import { actor, dispensavel, fmt, h, ico, jogoPic, npcActor, pic, toast } from './dom';
 import { isMobile, joystick, stickPref } from './joystick';
 import { goalText, type Panel, type Where } from './panels';
 import { CartaoEvento } from './evento';
@@ -22,7 +22,7 @@ const seen = { get: () => { try { return sessionStorage.getItem(seenKey); } catc
 /** Painel sobre o jogo: vida, missão, poderes, falas, avisos e tutorial. */
 export class Hud {
   el: HTMLElement; private off: () => void; private heart = h('i'); private hp = h('span'); private xp = h('i'); private lvl = h('span', { class: 'lv' }); private coins = h('span'); private goal = h('button', { class: 'alvo' }); private combo = h('div', { class: 'combo', hidden: true }); private comboN = 0; private face = h('div', { class: 'retrato' }); private faceKey = ''; private prest = -1;
-  private acao = h('button', { class: 'acao', hidden: true }); private acaoKey = ''; private quadro = h('div', { class: 'quadro', role: 'status', hidden: true }); private quadroKey = ''; private quadroT = h('b', { class: 'tempo' }); private quadroS = h('span');
+  private acao = h('button', { class: 'acao', hidden: true }); private acaoKey = ''; private quadro = h('div', { class: 'quadro', role: 'status', hidden: true }); private quadroKey = ''; private quadroX = dispensavel(this.quadro, () => { this.quadro.hidden = true; }); private quadroT = h('b', { class: 'tempo' }); private quadroS = h('span');
   private boss = h('div', { class: 'chefe', hidden: true }); private pw: { b: HTMLButtonElement; id: string; cd: HTMLElement; max: number }[] = []; private shop: HTMLButtonElement; private talkEl: HTMLElement | null = null; private queue: { npc: string; text: string }[] = []; private tip: HTMLElement | null = null; private tut = 0; private tutCount = 0; private playT = 0; private nextRest = 90 * 60; private n = 0;
   private evento!: CartaoEvento; private mic: BotaoVoz | null; private map = h('canvas', { 'aria-hidden': 'true' }); private clock = h('canvas', { class: 'hora', width: 102, height: 102, 'aria-hidden': 'true' }); private clockKey = '';
   constructor(private view: GameView, session: Session, open: (p: Panel) => void, pause: () => void, leaveGame?: () => void, voz?: Voz | null) {
@@ -37,7 +37,7 @@ export class Hud {
       h('div', { class: 'cofre' }, h('span', { class: 'vid' }, pic('moeda', 1, 24), this.coins), h('button', { class: 'vid so', 'aria-label': 'Menu', onclick: () => { sound.sfx('click'); pause(); } }, ico('menu')), leaveGame ? h('button', { class: 'vid so', 'aria-label': 'Sair', onclick: () => { sound.sfx('click'); leaveGame(); } }, ico('sair')) : null, session.online ? h('span', { class: 'vid chip', style: 'padding:0 12px' }, 'Mundo ', session.code) : null),
       h('div', { class: 'canto' }, h('button', { class: 'radar', 'aria-label': 'Mapa', onclick: () => { sound.sfx('click'); open('mapa'); } }, this.map, this.clock), this.goal),
       this.mic?.el ?? null, this.combo, this.acao, h('div', { class: 'baixo' }, this.shop, emo, h('div', { class: 'sp', style: 'pointer-events:none' }), this.pw[1].b, this.pw[0].b));
-    this.evento = new CartaoEvento(this.el, session, () => this.tut < 6); this.el.append(h('div', { class: 'hudmeio' }, this.evento.el, this.quadro, this.boss));
+    this.evento = new CartaoEvento(this.el, session, () => this.tut < 6); this.el.append(h('div', { class: 'hudmeio' }, this.evento.el, this.quadro, this.boss)); this.el.querySelector('.canto')!.append(this.evento.volta);
     // O botão da vez responde no toque, sem esperar o dedo sair: na pescaria cada instante conta.
     this.acao.addEventListener('pointerdown', (e) => { e.preventDefault(); this.usa(); }); this.acao.addEventListener('click', (e) => { if (e.detail === 0) this.usa(); }); addEventListener('keydown', this.tecla);
     this.goal.addEventListener('click', () => { sound.sfx('click'); open('missoes'); }); view.onHud = (s, n) => this.tick(s, n); view.onEvent = (e) => this.event(e); view.onNpc = (id) => this.npc(id); view.onInput = (k) => this.input(k);
@@ -49,7 +49,7 @@ export class Hud {
   /** Botão e quadro das brincadeiras do bairro, do jeito que o servidor manda. */
   private festa(s: Snap) {
     const a = s.me.acao, k = a ? a.join('|') : ''; if (k !== this.acaoKey) { const mudou = a?.[0] !== this.acaoKey.split('|')[0]; this.acaoKey = k; this.acao.hidden = !a; if (a) { const texto = h('span', null, a[1]); if (mudou || !this.acao.children.length) this.acao.replaceChildren(jogoPic(a[0], 46), texto, isMobile() ? '' : h('kbd', null, 'E')); else this.acao.children[1].replaceWith(texto); this.acao.classList.toggle('espera', !a[2]); this.acao.classList.toggle('ja', a[1] === 'PUXA!'); } }
-    const f = s.me.festa, q = f ? f[0] : ''; if (q !== this.quadroKey) { this.quadroKey = q; this.quadro.hidden = !f; if (f) this.quadro.replaceChildren(jogoPic(f[0], 44), h('div', { class: 'sp' }, h('i', null, f[1]), this.quadroS), this.quadroT); }
+    const f = s.me.festa, q = f ? f[0] : ''; if (q !== this.quadroKey) { this.quadroKey = q; this.quadro.hidden = !f; if (f) this.quadro.replaceChildren(jogoPic(f[0], 44), h('div', { class: 'sp' }, h('i', null, f[1]), this.quadroS), this.quadroT, this.quadroX); }
     if (!f) return; if (this.quadroS.textContent !== f[2]) this.quadroS.textContent = f[2]; const n = Math.max(0, Math.ceil(f[3])), t = f[3] < 0 ? '' : n > 59 ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}` : String(n); if (this.quadroT.textContent !== t) { this.quadroT.textContent = t; this.quadroT.hidden = !t; }
     this.quadro.classList.toggle('alerta', f[2].startsWith('ESTÁ COM VOCÊ') || f[2].startsWith('PAROU!') || (t !== '' && n < 6 && f[1] !== 'Trono do Castelo'));
   }
@@ -92,7 +92,7 @@ export class Hud {
     if (dark) { c.fillStyle = '#f6e6a8'; c.beginPath(); c.arc(17, 17, 7, 0, 7); c.fill(); c.fillStyle = '#33406e'; c.beginPath(); c.arc(20.5, 14.8, 6, 0, 7); c.fill(); c.fillStyle = '#f6e6a8'; for (const [x, y] of [[23, 12], [25, 19]]) { c.beginPath(); c.arc(x, y, 1, 0, 7); c.fill(); } } else { c.strokeStyle = '#ffd76a'; c.lineWidth = 1.8; c.lineCap = 'round'; for (let i = 0; i < 8; i++) { const a = i * 0.785; c.beginPath(); c.moveTo(17 + Math.cos(a) * 7.6, 17 + Math.sin(a) * 7.6); c.lineTo(17 + Math.cos(a) * 10, 17 + Math.sin(a) * 10); c.stroke(); } c.fillStyle = '#ffd76a'; c.beginPath(); c.arc(17, 17, 5.2, 0, 7); c.fill(); }
   }
 
-  private banner(title: string, sub = '') { this.el.querySelectorAll('.aviso').forEach((n) => n.remove()); const el = h('div', { class: 'aviso' }, h('div', { class: 'tit' }, title), sub ? h('span', { class: 'chip' }, sub) : null); this.el.append(el); setTimeout(() => el.remove(), 2700); }
+  private banner(title: string, sub = '') { this.el.querySelectorAll('.aviso').forEach((n) => n.remove()); const el = h('div', { class: 'aviso' }, h('div', { class: 'tit' }, title), sub ? h('span', { class: 'chip' }, sub) : null); el.append(dispensavel(el, () => el.remove())); this.el.append(el); setTimeout(() => el.remove(), 2700); }
   private event(e: (string | number)[]) {
     if (e[0] === 'prest' && e[1] === S.profile?.id) { viuPrestigio(e[1] as string, e[2] as number); setTimeout(() => cerimonia(e[2] as number), 350); return; }
     if (this.evento.event(e)) return;
@@ -106,7 +106,7 @@ export class Hud {
   private story() { const m = S.profile?.story; if (!m || this.tut < 6) return; if (seen.get() !== m.key) { seen.set(m.key); this.queue.push({ npc: m.npc, text: m.intro }); } this.next(); }
   private npc(id: string) { const m = S.profile!.story as Mission; const idle: Record<string, string> = { marmita: 'Se cair, levanta. Se tiver fome, tem sopa. Se tiver zumbi, tem frigideira!', parafuso: 'Peça sobrando? Turbina a arma! Na Oficina dá para melhorar quantas vezes quiser.', linha: 'Meu bem, com esse visual? Junta uns retalhos e passa no Ateliê!', bipe: 'BIPE. Baús em telhados contêm 40% mais alegria. Estatística inventada. BIPE.' }; this.queue = [{ npc: id, text: m.npc === id ? `${goalText(m).text}. ${m.intro}` : idle[id] }]; this.next(); }
   private next() {
-    if (this.talkEl) return; const q = this.queue.shift(); if (!q) return; let i = 0; const p = h('p'); const speaking = () => i < q.text.length; const el = h('div', { class: 'fala', role: 'status', onclick: () => { if (speaking()) { i = q.text.length; p.textContent = q.text; return; } done(); } }, npcActor(q.npc, 112, 130, speaking), h('b', null, NPC[q.npc].name), p, h('i', null, 'Toque para seguir')); this.talkEl = el; this.el.append(el);
+    if (this.talkEl) return; const q = this.queue.shift(); if (!q) return; let i = 0; const p = h('p'); const speaking = () => i < q.text.length; const el = h('div', { class: 'fala', role: 'status', onclick: () => { if (speaking()) { i = q.text.length; p.textContent = q.text; return; } done(); } }, npcActor(q.npc, 112, 130, speaking), h('b', null, NPC[q.npc].name), p, h('i', null, 'Toque para seguir')); el.append(dispensavel(el, () => { this.queue = []; done(); })); this.talkEl = el; this.el.append(el);
     const timer = setInterval(() => { if (!el.isConnected) { clearInterval(timer); return; } if (speaking()) { i += 2; p.textContent = q.text.slice(0, i); if (i % 6 === 0) sound.sfx('talk', q.text.charCodeAt(i) || 0); } }, 34); const auto = setTimeout(() => done(), 4000 + q.text.length * 75); const done = () => { clearInterval(timer); clearTimeout(auto); if (this.talkEl !== el) return; el.remove(); this.talkEl = null; this.next(); };
   }
 

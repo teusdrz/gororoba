@@ -2,7 +2,7 @@ import { partBy } from '../core';
 import { sound } from '../audio/audio';
 import { EVENTOS } from '../game/eventos';
 import type { Session, Snap } from '../net/session';
-import { actor, h, jogoPic, pic, toast } from './dom';
+import { actor, dispensavel, h, jogoPic, pic, toast } from './dom';
 import { S } from './state';
 
 type Linha = [id: string, nome: string, pontos: number];
@@ -12,13 +12,15 @@ const FRIO = ['#5fb6ff', '#7fd8e8', '#ffd23a', '#ff9a2e', '#ff3b2e'];
 /** Acontecimento do mundo na tela: a chamada grande, o cartão com tempo e placar ao vivo e o pódio com os prêmios. */
 export class CartaoEvento {
   el = h('div', { class: 'evento', hidden: true, role: 'status' }); private k = ''; private nome = h('i'); private txt = h('span'); private tempo = h('b', { class: 'tempo' }); private placar = h('div', { class: 'placar' }); private meio = h('div', { class: 'anda', hidden: true }); private ir: HTMLButtonElement; private antes = ''; private podia = false; private chamado: HTMLElement | null = null; private podio: HTMLElement | null = null;
+  /** Quem fecha o cartão fica só com um botão no canto, que traz ele de volta. No próximo acontecimento o cartão aparece de novo. */
+  volta = h('button', { class: 'volta', hidden: true, 'aria-label': 'Mostrar o acontecimento', onclick: () => { sound.sfx('click'); this.fechado = false; } }); private voltaT = h('b'); private fechado = false; private x = dispensavel(this.el, () => { this.fechado = true; this.el.hidden = true; });
   constructor(private hud: HTMLElement, private session: Session, private quieto: () => boolean) { this.ir = this.voar(); }
   private voar() { return h('button', { class: 'voar', onclick: () => { this.session.send('vem'); sound.sfx('power'); this.chamado?.remove(); this.chamado = null; } }, jogoPic('chuva', 30, false), 'Ir de paraquedas'); }
 
   tick(s: Snap) {
-    const w = s.W; if (!w || this.quieto()) { if (!this.el.hidden) { this.el.hidden = true; this.k = ''; } if (this.chamado) { this.chamado.remove(); this.chamado = null; } return; }
-    if (this.k !== w.k) { this.k = w.k; this.antes = ''; this.ir = this.voar(); this.el.style.setProperty('--cor', EVENTOS[w.k]?.cor ?? '#ffc52f'); this.nome.textContent = EVENTOS[w.k]?.nome ?? ''; this.el.replaceChildren(h('div', { class: 'alto' }, jogoPic(w.k, 44), h('div', { class: 'sp' }, this.nome, this.txt), this.tempo), this.meio, this.placar, this.ir); }
-    this.el.hidden = false; if (this.txt.textContent !== w.txt) this.txt.textContent = w.txt; const t = relogio(Math.abs(w.t)); if (this.tempo.textContent !== t) this.tempo.textContent = t;
+    const w = s.W; if (!w || this.quieto()) { if (this.k) { this.el.hidden = this.volta.hidden = true; this.fechado = false; this.k = ''; } if (this.chamado) { this.chamado.remove(); this.chamado = null; } return; }
+    if (this.k !== w.k) { this.k = w.k; this.fechado = false; this.volta.style.setProperty('--cor', EVENTOS[w.k]?.cor ?? '#ffc52f'); this.volta.replaceChildren(jogoPic(w.k, 32), this.voltaT); this.antes = ''; this.ir = this.voar(); this.el.style.setProperty('--cor', EVENTOS[w.k]?.cor ?? '#ffc52f'); this.nome.textContent = EVENTOS[w.k]?.nome ?? ''; this.el.replaceChildren(h('div', { class: 'alto' }, jogoPic(w.k, 44), h('div', { class: 'sp' }, this.nome, this.txt), this.tempo), this.meio, this.placar, this.ir, this.x); }
+    this.el.hidden = this.fechado; this.volta.hidden = !this.fechado; if (this.txt.textContent !== w.txt) this.txt.textContent = w.txt; const t = relogio(Math.abs(w.t)); if (this.tempo.textContent !== t) this.tempo.textContent = this.voltaT.textContent = t;
     this.el.classList.toggle('vem', w.t < 0); this.el.classList.toggle('corre', w.t > 0 && w.t < 10); if (this.chamado && this.podia && !w.ir) { this.chamado.remove(); this.chamado = null; } this.podia = w.ir === 1; this.ir.hidden = !w.ir || !!this.chamado; if (this.chamado) this.chamado.querySelector<HTMLElement>('.voar')!.hidden = !w.ir;
     const key = `${w.k}|${Math.round(w.q * 100)}|${w.est}|${w.meu}|${w.pos}|${w.top.map((q) => q.join()).join(';')}`; if (key === this.antes) return; this.antes = key;
     // Andamento: barra para quem empurra junto, termômetro para o tesouro.
@@ -32,13 +34,13 @@ export class CartaoEvento {
     const tipo = String(e[0]); if (!/^ev(ento|conta|vale|fim)$/.test(tipo)) return false; if (this.quieto()) return true;
     if (tipo === 'evento') { sound.festa('chamada'); this.chama(String(e[1]), String(e[2])); }
     else if (tipo === 'evconta') sound.festa('bip');
-    else if (tipo === 'evvale') { sound.festa('apito'); this.chamado?.remove(); this.chamado = null; const el = h('div', { class: 'aviso' }, h('div', { class: 'tit' }, 'VALENDO!')); this.hud.append(el); setTimeout(() => el.remove(), 1500); }
+    else if (tipo === 'evvale') { sound.festa('apito'); this.chamado?.remove(); this.chamado = null; const el = h('div', { class: 'aviso' }, h('div', { class: 'tit' }, 'VALENDO!')); el.append(dispensavel(el, () => el.remove())); this.hud.append(el); setTimeout(() => el.remove(), 1500); }
     else this.fim(e);
     return true;
   }
   private chama(k: string, lugar: string) {
-    const v = EVENTOS[k]; if (!v) return; this.chamado?.remove(); this.podio?.remove();
-    const el = h('div', { class: 'chamado', style: `--cor:${v.cor}` }, h('div', { class: 'medalhao' }, jogoPic(k, 92)), h('small', null, 'Acontecendo agora'), h('h2', null, v.nome), h('p', null, v.chama), h('div', { class: 'onde' }, lugar), this.voar()); this.chamado = el; this.hud.append(el);
+    const v = EVENTOS[k]; if (!v) return; this.chamado?.remove(); this.podio?.remove(); this.fechado = false;
+    const el = h('div', { class: 'chamado', style: `--cor:${v.cor}` }, h('div', { class: 'medalhao' }, jogoPic(k, 92)), h('small', null, 'Acontecendo agora'), h('h2', null, v.nome), h('p', null, v.chama), h('div', { class: 'onde' }, lugar), this.voar()); el.append(dispensavel(el, () => { el.remove(); if (this.chamado === el) this.chamado = null; })); this.chamado = el; this.hud.append(el);
     setTimeout(() => { el.classList.add('some'); setTimeout(() => { el.remove(); if (this.chamado === el) this.chamado = null; }, 260); }, 6200);
   }
   private fim(e: unknown[]) {
@@ -50,10 +52,10 @@ export class CartaoEvento {
     // O abraço, a captura e o caixote abrindo aparecem antes de o pódio entrar na frente.
     const espera = k === 'ladrao' || k === 'crianca' || k === 'tesouro' ? 1700 : 500;
     const ordem = topo.length > 2 ? [topo[1], topo[0], topo[2]] : topo.length === 2 ? [topo[1], topo[0]] : topo, alto = (q: (typeof topo)[number]) => topo.indexOf(q);
-    const el = h('div', { class: 'podio', style: `--cor:${v.cor}` }, h('button', { class: 'fecha', 'aria-label': 'Fechar', onclick: () => el.remove() }, '×'), h('small', null, v.nome), h('h2', null, texto || (pos === 1 ? 'Você venceu!' : `${topo[0]?.[1] ?? ''} venceu!`)),
+    const el = h('div', { class: 'podio', style: `--cor:${v.cor}` }, h('small', null, v.nome), h('h2', null, texto || (pos === 1 ? 'Você venceu!' : `${topo[0]?.[1] ?? ''} venceu!`)),
       h('div', { class: 'degraus' }, ordem.map((q) => h('div', { class: `d${alto(q) + 1}${q[0] === eu ? ' sou' : ''}` }, actor(q[2], 74, 88, { cheer: alto(q) === 0, noShadow: true }), h('div', { class: 'bloco' }, h('b', null, `${alto(q) + 1}º`), h('span', null, q[0] === eu ? 'Você' : q[1]), h('i', null, `${q[3]} ${q[3] === 1 ? 'ponto' : 'pontos'}`))))),
       pos > 3 ? h('p', null, `Você ficou em ${pos}º lugar, com ${pts} ${pts === 1 ? 'ponto' : 'pontos'}`) : null,
       h('div', { class: 'premio' }, h('small', null, 'Seu prêmio'), h('div', null, ganhou.map(([id, n]) => h('span', { title: partBy.get(id)?.name ?? '', class: /^(engrenagem|cristal|gema)$/.test(id) ? 'boa' : '' }, pic('peca', id, 40), `×${n}`)), h('span', null, pic('moeda', 1, 32), `+${moedas}`))));
-    this.podio = el; setTimeout(() => { if (this.podio === el && !this.chamado) this.hud.append(el); }, espera); setTimeout(() => { el.classList.add('some'); setTimeout(() => el.remove(), 260); }, 7500 + espera);
+    el.append(dispensavel(el, () => el.remove())); this.podio = el; setTimeout(() => { if (this.podio === el && !this.chamado) this.hud.append(el); }, espera); setTimeout(() => { el.classList.add('some'); setTimeout(() => el.remove(), 260); }, 7500 + espera);
   }
 }
