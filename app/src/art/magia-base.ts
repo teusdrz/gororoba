@@ -25,6 +25,8 @@ export interface Cena {
   foes: number[];
   /** visual de quem soltou, para as sombras do ninja */
   look: string;
+  /** aparelho fraco: as camadas dos níveis altos usam menos peças */
+  leve?: boolean;
 }
 /** Golpe que cai em cima de um inimigo por vez. u vai de 0 a 1 na queda; h são os segundos depois do impacto. */
 export interface Queda { u: number; h: number; t: number; x: number; y: number; px: number; py: number; k: number; s: number; r: number; e: number; d: number; look: string }
@@ -43,11 +45,13 @@ export interface Magia {
 }
 
 export const estrelasDe = (n: number) => floor((max(1, min(10, n)) - 1) / 3);
-export const tamanhoDe = (n: number) => 1 + 0.06 * estrelasDe(n);
+export const tamanhoDe = (n: number) => 1 + 0.035 * (max(1, min(10, n)) - 1);
 /** Medidas do poder tiradas do catálogo, já com o nível. */
 export function medidas(p: Power, n: number) {
   const e = estrelasDe(n), z = tamanhoDe(n), golpes = p.acts.filter((a) => a.hit), g = golpes[0] ?? p.acts[0], h = golpes.find((a) => a !== g && a.do === 'area'), li = p.acts.find((a) => a.do === 'linha');
-  return { T: p.dur[max(1, min(10, n)) - 1], e, r: (g.r || p.acts.find((a) => a.r)?.r || 120) * z, L: (li?.r ?? 0) * z, w: (li?.w ?? 0) * z, em: g.at, nh: g.n + (g.grow ? e : 0), cada: g.gap, em2: h?.at ?? 0, r2: (h?.r ?? 0) * z };
+  const nh = g.n + (g.grow ? e : 0), auge = h?.at || g.at + (nh - 1) * g.gap;
+  // Quanto maior o nível, mais tempo a cena fica na tela depois do golpe mais forte.
+  return { T: max(p.dur[max(1, min(10, n)) - 1], auge + 0.8 + 0.065 * (n - 1)), e, r: (g.r || p.acts.find((a) => a.r)?.r || 120) * z, L: (li?.r ?? 0) * z, w: (li?.w ?? 0) * z, em: g.at, nh, cada: g.gap, em2: h?.at ?? 0, r2: (h?.r ?? 0) * z };
 }
 export const raridadeDoDono = (p: Power): Rarity => { const c = catalog.presets.find((q) => q.id === p.hero); return !c ? 'common' : c.price < 20_000 ? 'rare' : c.price < 50_000 ? 'epic' : 'legendary'; };
 
@@ -115,7 +119,7 @@ export function confete(c: Ctx, x: number, y: number, t: number, n: number, s: n
   for (let i = 0; i < n; i++) { const a = -PI / 2 + (sorte(s, i) - 0.5) * 2.3, f = v * (0.45 + 0.75 * sorte(s, i + 60)), fr = 1 - Math.exp(-t * 2.6), px = x + (cos(a) * f * fr) / 2.6 + sin(t * 5 + i) * 8, py = y + (sin(a) * f * fr) / 1.7 + 150 * t * t + 20 * t, m = cl((1.5 + 0.7 * sorte(s, i + 90) - t) * 3); if (m <= 0 || py > y + chao + 90) continue; c.save(); c.translate(px, py); c.rotate(t * 5 + i); c.scale(m, m * cos(t * 9 + i * 2)); c.fillStyle = INK; c.fillRect(-8, -6, 16, 12); c.fillStyle = cores[i % cores.length]; c.fillRect(-6, -4, 12, 8); c.restore(); }
 }
 /** Coração, com contorno. */
-export function coracao(c: Ctx, x: number, y: number, r: number, cor = '#ff4a7e', rot = 0) { if (r < 1) return; c.save(); c.translate(x, y); c.rotate(rot); c.scale(r / 10, r / 10); c.beginPath(); c.moveTo(0, 9); c.bezierCurveTo(-14, -1, -9, -11, -3.5, -9.5); c.quadraticCurveTo(-1, -9, 0, -5.5); c.quadraticCurveTo(1, -9, 3.5, -9.5); c.bezierCurveTo(9, -11, 14, -1, 0, 9); c.closePath(); c.lineWidth = 4.6; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke(); c.fillStyle = cor; c.fill(); c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.ellipse(-4, -5.4, 2.2, 1.5, -0.6, 0, 7); c.fill(); c.restore(); }
+export function coracao(c: Ctx, x: number, y: number, r: number, cor = '#ff4a7e', rot = 0) { if (r < 1) return; c.save(); c.translate(x, y); c.rotate(rot); c.scale(r / 10, r / 10); c.beginPath(); c.moveTo(0, 9); c.bezierCurveTo(-14, -1, -9, -11, -3.5, -9.5); c.quadraticCurveTo(-1, -9, 0, -5.5); c.quadraticCurveTo(1, -9, 3.5, -9.5); c.bezierCurveTo(9, -11, 14, -1, 0, 9); c.closePath(); c.lineWidth = 4.6 * min(1, 26 / r); c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke(); c.fillStyle = cor; c.fill(); c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.ellipse(-4, -5.4, 2.2, 1.5, -0.6, 0, 7); c.fill(); c.restore(); }
 /** Sinal de cura: cruzinhas verdes subindo em volta. */
 export function cura(c: Ctx, x: number, y: number, r: number, t: number, n: number, s: number, cor = '#58dd6a') { for (let i = 0; i < n; i++) { const k = (t * 0.8 + sorte(s, i)) % 1, a = sorte(s, i + 30) * 6.283, q = r * (0.2 + 0.8 * sorte(s, i + 60)), z = 9 * sin(k * PI), px = x + cos(a) * q, py = y + sin(a) * q * K - k * 110; if (z < 1) continue; risco(c, [px - z, py, px + z, py], cor, z * 0.7, 0); c.lineWidth = z * 0.7 + 5; c.strokeStyle = INK; c.beginPath(); c.moveTo(px - z, py); c.lineTo(px + z, py); c.moveTo(px, py - z); c.lineTo(px, py + z); c.stroke(); c.lineWidth = z * 0.7; c.strokeStyle = cor; c.stroke(); } }
 /** Pétala que gira no vento. */

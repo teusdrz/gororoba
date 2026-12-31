@@ -29,7 +29,7 @@ class Player(val p: Profile, var x: Double, var y: Double) {
     val id get() = p.id
     var z = 0.0; var level = 0
     /** Direção em radianos: 0 é direita, positivo é para baixo (na direção da câmera). */
-    var ang = 0.6; var hp = p.maxHp(); var path: List<Waypoint> = emptyList(); var step = 0
+    var prestigio = Prestigio.de(p.level); var ang = 0.6; var hp = p.maxHp(); var path: List<Waypoint> = emptyList(); var step = 0
     var moving = false; var climbing = false; var falling = false
     var target = 0; var aimHead = false; var cd = 0.0; var attackT = 0.0; var attacks = 0
     var dashT = 0.0; var dashCd = 0.0; var dashA = 0.0; var hurtT = 0.0; var dodged = false
@@ -513,7 +513,7 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
         claimTerritory(e.x, e.y, pl.id)
     }
 
-    private fun levelUp(o: Player) { o.hp = o.p.maxHp(); ev(o.x, o.y) { v("level"); v(o.id); v(o.p.level) }; outbox += Triple("level_up", o.id, "${o.p.level}") }
+    private fun levelUp(o: Player) { o.hp = o.p.maxHp(); ev(o.x, o.y) { v("level"); v(o.id); v(o.p.level) }; outbox += Triple("level_up", o.id, "${o.p.level}"); val n = Prestigio.de(o.p.level); if (n > o.prestigio) { o.prestigio = n; ev(o.x, o.y) { v("prest"); v(o.id); v(n) } } }
 
     private fun dropAreaPart(x: Double, y: Double, floor: Double) {
         val district = map.districtAt(x, y)
@@ -1189,6 +1189,7 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
                 v(if (!p.alive) 5 else if (p.voo?.jeito == "bonde") 0 else if (p.dashT > 0) 4 else if (p.climbing) 2 else if (p.falling) 3 else if (p.moving) 1 else 0)
                 v(p.hp / p.p.maxHp()); v(p.p.level); v(p.p.weapon().id); v(p.p.lookString()); v(p.attacks)
                 v((if (p.bubble > 0) 1 else 0) + (if (p.turbo > 0) 2 else 0) + (if (p.hurtT > 0) 4 else 0) + (if (p.furia > 0) 8 else 0) + (if (p.oculto > 0) 16 else 0)); v(if (p.emoteT > 0) p.emote else 0)
+                val arma = p.p.weapon().id; v(if (p.p.dourada(arma)) 1 else 0); v(p.p.rastro()); v(p.p.weaponLevel(arma))
             }
         }
         arr("E", enemies.filter { !it.dead && see(it.x, it.y) }) { e ->

@@ -103,3 +103,30 @@ test('os 25 chefões da invasão têm poder, grito, projétil, morte e passo só
   for (const e of raids) { const p = poderes.match(new RegExp(`\\n  ${e.id}: \\{ sai:[\\s\\S]*?\\n    bate: [^\\n]+`))?.[0]; assert.ok(p, e.id); assert.match(p, /\n    tiro: /, `tiro: ${e.id}`); const diz = p.match(/diz: '([^']+)'/)?.[1]; assert.ok(diz && !gritos.has(diz), `grito: ${e.id}`); gritos.add(diz); assert.match(mortes, new RegExp(`\\n  ${e.id}: \\[`)); const passo = vivo.match(new RegExp(`case '${e.id}': (return [^\\n]+)`))?.[1]; assert.ok(passo && !passos.has(passo), `passo: ${e.id}`); passos.add(passo); }
   for (const m of (poderes + mortes).matchAll(/\[((?:'\w+'(?:, )?){3,})\]/g)) for (const n of m[1].match(/\w+/g)) if (!/^[0-9a-f]{6}$/.test(n) && !bonecos[n]) assert.ok(objetos[n], n);
 });
+test('cada poder muda de cara em todos os níveis, do 2 ao 10, e o final é só dele', () => {
+  const r = src('roteiros'), a = JSON.parse(src('objetos', 'json')), b = JSON.parse(src('objetos-poderes', 'json')), finais = new Set(), pilares = src('evolucao').match(/export type Pilar = ([^;]+);/)[1], formas = [...src('evolucao').matchAll(/o === '(\*\w+)'/g)].map((m) => m[1]).concat('*estrela');
+  for (const q of catalog.powers) {
+    const m = r.match(new RegExp(`\\n  ${q.id}: \\[\\n([\\s\\S]*?)\\n  \\],`)); assert.ok(m, `roteiro: ${q.id}`);
+    const passos = [...m[1].matchAll(/^    \['([^']+)', (\w+)\(/gm)]; assert.equal(passos.length, 9, `níveis de ${q.id}`); assert.equal(new Set(passos.map((p) => p[1])).size, 9, `novidade repetida em ${q.id}`);
+    assert.ok(passos.slice(0, 8).every((p) => p[2] !== 'final') && passos[8][2] === 'final', `final só no 10: ${q.id}`); assert.ok(!finais.has(passos[8][1]), `final repetido: ${passos[8][1]}`); finais.add(passos[8][1]);
+    assert.equal(new Set(m[1].split('\n').slice(0, 8).map((l) => l.match(/', (.+)\],$/)?.[1])).size, 8, `camada repetida em ${q.id}`);
+  }
+  assert.equal(finais.size, catalog.powers.length);
+  for (const m of r.matchAll(/(?:orbita|carga|chuva|turma|marca|tapete)\((?:'(?:eu|aqui|alvo|linha)', )?(?:\d+, '#\w+', |'#\w+', '#\w+', )?'(\*?\w+)'/g)) assert.ok(m[1][0] === '*' ? formas.includes(m[1]) : a[m[1]] || b[m[1]], `objeto: ${m[1]}`);
+  for (const m of r.matchAll(/colunas\('\w+', '(\w+)'/g)) assert.ok(pilares.includes(`'${m[1]}'`), `coluna: ${m[1]}`);
+});
+test('o dano do poder sobe em todo nível e o tamanho do desenho cresce igual ao do servidor', () => {
+  for (const q of catalog.powers) assert.equal(q.dur.length, 10); const k = readFileSync(new URL('../../../shared/src/commonMain/kotlin/br/com/gororoba/core/Poderes.kt', import.meta.url), 'utf8');
+  assert.ok(k.includes('0.035') && src('magia-base').includes('0.035')); const f = k.match(/([\d.]+, 1\.18[\d., ]+)/)[1].split(',').map(Number).filter((n) => n > 0); assert.equal(f.length, 10); assert.ok(f.every((v, i) => !i || v > f[i - 1])); assert.ok(f[9] >= 5, 'o último nível vale muito mais');
+});
+test('prestígio: as contas do app são as do servidor e nada fica sem desenho', () => {
+  const k = readFileSync(new URL('../../../shared/src/commonMain/kotlin/br/com/gororoba/core/Prestigio.kt', import.meta.url), 'utf8'), app = readFileSync(new URL('../../src/core/index.ts', import.meta.url), 'utf8');
+  assert.equal(app.match(/VOLTA = (\d+)/)[1], k.match(/VOLTA = (\d+)/)[1]); assert.equal(app.match(/MESTRE = (\d+)/)[1], k.match(/MESTRE = (\d+)/)[1]);
+  const d = JSON.parse(src('prestigio', 'json')); assert.equal(catalog.emblemas.length, 11); assert.equal(new Set(catalog.emblemas.map((e) => e.name)).size, 11); for (const e of catalog.emblemas) for (const t of ['grande', 'mini', 'aro']) assert.ok(d[t][e.id], `${t}: ${e.id}`);
+  for (const f of ['emblemas', 'mini', 'molduras']) assert.ok(existsSync(new URL(`../../public/prestigio/${f}.webp`, import.meta.url)), f);
+  const tela = readFileSync(new URL('../../src/ui/prestigio.ts', import.meta.url), 'utf8'); assert.equal(catalog.rastros.length, 6); for (const r of catalog.rastros) if (r.id !== 'estrelas') assert.ok(tela.includes(`id === '${r.id}'`), `rastro: ${r.id}`);
+});
+test('as peças soltas das armas existem e são de armas do jogo', () => {
+  const v = JSON.parse(src('armas-vivas', 'json')), armas = new Set([...catalog.weapons, ...catalog.premiumWeapons].map((w) => w.id)); assert.ok(Object.keys(v).length >= 70);
+  for (const id of Object.keys(v)) { assert.ok(armas.has(id), id); assert.ok(existsSync(new URL(`../../public/armas/vivas/${id}.webp`, import.meta.url)), id); } assert.ok(v.furia_estrelas, 'Fúria das Estrelas');
+});

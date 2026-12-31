@@ -1,6 +1,8 @@
 package br.com.gororoba.core
 
+import kotlin.math.ln
 import kotlin.math.pow
+import kotlin.math.roundToLong
 
 /**
  * Progresso de um jogador. Guardado como pares chave/valor para que o banco grave
@@ -45,8 +47,8 @@ class Profile(
     fun gainXp(amount: Long): Int {
         var xp = this["xp"] + amount
         var up = 0
-        while (xp >= Rules.xpFor(level)) { xp -= Rules.xpFor(level); this["level"] = level + 1L; up++ }
-        this["xp"] = xp
+        while (level < Prestigio.TETO && xp >= Rules.xpFor(level)) { xp -= Rules.xpFor(level); this["level"] = level + 1L; up++ }
+        this["xp"] = if (level < Prestigio.TETO) xp else 0
         return up
     }
 
@@ -69,6 +71,10 @@ class Profile(
     fun power(slot: Int): Power? = Poderes.de(hero().id).getOrNull(slot)
     fun powerLevel(id: String) = (1 + this["pwr:$id"]).coerceIn(1, Poderes.MAXIMO.toLong()).toInt()
 
+    /** Arma pintada de ouro com ficha de prestígio: 1 = pintada, 2 = é dela, mas está com a cor de fábrica. */
+    fun dourada(id: String) = this["ouro:$id"] == 1L
+    fun rastro() = text("rastro", "").takeIf { it != "" && this["rastro:$it"] > 0 } ?: ""
+
     private fun outfit() = Catalog.allCosmeticById[look("roupa")]
     fun maxHp() = 100.0 + 9 * (level - 1) + 14 * this["upg:vida"] + (outfit()?.healthBonus ?: 0)
     fun power() = (1 + 0.045 * (level - 1)) * (1 + 0.10 * this["upg:forca"]) * (1 + (outfit()?.strengthBonus ?: 0.0))
@@ -81,6 +87,8 @@ class Profile(
 
     fun toJson(): String = json {
         s("id", id); s("name", name); n("level", level); n("xp", this@Profile["xp"]); n("xpNext", Rules.xpFor(level)); n("coins", coins)
+        // `regra` diz ao app qual tabela de preços este servidor usa: site e servidor não trocam de versão no mesmo segundo.
+        n("regra", 2); n("fichas", Prestigio.fichas(this@Profile)); s("rastro", rastro())
         s("weapon", weapon().id); s("look", lookString())
         key("powers"); list { v(power(0)?.id ?: ""); v(power(1)?.id ?: "") }
         arr("poderes", Poderes.de(hero().id)) { w -> val l = powerLevel(w.id)
@@ -88,6 +96,7 @@ class Profile(
         }
         key("stats"); obj { n("vida", maxHp()); n("forca", weaponDamage(weapon())); n("sorte", crit() * 100); n("pernas", speed()); n("poder", powerMul() * 100) }
         key("costs"); obj { Catalog.upgrades.forEach { n(it.id, Rules.upgradeCost(it, this@Profile["upg:${it.id}"])) } }
+        key("passos"); obj { Catalog.upgrades.forEach { n(it.id, Rules.upgradeStep(it, this@Profile["upg:${it.id}"])) } }
         key("nums"); obj { nums.forEach { (k, v) -> if (v != 0L && !k.startsWith("roof:")) n(k, v) } }
         key("story"); Missions.write(this, Missions.storyState(this@Profile))
         arr("jobs", 0..2) { Missions.write(this, Missions.jobState(this@Profile, it)) }
@@ -110,12 +119,30 @@ class Profile(
 }
 
 object Rules {
-    fun xpFor(level: Int): Long = (45 * level.toDouble().pow(1.45)).toLong() + 15
-    fun upgradeCost(u: Upgrade, lvl: Long): Long =
-        if (lvl >= u.max) -1 else (u.baseCost * 1.17.pow(minOf(lvl, 120).toDouble())).toLong()
-    fun weaponUpCost(w: Weapon, lvl: Int): Long = ((20 + w.price * 0.35) * 1.22.pow(minOf(lvl - 1, 100).toDouble())).toLong()
+    /** Até o nível 50 aperta cada vez mais; dali em diante todo nível leva mais ou menos o mesmo tempo, porque os inimigos também dão mais. */
+    fun xpFor(level: Int): Long = if (level <= 50) (45 * level.toDouble().pow(1.45)).toLong() + 15 else (45 * 50.0.pow(1.45) * level / 50).toLong() + 15
+
+    /** Preço sem número quebrado: fica com os dois ou três primeiros algarismos. */
+    private fun redondo(v: Double): Long { var casa = 1L; while (v / casa >= 200) casa *= 10; val passo = maxOf(1L, casa * (if (v / casa >= 50) 5 else 1)); return (v / passo).roundToLong() * passo }
+    /** Pontos que entram numa compra. No começo é um; depois cresce junto com o que a pessoa já tem, para ninguém precisar tocar mil vezes. */
+    fun upgradeStep(u: Upgrade, lvl: Long): Long = if (lvl >= u.max) 0 else if (lvl < 30) 1 else (lvl * u.passo).toLong().coerceIn(1, u.max - lvl)
+    /**
+     * Preço da próxima compra. Fica na casa dos milhares até a metade do ponto `caro` (50 mil de vida), sobe rápido dali
+     * e só passa de um milhão depois do `caro` (100 mil de vida).
+     */
+    fun upgradeCost(u: Upgrade, lvl: Long): Long {
+        if (lvl >= u.max) return -1
+        val inicio = u.baseCost * 1.14.pow(minOf(lvl, 30L).toDouble()); if (lvl <= 30) return redondo(inicio)
+        val meio = u.caro / 2.0; val nomeio = inicio * (meio / 30).pow(0.57); val milhao = u.baseCost * 50_000.0
+        return redondo(when {
+            lvl <= meio -> inicio * (lvl / 30.0).pow(0.57)
+            lvl <= u.caro -> nomeio * (milhao / nomeio).pow(ln(lvl / meio) / ln(2.0))
+            else -> milhao * (lvl.toDouble() / u.caro).pow(1.5)
+        })
+    }
+    fun weaponUpCost(w: Weapon, lvl: Int): Long = redondo((20 + w.price * 0.2) * (if (lvl <= 10) 1.18.pow(lvl - 1) else 1.18.pow(9) * (if (lvl <= 100) lvl / 10.0 else 10 * (lvl / 100.0).pow(3))))
     fun weaponUpParts(w: Weapon, lvl: Int): Map<String, Int> =
-        (if (w.recipe.isEmpty()) mapOf("cabo" to 1) else w.recipe).mapValues { (_, q) -> q + (lvl - 1) / 2 }
+        (if (w.recipe.isEmpty()) mapOf("cabo" to 1) else w.recipe).mapValues { (_, q) -> q + (lvl - 1) / 4 }
 
     class Result(val ok: Boolean, val message: String)
     private fun no(m: String) = Result(false, m)
@@ -172,7 +199,40 @@ object Rules {
                 val cost = upgradeCost(u, p["upg:$arg"])
                 if (cost < 0) return no("Já está no máximo")
                 if (!p.spend(cost, "melhoria:$arg")) return no("Faltam moedas")
-                p.add("upg:$arg", 1); return Result(true, "${u.name} subiu!")
+                p.add("upg:$arg", upgradeStep(u, p["upg:$arg"])); return Result(true, "${u.name} subiu!")
+            }
+            // Troca de ficha de prestígio: libera uma arma sem nível nem peças, pinta uma arma de ouro ou leva um rastro.
+            "prestigio" -> {
+                if (Prestigio.fichas(p) < 1) return no("Você ainda não tem ficha de prestígio")
+                when (arg) {
+                    "passe" -> {
+                        val w = Catalog.weapons.firstOrNull { it.id == arg2 } ?: return no("Essa arma não existe")
+                        if (p.hasWeapon(w.id)) return no("Você já tem essa")
+                        p["wpn:${w.id}"] = 1; p.add("stat:armas", 1); p.setText("weapon", w.id); p.add("prest:gasta", 1); Missions.event(p, "craft", w.id, 1)
+                        return Result(true, "${w.name} é sua para sempre!")
+                    }
+                    "ouro" -> {
+                        val w = Catalog.allWeaponById[arg2] ?: return no("Essa arma não existe")
+                        if (!p.hasWeapon(w.id)) return no("Você não tem essa arma")
+                        if (p["ouro:${w.id}"] > 0) return no("Essa já é de ouro")
+                        p["ouro:${w.id}"] = 1; p.add("prest:gasta", 1); return Result(true, "${w.name} virou ouro!")
+                    }
+                    "rastro" -> {
+                        val q = Prestigio.rastroPorId[arg2] ?: return no("Isso não existe")
+                        if (p["rastro:${q.id}"] > 0) return no("Você já tem")
+                        if (Prestigio.de(p.level) < q.desde) return no(if (q.desde == Prestigio.MESTRE) "Só para Mestre Gororoba" else "Liberado no prestígio ${q.desde}")
+                        p["rastro:${q.id}"] = 1; p.setText("rastro", q.id); p.add("prest:gasta", 1); return Result(true, "${q.name} é seu!")
+                    }
+                }
+                return no("Isso não existe")
+            }
+            "rastro" -> {
+                if (arg != "" && p["rastro:$arg"] <= 0) return no("Você ainda não tem")
+                p.setText("rastro", arg); return Result(true, "")
+            }
+            "pintura" -> {
+                val tem = p["ouro:$arg"]; if (tem <= 0) return no("Essa arma não é de ouro")
+                p["ouro:$arg"] = if (tem == 1L) 2 else 1; return Result(true, "")
             }
             "claim" -> {
                 val a = Catalog.achievementById[arg] ?: return no("Isso não existe")

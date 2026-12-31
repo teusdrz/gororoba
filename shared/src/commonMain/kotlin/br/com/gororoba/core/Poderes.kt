@@ -54,8 +54,10 @@ object Poderes {
     const val AVISO = 0.55
 
     fun estrelas(nivel: Int) = (nivel.coerceIn(1, MAXIMO) - 1) / 3
-    fun forca(nivel: Int) = (1 + 0.12 * (nivel - 1)) * (1 + 0.08 * estrelas(nivel))
-    fun tamanho(nivel: Int) = 1 + 0.06 * estrelas(nivel)
+    /** Quanto o dano multiplica em cada nível. As evoluções (4, 7 e 10) dão um salto; o nível 10 bate cinco vezes o primeiro. */
+    private val FORCA = doubleArrayOf(1.0, 1.18, 1.4, 1.8, 2.1, 2.45, 3.1, 3.6, 4.2, 5.2)
+    fun forca(nivel: Int) = FORCA[nivel.coerceIn(1, MAXIMO) - 1]
+    fun tamanho(nivel: Int) = 1 + 0.035 * (nivel.coerceIn(1, MAXIMO) - 1)
     fun duracao(nivel: Int) = 1 + 0.03 * (nivel - 1)
     fun recarga(nivel: Int) = 1 - 0.025 * (nivel - 1)
     fun cura(a: Acao, nivel: Int, poder: Long) = (a.cura * (1 + 0.05 * (nivel - 1)) + 0.01 * poder).coerceAtMost(1.0)

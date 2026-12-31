@@ -24,7 +24,7 @@ export class Palco {
   troca(id: string, nivel: number) { if (id !== this.id) { this.id = id; this.m = new Magias(); this.t = -0.4; this.feito.clear(); this.monta(); } this.nivel = nivel; }
   private monta() { const lugar: [number, number][] = [[205, 18], [330, -70], [150, 120], [-170, -60], [430, 60], [-190, 90], [40, -150]]; this.bonecos = lugar.map(([x, y], i) => ({ id: ['zumbi', 'apressado', 'coxinha', 'zumbi', 'pastel', 'apressado', 'zumbi'][i], x, y, x0: x, y0: y, dor: 0, selo: 0, ate: 0, em: 0, s: i })); }
   /** O cartão não espera o fim dos poderes longos: depois de 5,5 segundos já dá para entender. */
-  get dura() { return Math.min(5.5, poderPor.get(this.id)?.dur[this.nivel - 1] ?? 2) + 0.7; }
+  get dura() { const p = poderPor.get(this.id); return (p ? Math.min(this.nivel > 6 ? 7 : 5.5, medidas(p, this.nivel).T) : 2) + 0.7; }
   /** Salta para um instante do ciclo, para tirar foto. */
   ate(t: number) { this.m = new Magias(); this.t = -0.02; this.feito.clear(); this.monta(); for (let i = 0; i < (t + 0.02) * 60; i++) this.passo(1 / 60); }
   passo(dt: number) {

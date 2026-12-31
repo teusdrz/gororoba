@@ -129,11 +129,13 @@ import {
   toList383f556t1dixk as toList_2,
   roundToInt1ue8x8yshtznx as roundToInt,
   coerceIn10f36k81le1mm as coerceIn_0,
+  subtract16cg4lfi29fq9 as subtract,
+  coerceAtLeast3qxv4gros2xti as coerceAtLeast_1,
   bitwiseAnd2g7wmsfd45l12 as bitwiseAnd,
   equalsLong28bsrfhwvd686 as equalsLong,
   negate12tprdg5pyd5t as negate,
-  subtract16cg4lfi29fq9 as subtract,
   coerceIn302bduskdb54x as coerceIn_1,
+  roundToLong2s902lrwaad4n as roundToLong,
   toIntOrNull3w2d066r9pvwm as toIntOrNull,
   toLongOrNullutqivezb0wx1 as toLongOrNull,
   isCharSequence1ju9jr1w86plq as isCharSequence,
@@ -144,7 +146,6 @@ import {
   divide3tol6kxdi8xn6 as divide,
   modulo3mmbfwxzpcw3a as modulo,
   toDoubleOrNullkxwozihadygj as toDoubleOrNull,
-  coerceAtLeast3qxv4gros2xti as coerceAtLeast_1,
   substringBefore3n7kj60w69hju as substringBefore,
   toLongkk4waq8msp1k as toLong,
   elementAt25xbs4efepell as elementAt,
@@ -213,6 +214,9 @@ initMetadataForClass(Onde, 'Onde', VOID, Enum);
 initMetadataForClass(Acao, 'Acao');
 initMetadataForClass(Power, 'Power');
 initMetadataForObject(Poderes, 'Poderes');
+initMetadataForClass(Emblema, 'Emblema');
+initMetadataForClass(Rastro, 'Rastro');
+initMetadataForObject(Prestigio, 'Prestigio');
 initMetadataForCompanion(Companion_1);
 initMetadataForClass(Profile, 'Profile');
 initMetadataForClass(Result, 'Result');
@@ -1700,7 +1704,7 @@ function turma($this, x, y, raio) {
   while (_iterator__ex2g4s.k()) {
     var element = _iterator__ex2g4s.l();
     var tmp;
-    if (element.fn() && element.pm_1 == null && element.vk_1 === 0) {
+    if (element.gn() && element.qm_1 == null && element.vk_1 === 0) {
       var tmp0_0 = element.sk_1 - x;
       // Inline function 'kotlin.math.hypot' call
       var y_0 = element.tk_1 - y;
@@ -1724,11 +1728,11 @@ function festa($this, tipo, x, y, z, quem, n) {
   z = z === VOID ? 0.0 : z;
   quem = quem === VOID ? '' : quem;
   n = n === VOID ? 0 : n;
-  return $this.ki_1.gn(x, y, VOID, Brincadeiras$festa$lambda(tipo, x, y, z, quem, n));
+  return $this.ki_1.hn(x, y, VOID, Brincadeiras$festa$lambda(tipo, x, y, z, quem, n));
 }
 function diz($this, p, texto, icone) {
   icone = icone === VOID ? '' : icone;
-  return $this.ki_1.in(p.hn(), 'festa', texto, icone);
+  return $this.ki_1.jn(p.in(), 'festa', texto, icone);
 }
 function dizTodos($this, texto, icone) {
   // Inline function 'kotlin.collections.forEach' call
@@ -1771,9 +1775,9 @@ function panelao($this, dt) {
     var _iterator__ex2g4s = tmp0.j();
     while (_iterator__ex2g4s.k()) {
       var element = _iterator__ex2g4s.l();
-      var tmp0_0 = element.sk_1 - $this.oi_1.kn_1;
+      var tmp0_0 = element.sk_1 - $this.oi_1.ln_1;
       // Inline function 'kotlin.math.hypot' call
-      var y = element.tk_1 - $this.oi_1.ln_1;
+      var y = element.tk_1 - $this.oi_1.mn_1;
       if (hypot(tmp0_0, y) < 3300) {
         tmp$ret$0 = true;
         break $l$block_0;
@@ -1823,25 +1827,25 @@ function panelao($this, dt) {
     var d = 620 + $this.li_1.mb() * 900;
     // Inline function 'kotlin.math.cos' call
     var tmp$ret$5 = Math.cos(a);
-    var tmp_2 = $this.oi_1.kn_1 + tmp$ret$5 * d;
+    var tmp_2 = $this.oi_1.ln_1 + tmp$ret$5 * d;
     // Inline function 'kotlin.math.sin' call
     var tmp$ret$6 = Math.sin(a);
-    var q = $this.mi_1.qo(tmp_2, $this.oi_1.ln_1 + tmp$ret$6 * d);
+    var q = $this.mi_1.ro(tmp_2, $this.oi_1.mn_1 + tmp$ret$6 * d);
     // Inline function 'kotlin.collections.isNotEmpty' call
-    if (!$this.mi_1.ro(0, q[0], q[1], 0, $this.oi_1.kn_1, $this.oi_1.ln_1 + 400).o()) {
+    if (!$this.mi_1.so(0, q[0], q[1], 0, $this.oi_1.ln_1, $this.oi_1.mn_1 + 400).o()) {
       var tmp0_2 = $this.ni_1;
       // Inline function 'kotlin.collections.plusAssign' call
-      var element_1 = new Coisa($this.ki_1.so(), 'ing:' + $this.pi_1.m($this.li_1.p($this.pi_1.n())), q[0], q[1]);
+      var element_1 = new Coisa($this.ki_1.to(), 'ing:' + $this.pi_1.m($this.li_1.p($this.pi_1.n())), q[0], q[1]);
       tmp0_2.h(element_1);
     }
   }
   var _iterator__ex2g4s_1 = $this.ki_1.kh_1.z2().j();
   $l$loop_0: while (_iterator__ex2g4s_1.k()) {
     var p = _iterator__ex2g4s_1.l();
-    if (!p.fn() || !(p.pm_1 == null) || !(p.vk_1 === 0))
+    if (!p.gn() || !(p.qm_1 == null) || !(p.vk_1 === 0))
       continue $l$loop_0;
     // Inline function 'kotlin.text.isEmpty' call
-    var this_0 = p.qm_1;
+    var this_0 = p.rm_1;
     if (charSequenceLength(this_0) === 0) {
       var tmp0_3 = $this.ni_1;
       var tmp$ret$10;
@@ -1876,39 +1880,39 @@ function panelao($this, dt) {
       var c = tmp_4;
       // Inline function 'kotlin.collections.minusAssign' call
       $this.ni_1.y1(c);
-      p.qm_1 = c.bg_1;
-      festa($this, 'pegou', p.sk_1, p.tk_1, 0.0, p.hn());
-      if (p.bn_1.h('panelao')) {
+      p.rm_1 = c.bg_1;
+      festa($this, 'pegou', p.sk_1, p.tk_1, 0.0, p.in());
+      if (p.cn_1.h('panelao')) {
         diz($this, p, 'Leve at\xE9 o Panel\xE3o da pra\xE7a!', 'panelao');
       }
     } else {
       var tmp_5;
-      if (startsWith(p.qm_1, 'ing:')) {
-        var tmp0_5 = p.sk_1 - $this.oi_1.kn_1;
+      if (startsWith(p.rm_1, 'ing:')) {
+        var tmp0_5 = p.sk_1 - $this.oi_1.ln_1;
         // Inline function 'kotlin.math.hypot' call
-        var y_1 = p.tk_1 - $this.oi_1.ln_1;
+        var y_1 = p.tk_1 - $this.oi_1.mn_1;
         tmp_5 = hypot(tmp0_5, y_1) < 430;
       } else {
         tmp_5 = false;
       }
       if (tmp_5) {
-        p.qm_1 = '';
+        p.rm_1 = '';
         $this.qi_1 = $this.qi_1 + 1 | 0;
-        $this.to(p, 3);
-        festa($this, 'panela', $this.oi_1.kn_1, $this.oi_1.ln_1, 330.0, p.hn(), $this.qi_1);
-        if ($this.qi_1 >= $this.ep()) {
+        $this.uo(p, 3);
+        festa($this, 'panela', $this.oi_1.ln_1, $this.oi_1.mn_1, 330.0, p.in(), $this.qi_1);
+        if ($this.qi_1 >= $this.fp()) {
           $this.qi_1 = 0;
           $this.ri_1 = 40.0;
           removeAll($this.ni_1, Brincadeiras$panelao$lambda_0);
-          festa($this, 'banquete', $this.oi_1.kn_1, $this.oi_1.ln_1, 330.0);
-          var _iterator__ex2g4s_3 = turma($this, $this.oi_1.kn_1, $this.oi_1.ln_1, 1700.0).j();
+          festa($this, 'banquete', $this.oi_1.ln_1, $this.oi_1.mn_1, 330.0);
+          var _iterator__ex2g4s_3 = turma($this, $this.oi_1.ln_1, $this.oi_1.mn_1, 1700.0).j();
           while (_iterator__ex2g4s_3.k()) {
             var o = _iterator__ex2g4s_3.l();
-            o.xk_1 = o.rk_1.cp();
-            o.ql_1 = 25.0;
-            o.sl_1 = 25.0;
-            $this.to(o, 12);
-            o.rk_1.dp('stat:banquetes', new Long(1, 0));
+            o.yk_1 = o.rk_1.dp();
+            o.rl_1 = 25.0;
+            o.tl_1 = 25.0;
+            $this.uo(o, 12);
+            o.rk_1.ep('stat:banquetes', new Long(1, 0));
             diz($this, o, 'T\xE1 na mesa! Vida cheia, velocidade e for\xE7a por 25 segundos', 'panelao');
           }
         }
@@ -1938,7 +1942,7 @@ function batata($this, dt) {
       null;
     else {
       // Inline function 'kotlin.let' call
-      $this.to(tmp1_safe_receiver, 8);
+      $this.uo(tmp1_safe_receiver, 8);
       diz($this, tmp1_safe_receiver, 'S\xF3 sobrou voc\xEA. Ganhou!', 'batata');
     }
     $this.vi_1 = '';
@@ -1952,13 +1956,13 @@ function batata($this, dt) {
   var d = getValue($this.ki_1.kh_1, $this.vi_1);
   var tmp_0 = d;
   // Inline function 'kotlin.math.max' call
-  var a = d.ql_1;
-  tmp_0.ql_1 = Math.max(a, 0.2);
+  var a = d.rl_1;
+  tmp_0.rl_1 = Math.max(a, 0.2);
   // Inline function 'kotlin.collections.forEach' call
   var _iterator__ex2g4s = $this.ui_1.j();
   while (_iterator__ex2g4s.k()) {
     var element = _iterator__ex2g4s.l();
-    getValue($this.ki_1.kh_1, element).vm_1 = 1.0;
+    getValue($this.ki_1.kh_1, element).wm_1 = 1.0;
   }
   if ($this.xi_1 <= 0) {
     // Inline function 'kotlin.collections.mapNotNull' call
@@ -2001,16 +2005,16 @@ function batata($this, dt) {
       null;
     else {
       // Inline function 'kotlin.let' call
-      $this.vi_1 = tmp2_safe_receiver.hn();
+      $this.vi_1 = tmp2_safe_receiver.in();
       $this.xi_1 = 0.9;
-      festa($this, 'passou', tmp2_safe_receiver.sk_1, tmp2_safe_receiver.tk_1, 100.0, tmp2_safe_receiver.hn());
+      festa($this, 'passou', tmp2_safe_receiver.sk_1, tmp2_safe_receiver.tk_1, 100.0, tmp2_safe_receiver.in());
     }
   }
   if ($this.wi_1 > 0)
     return Unit_instance;
   var q = getValue($this.ki_1.kh_1, $this.vi_1);
-  festa($this, 'estouro', q.sk_1, q.tk_1, 60.0, q.hn());
-  q.zm_1 = 5.0;
+  festa($this, 'estouro', q.sk_1, q.tk_1, 60.0, q.in());
+  q.an_1 = 5.0;
   var _iterator__ex2g4s_2 = $this.ui_1.j();
   while (_iterator__ex2g4s_2.k()) {
     var id = _iterator__ex2g4s_2.l();
@@ -2018,9 +2022,9 @@ function batata($this, dt) {
     if (o === q) {
       diz($this, o, 'BUM! A batata estourou em voc\xEA', 'batata');
     } else {
-      $this.to(o, 15);
-      o.rk_1.dp('stat:batatas', new Long(1, 0));
-      diz($this, o, q.rk_1.vo_1 + ' ficou com a batata. Voc\xEA ganhou!', 'batata');
+      $this.uo(o, 15);
+      o.rk_1.ep('stat:batatas', new Long(1, 0));
+      diz($this, o, q.rk_1.wo_1 + ' ficou com a batata. Voc\xEA ganhou!', 'batata');
     }
   }
   $this.vi_1 = '';
@@ -2030,7 +2034,7 @@ function entregas($this, dt) {
   var _iterator__ex2g4s = $this.ki_1.kh_1.z2().j();
   $l$loop_3: while (_iterator__ex2g4s.k()) {
     var p = _iterator__ex2g4s.l();
-    var tmp0_elvis_lhs = p.rm_1;
+    var tmp0_elvis_lhs = p.sm_1;
     var tmp;
     if (tmp0_elvis_lhs == null) {
       continue $l$loop_3;
@@ -2039,8 +2043,8 @@ function entregas($this, dt) {
     }
     var e = tmp;
     e.kg_1 = e.kg_1 - dt;
-    if (!p.fn()) {
-      p.rm_1 = null;
+    if (!p.gn()) {
+      p.sm_1 = null;
       continue $l$loop_3;
     }
     var tmp_0;
@@ -2054,21 +2058,21 @@ function entregas($this, dt) {
       tmp_1 = false;
     }
     if (tmp_1) {
-      tmp_0 = p.pm_1 == null;
+      tmp_0 = p.qm_1 == null;
     } else {
       tmp_0 = false;
     }
     if (tmp_0) {
-      p.rm_1 = null;
+      p.sm_1 = null;
       var rapido = e.kg_1 > e.lg_1 * 0.3;
-      $this.to(p, (6 + numberToInt(e.mg_1 / 260) | 0) + (rapido ? 6 : 0) | 0);
-      p.rk_1.dp('stat:entregas', new Long(1, 0));
-      festa($this, 'entregou', p.sk_1, p.tk_1, 0.0, p.hn());
+      $this.uo(p, (6 + numberToInt(e.mg_1 / 260) | 0) + (rapido ? 6 : 0) | 0);
+      p.rk_1.ep('stat:entregas', new Long(1, 0));
+      festa($this, 'entregou', p.sk_1, p.tk_1, 0.0, p.in());
       diz($this, p, rapido ? 'Entrega voando! Gorjeta extra' : 'Entregue quentinho!', 'entrega');
       continue $l$loop_3;
     }
     if (e.kg_1 <= 0) {
-      p.rm_1 = null;
+      p.sm_1 = null;
       diz($this, p, 'Esfriou... pegue outro pedido', 'entrega');
       continue $l$loop_3;
     }
@@ -2080,7 +2084,7 @@ function entregas($this, dt) {
       while (_iterator__ex2g4s_0.k()) {
         var element = _iterator__ex2g4s_0.l();
         var tmp_2;
-        if (!(element === p) && element.fn() && element.il_1 > 0 && element.rm_1 == null && element.pm_1 == null && element.vk_1 === p.vk_1) {
+        if (!(element === p) && element.gn() && element.jl_1 > 0 && element.sm_1 == null && element.qm_1 == null && element.vk_1 === p.vk_1) {
           var tmp0_1 = element.sk_1 - p.sk_1;
           // Inline function 'kotlin.math.hypot' call
           var y_0 = element.tk_1 - p.tk_1;
@@ -2103,24 +2107,24 @@ function entregas($this, dt) {
       tmp_3 = tmp1_elvis_lhs;
     }
     var ladrao = tmp_3;
-    p.rm_1 = null;
+    p.sm_1 = null;
     e.kg_1 = e.kg_1 + 3;
-    ladrao.rm_1 = e;
-    festa($this, 'roubou', ladrao.sk_1, ladrao.tk_1, 90.0, ladrao.hn());
+    ladrao.sm_1 = e;
+    festa($this, 'roubou', ladrao.sk_1, ladrao.tk_1, 90.0, ladrao.in());
     diz($this, ladrao, 'Voc\xEA roubou a entrega! Corre!', 'entrega');
-    diz($this, p, ladrao.rk_1.vo_1 + ' roubou sua entrega!', 'entrega');
+    diz($this, p, ladrao.rk_1.wo_1 + ' roubou sua entrega!', 'entrega');
   }
 }
 function Peixe(nome, moedas, peso) {
-  this.fp_1 = nome;
-  this.gp_1 = moedas;
-  this.hp_1 = peso;
+  this.gp_1 = nome;
+  this.hp_1 = moedas;
+  this.ip_1 = peso;
 }
 function pesca($this, dt) {
   var _iterator__ex2g4s = $this.ki_1.kh_1.z2().j();
   $l$loop_0: while (_iterator__ex2g4s.k()) {
     var p = _iterator__ex2g4s.l();
-    var tmp0_elvis_lhs = p.sm_1;
+    var tmp0_elvis_lhs = p.tm_1;
     var tmp;
     if (tmp0_elvis_lhs == null) {
       continue $l$loop_0;
@@ -2129,7 +2133,7 @@ function pesca($this, dt) {
     }
     var l = tmp;
     var tmp_0;
-    if (!p.fn() || !(p.pm_1 == null)) {
+    if (!p.gn() || !(p.qm_1 == null)) {
       tmp_0 = true;
     } else {
       var tmp0 = p.sk_1 - l.zg_1;
@@ -2138,13 +2142,13 @@ function pesca($this, dt) {
       tmp_0 = hypot(tmp0, y) > 45;
     }
     if (tmp_0) {
-      p.sm_1 = null;
+      p.tm_1 = null;
       continue $l$loop_0;
     }
     if (l.ch_1 > 0) {
       l.ch_1 = l.ch_1 - dt;
       if (l.ch_1 <= 0) {
-        p.sm_1 = null;
+        p.tm_1 = null;
         diz($this, p, 'Escapou! Puxe assim que o anzol mexer', 'pesca');
       }
     } else {
@@ -2153,8 +2157,8 @@ function pesca($this, dt) {
         l.ch_1 = 1.1;
         var tmp_1 = p.sk_1;
         var tmp_2 = p.tk_1;
-        var tmp_3 = p.hn();
-        $this.ki_1.ip(tmp_1, tmp_2, tmp_3, Brincadeiras$pesca$lambda(p));
+        var tmp_3 = p.in();
+        $this.ki_1.jp(tmp_1, tmp_2, tmp_3, Brincadeiras$pesca$lambda(p));
       }
     }
   }
@@ -2173,14 +2177,14 @@ function naBeira($this, p) {
       var tmp_2 = p.tk_1;
       // Inline function 'kotlin.math.sin' call
       var tmp$ret$1 = Math.sin(a);
-      if ($this.mi_1.jp(tmp_1, tmp_2 + tmp$ret$1 * 120) === 2) {
+      if ($this.mi_1.kp(tmp_1, tmp_2 + tmp$ret$1 * 120) === 2) {
         var tmp_3 = p.sk_1;
         // Inline function 'kotlin.math.cos' call
         var tmp_4 = tmp_3 + Math.cos(a) * 175;
         var tmp_5 = p.tk_1;
         // Inline function 'kotlin.math.sin' call
         var tmp$ret$3 = Math.sin(a);
-        tmp = $this.mi_1.jp(tmp_4, tmp_5 + tmp$ret$3 * 175) === 2;
+        tmp = $this.mi_1.kp(tmp_4, tmp_5 + tmp$ret$3 * 175) === 2;
       } else {
         tmp = false;
       }
@@ -2191,7 +2195,7 @@ function naBeira($this, p) {
   return false;
 }
 function puxa($this, p, l) {
-  p.sm_1 = null;
+  p.tm_1 = null;
   if (l.ch_1 <= 0) {
     diz($this, p, 'Cedo demais, espantou o peixe', 'pesca');
     return Unit_instance;
@@ -2202,7 +2206,7 @@ function puxa($this, p, l) {
   while (_iterator__ex2g4s.k()) {
     var element = _iterator__ex2g4s.l();
     var tmp = sum;
-    sum = tmp + element.hp_1 | 0;
+    sum = tmp + element.ip_1 | 0;
   }
   var tmp$ret$0 = sum;
   var q = $this.li_1.p(tmp$ret$0);
@@ -2213,7 +2217,7 @@ function puxa($this, p, l) {
     var _iterator__ex2g4s_0 = tmp0.j();
     while (_iterator__ex2g4s_0.k()) {
       var element_0 = _iterator__ex2g4s_0.l();
-      q = q - element_0.hp_1 | 0;
+      q = q - element_0.ip_1 | 0;
       if (q < 0) {
         tmp$ret$2 = element_0;
         break $l$block;
@@ -2222,18 +2226,18 @@ function puxa($this, p, l) {
     throw NoSuchElementException_init_$Create$('Collection contains no element matching the predicate.');
   }
   var f = tmp$ret$2;
-  $this.to(p, f.gp_1);
-  p.rk_1.dp('stat:peixes', new Long(1, 0));
-  $this.ki_1.ii_1.vp(p, f.gp_1);
-  festa($this, 'peixe', p.sk_1, p.tk_1, 60.0, p.hn(), f.gp_1);
-  if (f.gp_1 >= 40) {
-    dizTodos($this, p.rk_1.vo_1 + ' pescou ' + f.fp_1 + '!', 'pesca');
+  $this.uo(p, f.hp_1);
+  p.rk_1.ep('stat:peixes', new Long(1, 0));
+  $this.ki_1.ii_1.wp(p, f.hp_1);
+  festa($this, 'peixe', p.sk_1, p.tk_1, 60.0, p.in(), f.hp_1);
+  if (f.hp_1 >= 40) {
+    dizTodos($this, p.rk_1.wo_1 + ' pescou ' + f.gp_1 + '!', 'pesca');
   } else {
-    diz($this, p, 'Voc\xEA pescou ' + f.fp_1 + '!', 'pesca');
+    diz($this, p, 'Voc\xEA pescou ' + f.gp_1 + '!', 'pesca');
   }
 }
 function noQuintal($this, p, sobra) {
-  return p.vk_1 === 0 && p.sk_1 > $this.cj_1.xp_1 - sobra && p.sk_1 < $this.cj_1.xp_1 + $this.cj_1.zp_1 + sobra && p.tk_1 > $this.cj_1.yp_1 - sobra && p.tk_1 < $this.cj_1.yp_1 + $this.cj_1.aq_1 + sobra;
+  return p.vk_1 === 0 && p.sk_1 > $this.cj_1.yp_1 - sobra && p.sk_1 < $this.cj_1.yp_1 + $this.cj_1.aq_1 + sobra && p.tk_1 > $this.cj_1.zp_1 - sobra && p.tk_1 < $this.cj_1.zp_1 + $this.cj_1.bq_1 + sobra;
 }
 function naLargada($this, p) {
   return noQuintal($this, p, 60.0) && p.sk_1 < $this.dj_1 + 130;
@@ -2243,7 +2247,7 @@ function vira($this) {
   $this.kj_1 = $this.gj_1 ? 1.5 + $this.li_1.mb() * 1.2 : 1.5 + $this.li_1.mb() * 2.3;
   $this.jj_1 = $this.kj_1;
   $this.lj_1 = 0.5;
-  festa($this, $this.gj_1 ? 'olhou' : 'cantou', $this.ej_1 + 130, $this.cj_1.yp_1 + $this.cj_1.aq_1 / 2, 300.0, '', numberToInt($this.kj_1 * 10));
+  festa($this, $this.gj_1 ? 'olhou' : 'cantou', $this.ej_1 + 130, $this.cj_1.zp_1 + $this.cj_1.bq_1 / 2, 300.0, '', numberToInt($this.kj_1 * 10));
 }
 function batatinha($this, dt) {
   if ($this.fj_1.o())
@@ -2257,7 +2261,7 @@ function batatinha($this, dt) {
   var _iterator__ex2g4s = $this.fj_1.j1().j();
   while (_iterator__ex2g4s.k()) {
     var id = _iterator__ex2g4s.l();
-    getValue($this.ki_1.kh_1, id).vm_1 = 1.0;
+    getValue($this.ki_1.kh_1, id).wm_1 = 1.0;
   }
   // Inline function 'kotlin.collections.filter' call
   var tmp0 = $this.ki_1.lh_1;
@@ -2266,7 +2270,7 @@ function batatinha($this, dt) {
   var _iterator__ex2g4s_0 = tmp0.j();
   while (_iterator__ex2g4s_0.k()) {
     var element = _iterator__ex2g4s_0.l();
-    if (!element.fs() && element.gq_1 === 0 && element.cq_1.is_1 && element.eq_1 > $this.cj_1.xp_1 - 60 && element.eq_1 < $this.cj_1.xp_1 + $this.cj_1.zp_1 + 60 && element.fq_1 > $this.cj_1.yp_1 - 60 && element.fq_1 < $this.cj_1.yp_1 + $this.cj_1.aq_1 + 60) {
+    if (!element.gs() && element.hq_1 === 0 && element.dq_1.js_1 && element.fq_1 > $this.cj_1.yp_1 - 60 && element.fq_1 < $this.cj_1.yp_1 + $this.cj_1.aq_1 + 60 && element.gq_1 > $this.cj_1.zp_1 - 60 && element.gq_1 < $this.cj_1.zp_1 + $this.cj_1.bq_1 + 60) {
       destination.h(element);
     }
   }
@@ -2274,9 +2278,9 @@ function batatinha($this, dt) {
   while (_iterator__ex2g4s_1.k()) {
     var i = _iterator__ex2g4s_1.l();
     $this.ki_1.lh_1.y1(i);
-    var tmp_0 = i.eq_1;
-    var tmp_1 = i.fq_1;
-    $this.ki_1.gn(tmp_0, tmp_1, VOID, Brincadeiras$batatinha$lambda_0(i));
+    var tmp_0 = i.fq_1;
+    var tmp_1 = i.gq_1;
+    $this.ki_1.hn(tmp_0, tmp_1, VOID, Brincadeiras$batatinha$lambda_0(i));
   }
   if ($this.hj_1 > 0) {
     // Inline function 'kotlin.math.ceil' call
@@ -2300,8 +2304,8 @@ function batatinha($this, dt) {
       tmp_2 = false;
     }
     if (tmp_2) {
-      var tmp_4 = $this.cj_1.xp_1 + 200;
-      var tmp_5 = $this.cj_1.yp_1 + $this.cj_1.aq_1 / 2;
+      var tmp_4 = $this.cj_1.yp_1 + 200;
+      var tmp_5 = $this.cj_1.zp_1 + $this.cj_1.bq_1 / 2;
       // Inline function 'kotlin.math.ceil' call
       var x_1 = $this.hj_1;
       var tmp$ret$5 = Math.ceil(x_1);
@@ -2314,8 +2318,8 @@ function batatinha($this, dt) {
       var it = getValue($this.ki_1.kh_1, id_0);
       if (it.sk_1 > $this.dj_1) {
         it.sk_1 = $this.dj_1;
-        it.yk_1 = emptyList();
-        it.al_1 = false;
+        it.zk_1 = emptyList();
+        it.bl_1 = false;
       }
     }
     if ($this.hj_1 <= 0) {
@@ -2323,7 +2327,7 @@ function batatinha($this, dt) {
       vira($this);
       $this.ij_1 = 80.0;
       $this.mj_1 = 0;
-      festa($this, 'largou', $this.cj_1.xp_1 + 200, $this.cj_1.yp_1 + $this.cj_1.aq_1 / 2, 160.0);
+      festa($this, 'largou', $this.cj_1.yp_1 + 200, $this.cj_1.zp_1 + $this.cj_1.bq_1 / 2, 160.0);
     }
     return Unit_instance;
   }
@@ -2341,7 +2345,7 @@ function batatinha($this, dt) {
     if (lugar > 0)
       continue $l$loop_1;
     var p = getValue($this.ki_1.kh_1, id_1);
-    if (!(p.pm_1 == null))
+    if (!(p.qm_1 == null))
       continue $l$loop_1;
     if (p.sk_1 >= $this.ej_1) {
       $this.mj_1 = $this.mj_1 + 1 | 0;
@@ -2352,15 +2356,15 @@ function batatinha($this, dt) {
       // Inline function 'kotlin.math.max' call
       var b = 26 - imul(6, $this.mj_1) | 0;
       var tmp$ret$9 = Math.max(8, b);
-      $this.to(p, tmp$ret$9);
-      p.rk_1.dp('stat:batatinhas', new Long(1, 0));
+      $this.uo(p, tmp$ret$9);
+      p.rk_1.ep('stat:batatinhas', new Long(1, 0));
       festa($this, 'chegou', p.sk_1, p.tk_1, 0.0, id_1, $this.mj_1);
       diz($this, p, $this.mj_1 === 1 ? 'Primeiro lugar! A Batatona nem viu' : 'Voc\xEA chegou em ' + $this.mj_1 + '\xB0 lugar!', 'batatinha');
       continue $l$loop_1;
     }
-    if ($this.gj_1 && $this.lj_1 <= 0 && (p.al_1 || p.il_1 > 0)) {
+    if ($this.gj_1 && $this.lj_1 <= 0 && (p.bl_1 || p.jl_1 > 0)) {
       festa($this, 'flagra', p.sk_1, p.tk_1, 120.0, id_1);
-      $this.us(p, 'voou', $this.cj_1.xp_1 + 90 + $this.li_1.mb() * 90, (p.tk_1 + $this.cj_1.yp_1 + $this.cj_1.aq_1 / 2) / 2, 420.0, 1.2);
+      $this.vs(p, 'voou', $this.cj_1.yp_1 + 90 + $this.li_1.mb() * 90, (p.tk_1 + $this.cj_1.zp_1 + $this.cj_1.bq_1 / 2) / 2, 420.0, 1.2);
     }
   }
   var tmp_6;
@@ -2457,17 +2461,17 @@ function galinheiro($this, dt) {
     var tmp_0 = $this.oj_1.be_1 + tmp$ret$2 * d;
     // Inline function 'kotlin.math.sin' call
     var tmp$ret$3 = Math.sin(a);
-    var q = $this.mi_1.qo(tmp_0, $this.oj_1.ce_1 + tmp$ret$3 * d);
+    var q = $this.mi_1.ro(tmp_0, $this.oj_1.ce_1 + tmp$ret$3 * d);
     var tmp_1;
-    if (!($this.mi_1.jp(q[0], q[1]) === 2)) {
+    if (!($this.mi_1.kp(q[0], q[1]) === 2)) {
       // Inline function 'kotlin.collections.isNotEmpty' call
-      tmp_1 = !$this.mi_1.ro(0, q[0], q[1], 0, $this.oj_1.be_1, $this.oj_1.ce_1).o();
+      tmp_1 = !$this.mi_1.so(0, q[0], q[1], 0, $this.oj_1.be_1, $this.oj_1.ce_1).o();
     } else {
       tmp_1 = false;
     }
     if (tmp_1) {
       var tmp0_0 = $this.pj_1;
-      var tmp_2 = $this.ki_1.so();
+      var tmp_2 = $this.ki_1.to();
       var tmp_3;
       var tmp_4;
       var tmp0_1 = $this.pj_1;
@@ -2522,9 +2526,9 @@ function galinheiro($this, dt) {
       var element_2 = _iterator__ex2g4s_2.l();
       var tmp_6;
       var tmp_7;
-      if (element_2.fn() && element_2.pm_1 == null && element_2.vk_1 === 0) {
+      if (element_2.gn() && element_2.qm_1 == null && element_2.vk_1 === 0) {
         // Inline function 'kotlin.text.isEmpty' call
-        var this_0 = element_2.qm_1;
+        var this_0 = element_2.rm_1;
         tmp_7 = charSequenceLength(this_0) === 0;
       } else {
         tmp_7 = false;
@@ -2634,19 +2638,19 @@ function galinheiro($this, dt) {
         var y_3 = tmp_13 + Math.sin(b) * v_0 * dt;
         var tmp_14;
         var tmp_15;
-        if ($this.mi_1.vs(x_5, y_3)) {
+        if ($this.mi_1.ws(x_5, y_3)) {
           tmp_15 = true;
         } else {
           // Inline function 'kotlin.math.cos' call
           var tmp_16 = x_5 + Math.cos(b) * 26;
           // Inline function 'kotlin.math.sin' call
           var tmp$ret$28 = Math.sin(b);
-          tmp_15 = $this.mi_1.vs(tmp_16, y_3 + tmp$ret$28 * 26);
+          tmp_15 = $this.mi_1.ws(tmp_16, y_3 + tmp$ret$28 * 26);
         }
         if (tmp_15) {
           tmp_14 = true;
         } else {
-          tmp_14 = $this.mi_1.jp(x_5, y_3) === 2;
+          tmp_14 = $this.mi_1.kp(x_5, y_3) === 2;
         }
         if (tmp_14)
           continue $l$loop_0;
@@ -2686,7 +2690,7 @@ function galinheiro($this, dt) {
           tmp_20 = null;
         } else {
           // Inline function 'kotlin.let' call
-          $this.to(tmp0_safe_receiver_0, 12 + imul(2, l.n()) | 0);
+          $this.uo(tmp0_safe_receiver_0, 12 + imul(2, l.n()) | 0);
           var _iterator__ex2g4s_3 = l.j();
           while (_iterator__ex2g4s_3.k()) {
             var c = _iterator__ex2g4s_3.l();
@@ -2695,7 +2699,7 @@ function galinheiro($this, dt) {
               null;
             else {
               // Inline function 'kotlin.let' call
-              diz($this, tmp0_safe_receiver_1, tmp0_safe_receiver_1 === tmp0_safe_receiver_0 ? 'Voc\xEA \xE9 o rei do galinheiro: ' + n + ' galinhas!' : tmp0_safe_receiver_0.rk_1.vo_1 + ' pegou mais: ' + n + ' galinhas', 'galinha');
+              diz($this, tmp0_safe_receiver_1, tmp0_safe_receiver_1 === tmp0_safe_receiver_0 ? 'Voc\xEA \xE9 o rei do galinheiro: ' + n + ' galinhas!' : tmp0_safe_receiver_0.rk_1.wo_1 + ' pegou mais: ' + n + ' galinhas', 'galinha');
             }
           }
           tmp_20 = Unit_instance;
@@ -2707,10 +2711,10 @@ function galinheiro($this, dt) {
   var _iterator__ex2g4s_4 = $this.ki_1.kh_1.z2().j();
   $l$loop_2: while (_iterator__ex2g4s_4.k()) {
     var p = _iterator__ex2g4s_4.l();
-    if (!p.fn() || !(p.pm_1 == null) || !(p.vk_1 === 0))
+    if (!p.gn() || !(p.qm_1 == null) || !(p.vk_1 === 0))
       continue $l$loop_2;
     // Inline function 'kotlin.text.isEmpty' call
-    var this_2 = p.qm_1;
+    var this_2 = p.rm_1;
     if (charSequenceLength(this_2) === 0) {
       var tmp0_10 = $this.pj_1;
       var tmp$ret$42;
@@ -2739,14 +2743,14 @@ function galinheiro($this, dt) {
       var g_0 = tmp_21;
       // Inline function 'kotlin.collections.minusAssign' call
       $this.pj_1.y1(g_0);
-      p.qm_1 = g_0.bg_1;
+      p.rm_1 = g_0.bg_1;
       if ($this.qj_1 <= 0) {
         $this.qj_1 = 90.0;
         $this.rj_1.j3();
       }
       var tmp0_12 = $this.rj_1;
       // Inline function 'kotlin.collections.getOrPut' call
-      var key = p.hn();
+      var key = p.in();
       var value = tmp0_12.i1(key);
       var tmp_22;
       if (value == null) {
@@ -2756,23 +2760,23 @@ function galinheiro($this, dt) {
       } else {
         tmp_22 = value;
       }
-      festa($this, 'agarrou', p.sk_1, p.tk_1, 0.0, p.hn());
-      if (p.bn_1.h('galinha')) {
+      festa($this, 'agarrou', p.sk_1, p.tk_1, 0.0, p.in());
+      if (p.cn_1.h('galinha')) {
         diz($this, p, 'Leve a galinha para o galinheiro!', 'galinha');
       }
     } else {
-      if (startsWith(p.qm_1, 'galinha') && longe($this, p, $this.oj_1) < $this.oj_1.de_1) {
-        var n_0 = p.qm_1 === 'galinhaouro' ? 3 : 1;
-        p.qm_1 = '';
+      if (startsWith(p.rm_1, 'galinha') && longe($this, p, $this.oj_1) < $this.oj_1.de_1) {
+        var n_0 = p.rm_1 === 'galinhaouro' ? 3 : 1;
+        p.rm_1 = '';
         var tmp0_13 = $this.rj_1;
-        var tmp2 = p.hn();
-        var tmp2_elvis_lhs = $this.rj_1.i1(p.hn());
+        var tmp2 = p.in();
+        var tmp2_elvis_lhs = $this.rj_1.i1(p.in());
         // Inline function 'kotlin.collections.set' call
         var value_0 = (tmp2_elvis_lhs == null ? 0 : tmp2_elvis_lhs) + n_0 | 0;
         tmp0_13.a3(tmp2, value_0);
-        $this.to(p, imul(5, n_0));
-        p.rk_1.dp('stat:galinhas', fromInt(n_0));
-        festa($this, 'galinheiro', p.sk_1, p.tk_1, 0.0, p.hn(), getValue($this.rj_1, p.hn()));
+        $this.uo(p, imul(5, n_0));
+        p.rk_1.ep('stat:galinhas', fromInt(n_0));
+        festa($this, 'galinheiro', p.sk_1, p.tk_1, 0.0, p.in(), getValue($this.rj_1, p.in()));
       }
     }
   }
@@ -2825,10 +2829,10 @@ function liquidacao($this, dt) {
         var tmp_0 = $this.sj_1.be_1 + tmp$ret$4 * d * 0.8;
         // Inline function 'kotlin.math.sin' call
         var tmp$ret$5 = Math.sin(a);
-        var q = $this.mi_1.qo(tmp_0, $this.sj_1.ce_1 + tmp$ret$5 * d * 1.5);
+        var q = $this.mi_1.ro(tmp_0, $this.sj_1.ce_1 + tmp$ret$5 * d * 1.5);
         var tmp0_0 = $this.ni_1;
         // Inline function 'kotlin.collections.plusAssign' call
-        var element_0 = new Coisa($this.ki_1.so(), 'cupom', q[0], q[1]);
+        var element_0 = new Coisa($this.ki_1.to(), 'cupom', q[0], q[1]);
         tmp0_0.h(element_0);
       }
        while (inductionVariable < 24);
@@ -2840,7 +2844,7 @@ function liquidacao($this, dt) {
   var _iterator__ex2g4s_0 = $this.ki_1.kh_1.z2().j();
   $l$loop_0: while (_iterator__ex2g4s_0.k()) {
     var p = _iterator__ex2g4s_0.l();
-    if (!p.fn() || !(p.pm_1 == null) || !(p.vk_1 === 0))
+    if (!p.gn() || !(p.qm_1 == null) || !(p.vk_1 === 0))
       continue $l$loop_0;
     var tmp0_1 = $this.ni_1;
     var tmp$ret$7;
@@ -2876,14 +2880,14 @@ function liquidacao($this, dt) {
     // Inline function 'kotlin.collections.minusAssign' call
     $this.ni_1.y1(c);
     var tmp0_3 = $this.vj_1;
-    var tmp2 = p.hn();
-    var tmp1_elvis_lhs = $this.vj_1.i1(p.hn());
+    var tmp2 = p.in();
+    var tmp1_elvis_lhs = $this.vj_1.i1(p.in());
     // Inline function 'kotlin.collections.set' call
     var value = (tmp1_elvis_lhs == null ? 0 : tmp1_elvis_lhs) + 1 | 0;
     tmp0_3.a3(tmp2, value);
-    p.vm_1 = 4.0;
-    $this.to(p, 2);
-    festa($this, 'cupom', c.cg_1, c.dg_1, 40.0, p.hn(), getValue($this.vj_1, p.hn()));
+    p.wm_1 = 4.0;
+    $this.uo(p, 2);
+    festa($this, 'cupom', c.cg_1, c.dg_1, 40.0, p.in(), getValue($this.vj_1, p.in()));
   }
   var tmp_3;
   if ($this.uj_1 > 0) {
@@ -2967,7 +2971,7 @@ function liquidacao($this, dt) {
     tmp_6 = tmp3_elvis_lhs;
   }
   var g = tmp_6;
-  $this.to(g, 10);
+  $this.uo(g, 10);
   var _iterator__ex2g4s_3 = $this.ki_1.kh_1.z2().j();
   while (_iterator__ex2g4s_3.k()) {
     var o = _iterator__ex2g4s_3.l();
@@ -2978,11 +2982,11 @@ function liquidacao($this, dt) {
       var tmp0_6 = $this.vj_1;
       // Inline function 'kotlin.collections.contains' call
       // Inline function 'kotlin.collections.containsKey' call
-      var key = o.hn();
+      var key = o.in();
       tmp_7 = (isInterface(tmp0_6, KtMap) ? tmp0_6 : THROW_CCE()).g1(key);
     }
     if (tmp_7) {
-      diz($this, o, o === g ? 'Voc\xEA foi o rei da liquida\xE7\xE3o: ' + n + ' cupons!' : g.rk_1.vo_1 + ' pegou mais: ' + n + ' cupons', 'cupom');
+      diz($this, o, o === g ? 'Voc\xEA foi o rei da liquida\xE7\xE3o: ' + n + ' cupons!' : g.rk_1.wo_1 + ' pegou mais: ' + n + ' cupons', 'cupom');
     }
   }
 }
@@ -2990,15 +2994,15 @@ function fabrica($this, dt) {
   var _iterator__ex2g4s = $this.ki_1.lh_1.j();
   while (_iterator__ex2g4s.k()) {
     var e = _iterator__ex2g4s.l();
-    if (e.gq_1 === 0 && !e.fs() && e.cq_1.ts_1 == null) {
-      var tmp0 = $this.mi_1.fo_1;
+    if (e.hq_1 === 0 && !e.gs() && e.dq_1.us_1 == null) {
+      var tmp0 = $this.mi_1.go_1;
       var tmp$ret$0;
       $l$block: {
         // Inline function 'kotlin.collections.firstOrNull' call
         var _iterator__ex2g4s_0 = tmp0.j();
         while (_iterator__ex2g4s_0.k()) {
           var element = _iterator__ex2g4s_0.l();
-          if (element.td_1 === 'esteira' && dentro($this, element, e.eq_1, e.fq_1)) {
+          if (element.td_1 === 'esteira' && dentro($this, element, e.fq_1, e.gq_1)) {
             tmp$ret$0 = element;
             break $l$block;
           }
@@ -3010,7 +3014,7 @@ function fabrica($this, dt) {
         null;
       else {
         // Inline function 'kotlin.let' call
-        $this.ki_1.ws(e, tmp0_safe_receiver.yd_1 * 118.0 * dt, tmp0_safe_receiver.zd_1 * 118.0 * dt);
+        $this.ki_1.xs(e, tmp0_safe_receiver.yd_1 * 118.0 * dt, tmp0_safe_receiver.zd_1 * 118.0 * dt);
       }
     }
   }
@@ -3023,7 +3027,7 @@ function fabrica($this, dt) {
     index = _unary__edvuaz + 1 | 0;
     var tmp0_0 = checkIndexOverflow(_unary__edvuaz);
     $l$block_0: {
-      var fase = ($this.ki_1.uh_1 + Companion_instance.ft(item.be_1, item.ce_1)) / 2.6 % 1.0;
+      var fase = ($this.ki_1.uh_1 + Companion_instance.gt(item.be_1, item.ce_1)) / 2.6 % 1.0;
       var bateu = fase >= 0.1 && $this.xj_1[tmp0_0] < 0.1;
       $this.xj_1[tmp0_0] = fase;
       if (!bateu) {
@@ -3063,7 +3067,7 @@ function fabrica($this, dt) {
         var tmp_1;
         var tmp_2;
         var tmp_3;
-        if (p.fn() && p.vk_1 === 0 && p.pm_1 == null) {
+        if (p.gn() && p.vk_1 === 0 && p.qm_1 == null) {
           // Inline function 'kotlin.math.abs' call
           var x = p.sk_1 - item.be_1;
           tmp_3 = Math.abs(x) < 92;
@@ -3078,25 +3082,25 @@ function fabrica($this, dt) {
           tmp_2 = false;
         }
         if (tmp_2) {
-          tmp_1 = p.il_1 <= 0;
+          tmp_1 = p.jl_1 <= 0;
         } else {
           tmp_1 = false;
         }
         if (tmp_1) {
-          tmp_0 = p.rl_1 <= 0;
+          tmp_0 = p.sl_1 <= 0;
         } else {
           tmp_0 = false;
         }
         if (tmp_0) {
-          p.ym_1 = 2.6;
+          p.zm_1 = 2.6;
           var tmp_4 = p;
-          var tmp0_2 = p.rk_1.cp() * 0.12;
+          var tmp0_2 = p.rk_1.dp() * 0.12;
           // Inline function 'kotlin.math.max' call
-          var b = p.xk_1 - p.rk_1.cp() * 0.16;
-          tmp_4.xk_1 = Math.max(tmp0_2, b);
-          p.ll_1 = 0.4;
-          p.gm_1 = 0.0;
-          festa($this, 'ploft', p.sk_1, p.tk_1, 0.0, p.hn());
+          var b = p.yk_1 - p.rk_1.dp() * 0.16;
+          tmp_4.yk_1 = Math.max(tmp0_2, b);
+          p.ml_1 = 0.4;
+          p.hm_1 = 0.0;
+          festa($this, 'ploft', p.sk_1, p.tk_1, 0.0, p.in());
         }
       }
       var _iterator__ex2g4s_4 = $this.ki_1.lh_1.j();
@@ -3104,16 +3108,16 @@ function fabrica($this, dt) {
         var e_0 = _iterator__ex2g4s_4.l();
         var tmp_5;
         var tmp_6;
-        if (!e_0.fs() && e_0.gq_1 === 0) {
+        if (!e_0.gs() && e_0.hq_1 === 0) {
           // Inline function 'kotlin.math.abs' call
-          var x_1 = e_0.eq_1 - item.be_1;
+          var x_1 = e_0.fq_1 - item.be_1;
           tmp_6 = Math.abs(x_1) < 92;
         } else {
           tmp_6 = false;
         }
         if (tmp_6) {
           // Inline function 'kotlin.math.abs' call
-          var x_2 = e_0.fq_1 - item.ce_1;
+          var x_2 = e_0.gq_1 - item.ce_1;
           tmp_5 = Math.abs(x_2) < 62;
         } else {
           tmp_5 = false;
@@ -3126,7 +3130,7 @@ function fabrica($this, dt) {
           var _iterator__ex2g4s_5 = tmp0_3.j();
           while (_iterator__ex2g4s_5.k()) {
             var element_1 = _iterator__ex2g4s_5.l();
-            if (longe($this, element_1, item) < 1300 && element_1.fn()) {
+            if (longe($this, element_1, item) < 1300 && element_1.gn()) {
               destination.h(element_1);
             }
           }
@@ -3161,7 +3165,7 @@ function fabrica($this, dt) {
             null;
           else {
             // Inline function 'kotlin.let' call
-            $this.ki_1.gt(tmp0_safe_receiver_0, e_0, e_0.kq_1 * (e_0.cq_1.js_1.equals(Brain_BOSS_getInstance()) || !(e_0.cq_1.ts_1 == null) ? 0.04 : 0.8));
+            $this.ki_1.ht(tmp0_safe_receiver_0, e_0, e_0.lq_1 * (e_0.dq_1.ks_1.equals(Brain_BOSS_getInstance()) || !(e_0.dq_1.us_1 == null) ? 0.04 : 0.8));
           }
         }
       }
@@ -3181,13 +3185,13 @@ function coroa($this, dt) {
     $this.fk_1 = $this.fk_1 + dt;
     if ($this.fk_1 >= 10) {
       $this.fk_1 = 0.0;
-      $this.to(q, 3);
-      festa($this, 'tributo', q.sk_1, q.tk_1, 120.0, q.hn());
+      $this.uo(q, 3);
+      festa($this, 'tributo', q.sk_1, q.tk_1, 120.0, q.in());
     }
     if ($this.ck_1 >= 180) {
-      $this.to(q, 20);
-      q.rk_1.dp('stat:reinados', new Long(1, 0));
-      dizTodos($this, q.rk_1.vo_1 + ' reinou por 3 minutos! A coroa voltou ao trono', 'coroa');
+      $this.uo(q, 20);
+      q.rk_1.ep('stat:reinados', new Long(1, 0));
+      dizTodos($this, q.rk_1.wo_1 + ' reinou por 3 minutos! A coroa voltou ao trono', 'coroa');
       $this.bk_1 = '';
       $this.gk_1 = 30.0;
     }
@@ -3205,10 +3209,10 @@ function coroa($this, dt) {
     return Unit_instance;
   }
   var p = aqui.m(0);
-  if (!(p.hn() === $this.ek_1)) {
-    $this.ek_1 = p.hn();
+  if (!(p.in() === $this.ek_1)) {
+    $this.ek_1 = p.in();
     $this.dk_1 = 0.0;
-    if (p.bn_1.h('trono')) {
+    if (p.cn_1.h('trono')) {
       diz($this, p, 'Fique no trono para virar rei!', 'coroa');
     }
   }
@@ -3218,31 +3222,31 @@ function coroa($this, dt) {
   }
 }
 function coroar($this, p, de) {
-  $this.bk_1 = p.hn();
+  $this.bk_1 = p.in();
   $this.ck_1 = 0.0;
   $this.fk_1 = 0.0;
   $this.dk_1 = 0.0;
   $this.ek_1 = '';
-  festa($this, 'coroa', p.sk_1, p.tk_1, 140.0, p.hn());
+  festa($this, 'coroa', p.sk_1, p.tk_1, 140.0, p.in());
   var _iterator__ex2g4s = $this.ki_1.kh_1.z2().j();
   while (_iterator__ex2g4s.k()) {
     var o = _iterator__ex2g4s.l();
-    diz($this, o, o === p ? 'Voc\xEA \xE9 o rei! Ningu\xE9m pode acertar voc\xEA' : o.hn() === de ? p.rk_1.vo_1 + ' tomou sua coroa!' : p.rk_1.vo_1 + ' \xE9 o rei! Acerte para tomar a coroa', 'coroa');
+    diz($this, o, o === p ? 'Voc\xEA \xE9 o rei! Ningu\xE9m pode acertar voc\xEA' : o.in() === de ? p.rk_1.wo_1 + ' tomou sua coroa!' : p.rk_1.wo_1 + ' \xE9 o rei! Acerte para tomar a coroa', 'coroa');
   }
 }
 function solta($this, p) {
-  if (startsWith(p.qm_1, 'ing:')) {
+  if (startsWith(p.rm_1, 'ing:')) {
     var tmp0 = $this.ni_1;
     // Inline function 'kotlin.collections.plusAssign' call
-    var element = new Coisa($this.ki_1.so(), p.qm_1, p.sk_1, p.tk_1);
+    var element = new Coisa($this.ki_1.to(), p.rm_1, p.sk_1, p.tk_1);
     tmp0.h(element);
-  } else if (startsWith(p.qm_1, 'galinha')) {
+  } else if (startsWith(p.rm_1, 'galinha')) {
     var tmp0_0 = $this.pj_1;
     // Inline function 'kotlin.collections.plusAssign' call
-    var element_0 = new Coisa($this.ki_1.so(), p.qm_1, p.sk_1, p.tk_1);
+    var element_0 = new Coisa($this.ki_1.to(), p.rm_1, p.sk_1, p.tk_1);
     tmp0_0.h(element_0);
   }
-  p.qm_1 = '';
+  p.rm_1 = '';
 }
 function saltos($this) {
   // Inline function 'kotlin.collections.forEachIndexed' call
@@ -3254,7 +3258,7 @@ function saltos($this) {
     index = _unary__edvuaz + 1 | 0;
     var tmp0 = checkIndexOverflow(_unary__edvuaz);
     $l$block: {
-      var fase = Companion_instance.ht($this.ki_1.uh_1, tmp0);
+      var fase = Companion_instance.it($this.ki_1.uh_1, tmp0);
       var foi = fase < $this.jk_1[tmp0];
       $this.jk_1[tmp0] = fase;
       if (!foi) {
@@ -3292,28 +3296,28 @@ function saltos($this) {
         var p = _iterator__ex2g4s_1.l();
         var tmp_0 = p;
         var tmp_1;
-        if (p.al_1 || longe($this, p, item) < 40) {
-          tmp_1 = p.wk_1;
+        if (p.bl_1 || longe($this, p, item) < 40) {
+          tmp_1 = p.xk_1;
         } else {
           var tmp0_1 = p.tk_1 - item.ce_1;
           // Inline function 'kotlin.math.atan2' call
           var x = p.sk_1 - item.be_1;
           tmp_1 = Math.atan2(tmp0_1, x);
         }
-        tmp_0.wk_1 = tmp_1;
+        tmp_0.xk_1 = tmp_1;
         var _destruct__k2r9zo = alcance($this, p, item.be_1, item.ce_1);
         var x_0 = _destruct__k2r9zo.y8();
         var y = _destruct__k2r9zo.z8();
-        $this.us(p, 'voou', x_0, y, 640.0, 1.7);
+        $this.vs(p, 'voou', x_0, y, 640.0, 1.7);
       }
       var _iterator__ex2g4s_2 = $this.ki_1.lh_1.j();
       while (_iterator__ex2g4s_2.k()) {
         var e = _iterator__ex2g4s_2.l();
         var tmp_2;
-        if (!e.fs() && e.gq_1 === 0) {
-          var tmp0_2 = e.eq_1 - item.be_1;
+        if (!e.gs() && e.hq_1 === 0) {
+          var tmp0_2 = e.fq_1 - item.be_1;
           // Inline function 'kotlin.math.hypot' call
-          var y_0 = e.fq_1 - item.ce_1;
+          var y_0 = e.gq_1 - item.ce_1;
           tmp_2 = hypot(tmp0_2, y_0) < item.de_1;
         } else {
           tmp_2 = false;
@@ -3324,7 +3328,7 @@ function saltos($this) {
             null;
           else {
             // Inline function 'kotlin.let' call
-            $this.ki_1.gt(tmp0_safe_receiver, e, e.kq_1 * (e.cq_1.js_1.equals(Brain_BOSS_getInstance()) || !(e.cq_1.ts_1 == null) ? 0.03 : 0.5));
+            $this.ki_1.ht(tmp0_safe_receiver, e, e.lq_1 * (e.dq_1.ks_1.equals(Brain_BOSS_getInstance()) || !(e.dq_1.us_1 == null) ? 0.03 : 0.5));
           }
         }
       }
@@ -3333,7 +3337,7 @@ function saltos($this) {
   var _iterator__ex2g4s_3 = $this.ki_1.kh_1.z2().j();
   $l$loop_0: while (_iterator__ex2g4s_3.k()) {
     var p_0 = _iterator__ex2g4s_3.l();
-    if (!p_0.fn() || !(p_0.pm_1 == null) || !(p_0.vk_1 === 0) || p_0.xm_1 > 0)
+    if (!p_0.gn() || !(p_0.qm_1 == null) || !(p_0.vk_1 === 0) || p_0.ym_1 > 0)
       continue $l$loop_0;
     var tmp0_3 = $this.kk_1;
     var tmp$ret$8;
@@ -3355,7 +3359,7 @@ function saltos($this) {
     if (i < 0)
       continue $l$loop_0;
     var q = $this.lk_1.m(i);
-    $this.us(p_0, 'pulou', q.be_1, q.ce_1, 470.0, 1.45);
+    $this.vs(p_0, 'pulou', q.be_1, q.ce_1, 470.0, 1.45);
   }
 }
 function alcance($this, p, x, y) {
@@ -3364,12 +3368,12 @@ function alcance($this, p, x, y) {
     do {
       var k = inductionVariable;
       inductionVariable = inductionVariable + 1 | 0;
-      var a = p.wk_1 + imul((k % 2 | 0) === 0 ? 1 : -1, k) * 0.35;
+      var a = p.xk_1 + imul((k % 2 | 0) === 0 ? 1 : -1, k) * 0.35;
       // Inline function 'kotlin.math.cos' call
       var tmp = x + Math.cos(a) * 880;
       // Inline function 'kotlin.math.sin' call
       var tmp$ret$1 = Math.sin(a);
-      var q = $this.mi_1.qo(tmp, y + tmp$ret$1 * 880);
+      var q = $this.mi_1.ro(tmp, y + tmp$ret$1 * 880);
       var tmp_0;
       var tmp0 = q[0] - x;
       // Inline function 'kotlin.math.hypot' call
@@ -3377,7 +3381,7 @@ function alcance($this, p, x, y) {
       var containsArg = hypot(tmp0, y_0);
       if (420.0 <= containsArg ? containsArg <= 1250.0 : false) {
         // Inline function 'kotlin.collections.isNotEmpty' call
-        tmp_0 = !$this.mi_1.ro(0, q[0], q[1], 0, p.sk_1, p.tk_1).o();
+        tmp_0 = !$this.mi_1.so(0, q[0], q[1], 0, p.sk_1, p.tk_1).o();
       } else {
         tmp_0 = false;
       }
@@ -3399,7 +3403,7 @@ function fantasma($this, dt) {
     var id = _destruct__k2r9zo.y8();
     var morto = _destruct__k2r9zo.z8();
     var p = getValue($this.ki_1.kh_1, id);
-    p.vm_1 = 1.0;
+    p.wm_1 = 1.0;
     var tmp0 = $this.qk_1;
     var tmp0_elvis_lhs = $this.qk_1.i1(id);
     // Inline function 'kotlin.collections.set' call
@@ -3445,7 +3449,7 @@ function fantasma($this, dt) {
       var o = _iterator__ex2g4s_3.l();
       var p_0 = getValue($this.ki_1.kh_1, o);
       var tmp_0;
-      if (p_0.pm_1 == null && f.pm_1 == null && p_0.vk_1 === f.vk_1) {
+      if (p_0.qm_1 == null && f.qm_1 == null && p_0.vk_1 === f.vk_1) {
         var tmp0_2 = p_0.sk_1 - f.sk_1;
         // Inline function 'kotlin.math.hypot' call
         var y = p_0.tk_1 - f.tk_1;
@@ -3497,12 +3501,12 @@ function fantasma($this, dt) {
     var morto_0 = _destruct__k2r9zo_0.v();
     var p_1 = getValue($this.ki_1.kh_1, id_1);
     if (!morto_0) {
-      $this.to(p_1, 20);
-      p_1.rk_1.dp('stat:escapou', new Long(1, 0));
+      $this.uo(p_1, 20);
+      p_1.rk_1.ep('stat:escapou', new Long(1, 0));
       diz($this, p_1, 'Voc\xEA escapou dos fantasmas!', 'fantasma');
     } else {
       var tmp2_elvis_lhs = $this.pk_1.i1(id_1);
-      $this.to(p_1, imul(3, tmp2_elvis_lhs == null ? 0 : tmp2_elvis_lhs) + (vivos.o() ? 8 : 0) | 0);
+      $this.uo(p_1, imul(3, tmp2_elvis_lhs == null ? 0 : tmp2_elvis_lhs) + (vivos.o() ? 8 : 0) | 0);
       var tmp_3;
       if (vivos.o()) {
         tmp_3 = 'Os fantasmas pegaram todo mundo!';
@@ -3522,39 +3526,39 @@ function fantasma($this, dt) {
 function vira_0($this, p, por) {
   var tmp0 = $this.nk_1;
   // Inline function 'kotlin.collections.set' call
-  var key = p.hn();
+  var key = p.in();
   tmp0.a3(key, true);
   var tmp0_0 = $this.qk_1;
   // Inline function 'kotlin.collections.set' call
-  var key_0 = p.hn();
+  var key_0 = p.in();
   tmp0_0.a3(key_0, 1.4);
-  festa($this, 'virou', p.sk_1, p.tk_1, 60.0, p.hn());
+  festa($this, 'virou', p.sk_1, p.tk_1, 60.0, p.in());
   if (!(por == null)) {
     var tmp0_1 = $this.pk_1;
-    var tmp2 = por.hn();
-    var tmp0_elvis_lhs = $this.pk_1.i1(por.hn());
+    var tmp2 = por.in();
+    var tmp0_elvis_lhs = $this.pk_1.i1(por.in());
     // Inline function 'kotlin.collections.set' call
     var value = (tmp0_elvis_lhs == null ? 0 : tmp0_elvis_lhs) + 1 | 0;
     tmp0_1.a3(tmp2, value);
-    diz($this, p, por.rk_1.vo_1 + ' pegou voc\xEA! Agora pegue os outros', 'fantasma');
+    diz($this, p, por.rk_1.wo_1 + ' pegou voc\xEA! Agora pegue os outros', 'fantasma');
   } else {
     diz($this, p, 'Saiu do cemit\xE9rio e virou fantasma!', 'fantasma');
   }
 }
 function Companion() {
-  this.xs_1 = 118.0;
-  this.ys_1 = 2.6;
-  this.zs_1 = 9.0;
-  this.at_1 = 150.0;
-  this.bt_1 = 3000.0;
-  this.ct_1 = 3990.0;
-  this.dt_1 = 325.0;
-  this.et_1 = 4245.0;
+  this.ys_1 = 118.0;
+  this.zs_1 = 2.6;
+  this.at_1 = 9.0;
+  this.bt_1 = 150.0;
+  this.ct_1 = 3000.0;
+  this.dt_1 = 3990.0;
+  this.et_1 = 325.0;
+  this.ft_1 = 4245.0;
 }
-protoOf(Companion).ft = function (x, y) {
+protoOf(Companion).gt = function (x, y) {
   return ((numberToInt(x + y + 0.5) / 10 | 0) % 4 | 0) * 0.65;
 };
-protoOf(Companion).ht = function (t, i) {
+protoOf(Companion).it = function (t, i) {
   return (t + i * 2.3) % 9.0;
 };
 var Companion_instance;
@@ -3562,16 +3566,16 @@ function Companion_getInstance() {
   return Companion_instance;
 }
 function sam$kotlin_Comparator$0(function_0) {
-  this.it_1 = function_0;
+  this.jt_1 = function_0;
 }
 protoOf(sam$kotlin_Comparator$0).d8 = function (a, b) {
-  return this.it_1(a, b);
+  return this.jt_1(a, b);
 };
 protoOf(sam$kotlin_Comparator$0).compare = function (a, b) {
   return this.d8(a, b);
 };
 protoOf(sam$kotlin_Comparator$0).u1 = function () {
-  return this.it_1;
+  return this.jt_1;
 };
 protoOf(sam$kotlin_Comparator$0).equals = function (other) {
   var tmp;
@@ -3593,23 +3597,23 @@ protoOf(sam$kotlin_Comparator$0).hashCode = function () {
 };
 function Brincadeiras$festa$lambda($tipo, $x, $y, $z, $quem, $n) {
   return function ($this$ev) {
-    $this$ev.lt('festa');
-    $this$ev.lt($tipo);
-    $this$ev.mt($x);
-    $this$ev.mt($y);
-    $this$ev.mt($z);
-    $this$ev.lt($quem);
-    $this$ev.mt($n);
+    $this$ev.mt('festa');
+    $this$ev.mt($tipo);
+    $this$ev.nt($x);
+    $this$ev.nt($y);
+    $this$ev.nt($z);
+    $this$ev.mt($quem);
+    $this$ev.nt($n);
     return Unit_instance;
   };
 }
 function Brincadeiras$premia$lambda($g, $p) {
   return function ($this$ev) {
-    $this$ev.lt('coin');
-    $this$ev.mt($g);
-    $this$ev.mt($p.sk_1);
-    $this$ev.mt($p.tk_1);
-    $this$ev.mt($p.uk_1 + 120);
+    $this$ev.mt('coin');
+    $this$ev.nt($g);
+    $this$ev.nt($p.sk_1);
+    $this$ev.nt($p.tk_1);
+    $this$ev.nt($p.uk_1 + 120);
     return Unit_instance;
   };
 }
@@ -3622,32 +3626,32 @@ function Brincadeiras$panelao$lambda_0(it) {
 function Brincadeiras$batata$lambda(this$0) {
   return function (it) {
     var p = this$0.ki_1.kh_1.i1(it);
-    return p == null || !p.fn() || !(p.pm_1 == null) || longe(this$0, p, this$0.ti_1) > 1350;
+    return p == null || !p.gn() || !(p.qm_1 == null) || longe(this$0, p, this$0.ti_1) > 1350;
   };
 }
 function Brincadeiras$pesca$lambda($p) {
   return function ($this$ev) {
-    $this$ev.lt('festa');
-    $this$ev.lt('fisgou');
-    $this$ev.mt($p.sk_1);
-    $this$ev.mt($p.tk_1);
-    $this$ev.mt(150.0);
-    $this$ev.lt($p.hn());
-    $this$ev.mt(0);
+    $this$ev.mt('festa');
+    $this$ev.mt('fisgou');
+    $this$ev.nt($p.sk_1);
+    $this$ev.nt($p.tk_1);
+    $this$ev.nt(150.0);
+    $this$ev.mt($p.in());
+    $this$ev.nt(0);
     return Unit_instance;
   };
 }
 function Brincadeiras$batatinha$lambda(this$0) {
   return function (it) {
     var p = this$0.ki_1.kh_1.i1(it);
-    return p == null || !p.fn() || (p.pm_1 == null && !noQuintal(this$0, p, 260.0));
+    return p == null || !p.gn() || (p.qm_1 == null && !noQuintal(this$0, p, 260.0));
   };
 }
 function Brincadeiras$batatinha$lambda_0($i) {
   return function ($this$ev) {
-    $this$ev.lt('puff');
-    $this$ev.mt($i.eq_1);
-    $this$ev.mt($i.fq_1);
+    $this$ev.mt('puff');
+    $this$ev.nt($i.fq_1);
+    $this$ev.nt($i.gq_1);
     return Unit_instance;
   };
 }
@@ -3663,7 +3667,7 @@ function Brincadeiras$liquidacao$lambda(it) {
 function Brincadeiras$fantasma$lambda(this$0) {
   return function (it) {
     var p = this$0.ki_1.kh_1.i1(it);
-    return p == null || !p.fn();
+    return p == null || !p.gn();
   };
 }
 function Brincadeiras(w, r) {
@@ -3672,14 +3676,14 @@ function Brincadeiras(w, r) {
   this.mi_1 = this.ki_1.ih_1;
   this.ni_1 = ArrayList_init_$Create$_0();
   var tmp = this;
-  var tmp0 = this.mi_1.wn_1;
+  var tmp0 = this.mi_1.xn_1;
   var tmp$ret$0;
   $l$block: {
     // Inline function 'kotlin.collections.first' call
     var _iterator__ex2g4s = tmp0.j();
     while (_iterator__ex2g4s.k()) {
       var element = _iterator__ex2g4s.l();
-      if (element.jn_1 === 'panelao') {
+      if (element.kn_1 === 'panelao') {
         tmp$ret$0 = element;
         break $l$block;
       }
@@ -3691,15 +3695,15 @@ function Brincadeiras(w, r) {
   this.qi_1 = 0;
   this.ri_1 = 0.0;
   this.si_1 = 0.0;
-  this.ti_1 = first(this.mi_1.nt(1, 'batata'));
+  this.ti_1 = first(this.mi_1.ot(1, 'batata'));
   this.ui_1 = LinkedHashSet_init_$Create$();
   this.vi_1 = '';
   this.wi_1 = 0.0;
   this.xi_1 = 0.0;
-  this.yi_1 = first(this.mi_1.nt(2, 'entrega'));
+  this.yi_1 = first(this.mi_1.ot(2, 'entrega'));
   var tmp_0 = this;
   // Inline function 'kotlin.collections.filter' call
-  var tmp0_0 = this.mi_1.vn_1;
+  var tmp0_0 = this.mi_1.wn_1;
   // Inline function 'kotlin.collections.filterTo' call
   var destination = ArrayList_init_$Create$_0();
   var _iterator__ex2g4s_0 = tmp0_0.j();
@@ -3711,16 +3715,16 @@ function Brincadeiras(w, r) {
   }
   tmp_0.zi_1 = destination;
   this.aj_1 = listOf_0([new Peixe('uma bota velha', 1, 16), new Peixe('uma alga', 1, 12), new Peixe('uma sardinha', 4, 26), new Peixe('um camar\xE3o', 6, 18), new Peixe('uma lula', 8, 12), new Peixe('um siri de lata', 10, 9), new Peixe('um peixe-colher', 15, 5), new Peixe('o PEIXE DOURADO', 40, 2)]);
-  this.bj_1 = this.mi_1.nt(3, 'pesca');
+  this.bj_1 = this.mi_1.ot(3, 'pesca');
   var tmp_1 = this;
-  var tmp0_1 = this.mi_1.do_1;
+  var tmp0_1 = this.mi_1.eo_1;
   var tmp$ret$5;
   $l$block_0: {
     // Inline function 'kotlin.collections.first' call
     var _iterator__ex2g4s_1 = tmp0_1.j();
     while (_iterator__ex2g4s_1.k()) {
       var element_1 = _iterator__ex2g4s_1.l();
-      if (element_1.wp_1 === 'batatinha') {
+      if (element_1.xp_1 === 'batatinha') {
         tmp$ret$5 = element_1;
         break $l$block_0;
       }
@@ -3728,8 +3732,8 @@ function Brincadeiras(w, r) {
     throw NoSuchElementException_init_$Create$('Collection contains no element matching the predicate.');
   }
   tmp_1.cj_1 = tmp$ret$5;
-  this.dj_1 = this.cj_1.xp_1 + 250;
-  this.ej_1 = this.cj_1.xp_1 + this.cj_1.zp_1 - 250;
+  this.dj_1 = this.cj_1.yp_1 + 250;
+  this.ej_1 = this.cj_1.yp_1 + this.cj_1.aq_1 - 250;
   this.fj_1 = LinkedHashMap_init_$Create$();
   this.gj_1 = false;
   this.hj_1 = 0.0;
@@ -3738,72 +3742,72 @@ function Brincadeiras(w, r) {
   this.kj_1 = 1.0;
   this.lj_1 = 0.0;
   this.mj_1 = 0;
-  this.nj_1 = first(this.mi_1.nt(5, 'escorrega'));
-  this.oj_1 = first(this.mi_1.nt(5, 'galinheiro'));
+  this.nj_1 = first(this.mi_1.ot(5, 'escorrega'));
+  this.oj_1 = first(this.mi_1.ot(5, 'galinheiro'));
   this.pj_1 = ArrayList_init_$Create$_0();
   this.qj_1 = 0.0;
   this.rj_1 = LinkedHashMap_init_$Create$();
-  this.sj_1 = first(this.mi_1.nt(6, 'liquidacao'));
+  this.sj_1 = first(this.mi_1.ot(6, 'liquidacao'));
   this.tj_1 = 150.0;
   this.uj_1 = 0.0;
   this.vj_1 = HashMap_init_$Create$();
-  this.wj_1 = this.mi_1.nt(7, 'prensa');
+  this.wj_1 = this.mi_1.ot(7, 'prensa');
   this.xj_1 = new Float64Array(this.wj_1.n());
-  this.yj_1 = first(this.mi_1.nt(8, 'trono'));
-  this.zj_1 = this.mi_1.nt(8, 'canhao');
-  this.ak_1 = this.mi_1.nt(8, 'pouso');
+  this.yj_1 = first(this.mi_1.ot(8, 'trono'));
+  this.zj_1 = this.mi_1.ot(8, 'canhao');
+  this.ak_1 = this.mi_1.ot(8, 'pouso');
   this.bk_1 = '';
   this.ck_1 = 0.0;
   this.dk_1 = 0.0;
   this.ek_1 = '';
   this.fk_1 = 0.0;
   this.gk_1 = 0.0;
-  this.hk_1 = this.mi_1.nt(9, 'teleferico');
-  this.ik_1 = this.mi_1.nt(10, 'geiser');
+  this.hk_1 = this.mi_1.ot(9, 'teleferico');
+  this.ik_1 = this.mi_1.ot(10, 'geiser');
   this.jk_1 = new Float64Array(this.ik_1.n());
-  this.kk_1 = this.mi_1.nt(11, 'trampolim');
-  this.lk_1 = this.mi_1.nt(11, 'pouso');
-  this.mk_1 = first(this.mi_1.nt(12, 'fantasma'));
+  this.kk_1 = this.mi_1.ot(11, 'trampolim');
+  this.lk_1 = this.mi_1.ot(11, 'pouso');
+  this.mk_1 = first(this.mi_1.ot(12, 'fantasma'));
   this.nk_1 = LinkedHashMap_init_$Create$();
   this.ok_1 = 0.0;
   this.pk_1 = HashMap_init_$Create$();
   this.qk_1 = HashMap_init_$Create$();
 }
-protoOf(Brincadeiras).to = function (p, n) {
+protoOf(Brincadeiras).uo = function (p, n) {
   // Inline function 'kotlin.math.min' call
-  var b = numberToInt(p.an_1);
+  var b = numberToInt(p.bn_1);
   var g = Math.min(n, b);
   if (g <= 0)
     return Unit_instance;
-  p.an_1 = p.an_1 - g;
-  p.rk_1.ot(fromInt(g), 'festa');
+  p.bn_1 = p.bn_1 - g;
+  p.rk_1.pt(fromInt(g), 'festa');
   var tmp = p.sk_1;
   var tmp_0 = p.tk_1;
-  var tmp_1 = p.hn();
-  this.ki_1.ip(tmp, tmp_0, tmp_1, Brincadeiras$premia$lambda(g, p));
+  var tmp_1 = p.in();
+  this.ki_1.jp(tmp, tmp_0, tmp_1, Brincadeiras$premia$lambda(g, p));
 };
-protoOf(Brincadeiras).us = function (p, jeito, x, y, alto, dura) {
-  var q = this.mi_1.qo(x, y);
-  p.pm_1 = new Voo(jeito, p.sk_1, p.tk_1, q[0], q[1], alto, dura);
-  p.yk_1 = emptyList();
-  p.al_1 = false;
+protoOf(Brincadeiras).vs = function (p, jeito, x, y, alto, dura) {
+  var q = this.mi_1.ro(x, y);
+  p.qm_1 = new Voo(jeito, p.sk_1, p.tk_1, q[0], q[1], alto, dura);
+  p.zk_1 = emptyList();
   p.bl_1 = false;
-  p.cl_1 = true;
-  p.il_1 = 0.0;
-  p.dl_1 = 0;
-  p.wl_1 = '';
+  p.cl_1 = false;
+  p.dl_1 = true;
+  p.jl_1 = 0.0;
+  p.el_1 = 0;
+  p.xl_1 = '';
   p.vk_1 = 0;
-  p.bm_1 = -1;
+  p.cm_1 = -1;
   var tmp = p;
   var tmp0 = q[1] - p.tk_1;
   // Inline function 'kotlin.math.atan2' call
   var x_0 = q[0] - p.sk_1;
-  tmp.wk_1 = Math.atan2(tmp0, x_0);
-  p.rk_1.dp('stat:voos', new Long(1, 0));
-  festa(this, jeito, p.sk_1, p.tk_1, 0.0, p.hn());
+  tmp.xk_1 = Math.atan2(tmp0, x_0);
+  p.rk_1.ep('stat:voos', new Long(1, 0));
+  festa(this, jeito, p.sk_1, p.tk_1, 0.0, p.in());
 };
-protoOf(Brincadeiras).pt = function (p, dt) {
-  var tmp0_elvis_lhs = p.pm_1;
+protoOf(Brincadeiras).qt = function (p, dt) {
+  var tmp0_elvis_lhs = p.qm_1;
   var tmp;
   if (tmp0_elvis_lhs == null) {
     return false;
@@ -3869,21 +3873,21 @@ protoOf(Brincadeiras).pt = function (p, dt) {
       break;
   }
   if (q >= 1) {
-    p.pm_1 = null;
+    p.qm_1 = null;
     p.sk_1 = v.vf_1;
     p.tk_1 = v.wf_1;
     p.uk_1 = 0.0;
-    p.cl_1 = false;
-    p.xm_1 = 1.3;
+    p.dl_1 = false;
+    p.ym_1 = 1.3;
     var tmp_8 = p;
     // Inline function 'kotlin.math.max' call
-    var a = p.rl_1;
-    tmp_8.rl_1 = Math.max(a, 0.7);
-    festa(this, 'pouso', p.sk_1, p.tk_1, 0.0, p.hn());
+    var a = p.sl_1;
+    tmp_8.sl_1 = Math.max(a, 0.7);
+    festa(this, 'pouso', p.sk_1, p.tk_1, 0.0, p.in());
   }
   return true;
 };
-protoOf(Brincadeiras).qt = function (p, bx, by, dt) {
+protoOf(Brincadeiras).rt = function (p, bx, by, dt) {
   var tmp = p;
   var tmp_0;
   if (dt > 0) {
@@ -3894,12 +3898,12 @@ protoOf(Brincadeiras).qt = function (p, bx, by, dt) {
   } else {
     tmp_0 = 0.0;
   }
-  tmp.um_1 = tmp_0;
-  if (!(p.vk_1 === 0) || p.bl_1 || !(p.pm_1 == null)) {
-    fill(p.tm_1, 0.0);
+  tmp.vm_1 = tmp_0;
+  if (!(p.vk_1 === 0) || p.cl_1 || !(p.qm_1 == null)) {
+    fill(p.um_1, 0.0);
     return Unit_instance;
   }
-  var tmp0_0 = this.mi_1.fo_1;
+  var tmp0_0 = this.mi_1.go_1;
   var tmp$ret$1;
   $l$block: {
     // Inline function 'kotlin.collections.firstOrNull' call
@@ -3915,82 +3919,82 @@ protoOf(Brincadeiras).qt = function (p, bx, by, dt) {
   }
   var zona = tmp$ret$1;
   if ((zona == null ? null : zona.td_1) === 'esteira') {
-    this.ki_1.rt(p, zona.yd_1 * 118.0 * dt, zona.zd_1 * 118.0 * dt);
-    var a = getOrNull(p.yk_1, p.zk_1);
-    if (p.al_1 && !(a == null) && !this.mi_1.yt(p.sk_1, p.tk_1, a.st_1, a.tt_1)) {
-      var tmp0_safe_receiver = lastOrNull(p.yk_1);
+    this.ki_1.st(p, zona.yd_1 * 118.0 * dt, zona.zd_1 * 118.0 * dt);
+    var a = getOrNull(p.zk_1, p.al_1);
+    if (p.bl_1 && !(a == null) && !this.mi_1.zt(p.sk_1, p.tk_1, a.tt_1, a.ut_1)) {
+      var tmp0_safe_receiver = lastOrNull(p.zk_1);
       if (tmp0_safe_receiver == null)
         null;
       else {
         // Inline function 'kotlin.let' call
-        this.ki_1.xt(p, tmp0_safe_receiver.st_1, tmp0_safe_receiver.tt_1, tmp0_safe_receiver.ut_1);
+        this.ki_1.yt(p, tmp0_safe_receiver.tt_1, tmp0_safe_receiver.ut_1, tmp0_safe_receiver.vt_1);
       }
     }
   }
   if (!((zona == null ? null : zona.td_1) === 'gelo')) {
-    if (!(p.tm_1[0] === 0.0) || !(p.tm_1[1] === 0.0)) {
-      fill(p.tm_1, 0.0);
+    if (!(p.um_1[0] === 0.0) || !(p.um_1[1] === 0.0)) {
+      fill(p.um_1, 0.0);
     }
     return Unit_instance;
   }
-  if (p.il_1 > 0) {
+  if (p.jl_1 > 0) {
     // Inline function 'kotlin.math.cos' call
-    var x = p.kl_1;
+    var x = p.ll_1;
     var tmp$ret$5 = Math.cos(x);
-    p.tm_1[0] = tmp$ret$5 * 760;
+    p.um_1[0] = tmp$ret$5 * 760;
     // Inline function 'kotlin.math.sin' call
-    var x_0 = p.kl_1;
+    var x_0 = p.ll_1;
     var tmp$ret$6 = Math.sin(x_0);
-    p.tm_1[1] = tmp$ret$6 * 760;
+    p.um_1[1] = tmp$ret$6 * 760;
     return Unit_instance;
   }
   // Inline function 'kotlin.math.min' call
-  var b = dt * (p.al_1 ? 2.1 : 1.0);
+  var b = dt * (p.bl_1 ? 2.1 : 1.0);
   var k = Math.min(1.0, b);
-  var _array__4zh2yp = p.tm_1;
-  _array__4zh2yp[0] = _array__4zh2yp[0] + ((p.sk_1 - bx) / dt * 1.25 - p.tm_1[0]) * k;
-  var _array__4zh2yp_0 = p.tm_1;
-  _array__4zh2yp_0[1] = _array__4zh2yp_0[1] + ((p.tk_1 - by) / dt * 1.25 - p.tm_1[1]) * k;
+  var _array__4zh2yp = p.um_1;
+  _array__4zh2yp[0] = _array__4zh2yp[0] + ((p.sk_1 - bx) / dt * 1.25 - p.um_1[0]) * k;
+  var _array__4zh2yp_0 = p.um_1;
+  _array__4zh2yp_0[1] = _array__4zh2yp_0[1] + ((p.tk_1 - by) / dt * 1.25 - p.um_1[1]) * k;
   p.sk_1 = bx;
   p.tk_1 = by;
-  this.ki_1.rt(p, p.tm_1[0] * dt, 0.0);
+  this.ki_1.st(p, p.um_1[0] * dt, 0.0);
   // Inline function 'kotlin.math.abs' call
   var x_1 = p.sk_1 - bx;
   if (Math.abs(x_1) < 0.01) {
-    var _array__4zh2yp_1 = p.tm_1;
+    var _array__4zh2yp_1 = p.um_1;
     _array__4zh2yp_1[0] = _array__4zh2yp_1[0] * -0.5;
   }
   var y0 = p.tk_1;
-  this.ki_1.rt(p, 0.0, p.tm_1[1] * dt);
+  this.ki_1.st(p, 0.0, p.um_1[1] * dt);
   // Inline function 'kotlin.math.abs' call
   var x_2 = p.tk_1 - y0;
   if (Math.abs(x_2) < 0.01) {
-    var _array__4zh2yp_2 = p.tm_1;
+    var _array__4zh2yp_2 = p.um_1;
     _array__4zh2yp_2[1] = _array__4zh2yp_2[1] * -0.5;
   }
-  var a_0 = getOrNull(p.yk_1, p.zk_1);
+  var a_0 = getOrNull(p.zk_1, p.al_1);
   var tmp_1;
-  if (p.al_1 && !(a_0 == null)) {
-    var tmp0_1 = a_0.st_1 - p.sk_1;
+  if (p.bl_1 && !(a_0 == null)) {
+    var tmp0_1 = a_0.tt_1 - p.sk_1;
     // Inline function 'kotlin.math.hypot' call
-    var y_0 = a_0.tt_1 - p.tk_1;
+    var y_0 = a_0.ut_1 - p.tk_1;
     tmp_1 = hypot(tmp0_1, y_0) < 90;
   } else {
     tmp_1 = false;
   }
   if (tmp_1) {
-    p.zk_1 = p.zk_1 + 1 | 0;
-    if (p.zk_1 >= p.yk_1.n())
-      p.al_1 = false;
+    p.al_1 = p.al_1 + 1 | 0;
+    if (p.al_1 >= p.zk_1.n())
+      p.bl_1 = false;
   }
 };
-protoOf(Brincadeiras).ep = function () {
+protoOf(Brincadeiras).fp = function () {
   // Inline function 'kotlin.math.min' call
-  var b = turma(this, this.oi_1.kn_1, this.oi_1.ln_1, 2600.0).n() - 1 | 0;
+  var b = turma(this, this.oi_1.ln_1, this.oi_1.mn_1, 2600.0).n() - 1 | 0;
   var tmp$ret$0 = Math.min(4, b);
   return 3 + coerceAtLeast(tmp$ret$0, 0) | 0;
 };
-protoOf(Brincadeiras).zt = function (p) {
+protoOf(Brincadeiras).au = function (p) {
   var tmp;
   var tmp_0;
   if (this.fj_1.o()) {
@@ -3998,7 +4002,7 @@ protoOf(Brincadeiras).zt = function (p) {
   } else {
     var tmp0 = p.sk_1 - this.ej_1;
     // Inline function 'kotlin.math.hypot' call
-    var y = p.tk_1 - this.cj_1.yp_1;
+    var y = p.tk_1 - this.cj_1.zp_1;
     tmp_0 = hypot(tmp0, y) > 2700;
   }
   if (tmp_0) {
@@ -4009,14 +4013,14 @@ protoOf(Brincadeiras).zt = function (p) {
   }
   return tmp;
 };
-protoOf(Brincadeiras).au = function (p) {
+protoOf(Brincadeiras).bu = function (p) {
   var tmp;
   var tmp_0;
   var tmp_1;
   // Inline function 'kotlin.text.isEmpty' call
   var this_0 = this.bk_1;
   if (charSequenceLength(this_0) === 0) {
-    tmp_1 = this.ek_1 === p.hn();
+    tmp_1 = this.ek_1 === p.in();
   } else {
     tmp_1 = false;
   }
@@ -4032,43 +4036,43 @@ protoOf(Brincadeiras).au = function (p) {
   }
   return tmp;
 };
-protoOf(Brincadeiras).bu = function (quem, em) {
-  if (em.hn() === this.bk_1 && quem.fn()) {
-    coroar(this, quem, em.hn());
+protoOf(Brincadeiras).cu = function (quem, em) {
+  if (em.in() === this.bk_1 && quem.gn()) {
+    coroar(this, quem, em.in());
   }
   // Inline function 'kotlin.text.isNotEmpty' call
-  var this_0 = em.qm_1;
+  var this_0 = em.rm_1;
   if (charSequenceLength(this_0) > 0) {
     solta(this, em);
   }
 };
-protoOf(Brincadeiras).cu = function (p) {
+protoOf(Brincadeiras).du = function (p) {
   solta(this, p);
-  p.pm_1 = null;
-  p.sm_1 = null;
-  if (p.hn() === this.bk_1) {
+  p.qm_1 = null;
+  p.tm_1 = null;
+  if (p.in() === this.bk_1) {
     this.bk_1 = '';
     dizTodos(this, 'O rei caiu! A coroa voltou ao trono do Castelo', 'coroa');
   }
 };
-protoOf(Brincadeiras).du = function (p) {
+protoOf(Brincadeiras).eu = function (p) {
   solta(this, p);
+  p.tm_1 = null;
   p.sm_1 = null;
-  p.rm_1 = null;
-  p.en_1 = 0.0;
-  this.fj_1.b3(p.hn());
-  this.ui_1.y1(p.hn());
-  this.nk_1.b3(p.hn());
-  if (this.vi_1 === p.hn()) {
+  p.fn_1 = 0.0;
+  this.fj_1.b3(p.in());
+  this.ui_1.y1(p.in());
+  this.nk_1.b3(p.in());
+  if (this.vi_1 === p.in()) {
     var tmp = this;
     var tmp0_elvis_lhs = firstOrNull(this.ui_1);
     tmp.vi_1 = tmp0_elvis_lhs == null ? '' : tmp0_elvis_lhs;
   }
 };
-protoOf(Brincadeiras).eu = function (p) {
-  if (!p.fn() || !(p.pm_1 == null) || !(p.vk_1 === 0) || p.bl_1 || p.cl_1)
+protoOf(Brincadeiras).fu = function (p) {
+  if (!p.gn() || !(p.qm_1 == null) || !(p.vk_1 === 0) || p.cl_1 || p.dl_1)
     return null;
-  var tmp0_safe_receiver = p.sm_1;
+  var tmp0_safe_receiver = p.tm_1;
   if (tmp0_safe_receiver == null)
     null;
   else {
@@ -4078,12 +4082,12 @@ protoOf(Brincadeiras).eu = function (p) {
   var tmp0 = this.fj_1;
   // Inline function 'kotlin.collections.contains' call
   // Inline function 'kotlin.collections.containsKey' call
-  var key = p.hn();
+  var key = p.in();
   if ((isInterface(tmp0, KtMap) ? tmp0 : THROW_CCE()).g1(key))
-    return this.hj_1 > 0 ? new Convite('batatinha', 'Prepare-se...', false) : this.fj_1.i1(p.hn()) === 0 ? new Convite('batatinha', 'PARAR!') : null;
-  if (this.ki_1.ii_1.fu(p))
-    return p.en_1 > 0 ? new Convite('tesouro', 'Cavando...', false) : new Convite('tesouro', 'Cavar');
-  if (p.rm_1 == null && longe(this, p, this.yi_1) < this.yi_1.de_1 + 60)
+    return this.hj_1 > 0 ? new Convite('batatinha', 'Prepare-se...', false) : this.fj_1.i1(p.in()) === 0 ? new Convite('batatinha', 'PARAR!') : null;
+  if (this.ki_1.ii_1.gu(p))
+    return p.fn_1 > 0 ? new Convite('tesouro', 'Cavando...', false) : new Convite('tesouro', 'Cavar');
+  if (p.sm_1 == null && longe(this, p, this.yi_1) < this.yi_1.de_1 + 60)
     return new Convite('entrega', 'Pegar pedido');
   var tmp;
   var tmp0_0 = this.bj_1;
@@ -4113,7 +4117,7 @@ protoOf(Brincadeiras).eu = function (p) {
   if (tmp$ret$4) {
     tmp = true;
   } else {
-    tmp = (this.ki_1.ii_1.gu() && naBeira(this, p));
+    tmp = (this.ki_1.ii_1.hu() && naBeira(this, p));
   }
   if (tmp)
     return new Convite('pesca', 'Pescar');
@@ -4202,8 +4206,8 @@ protoOf(Brincadeiras).eu = function (p) {
   }
   return null;
 };
-protoOf(Brincadeiras).hu = function (p) {
-  var tmp0_elvis_lhs = this.eu(p);
+protoOf(Brincadeiras).iu = function (p) {
+  var tmp0_elvis_lhs = this.fu(p);
   var tmp;
   if (tmp0_elvis_lhs == null) {
     return Unit_instance;
@@ -4215,7 +4219,7 @@ protoOf(Brincadeiras).hu = function (p) {
     return Unit_instance;
   switch (a.dh_1) {
     case 'tesouro':
-      this.ki_1.ii_1.iu(p);
+      this.ki_1.ii_1.ju(p);
       break;
     case 'batatinha':
       var tmp0 = this.fj_1;
@@ -4223,10 +4227,10 @@ protoOf(Brincadeiras).hu = function (p) {
 
       // Inline function 'kotlin.collections.containsKey' call
 
-      var key = p.hn();
+      var key = p.in();
       if ((isInterface(tmp0, KtMap) ? tmp0 : THROW_CCE()).g1(key)) {
-        p.yk_1 = emptyList();
-        p.al_1 = false;
+        p.zk_1 = emptyList();
+        p.bl_1 = false;
       } else {
         if (this.fj_1.o()) {
           this.hj_1 = this.ki_1.kh_1.n() > 1 ? 7.0 : 3.4;
@@ -4235,21 +4239,21 @@ protoOf(Brincadeiras).hu = function (p) {
             while (_iterator__ex2g4s.k()) {
               var o = _iterator__ex2g4s.l();
               if (!(o === p)) {
-                diz(this, o, p.rk_1.vo_1 + ' chamou para Batatinha frita 1, 2, 3!', 'batatinha');
+                diz(this, o, p.rk_1.wo_1 + ' chamou para Batatinha frita 1, 2, 3!', 'batatinha');
               }
             }
           }
         }
         var tmp0_0 = this.fj_1;
         // Inline function 'kotlin.collections.set' call
-        var key_0 = p.hn();
+        var key_0 = p.in();
         tmp0_0.a3(key_0, 0);
         diz(this, p, 'Corra quando ela cantar. Olhou? Fique parado!', 'batatinha');
       }
 
       break;
     case 'pesca':
-      var tmp2_safe_receiver = p.sm_1;
+      var tmp2_safe_receiver = p.tm_1;
       var tmp_0;
       if (tmp2_safe_receiver == null) {
         tmp_0 = null;
@@ -4261,12 +4265,12 @@ protoOf(Brincadeiras).hu = function (p) {
 
       if (tmp_0 == null) {
         // Inline function 'kotlin.run' call
-        p.sm_1 = new Linha(p.sk_1, p.tk_1, 1.8 + this.li_1.mb() * 3.6);
-        p.al_1 = false;
-        p.yk_1 = emptyList();
-        p.vm_1 = 8.0;
-        festa(this, 'lancou', p.sk_1, p.tk_1, 0.0, p.hn());
-        if (p.bn_1.h('pesca')) {
+        p.tm_1 = new Linha(p.sk_1, p.tk_1, 1.8 + this.li_1.mb() * 3.6);
+        p.bl_1 = false;
+        p.zk_1 = emptyList();
+        p.wm_1 = 8.0;
+        festa(this, 'lancou', p.sk_1, p.tk_1, 0.0, p.in());
+        if (p.cn_1.h('pesca')) {
           diz(this, p, 'Quando o anzol mexer, puxe r\xE1pido!', 'pesca');
         }
       }
@@ -4305,8 +4309,8 @@ protoOf(Brincadeiras).hu = function (p) {
 
       var c = random(destination_0, this.li_1);
       var t = c.i9_1 * 1.45 / 300 + 5;
-      p.rm_1 = new Pedido(c.h9_1, t, t, c.i9_1);
-      festa(this, 'pegou', p.sk_1, p.tk_1, 0.0, p.hn());
+      p.sm_1 = new Pedido(c.h9_1, t, t, c.i9_1);
+      festa(this, 'pegou', p.sk_1, p.tk_1, 0.0, p.in());
       diz(this, p, 'Siga a trilha at\xE9 a porta antes de esfriar!', 'entrega');
       break;
     case 'canhao':
@@ -4340,7 +4344,7 @@ protoOf(Brincadeiras).hu = function (p) {
 
       var i = ensureNotNull(tmp$ret$14);
       var q = this.ak_1.m(i + (this.li_1.lb() ? 2 : 0) | 0);
-      this.us(p, 'canhao', q.be_1, q.ce_1, 1050.0, 2.3);
+      this.vs(p, 'canhao', q.be_1, q.ce_1, 1050.0, 2.3);
       break;
     case 'bonde':
       var tmp0_3 = get_indices(this.hk_1);
@@ -4376,10 +4380,10 @@ protoOf(Brincadeiras).hu = function (p) {
       var aqui = this.hk_1.m(1 - i_0 | 0);
       p.sk_1 = aqui.be_1;
       p.tk_1 = aqui.ce_1 + 120;
-      this.us(p, 'bonde', q_0.be_1, q_0.ce_1 + 120, 0.0, 9.0);
+      this.vs(p, 'bonde', q_0.be_1, q_0.ce_1 + 120, 0.0, 9.0);
       break;
     case 'escorrega':
-      this.us(p, 'escorrega', 3000.0, 4830.0, 0.0, 3.1);
+      this.vs(p, 'escorrega', 3000.0, 4830.0, 0.0, 3.1);
       break;
     case 'batata':
       this.ui_1.j3();
@@ -4390,7 +4394,7 @@ protoOf(Brincadeiras).hu = function (p) {
         var element_0 = _iterator__ex2g4s_2.l();
         var tmp0_4 = this.ui_1;
         // Inline function 'kotlin.collections.plusAssign' call
-        var element_1 = element_0.hn();
+        var element_1 = element_0.in();
         tmp0_4.h(element_1);
         diz(this, element_0, 'Batata quente! N\xE3o fique com ela quando estourar', 'batata');
       }
@@ -4409,7 +4413,7 @@ protoOf(Brincadeiras).hu = function (p) {
         var element_2 = _iterator__ex2g4s_3.l();
         var tmp0_5 = this.nk_1;
         // Inline function 'kotlin.collections.set' call
-        var key_1 = element_2.hn();
+        var key_1 = element_2.in();
         tmp0_5.a3(key_1, false);
       }
 
@@ -4439,15 +4443,15 @@ protoOf(Brincadeiras).hu = function (p) {
       break;
   }
 };
-protoOf(Brincadeiras).ju = function (p) {
-  var tmp0_safe_receiver = p.rm_1;
+protoOf(Brincadeiras).ku = function (p) {
+  var tmp0_safe_receiver = p.sm_1;
   if (tmp0_safe_receiver == null)
     null;
   else {
     // Inline function 'kotlin.let' call
     return listOf_0(['entrega', 'Entrega rel\xE2mpago', 'Leve at\xE9 a porta', tmp0_safe_receiver.kg_1]);
   }
-  var tmp1_safe_receiver = this.fj_1.i1(p.hn());
+  var tmp1_safe_receiver = this.fj_1.i1(p.in());
   if (tmp1_safe_receiver == null)
     null;
   else {
@@ -4455,7 +4459,7 @@ protoOf(Brincadeiras).ju = function (p) {
     return listOf_0(['batatinha', 'Batatinha frita 1, 2, 3', this.hj_1 > 0 ? 'Prepare-se!' : tmp1_safe_receiver > 0 ? 'Voc\xEA chegou! Espere a turma' : this.gj_1 ? 'PAROU! N\xE3o se mexa!' : 'Corre, corre, corre!', this.hj_1 > 0 ? this.hj_1 : this.ij_1]);
   }
   var tmp;
-  if (this.ui_1.c1(p.hn())) {
+  if (this.ui_1.c1(p.in())) {
     // Inline function 'kotlin.text.isNotEmpty' call
     var this_0 = this.vi_1;
     tmp = charSequenceLength(this_0) > 0;
@@ -4464,17 +4468,17 @@ protoOf(Brincadeiras).ju = function (p) {
   }
   if (tmp) {
     var tmp_0;
-    if (this.vi_1 === p.hn()) {
+    if (this.vi_1 === p.in()) {
       tmp_0 = 'EST\xC1 COM VOC\xCA! Passe adiante';
     } else {
       var tmp2_safe_receiver = this.ki_1.kh_1.i1(this.vi_1);
       var tmp3_safe_receiver = tmp2_safe_receiver == null ? null : tmp2_safe_receiver.rk_1;
-      var tmp4_elvis_lhs = tmp3_safe_receiver == null ? null : tmp3_safe_receiver.vo_1;
+      var tmp4_elvis_lhs = tmp3_safe_receiver == null ? null : tmp3_safe_receiver.wo_1;
       tmp_0 = 'Est\xE1 com ' + (tmp4_elvis_lhs == null ? '' : tmp4_elvis_lhs);
     }
     return listOf_0(['batata', 'Batata quente', tmp_0, -1.0]);
   }
-  var tmp5_safe_receiver = this.nk_1.i1(p.hn());
+  var tmp5_safe_receiver = this.nk_1.i1(p.in());
   if (tmp5_safe_receiver == null)
     null;
   else {
@@ -4507,13 +4511,13 @@ protoOf(Brincadeiras).ju = function (p) {
     return listOf_0(['fantasma', 'Pega-fantasma', tmp_1, this.ok_1]);
   }
   if (this.uj_1 > 0 && longe(this, p, this.sj_1) < 2600) {
-    var tmp6_elvis_lhs = this.vj_1.i1(p.hn());
+    var tmp6_elvis_lhs = this.vj_1.i1(p.in());
     return listOf_0(['cupom', 'Liquida\xE7\xE3o rel\xE2mpago', '' + (tmp6_elvis_lhs == null ? 0 : tmp6_elvis_lhs) + ' cupons', this.uj_1]);
   }
-  if (this.bk_1 === p.hn())
+  if (this.bk_1 === p.in())
     return listOf_0(['coroa', 'Voc\xEA \xE9 o rei', 'Fuja de todo mundo!', 180 - this.ck_1]);
   // Inline function 'kotlin.let' call
-  var it = this.au(p);
+  var it = this.bu(p);
   if (it >= 0)
     return listOf_0(['coroa', 'Trono do Castelo', 'Fique aqui para virar rei', 4 - it * 4]);
   var tmp_2;
@@ -4522,7 +4526,7 @@ protoOf(Brincadeiras).ju = function (p) {
     var tmp0_0 = this.rj_1;
     // Inline function 'kotlin.collections.contains' call
     // Inline function 'kotlin.collections.containsKey' call
-    var key = p.hn();
+    var key = p.in();
     tmp_3 = (isInterface(tmp0_0, KtMap) ? tmp0_0 : THROW_CCE()).g1(key);
   } else {
     tmp_3 = false;
@@ -4533,7 +4537,7 @@ protoOf(Brincadeiras).ju = function (p) {
     tmp_2 = false;
   }
   if (tmp_2) {
-    var eu = getValue(this.rj_1, p.hn());
+    var eu = getValue(this.rj_1, p.in());
     // Inline function 'kotlin.collections.filter' call
     var tmp0_1 = this.rj_1.t();
     // Inline function 'kotlin.collections.filterTo' call
@@ -4541,7 +4545,7 @@ protoOf(Brincadeiras).ju = function (p) {
     var _iterator__ex2g4s_0 = tmp0_1.j();
     while (_iterator__ex2g4s_0.k()) {
       var element_0 = _iterator__ex2g4s_0.l();
-      if (!(element_0.u() === p.hn())) {
+      if (!(element_0.u() === p.in())) {
         destination.h(element_0);
       }
     }
@@ -4571,7 +4575,7 @@ protoOf(Brincadeiras).ju = function (p) {
       tmp$ret$17 = maxElem;
     }
     var o = tmp$ret$17;
-    var tmp_4 = (startsWith(p.qm_1, 'galinha') ? 'Leve para o galinheiro! ' : '') + ('Voc\xEA ' + eu);
+    var tmp_4 = (startsWith(p.rm_1, 'galinha') ? 'Leve para o galinheiro! ' : '') + ('Voc\xEA ' + eu);
     var tmp_5;
     if (o == null) {
       tmp_5 = null;
@@ -4579,18 +4583,18 @@ protoOf(Brincadeiras).ju = function (p) {
       // Inline function 'kotlin.let' call
       var tmp0_safe_receiver_0 = this.ki_1.kh_1.i1(o.u());
       var tmp1_safe_receiver_0 = tmp0_safe_receiver_0 == null ? null : tmp0_safe_receiver_0.rk_1;
-      var tmp2_elvis_lhs = tmp1_safe_receiver_0 == null ? null : tmp1_safe_receiver_0.vo_1;
+      var tmp2_elvis_lhs = tmp1_safe_receiver_0 == null ? null : tmp1_safe_receiver_0.wo_1;
       tmp_5 = ', ' + (tmp2_elvis_lhs == null ? '?' : tmp2_elvis_lhs) + ' ' + o.v();
     }
     var tmp8_elvis_lhs = tmp_5;
     return listOf_0(['galinha', 'Galinhas fujonas', tmp_4 + (tmp8_elvis_lhs == null ? '' : tmp8_elvis_lhs), this.qj_1]);
   }
-  if (startsWith(p.qm_1, 'ing:'))
-    return listOf_0(['panelao', 'Panel\xE3o da turma', 'Jogue no Panel\xE3o: ' + this.qi_1 + ' de ' + this.ep(), -1.0]);
+  if (startsWith(p.rm_1, 'ing:'))
+    return listOf_0(['panelao', 'Panel\xE3o da turma', 'Jogue no Panel\xE3o: ' + this.qi_1 + ' de ' + this.fp(), -1.0]);
   return null;
 };
-protoOf(Brincadeiras).ku = function (p) {
-  var tmp0_safe_receiver = p.rm_1;
+protoOf(Brincadeiras).lu = function (p) {
+  var tmp0_safe_receiver = p.sm_1;
   var tmp;
   if (tmp0_safe_receiver == null) {
     tmp = null;
@@ -4603,10 +4607,10 @@ protoOf(Brincadeiras).ku = function (p) {
   var tmp_0;
   if (tmp1_elvis_lhs == null) {
     var tmp_1;
-    if (startsWith(p.qm_1, 'ing:')) {
+    if (startsWith(p.rm_1, 'ing:')) {
       // Inline function 'kotlin.doubleArrayOf' call
-      tmp_1 = new Float64Array([this.oi_1.kn_1, this.oi_1.ln_1 + 330, 0.0]);
-    } else if (startsWith(p.qm_1, 'galinha')) {
+      tmp_1 = new Float64Array([this.oi_1.ln_1, this.oi_1.mn_1 + 330, 0.0]);
+    } else if (startsWith(p.rm_1, 'galinha')) {
       // Inline function 'kotlin.doubleArrayOf' call
       tmp_1 = new Float64Array([this.oj_1.be_1, this.oj_1.ce_1, 0.0]);
     } else {
@@ -4618,54 +4622,54 @@ protoOf(Brincadeiras).ku = function (p) {
   }
   return tmp_0;
 };
-protoOf(Brincadeiras).lu = function (p) {
+protoOf(Brincadeiras).mu = function (p) {
   var tmp;
-  if (p.hn() === this.vi_1) {
+  if (p.in() === this.vi_1) {
     tmp = 'batata';
   } else {
-    if (this.nk_1.i1(p.hn()) === true) {
+    if (this.nk_1.i1(p.in()) === true) {
       tmp = 'fantasma';
     } else {
-      if (!(p.rm_1 == null)) {
+      if (!(p.sm_1 == null)) {
         tmp = 'caixa';
       } else {
         // Inline function 'kotlin.text.isNotEmpty' call
-        var this_0 = p.qm_1;
+        var this_0 = p.rm_1;
         if (charSequenceLength(this_0) > 0) {
-          tmp = p.qm_1;
+          tmp = p.rm_1;
         } else {
-          if (p.hn() === this.bk_1) {
+          if (p.in() === this.bk_1) {
             tmp = 'rei';
           } else {
-            var tmp0_safe_receiver = p.pm_1;
+            var tmp0_safe_receiver = p.qm_1;
             if ((tmp0_safe_receiver == null ? null : tmp0_safe_receiver.sf_1) === 'bonde') {
               tmp = 'bonde';
             } else {
-              var tmp1_safe_receiver = p.pm_1;
+              var tmp1_safe_receiver = p.qm_1;
               if ((tmp1_safe_receiver == null ? null : tmp1_safe_receiver.sf_1) === 'canhao') {
                 tmp = 'bala';
               } else {
-                var tmp2_safe_receiver = p.pm_1;
+                var tmp2_safe_receiver = p.qm_1;
                 if ((tmp2_safe_receiver == null ? null : tmp2_safe_receiver.sf_1) === 'escorrega') {
                   tmp = 'sentado';
                 } else {
-                  var tmp3_safe_receiver = p.pm_1;
+                  var tmp3_safe_receiver = p.qm_1;
                   if ((tmp3_safe_receiver == null ? null : tmp3_safe_receiver.sf_1) === 'paraquedas') {
                     tmp = 'paraq';
                   } else {
-                    if (p.en_1 > 0) {
+                    if (p.fn_1 > 0) {
                       tmp = 'cava';
                     } else {
-                      if (!(p.pm_1 == null)) {
+                      if (!(p.qm_1 == null)) {
                         tmp = 'voa';
                       } else {
-                        if (!(p.sm_1 == null)) {
-                          tmp = ensureNotNull(p.sm_1).ch_1 > 0 ? 'fisgou' : 'vara';
+                        if (!(p.tm_1 == null)) {
+                          tmp = ensureNotNull(p.tm_1).ch_1 > 0 ? 'fisgou' : 'vara';
                         } else {
-                          if (p.ym_1 > 0) {
+                          if (p.zm_1 > 0) {
                             tmp = 'amassado';
                           } else {
-                            if (p.zm_1 > 0) {
+                            if (p.an_1 > 0) {
                               tmp = 'tostado';
                             } else {
                               tmp = '';
@@ -4685,21 +4689,21 @@ protoOf(Brincadeiras).lu = function (p) {
   }
   return tmp;
 };
-protoOf(Brincadeiras).mu = function (p, dt) {
-  p.vm_1 = p.vm_1 - dt;
+protoOf(Brincadeiras).nu = function (p, dt) {
   p.wm_1 = p.wm_1 - dt;
   p.xm_1 = p.xm_1 - dt;
   p.ym_1 = p.ym_1 - dt;
   p.zm_1 = p.zm_1 - dt;
+  p.an_1 = p.an_1 - dt;
   var tmp = p;
   // Inline function 'kotlin.math.min' call
-  var b = p.an_1 + dt * 0.2;
-  tmp.an_1 = Math.min(150.0, b);
+  var b = p.bn_1 + dt * 0.2;
+  tmp.bn_1 = Math.min(150.0, b);
 };
-protoOf(Brincadeiras).nu = function (p) {
-  return p.vm_1 > 0 && p.wm_1 <= 0 || !(p.pm_1 == null);
+protoOf(Brincadeiras).ou = function (p) {
+  return p.wm_1 > 0 && p.xm_1 <= 0 || !(p.qm_1 == null);
 };
-protoOf(Brincadeiras).ou = function (dt) {
+protoOf(Brincadeiras).pu = function (dt) {
   panelao(this, dt);
   batata(this, dt);
   entregas(this, dt);
@@ -4781,15 +4785,15 @@ function Rarity(name, ordinal) {
   Enum.call(this, name, ordinal);
 }
 function Part(id, name) {
-  this.pu_1 = id;
-  this.qu_1 = name;
+  this.qu_1 = id;
+  this.ru_1 = name;
 }
 protoOf(Part).toString = function () {
-  return 'Part(id=' + this.pu_1 + ', name=' + this.qu_1 + ')';
+  return 'Part(id=' + this.qu_1 + ', name=' + this.ru_1 + ')';
 };
 protoOf(Part).hashCode = function () {
-  var result = getStringHashCode(this.pu_1);
-  result = imul(result, 31) + getStringHashCode(this.qu_1) | 0;
+  var result = getStringHashCode(this.qu_1);
+  result = imul(result, 31) + getStringHashCode(this.ru_1) | 0;
   return result;
 };
 protoOf(Part).equals = function (other) {
@@ -4797,63 +4801,63 @@ protoOf(Part).equals = function (other) {
     return true;
   if (!(other instanceof Part))
     return false;
-  if (!(this.pu_1 === other.pu_1))
-    return false;
   if (!(this.qu_1 === other.qu_1))
+    return false;
+  if (!(this.ru_1 === other.ru_1))
     return false;
   return true;
 };
 function Weapon(id, name, desc, kind, damage, cooldown, range, aoe, effect, rarity, minLevel, price, recipe) {
-  this.ru_1 = id;
-  this.su_1 = name;
-  this.tu_1 = desc;
-  this.uu_1 = kind;
-  this.vu_1 = damage;
-  this.wu_1 = cooldown;
-  this.xu_1 = range;
-  this.yu_1 = aoe;
-  this.zu_1 = effect;
-  this.av_1 = rarity;
-  this.bv_1 = minLevel;
-  this.cv_1 = price;
-  this.dv_1 = recipe;
+  this.su_1 = id;
+  this.tu_1 = name;
+  this.uu_1 = desc;
+  this.vu_1 = kind;
+  this.wu_1 = damage;
+  this.xu_1 = cooldown;
+  this.yu_1 = range;
+  this.zu_1 = aoe;
+  this.av_1 = effect;
+  this.bv_1 = rarity;
+  this.cv_1 = minLevel;
+  this.dv_1 = price;
+  this.ev_1 = recipe;
 }
-protoOf(Weapon).ev = function (id, name, desc, kind, damage, cooldown, range, aoe, effect, rarity, minLevel, price, recipe) {
+protoOf(Weapon).fv = function (id, name, desc, kind, damage, cooldown, range, aoe, effect, rarity, minLevel, price, recipe) {
   return new Weapon(id, name, desc, kind, damage, cooldown, range, aoe, effect, rarity, minLevel, price, recipe);
 };
-protoOf(Weapon).fv = function (id, name, desc, kind, damage, cooldown, range, aoe, effect, rarity, minLevel, price, recipe, $super) {
-  id = id === VOID ? this.ru_1 : id;
-  name = name === VOID ? this.su_1 : name;
-  desc = desc === VOID ? this.tu_1 : desc;
-  kind = kind === VOID ? this.uu_1 : kind;
-  damage = damage === VOID ? this.vu_1 : damage;
-  cooldown = cooldown === VOID ? this.wu_1 : cooldown;
-  range = range === VOID ? this.xu_1 : range;
-  aoe = aoe === VOID ? this.yu_1 : aoe;
-  effect = effect === VOID ? this.zu_1 : effect;
-  rarity = rarity === VOID ? this.av_1 : rarity;
-  minLevel = minLevel === VOID ? this.bv_1 : minLevel;
-  price = price === VOID ? this.cv_1 : price;
-  recipe = recipe === VOID ? this.dv_1 : recipe;
-  return $super === VOID ? this.ev(id, name, desc, kind, damage, cooldown, range, aoe, effect, rarity, minLevel, price, recipe) : $super.ev.call(this, id, name, desc, kind, damage, cooldown, range, aoe, effect, rarity, minLevel, price, recipe);
+protoOf(Weapon).gv = function (id, name, desc, kind, damage, cooldown, range, aoe, effect, rarity, minLevel, price, recipe, $super) {
+  id = id === VOID ? this.su_1 : id;
+  name = name === VOID ? this.tu_1 : name;
+  desc = desc === VOID ? this.uu_1 : desc;
+  kind = kind === VOID ? this.vu_1 : kind;
+  damage = damage === VOID ? this.wu_1 : damage;
+  cooldown = cooldown === VOID ? this.xu_1 : cooldown;
+  range = range === VOID ? this.yu_1 : range;
+  aoe = aoe === VOID ? this.zu_1 : aoe;
+  effect = effect === VOID ? this.av_1 : effect;
+  rarity = rarity === VOID ? this.bv_1 : rarity;
+  minLevel = minLevel === VOID ? this.cv_1 : minLevel;
+  price = price === VOID ? this.dv_1 : price;
+  recipe = recipe === VOID ? this.ev_1 : recipe;
+  return $super === VOID ? this.fv(id, name, desc, kind, damage, cooldown, range, aoe, effect, rarity, minLevel, price, recipe) : $super.fv.call(this, id, name, desc, kind, damage, cooldown, range, aoe, effect, rarity, minLevel, price, recipe);
 };
 protoOf(Weapon).toString = function () {
-  return 'Weapon(id=' + this.ru_1 + ', name=' + this.su_1 + ', desc=' + this.tu_1 + ', kind=' + this.uu_1.toString() + ', damage=' + this.vu_1 + ', cooldown=' + this.wu_1 + ', range=' + this.xu_1 + ', aoe=' + this.yu_1 + ', effect=' + this.zu_1.toString() + ', rarity=' + this.av_1.toString() + ', minLevel=' + this.bv_1 + ', price=' + this.cv_1 + ', recipe=' + toString(this.dv_1) + ')';
+  return 'Weapon(id=' + this.su_1 + ', name=' + this.tu_1 + ', desc=' + this.uu_1 + ', kind=' + this.vu_1.toString() + ', damage=' + this.wu_1 + ', cooldown=' + this.xu_1 + ', range=' + this.yu_1 + ', aoe=' + this.zu_1 + ', effect=' + this.av_1.toString() + ', rarity=' + this.bv_1.toString() + ', minLevel=' + this.cv_1 + ', price=' + this.dv_1 + ', recipe=' + toString(this.ev_1) + ')';
 };
 protoOf(Weapon).hashCode = function () {
-  var result = getStringHashCode(this.ru_1);
-  result = imul(result, 31) + getStringHashCode(this.su_1) | 0;
+  var result = getStringHashCode(this.su_1);
   result = imul(result, 31) + getStringHashCode(this.tu_1) | 0;
-  result = imul(result, 31) + this.uu_1.hashCode() | 0;
-  result = imul(result, 31) + getNumberHashCode(this.vu_1) | 0;
+  result = imul(result, 31) + getStringHashCode(this.uu_1) | 0;
+  result = imul(result, 31) + this.vu_1.hashCode() | 0;
   result = imul(result, 31) + getNumberHashCode(this.wu_1) | 0;
   result = imul(result, 31) + getNumberHashCode(this.xu_1) | 0;
   result = imul(result, 31) + getNumberHashCode(this.yu_1) | 0;
-  result = imul(result, 31) + this.zu_1.hashCode() | 0;
+  result = imul(result, 31) + getNumberHashCode(this.zu_1) | 0;
   result = imul(result, 31) + this.av_1.hashCode() | 0;
-  result = imul(result, 31) + this.bv_1 | 0;
+  result = imul(result, 31) + this.bv_1.hashCode() | 0;
   result = imul(result, 31) + this.cv_1 | 0;
-  result = imul(result, 31) + hashCode(this.dv_1) | 0;
+  result = imul(result, 31) + this.dv_1 | 0;
+  result = imul(result, 31) + hashCode(this.ev_1) | 0;
   return result;
 };
 protoOf(Weapon).equals = function (other) {
@@ -4861,15 +4865,13 @@ protoOf(Weapon).equals = function (other) {
     return true;
   if (!(other instanceof Weapon))
     return false;
-  if (!(this.ru_1 === other.ru_1))
-    return false;
   if (!(this.su_1 === other.su_1))
     return false;
   if (!(this.tu_1 === other.tu_1))
     return false;
-  if (!this.uu_1.equals(other.uu_1))
+  if (!(this.uu_1 === other.uu_1))
     return false;
-  if (!equals(this.vu_1, other.vu_1))
+  if (!this.vu_1.equals(other.vu_1))
     return false;
   if (!equals(this.wu_1, other.wu_1))
     return false;
@@ -4877,42 +4879,48 @@ protoOf(Weapon).equals = function (other) {
     return false;
   if (!equals(this.yu_1, other.yu_1))
     return false;
-  if (!this.zu_1.equals(other.zu_1))
+  if (!equals(this.zu_1, other.zu_1))
     return false;
   if (!this.av_1.equals(other.av_1))
     return false;
-  if (!(this.bv_1 === other.bv_1))
+  if (!this.bv_1.equals(other.bv_1))
     return false;
   if (!(this.cv_1 === other.cv_1))
     return false;
-  if (!equals(this.dv_1, other.dv_1))
+  if (!(this.dv_1 === other.dv_1))
+    return false;
+  if (!equals(this.ev_1, other.ev_1))
     return false;
   return true;
 };
-function Upgrade(id, name, desc, baseCost, max) {
-  this.gv_1 = id;
-  this.hv_1 = name;
-  this.iv_1 = desc;
-  this.jv_1 = baseCost;
-  this.kv_1 = max;
+function Upgrade(id, name, desc, baseCost, max, caro, passo) {
+  caro = caro === VOID ? 2147483647 : caro;
+  passo = passo === VOID ? 0.0 : passo;
+  this.hv_1 = id;
+  this.iv_1 = name;
+  this.jv_1 = desc;
+  this.kv_1 = baseCost;
+  this.lv_1 = max;
+  this.mv_1 = caro;
+  this.nv_1 = passo;
 }
 protoOf(Upgrade).toString = function () {
-  return 'Upgrade(id=' + this.gv_1 + ', name=' + this.hv_1 + ', desc=' + this.iv_1 + ', baseCost=' + this.jv_1 + ', max=' + this.kv_1 + ')';
+  return 'Upgrade(id=' + this.hv_1 + ', name=' + this.iv_1 + ', desc=' + this.jv_1 + ', baseCost=' + this.kv_1 + ', max=' + this.lv_1 + ', caro=' + this.mv_1 + ', passo=' + this.nv_1 + ')';
 };
 protoOf(Upgrade).hashCode = function () {
-  var result = getStringHashCode(this.gv_1);
-  result = imul(result, 31) + getStringHashCode(this.hv_1) | 0;
+  var result = getStringHashCode(this.hv_1);
   result = imul(result, 31) + getStringHashCode(this.iv_1) | 0;
-  result = imul(result, 31) + this.jv_1 | 0;
+  result = imul(result, 31) + getStringHashCode(this.jv_1) | 0;
   result = imul(result, 31) + this.kv_1 | 0;
+  result = imul(result, 31) + this.lv_1 | 0;
+  result = imul(result, 31) + this.mv_1 | 0;
+  result = imul(result, 31) + getNumberHashCode(this.nv_1) | 0;
   return result;
 };
 protoOf(Upgrade).equals = function (other) {
   if (this === other)
     return true;
   if (!(other instanceof Upgrade))
-    return false;
-  if (!(this.gv_1 === other.gv_1))
     return false;
   if (!(this.hv_1 === other.hv_1))
     return false;
@@ -4922,35 +4930,41 @@ protoOf(Upgrade).equals = function (other) {
     return false;
   if (!(this.kv_1 === other.kv_1))
     return false;
+  if (!(this.lv_1 === other.lv_1))
+    return false;
+  if (!(this.mv_1 === other.mv_1))
+    return false;
+  if (!equals(this.nv_1, other.nv_1))
+    return false;
   return true;
 };
 function Cosmetic(id, slot, name, price, cloth, minLevel, rarity, strengthBonus, healthBonus) {
   rarity = rarity === VOID ? Rarity_COMMON_getInstance() : rarity;
   strengthBonus = strengthBonus === VOID ? 0.0 : strengthBonus;
   healthBonus = healthBonus === VOID ? 0 : healthBonus;
-  this.lv_1 = id;
-  this.mv_1 = slot;
-  this.nv_1 = name;
-  this.ov_1 = price;
-  this.pv_1 = cloth;
-  this.qv_1 = minLevel;
-  this.rv_1 = rarity;
-  this.sv_1 = strengthBonus;
-  this.tv_1 = healthBonus;
+  this.ov_1 = id;
+  this.pv_1 = slot;
+  this.qv_1 = name;
+  this.rv_1 = price;
+  this.sv_1 = cloth;
+  this.tv_1 = minLevel;
+  this.uv_1 = rarity;
+  this.vv_1 = strengthBonus;
+  this.wv_1 = healthBonus;
 }
 protoOf(Cosmetic).toString = function () {
-  return 'Cosmetic(id=' + this.lv_1 + ', slot=' + this.mv_1 + ', name=' + this.nv_1 + ', price=' + this.ov_1 + ', cloth=' + this.pv_1 + ', minLevel=' + this.qv_1 + ', rarity=' + this.rv_1.toString() + ', strengthBonus=' + this.sv_1 + ', healthBonus=' + this.tv_1 + ')';
+  return 'Cosmetic(id=' + this.ov_1 + ', slot=' + this.pv_1 + ', name=' + this.qv_1 + ', price=' + this.rv_1 + ', cloth=' + this.sv_1 + ', minLevel=' + this.tv_1 + ', rarity=' + this.uv_1.toString() + ', strengthBonus=' + this.vv_1 + ', healthBonus=' + this.wv_1 + ')';
 };
 protoOf(Cosmetic).hashCode = function () {
-  var result = getStringHashCode(this.lv_1);
-  result = imul(result, 31) + getStringHashCode(this.mv_1) | 0;
-  result = imul(result, 31) + getStringHashCode(this.nv_1) | 0;
-  result = imul(result, 31) + this.ov_1 | 0;
-  result = imul(result, 31) + this.pv_1 | 0;
-  result = imul(result, 31) + this.qv_1 | 0;
-  result = imul(result, 31) + this.rv_1.hashCode() | 0;
-  result = imul(result, 31) + getNumberHashCode(this.sv_1) | 0;
+  var result = getStringHashCode(this.ov_1);
+  result = imul(result, 31) + getStringHashCode(this.pv_1) | 0;
+  result = imul(result, 31) + getStringHashCode(this.qv_1) | 0;
+  result = imul(result, 31) + this.rv_1 | 0;
+  result = imul(result, 31) + this.sv_1 | 0;
   result = imul(result, 31) + this.tv_1 | 0;
+  result = imul(result, 31) + this.uv_1.hashCode() | 0;
+  result = imul(result, 31) + getNumberHashCode(this.vv_1) | 0;
+  result = imul(result, 31) + this.wv_1 | 0;
   return result;
 };
 protoOf(Cosmetic).equals = function (other) {
@@ -4958,23 +4972,23 @@ protoOf(Cosmetic).equals = function (other) {
     return true;
   if (!(other instanceof Cosmetic))
     return false;
-  if (!(this.lv_1 === other.lv_1))
-    return false;
-  if (!(this.mv_1 === other.mv_1))
-    return false;
-  if (!(this.nv_1 === other.nv_1))
-    return false;
   if (!(this.ov_1 === other.ov_1))
     return false;
   if (!(this.pv_1 === other.pv_1))
     return false;
   if (!(this.qv_1 === other.qv_1))
     return false;
-  if (!this.rv_1.equals(other.rv_1))
+  if (!(this.rv_1 === other.rv_1))
     return false;
-  if (!equals(this.sv_1, other.sv_1))
+  if (!(this.sv_1 === other.sv_1))
     return false;
   if (!(this.tv_1 === other.tv_1))
+    return false;
+  if (!this.uv_1.equals(other.uv_1))
+    return false;
+  if (!equals(this.vv_1, other.vv_1))
+    return false;
+  if (!(this.wv_1 === other.wv_1))
     return false;
   return true;
 };
@@ -5040,39 +5054,39 @@ function Raid(name, ordinal) {
 function EnemyKind(id, name, zombie, brain, hp, damage, speed, range, height, width, coins, xp, skins, raid) {
   skins = skins === VOID ? 1 : skins;
   raid = raid === VOID ? null : raid;
-  this.gs_1 = id;
-  this.hs_1 = name;
-  this.is_1 = zombie;
-  this.js_1 = brain;
-  this.ks_1 = hp;
-  this.ls_1 = damage;
-  this.ms_1 = speed;
-  this.ns_1 = range;
-  this.os_1 = height;
-  this.ps_1 = width;
-  this.qs_1 = coins;
-  this.rs_1 = xp;
-  this.ss_1 = skins;
-  this.ts_1 = raid;
+  this.hs_1 = id;
+  this.is_1 = name;
+  this.js_1 = zombie;
+  this.ks_1 = brain;
+  this.ls_1 = hp;
+  this.ms_1 = damage;
+  this.ns_1 = speed;
+  this.os_1 = range;
+  this.ps_1 = height;
+  this.qs_1 = width;
+  this.rs_1 = coins;
+  this.ss_1 = xp;
+  this.ts_1 = skins;
+  this.us_1 = raid;
 }
 protoOf(EnemyKind).toString = function () {
-  return 'EnemyKind(id=' + this.gs_1 + ', name=' + this.hs_1 + ', zombie=' + this.is_1 + ', brain=' + this.js_1.toString() + ', hp=' + this.ks_1 + ', damage=' + this.ls_1 + ', speed=' + this.ms_1 + ', range=' + this.ns_1 + ', height=' + this.os_1 + ', width=' + this.ps_1 + ', coins=' + this.qs_1 + ', xp=' + this.rs_1 + ', skins=' + this.ss_1 + ', raid=' + toString_0(this.ts_1) + ')';
+  return 'EnemyKind(id=' + this.hs_1 + ', name=' + this.is_1 + ', zombie=' + this.js_1 + ', brain=' + this.ks_1.toString() + ', hp=' + this.ls_1 + ', damage=' + this.ms_1 + ', speed=' + this.ns_1 + ', range=' + this.os_1 + ', height=' + this.ps_1 + ', width=' + this.qs_1 + ', coins=' + this.rs_1 + ', xp=' + this.ss_1 + ', skins=' + this.ts_1 + ', raid=' + toString_0(this.us_1) + ')';
 };
 protoOf(EnemyKind).hashCode = function () {
-  var result = getStringHashCode(this.gs_1);
-  result = imul(result, 31) + getStringHashCode(this.hs_1) | 0;
-  result = imul(result, 31) + getBooleanHashCode(this.is_1) | 0;
-  result = imul(result, 31) + this.js_1.hashCode() | 0;
-  result = imul(result, 31) + getNumberHashCode(this.ks_1) | 0;
+  var result = getStringHashCode(this.hs_1);
+  result = imul(result, 31) + getStringHashCode(this.is_1) | 0;
+  result = imul(result, 31) + getBooleanHashCode(this.js_1) | 0;
+  result = imul(result, 31) + this.ks_1.hashCode() | 0;
   result = imul(result, 31) + getNumberHashCode(this.ls_1) | 0;
   result = imul(result, 31) + getNumberHashCode(this.ms_1) | 0;
   result = imul(result, 31) + getNumberHashCode(this.ns_1) | 0;
   result = imul(result, 31) + getNumberHashCode(this.os_1) | 0;
   result = imul(result, 31) + getNumberHashCode(this.ps_1) | 0;
-  result = imul(result, 31) + this.qs_1 | 0;
+  result = imul(result, 31) + getNumberHashCode(this.qs_1) | 0;
   result = imul(result, 31) + this.rs_1 | 0;
   result = imul(result, 31) + this.ss_1 | 0;
-  result = imul(result, 31) + (this.ts_1 == null ? 0 : this.ts_1.hashCode()) | 0;
+  result = imul(result, 31) + this.ts_1 | 0;
+  result = imul(result, 31) + (this.us_1 == null ? 0 : this.us_1.hashCode()) | 0;
   return result;
 };
 protoOf(EnemyKind).equals = function (other) {
@@ -5080,15 +5094,13 @@ protoOf(EnemyKind).equals = function (other) {
     return true;
   if (!(other instanceof EnemyKind))
     return false;
-  if (!(this.gs_1 === other.gs_1))
-    return false;
   if (!(this.hs_1 === other.hs_1))
     return false;
   if (!(this.is_1 === other.is_1))
     return false;
-  if (!this.js_1.equals(other.js_1))
+  if (!(this.js_1 === other.js_1))
     return false;
-  if (!equals(this.ks_1, other.ks_1))
+  if (!this.ks_1.equals(other.ks_1))
     return false;
   if (!equals(this.ls_1, other.ls_1))
     return false;
@@ -5100,34 +5112,36 @@ protoOf(EnemyKind).equals = function (other) {
     return false;
   if (!equals(this.ps_1, other.ps_1))
     return false;
-  if (!(this.qs_1 === other.qs_1))
+  if (!equals(this.qs_1, other.qs_1))
     return false;
   if (!(this.rs_1 === other.rs_1))
     return false;
   if (!(this.ss_1 === other.ss_1))
     return false;
-  if (!equals(this.ts_1, other.ts_1))
+  if (!(this.ts_1 === other.ts_1))
+    return false;
+  if (!equals(this.us_1, other.us_1))
     return false;
   return true;
 };
 function Preset(id, name, desc, look, price, minLevel) {
-  this.uv_1 = id;
-  this.vv_1 = name;
-  this.wv_1 = desc;
-  this.xv_1 = look;
-  this.yv_1 = price;
-  this.zv_1 = minLevel;
+  this.xv_1 = id;
+  this.yv_1 = name;
+  this.zv_1 = desc;
+  this.aw_1 = look;
+  this.bw_1 = price;
+  this.cw_1 = minLevel;
 }
 protoOf(Preset).toString = function () {
-  return 'Preset(id=' + this.uv_1 + ', name=' + this.vv_1 + ', desc=' + this.wv_1 + ', look=' + toString(this.xv_1) + ', price=' + this.yv_1 + ', minLevel=' + this.zv_1 + ')';
+  return 'Preset(id=' + this.xv_1 + ', name=' + this.yv_1 + ', desc=' + this.zv_1 + ', look=' + toString(this.aw_1) + ', price=' + this.bw_1 + ', minLevel=' + this.cw_1 + ')';
 };
 protoOf(Preset).hashCode = function () {
-  var result = getStringHashCode(this.uv_1);
-  result = imul(result, 31) + getStringHashCode(this.vv_1) | 0;
-  result = imul(result, 31) + getStringHashCode(this.wv_1) | 0;
-  result = imul(result, 31) + hashCode(this.xv_1) | 0;
-  result = imul(result, 31) + this.yv_1 | 0;
-  result = imul(result, 31) + this.zv_1 | 0;
+  var result = getStringHashCode(this.xv_1);
+  result = imul(result, 31) + getStringHashCode(this.yv_1) | 0;
+  result = imul(result, 31) + getStringHashCode(this.zv_1) | 0;
+  result = imul(result, 31) + hashCode(this.aw_1) | 0;
+  result = imul(result, 31) + this.bw_1 | 0;
+  result = imul(result, 31) + this.cw_1 | 0;
   return result;
 };
 protoOf(Preset).equals = function (other) {
@@ -5135,38 +5149,38 @@ protoOf(Preset).equals = function (other) {
     return true;
   if (!(other instanceof Preset))
     return false;
-  if (!(this.uv_1 === other.uv_1))
-    return false;
-  if (!(this.vv_1 === other.vv_1))
-    return false;
-  if (!(this.wv_1 === other.wv_1))
-    return false;
-  if (!equals(this.xv_1, other.xv_1))
+  if (!(this.xv_1 === other.xv_1))
     return false;
   if (!(this.yv_1 === other.yv_1))
     return false;
   if (!(this.zv_1 === other.zv_1))
     return false;
+  if (!equals(this.aw_1, other.aw_1))
+    return false;
+  if (!(this.bw_1 === other.bw_1))
+    return false;
+  if (!(this.cw_1 === other.cw_1))
+    return false;
   return true;
 };
 function Achievement(id, stat, name, text, steps, reward) {
-  this.aw_1 = id;
-  this.bw_1 = stat;
-  this.cw_1 = name;
-  this.dw_1 = text;
-  this.ew_1 = steps;
-  this.fw_1 = reward;
+  this.dw_1 = id;
+  this.ew_1 = stat;
+  this.fw_1 = name;
+  this.gw_1 = text;
+  this.hw_1 = steps;
+  this.iw_1 = reward;
 }
 protoOf(Achievement).toString = function () {
-  return 'Achievement(id=' + this.aw_1 + ', stat=' + this.bw_1 + ', name=' + this.cw_1 + ', text=' + this.dw_1 + ', steps=' + toString(this.ew_1) + ', reward=' + this.fw_1 + ')';
+  return 'Achievement(id=' + this.dw_1 + ', stat=' + this.ew_1 + ', name=' + this.fw_1 + ', text=' + this.gw_1 + ', steps=' + toString(this.hw_1) + ', reward=' + this.iw_1 + ')';
 };
 protoOf(Achievement).hashCode = function () {
-  var result = getStringHashCode(this.aw_1);
-  result = imul(result, 31) + getStringHashCode(this.bw_1) | 0;
-  result = imul(result, 31) + getStringHashCode(this.cw_1) | 0;
-  result = imul(result, 31) + getStringHashCode(this.dw_1) | 0;
-  result = imul(result, 31) + hashCode(this.ew_1) | 0;
-  result = imul(result, 31) + this.fw_1 | 0;
+  var result = getStringHashCode(this.dw_1);
+  result = imul(result, 31) + getStringHashCode(this.ew_1) | 0;
+  result = imul(result, 31) + getStringHashCode(this.fw_1) | 0;
+  result = imul(result, 31) + getStringHashCode(this.gw_1) | 0;
+  result = imul(result, 31) + hashCode(this.hw_1) | 0;
+  result = imul(result, 31) + this.iw_1 | 0;
   return result;
 };
 protoOf(Achievement).equals = function (other) {
@@ -5174,17 +5188,17 @@ protoOf(Achievement).equals = function (other) {
     return true;
   if (!(other instanceof Achievement))
     return false;
-  if (!(this.aw_1 === other.aw_1))
-    return false;
-  if (!(this.bw_1 === other.bw_1))
-    return false;
-  if (!(this.cw_1 === other.cw_1))
-    return false;
   if (!(this.dw_1 === other.dw_1))
     return false;
-  if (!equals(this.ew_1, other.ew_1))
+  if (!(this.ew_1 === other.ew_1))
     return false;
   if (!(this.fw_1 === other.fw_1))
+    return false;
+  if (!(this.gw_1 === other.gw_1))
+    return false;
+  if (!equals(this.hw_1, other.hw_1))
+    return false;
+  if (!(this.iw_1 === other.iw_1))
     return false;
   return true;
 };
@@ -5192,7 +5206,7 @@ function w($this, id, name, desc, kind, dmg, cd, range, aoe, fx, lvl, price, rec
   return new Weapon(id, name, desc, kind, dmg, cd, range, aoe, fx, lvl <= 12 ? Rarity_COMMON_getInstance() : lvl <= 23 ? Rarity_RARE_getInstance() : lvl <= 38 ? Rarity_EPIC_getInstance() : Rarity_LEGENDARY_getInstance(), lvl, price, mapOf(recipe.slice()));
 }
 function generatedWeapons($this, rarity) {
-  var texts = WeaponNames_getInstance().lw(rarity);
+  var texts = WeaponNames_getInstance().ow(rarity);
   var count = texts.n();
   var materials = listOf_0(['cabo', 'lamina', 'motor', 'pilha', 'fita', 'mola', 'panela', 'garrafa', 'fogos', 'prego', 'ima', 'gelo', 'pimenta']);
   var kinds = values();
@@ -5363,14 +5377,14 @@ function balanced($this, list) {
     var _iterator__ex2g4s = list.j();
     while (_iterator__ex2g4s.k()) {
       var element_0 = _iterator__ex2g4s.l();
-      if (element_0.av_1.equals(element)) {
+      if (element_0.bv_1.equals(element)) {
         destination_0.h(element_0);
       }
     }
     var tmp = destination_0;
     var tmp_0 = Catalog$balanced$lambda;
     var tier = sortedWith(tmp, compareBy([tmp_0, Catalog$balanced$lambda_0]));
-    var _destruct__k2r9zo = getValue(Catalog_getInstance().pw_1, element);
+    var _destruct__k2r9zo = getValue(Catalog_getInstance().sw_1, element);
     var from = _destruct__k2r9zo.y8();
     var to = _destruct__k2r9zo.z8();
     var curve = element.equals(Rarity_LEGENDARY_getInstance()) ? 1.6 : 1.0;
@@ -5394,7 +5408,7 @@ function balanced($this, list) {
       var b = round(from + tmp_1 * tmp$ret$9);
       var d = Math.max(tmp0_0, b);
       last_0 = d;
-      var tmp$ret$8 = item.fv(VOID, VOID, VOID, VOID, d, pace(Catalog_getInstance(), item.uu_1));
+      var tmp$ret$8 = item.gv(VOID, VOID, VOID, VOID, d, pace(Catalog_getInstance(), item.vu_1));
       destination_1.h(tmp$ret$8);
     }
     var list_0 = destination_1;
@@ -5460,321 +5474,350 @@ function c($this, slot, id, name, price, cloth, lvl) {
   return new Cosmetic(slot + '.' + id, slot, name, price, cloth, lvl, rarity, strength, health);
 }
 function Catalog$balanced$lambda(it) {
-  return it.bv_1;
-}
-function Catalog$balanced$lambda_0(it) {
   return it.cv_1;
 }
+function Catalog$balanced$lambda_0(it) {
+  return it.dv_1;
+}
 function Catalog$toJson$lambda($this$json) {
-  var tmp = Catalog_getInstance().mw_1;
-  $this$json.by('parts', tmp, Catalog$toJson$lambda$lambda);
-  var tmp_0 = Catalog_getInstance().tw_1;
-  $this$json.by('weapons', tmp_0, Catalog$toJson$lambda$lambda_0);
-  var tmp_1 = Catalog_getInstance().ww_1;
-  $this$json.by('powers', tmp_1, Catalog$toJson$lambda$lambda_1);
-  var tmp_2 = Catalog_getInstance().yw_1;
-  $this$json.by('upgrades', tmp_2, Catalog$toJson$lambda$lambda_2);
-  var tmp_3 = Catalog_getInstance().fx_1;
-  $this$json.by('cosmetics', tmp_3, Catalog$toJson$lambda$lambda_3);
-  var tmp_4 = plus(Catalog_getInstance().ax_1, Catalog_getInstance().bx_1);
-  $this$json.by('enemies', tmp_4, Catalog$toJson$lambda$lambda_4);
-  var tmp_5 = Catalog_getInstance().nx_1;
-  $this$json.by('achievements', tmp_5, Catalog$toJson$lambda$lambda_5);
-  var tmp_6 = Catalog_getInstance().sx_1;
-  $this$json.by('presets', tmp_6, Catalog$toJson$lambda$lambda_6);
-  var tmp_7 = Catalog_getInstance().ux_1;
-  $this$json.by('premiumCosmetics', tmp_7, Catalog$toJson$lambda$lambda_7);
-  var tmp_8 = Catalog_getInstance().uw_1;
-  $this$json.by('premiumWeapons', tmp_8, Catalog$toJson$lambda$lambda_8);
+  var tmp = Catalog_getInstance().pw_1;
+  $this$json.ey('parts', tmp, Catalog$toJson$lambda$lambda);
+  var tmp_0 = Catalog_getInstance().ww_1;
+  $this$json.ey('weapons', tmp_0, Catalog$toJson$lambda$lambda_0);
+  var tmp_1 = Catalog_getInstance().zw_1;
+  $this$json.ey('powers', tmp_1, Catalog$toJson$lambda$lambda_1);
+  var tmp_2 = Catalog_getInstance().bx_1;
+  $this$json.ey('upgrades', tmp_2, Catalog$toJson$lambda$lambda_2);
+  var tmp_3 = Prestigio_getInstance().jy_1;
+  $this$json.ey('emblemas', tmp_3, Catalog$toJson$lambda$lambda_3);
+  var tmp_4 = Prestigio_getInstance().ky_1;
+  $this$json.ey('rastros', tmp_4, Catalog$toJson$lambda$lambda_4);
+  var tmp_5 = Catalog_getInstance().ix_1;
+  $this$json.ey('cosmetics', tmp_5, Catalog$toJson$lambda$lambda_5);
+  var tmp_6 = plus(Catalog_getInstance().dx_1, Catalog_getInstance().ex_1);
+  $this$json.ey('enemies', tmp_6, Catalog$toJson$lambda$lambda_6);
+  var tmp_7 = Catalog_getInstance().qx_1;
+  $this$json.ey('achievements', tmp_7, Catalog$toJson$lambda$lambda_7);
+  var tmp_8 = Catalog_getInstance().vx_1;
+  $this$json.ey('presets', tmp_8, Catalog$toJson$lambda$lambda_8);
+  var tmp_9 = Catalog_getInstance().xx_1;
+  $this$json.ey('premiumCosmetics', tmp_9, Catalog$toJson$lambda$lambda_9);
+  var tmp_10 = Catalog_getInstance().xw_1;
+  $this$json.ey('premiumWeapons', tmp_10, Catalog$toJson$lambda$lambda_10);
   return Unit_instance;
 }
 function Catalog$toJson$lambda$lambda($this$arr, it) {
-  $this$arr.cy(Catalog$toJson$lambda$lambda$lambda(it));
+  $this$arr.my(Catalog$toJson$lambda$lambda$lambda(it));
   return Unit_instance;
 }
 function Catalog$toJson$lambda$lambda$lambda($it) {
   return function ($this$obj) {
-    $this$obj.dy('id', $it.pu_1);
-    $this$obj.dy('name', $it.qu_1);
+    $this$obj.ny('id', $it.qu_1);
+    $this$obj.ny('name', $it.ru_1);
     return Unit_instance;
   };
 }
 function Catalog$toJson$lambda$lambda_0($this$arr, it) {
-  $this$arr.cy(Catalog$toJson$lambda$lambda$lambda_0(it));
+  $this$arr.my(Catalog$toJson$lambda$lambda$lambda_0(it));
   return Unit_instance;
 }
 function Catalog$toJson$lambda$lambda$lambda$lambda($it) {
   return function ($this$obj) {
     // Inline function 'kotlin.collections.forEach' call
     // Inline function 'kotlin.collections.iterator' call
-    var _iterator__ex2g4s = $it.dv_1.t().j();
+    var _iterator__ex2g4s = $it.ev_1.t().j();
     while (_iterator__ex2g4s.k()) {
       var element = _iterator__ex2g4s.l();
       // Inline function 'kotlin.collections.component1' call
       var k = element.u();
       // Inline function 'kotlin.collections.component2' call
       var v = element.v();
-      $this$obj.ey(k, v);
+      $this$obj.oy(k, v);
     }
     return Unit_instance;
   };
 }
 function Catalog$toJson$lambda$lambda$lambda_0($it) {
   return function ($this$obj) {
-    $this$obj.dy('id', $it.ru_1);
-    $this$obj.dy('name', $it.su_1);
-    $this$obj.dy('desc', $it.tu_1);
+    $this$obj.ny('id', $it.su_1);
+    $this$obj.ny('name', $it.tu_1);
+    $this$obj.ny('desc', $it.uu_1);
     // Inline function 'kotlin.text.lowercase' call
     // Inline function 'kotlin.js.asDynamic' call
-    var tmp$ret$0 = $it.uu_1.k1_1.toLowerCase();
-    $this$obj.dy('kind', tmp$ret$0);
+    var tmp$ret$0 = $it.vu_1.k1_1.toLowerCase();
+    $this$obj.ny('kind', tmp$ret$0);
     // Inline function 'kotlin.text.lowercase' call
     // Inline function 'kotlin.js.asDynamic' call
-    var tmp$ret$2 = $it.av_1.k1_1.toLowerCase();
-    $this$obj.dy('rarity', tmp$ret$2);
-    $this$obj.ey('dmg', $it.vu_1);
-    $this$obj.ey('cd', $it.wu_1);
-    $this$obj.ey('range', $it.xu_1);
-    $this$obj.ey('aoe', $it.yu_1);
+    var tmp$ret$2 = $it.bv_1.k1_1.toLowerCase();
+    $this$obj.ny('rarity', tmp$ret$2);
+    $this$obj.oy('dmg', $it.wu_1);
+    $this$obj.oy('cd', $it.xu_1);
+    $this$obj.oy('range', $it.yu_1);
+    $this$obj.oy('aoe', $it.zu_1);
     // Inline function 'kotlin.text.lowercase' call
     // Inline function 'kotlin.js.asDynamic' call
-    var tmp$ret$4 = $it.zu_1.k1_1.toLowerCase();
-    $this$obj.dy('fx', tmp$ret$4);
-    $this$obj.ey('lvl', $it.bv_1);
-    $this$obj.ey('price', $it.cv_1);
-    $this$obj.fy('recipe');
-    $this$obj.cy(Catalog$toJson$lambda$lambda$lambda$lambda($it));
+    var tmp$ret$4 = $it.av_1.k1_1.toLowerCase();
+    $this$obj.ny('fx', tmp$ret$4);
+    $this$obj.oy('lvl', $it.cv_1);
+    $this$obj.oy('price', $it.dv_1);
+    $this$obj.py('recipe');
+    $this$obj.my(Catalog$toJson$lambda$lambda$lambda$lambda($it));
     return Unit_instance;
   };
 }
 function Catalog$toJson$lambda$lambda_1($this$arr, p) {
-  $this$arr.cy(Catalog$toJson$lambda$lambda$lambda_1(p));
+  $this$arr.my(Catalog$toJson$lambda$lambda$lambda_1(p));
   return Unit_instance;
 }
 function Catalog$toJson$lambda$lambda$lambda$lambda_0($p) {
   return function ($this$arr, l) {
-    $this$arr.mt($p.my(l));
+    $this$arr.nt($p.wy(l));
     return Unit_instance;
   };
 }
 function Catalog$toJson$lambda$lambda$lambda$lambda_1($this$arr, a) {
-  $this$arr.cy(Catalog$toJson$lambda$lambda$lambda$lambda$lambda(a));
+  $this$arr.my(Catalog$toJson$lambda$lambda$lambda$lambda$lambda(a));
   return Unit_instance;
 }
 function Catalog$toJson$lambda$lambda$lambda$lambda$lambda($a) {
   return function ($this$obj) {
     // Inline function 'kotlin.text.lowercase' call
     // Inline function 'kotlin.js.asDynamic' call
-    var tmp$ret$0 = $a.ny_1.k1_1.toLowerCase();
-    $this$obj.dy('do', tmp$ret$0);
-    $this$obj.ey('at', $a.oy_1);
-    $this$obj.ey('r', $a.py_1);
-    $this$obj.ey('n', $a.ry_1);
-    $this$obj.ey('gap', $a.sy_1);
+    var tmp$ret$0 = $a.xy_1.k1_1.toLowerCase();
+    $this$obj.ny('do', tmp$ret$0);
+    $this$obj.oy('at', $a.yy_1);
+    $this$obj.oy('r', $a.zy_1);
+    $this$obj.oy('n', $a.bz_1);
+    $this$obj.oy('gap', $a.cz_1);
     // Inline function 'kotlin.text.lowercase' call
     // Inline function 'kotlin.js.asDynamic' call
-    var tmp$ret$2 = $a.ty_1.k1_1.toLowerCase();
-    $this$obj.dy('from', tmp$ret$2);
-    $this$obj.ey('time', $a.uy_1);
-    $this$obj.ey('w', $a.zy_1);
-    $this$obj.ez('hit', $a.qy_1 > 0);
-    $this$obj.ez('grow', $a.dz_1);
-    $this$obj.ez('sweep', $a.az_1);
-    $this$obj.ez('back', $a.bz_1);
-    $this$obj.ey('mark', $a.wy_1);
-    $this$obj.ey('stun', $a.vy_1);
+    var tmp$ret$2 = $a.dz_1.k1_1.toLowerCase();
+    $this$obj.ny('from', tmp$ret$2);
+    $this$obj.oy('time', $a.ez_1);
+    $this$obj.oy('w', $a.jz_1);
+    $this$obj.oz('hit', $a.az_1 > 0);
+    $this$obj.oz('grow', $a.nz_1);
+    $this$obj.oz('sweep', $a.kz_1);
+    $this$obj.oz('back', $a.lz_1);
+    $this$obj.oy('mark', $a.gz_1);
+    $this$obj.oy('stun', $a.fz_1);
     return Unit_instance;
   };
 }
 function Catalog$toJson$lambda$lambda$lambda_1($p) {
   return function ($this$obj) {
-    $this$obj.dy('id', $p.gy_1);
-    $this$obj.dy('name', $p.hy_1);
-    $this$obj.dy('desc', $p.iy_1);
-    $this$obj.dy('hero', $p.jy_1);
-    $this$obj.ey('lvl', 1);
-    $this$obj.ey('cd', $p.ky_1);
+    $this$obj.ny('id', $p.qy_1);
+    $this$obj.ny('name', $p.ry_1);
+    $this$obj.ny('desc', $p.sy_1);
+    $this$obj.ny('hero', $p.ty_1);
+    $this$obj.oy('lvl', 1);
+    $this$obj.oy('cd', $p.uy_1);
     var tmp = numberRangeToNumber(1, 10);
-    $this$obj.by('dur', tmp, Catalog$toJson$lambda$lambda$lambda$lambda_0($p));
-    $this$obj.by('acts', $p.ly_1, Catalog$toJson$lambda$lambda$lambda$lambda_1);
+    $this$obj.ey('dur', tmp, Catalog$toJson$lambda$lambda$lambda$lambda_0($p));
+    $this$obj.ey('acts', $p.vy_1, Catalog$toJson$lambda$lambda$lambda$lambda_1);
     return Unit_instance;
   };
 }
 function Catalog$toJson$lambda$lambda_2($this$arr, it) {
-  $this$arr.cy(Catalog$toJson$lambda$lambda$lambda_2(it));
+  $this$arr.my(Catalog$toJson$lambda$lambda$lambda_2(it));
   return Unit_instance;
 }
 function Catalog$toJson$lambda$lambda$lambda_2($it) {
   return function ($this$obj) {
-    $this$obj.dy('id', $it.gv_1);
-    $this$obj.dy('name', $it.hv_1);
-    $this$obj.dy('desc', $it.iv_1);
-    $this$obj.ey('max', $it.kv_1);
+    $this$obj.ny('id', $it.hv_1);
+    $this$obj.ny('name', $it.iv_1);
+    $this$obj.ny('desc', $it.jv_1);
+    $this$obj.oy('max', $it.lv_1);
     return Unit_instance;
   };
 }
 function Catalog$toJson$lambda$lambda_3($this$arr, it) {
-  $this$arr.cy(Catalog$toJson$lambda$lambda$lambda_3(it));
+  $this$arr.my(Catalog$toJson$lambda$lambda$lambda_3(it));
   return Unit_instance;
 }
 function Catalog$toJson$lambda$lambda$lambda_3($it) {
   return function ($this$obj) {
-    $this$obj.dy('id', $it.lv_1);
-    $this$obj.dy('slot', $it.mv_1);
-    $this$obj.dy('name', $it.nv_1);
-    // Inline function 'kotlin.text.lowercase' call
-    // Inline function 'kotlin.js.asDynamic' call
-    var tmp$ret$0 = $it.rv_1.k1_1.toLowerCase();
-    $this$obj.dy('rarity', tmp$ret$0);
-    $this$obj.ey('strength', $it.sv_1);
-    $this$obj.ey('health', $it.tv_1);
-    $this$obj.ey('price', $it.ov_1);
-    $this$obj.ey('cloth', $it.pv_1);
-    $this$obj.ey('lvl', $it.qv_1);
+    $this$obj.ny('id', $it.pz_1);
+    $this$obj.ny('name', $it.qz_1);
+    $this$obj.ny('desc', $it.rz_1);
     return Unit_instance;
   };
 }
 function Catalog$toJson$lambda$lambda_4($this$arr, it) {
-  $this$arr.cy(Catalog$toJson$lambda$lambda$lambda_4(it));
+  $this$arr.my(Catalog$toJson$lambda$lambda$lambda_4(it));
   return Unit_instance;
 }
 function Catalog$toJson$lambda$lambda$lambda_4($it) {
   return function ($this$obj) {
-    $this$obj.dy('id', $it.gs_1);
-    $this$obj.dy('name', $it.hs_1);
-    $this$obj.ey('h', $it.os_1);
-    $this$obj.ey('w', $it.ps_1);
-    $this$obj.ez('boss', $it.js_1.equals(Brain_BOSS_getInstance()));
-    $this$obj.ez('raid', !($it.ts_1 == null));
-    $this$obj.ez('miniboss', $it.js_1.equals(Brain_MINIBOSS_getInstance()));
-    $this$obj.ez('zombie', $it.is_1);
-    $this$obj.ez('fly', $it.js_1.equals(Brain_FLYER_getInstance()));
+    $this$obj.ny('id', $it.sz_1);
+    $this$obj.ny('name', $it.tz_1);
+    $this$obj.ny('desc', $it.uz_1);
+    $this$obj.oy('desde', $it.vz_1);
     return Unit_instance;
   };
 }
 function Catalog$toJson$lambda$lambda_5($this$arr, it) {
-  $this$arr.cy(Catalog$toJson$lambda$lambda$lambda_5(it));
+  $this$arr.my(Catalog$toJson$lambda$lambda$lambda_5(it));
   return Unit_instance;
 }
 function Catalog$toJson$lambda$lambda$lambda_5($it) {
   return function ($this$obj) {
-    $this$obj.dy('id', $it.aw_1);
-    $this$obj.dy('stat', $it.bw_1);
-    $this$obj.dy('name', $it.cw_1);
-    $this$obj.dy('text', $it.dw_1);
+    $this$obj.ny('id', $it.ov_1);
+    $this$obj.ny('slot', $it.pv_1);
+    $this$obj.ny('name', $it.qv_1);
+    // Inline function 'kotlin.text.lowercase' call
+    // Inline function 'kotlin.js.asDynamic' call
+    var tmp$ret$0 = $it.uv_1.k1_1.toLowerCase();
+    $this$obj.ny('rarity', tmp$ret$0);
+    $this$obj.oy('strength', $it.vv_1);
+    $this$obj.oy('health', $it.wv_1);
+    $this$obj.oy('price', $it.rv_1);
+    $this$obj.oy('cloth', $it.sv_1);
+    $this$obj.oy('lvl', $it.tv_1);
     return Unit_instance;
   };
 }
 function Catalog$toJson$lambda$lambda_6($this$arr, it) {
-  $this$arr.cy(Catalog$toJson$lambda$lambda$lambda_6(it));
+  $this$arr.my(Catalog$toJson$lambda$lambda$lambda_6(it));
+  return Unit_instance;
+}
+function Catalog$toJson$lambda$lambda$lambda_6($it) {
+  return function ($this$obj) {
+    $this$obj.ny('id', $it.hs_1);
+    $this$obj.ny('name', $it.is_1);
+    $this$obj.oy('h', $it.ps_1);
+    $this$obj.oy('w', $it.qs_1);
+    $this$obj.oz('boss', $it.ks_1.equals(Brain_BOSS_getInstance()));
+    $this$obj.oz('raid', !($it.us_1 == null));
+    $this$obj.oz('miniboss', $it.ks_1.equals(Brain_MINIBOSS_getInstance()));
+    $this$obj.oz('zombie', $it.js_1);
+    $this$obj.oz('fly', $it.ks_1.equals(Brain_FLYER_getInstance()));
+    return Unit_instance;
+  };
+}
+function Catalog$toJson$lambda$lambda_7($this$arr, it) {
+  $this$arr.my(Catalog$toJson$lambda$lambda$lambda_7(it));
+  return Unit_instance;
+}
+function Catalog$toJson$lambda$lambda$lambda_7($it) {
+  return function ($this$obj) {
+    $this$obj.ny('id', $it.dw_1);
+    $this$obj.ny('stat', $it.ew_1);
+    $this$obj.ny('name', $it.fw_1);
+    $this$obj.ny('text', $it.gw_1);
+    return Unit_instance;
+  };
+}
+function Catalog$toJson$lambda$lambda_8($this$arr, it) {
+  $this$arr.my(Catalog$toJson$lambda$lambda$lambda_8(it));
   return Unit_instance;
 }
 function Catalog$toJson$lambda$lambda$lambda$lambda_2(c) {
   return substringAfter(c, _Char___init__impl__6a9atx(46));
 }
 function Catalog$toJson$lambda$lambda$lambda$lambda_3($this$arr, p) {
-  $this$arr.lt(p.gy_1);
+  $this$arr.mt(p.qy_1);
   return Unit_instance;
 }
-function Catalog$toJson$lambda$lambda$lambda_6($it) {
+function Catalog$toJson$lambda$lambda$lambda_8($it) {
   return function ($this$obj) {
-    $this$obj.dy('id', $it.uv_1);
-    $this$obj.dy('name', $it.vv_1);
-    $this$obj.dy('desc', $it.wv_1);
-    $this$obj.ey('price', $it.yv_1);
-    $this$obj.ey('lvl', $it.zv_1);
-    $this$obj.dy('look', joinToString($it.xv_1, ',', VOID, VOID, VOID, VOID, Catalog$toJson$lambda$lambda$lambda$lambda_2));
-    var tmp = Poderes_getInstance().kz($it.uv_1);
-    $this$obj.by('powers', tmp, Catalog$toJson$lambda$lambda$lambda$lambda_3);
+    $this$obj.ny('id', $it.xv_1);
+    $this$obj.ny('name', $it.yv_1);
+    $this$obj.ny('desc', $it.zv_1);
+    $this$obj.oy('price', $it.bw_1);
+    $this$obj.oy('lvl', $it.cw_1);
+    $this$obj.ny('look', joinToString($it.aw_1, ',', VOID, VOID, VOID, VOID, Catalog$toJson$lambda$lambda$lambda$lambda_2));
+    var tmp = Poderes_getInstance().c10($it.xv_1);
+    $this$obj.ey('powers', tmp, Catalog$toJson$lambda$lambda$lambda$lambda_3);
     return Unit_instance;
   };
 }
-function Catalog$toJson$lambda$lambda_7($this$arr, it) {
-  $this$arr.cy(Catalog$toJson$lambda$lambda$lambda_7(it));
+function Catalog$toJson$lambda$lambda_9($this$arr, it) {
+  $this$arr.my(Catalog$toJson$lambda$lambda$lambda_9(it));
   return Unit_instance;
 }
-function Catalog$toJson$lambda$lambda$lambda_7($it) {
+function Catalog$toJson$lambda$lambda$lambda_9($it) {
   return function ($this$obj) {
-    $this$obj.dy('id', $it.lv_1);
-    $this$obj.dy('slot', $it.mv_1);
-    $this$obj.dy('name', $it.nv_1);
+    $this$obj.ny('id', $it.ov_1);
+    $this$obj.ny('slot', $it.pv_1);
+    $this$obj.ny('name', $it.qv_1);
     // Inline function 'kotlin.text.lowercase' call
     // Inline function 'kotlin.js.asDynamic' call
-    var tmp$ret$0 = $it.rv_1.k1_1.toLowerCase();
-    $this$obj.dy('rarity', tmp$ret$0);
-    $this$obj.ey('strength', $it.sv_1);
-    $this$obj.ey('health', $it.tv_1);
-    $this$obj.ey('price', $it.ov_1);
-    $this$obj.ey('cloth', $it.pv_1);
-    $this$obj.ey('lvl', $it.qv_1);
+    var tmp$ret$0 = $it.uv_1.k1_1.toLowerCase();
+    $this$obj.ny('rarity', tmp$ret$0);
+    $this$obj.oy('strength', $it.vv_1);
+    $this$obj.oy('health', $it.wv_1);
+    $this$obj.oy('price', $it.rv_1);
+    $this$obj.oy('cloth', $it.sv_1);
+    $this$obj.oy('lvl', $it.tv_1);
     return Unit_instance;
   };
 }
-function Catalog$toJson$lambda$lambda_8($this$arr, it) {
-  $this$arr.cy(Catalog$toJson$lambda$lambda$lambda_8(it));
+function Catalog$toJson$lambda$lambda_10($this$arr, it) {
+  $this$arr.my(Catalog$toJson$lambda$lambda$lambda_10(it));
   return Unit_instance;
 }
 function Catalog$toJson$lambda$lambda$lambda$lambda_4($this$obj) {
   return Unit_instance;
 }
-function Catalog$toJson$lambda$lambda$lambda_8($it) {
+function Catalog$toJson$lambda$lambda$lambda_10($it) {
   return function ($this$obj) {
-    $this$obj.dy('id', $it.ru_1);
-    $this$obj.dy('name', $it.su_1);
-    $this$obj.dy('desc', $it.tu_1);
+    $this$obj.ny('id', $it.su_1);
+    $this$obj.ny('name', $it.tu_1);
+    $this$obj.ny('desc', $it.uu_1);
     // Inline function 'kotlin.text.lowercase' call
     // Inline function 'kotlin.js.asDynamic' call
-    var tmp$ret$0 = $it.uu_1.k1_1.toLowerCase();
-    $this$obj.dy('kind', tmp$ret$0);
+    var tmp$ret$0 = $it.vu_1.k1_1.toLowerCase();
+    $this$obj.ny('kind', tmp$ret$0);
     // Inline function 'kotlin.text.lowercase' call
     // Inline function 'kotlin.js.asDynamic' call
-    var tmp$ret$2 = $it.av_1.k1_1.toLowerCase();
-    $this$obj.dy('rarity', tmp$ret$2);
-    $this$obj.ey('dmg', $it.vu_1);
-    $this$obj.ey('cd', $it.wu_1);
-    $this$obj.ey('range', $it.xu_1);
-    $this$obj.ey('aoe', $it.yu_1);
+    var tmp$ret$2 = $it.bv_1.k1_1.toLowerCase();
+    $this$obj.ny('rarity', tmp$ret$2);
+    $this$obj.oy('dmg', $it.wu_1);
+    $this$obj.oy('cd', $it.xu_1);
+    $this$obj.oy('range', $it.yu_1);
+    $this$obj.oy('aoe', $it.zu_1);
     // Inline function 'kotlin.text.lowercase' call
     // Inline function 'kotlin.js.asDynamic' call
-    var tmp$ret$4 = $it.zu_1.k1_1.toLowerCase();
-    $this$obj.dy('fx', tmp$ret$4);
-    $this$obj.ey('lvl', $it.bv_1);
-    $this$obj.ey('price', $it.cv_1);
-    $this$obj.fy('recipe');
-    $this$obj.cy(Catalog$toJson$lambda$lambda$lambda$lambda_4);
+    var tmp$ret$4 = $it.av_1.k1_1.toLowerCase();
+    $this$obj.ny('fx', tmp$ret$4);
+    $this$obj.oy('lvl', $it.cv_1);
+    $this$obj.oy('price', $it.dv_1);
+    $this$obj.py('recipe');
+    $this$obj.my(Catalog$toJson$lambda$lambda$lambda$lambda_4);
     return Unit_instance;
   };
 }
 function Catalog() {
   Catalog_instance = this;
-  this.mw_1 = listOf_0([new Part('cabo', 'Cabo de vassoura'), new Part('lamina', 'L\xE2mina'), new Part('motor', 'Motor de ventilador'), new Part('pilha', 'Pilha'), new Part('fita', 'Fita adesiva'), new Part('mola', 'Mola'), new Part('panela', 'Panela'), new Part('garrafa', 'Garrafa PET'), new Part('fogos', 'Roj\xE3o'), new Part('prego', 'Pregos'), new Part('ima', '\xCDm\xE3'), new Part('gelo', 'Picol\xE9 eterno'), new Part('pimenta', 'Pimenta brava'), new Part('retalho', 'Retalho'), new Part('engrenagem', 'Engrenagem antiga'), new Part('cristal', 'Cristal da montanha'), new Part('gema', 'Gema do castelo')]);
+  this.pw_1 = listOf_0([new Part('cabo', 'Cabo de vassoura'), new Part('lamina', 'L\xE2mina'), new Part('motor', 'Motor de ventilador'), new Part('pilha', 'Pilha'), new Part('fita', 'Fita adesiva'), new Part('mola', 'Mola'), new Part('panela', 'Panela'), new Part('garrafa', 'Garrafa PET'), new Part('fogos', 'Roj\xE3o'), new Part('prego', 'Pregos'), new Part('ima', '\xCDm\xE3'), new Part('gelo', 'Picol\xE9 eterno'), new Part('pimenta', 'Pimenta brava'), new Part('retalho', 'Retalho'), new Part('engrenagem', 'Engrenagem antiga'), new Part('cristal', 'Cristal da montanha'), new Part('gema', 'Gema do castelo')]);
   var tmp = this;
   // Inline function 'kotlin.collections.map' call
-  var this_0 = this.mw_1;
+  var this_0 = this.pw_1;
   // Inline function 'kotlin.collections.mapTo' call
   var destination = ArrayList_init_$Create$(collectionSizeOrDefault(this_0, 10));
   var _iterator__ex2g4s = this_0.j();
   while (_iterator__ex2g4s.k()) {
     var item = _iterator__ex2g4s.l();
-    var tmp$ret$2 = item.pu_1;
+    var tmp$ret$2 = item.qu_1;
     destination.h(tmp$ret$2);
   }
-  tmp.nw_1 = destination;
-  this.ow_1 = listOf_0([w(this, 'vassoura', 'Vassoura', 'Varreu, morreu.', WeaponKind_MELEE_getInstance(), 12.0, 0.5, 120.0, 0.0, Effect_NONE_getInstance(), 1, 0, []), w(this, 'frigideira', 'Frigideira', 'Faz p\xE9\xE9\xE9\xE9im na cabe\xE7a.', WeaponKind_MELEE_getInstance(), 20.0, 0.62, 112.0, 0.0, Effect_NONE_getInstance(), 1, 10, [to('panela', 1), to('cabo', 1)]), w(this, 'estilingue', 'Estilingue de Coxinha', 'Salgado a 200 por hora.', WeaponKind_SHOT_getInstance(), 14.0, 0.48, 520.0, 0.0, Effect_NONE_getInstance(), 1, 15, [to('cabo', 1), to('mola', 1)]), w(this, 'tacao', 'Tac\xE3o de Prego', 'Taco, prego e m\xE1 inten\xE7\xE3o.', WeaponKind_MELEE_getInstance(), 27.0, 0.66, 128.0, 0.0, Effect_NONE_getInstance(), 2, 25, [to('cabo', 2), to('prego', 2)]), w(this, 'chinelo', 'Chinelo Teleguiado', 'Toda m\xE3e sabe: ele volta.', WeaponKind_BOOMERANG_getInstance(), 17.0, 0.85, 460.0, 0.0, Effect_NONE_getInstance(), 2, 30, [to('fita', 2), to('mola', 1)]), w(this, 'raquete', 'Raquete El\xE9trica', 'Era para mosquito.', WeaponKind_MELEE_getInstance(), 21.0, 0.44, 120.0, 0.0, Effect_SHOCK_getInstance(), 3, 40, [to('cabo', 1), to('pilha', 2)]), w(this, 'ventiserra', 'Ventiserra', 'Refresca e fatia.', WeaponKind_SPIN_getInstance(), 11.0, 0.3, 150.0, 150.0, Effect_NONE_getInstance(), 4, 60, [to('motor', 1), to('lamina', 2)]), w(this, 'picolanca', 'Picolan\xE7a', 'Gela at\xE9 a alma.', WeaponKind_MELEE_getInstance(), 26.0, 0.58, 150.0, 0.0, Effect_ICE_getInstance(), 5, 70, [to('cabo', 2), to('gelo', 2)]), w(this, 'foguetepet', 'Foguete PET', 'Trabalho de ci\xEAncias nota 10.', WeaponKind_LOB_getInstance(), 40.0, 1.15, 560.0, 150.0, Effect_FIRE_getInstance(), 6, 90, [to('garrafa', 2), to('fogos', 1)]), w(this, 'guardachuva', 'Guarda-Chuva Girat\xF3rio', 'Chuva de sopapo.', WeaponKind_SPIN_getInstance(), 18.0, 0.4, 165.0, 165.0, Effect_NONE_getInstance(), 7, 110, [to('cabo', 1), to('motor', 1), to('fita', 2)]), w(this, 'soprador', 'Soprador de Pimenta', 'H\xE1lito de vatap\xE1.', WeaponKind_SPREAD_getInstance(), 9.0, 0.2, 260.0, 0.0, Effect_FIRE_getInstance(), 8, 130, [to('motor', 1), to('pimenta', 3)]), w(this, 'ioio', 'Ioi\xF4 Magn\xE9tico', 'Vai, gruda e volta.', WeaponKind_BOOMERANG_getInstance(), 26.0, 0.75, 480.0, 0.0, Effect_SHOCK_getInstance(), 9, 150, [to('ima', 2), to('fita', 2)]), w(this, 'espalhamilho', 'Espalha-Milho', 'Pipoca para todos.', WeaponKind_SPREAD_getInstance(), 34.0, 0.8, 300.0, 0.0, Effect_NONE_getInstance(), 10, 180, [to('panela', 1), to('fogos', 2), to('fita', 1)]), w(this, 'garfosserra', 'Garfosserra', 'Almo\xE7o em dois segundos.', WeaponKind_MELEE_getInstance(), 16.0, 0.2, 130.0, 0.0, Effect_NONE_getInstance(), 12, 220, [to('motor', 2), to('lamina', 2), to('cabo', 1)]), w(this, 'pressao', 'Canh\xE3o de Press\xE3o', 'S\xF3 abra depois do chiado.', WeaponKind_LOB_getInstance(), 66.0, 1.3, 600.0, 190.0, Effect_FIRE_getInstance(), 14, 260, [to('panela', 2), to('mola', 2), to('pimenta', 2)]), w(this, 'gelatinao', 'Martelo Gelatina', 'Pesado e treme-treme.', WeaponKind_MELEE_getInstance(), 62.0, 0.95, 160.0, 130.0, Effect_GOO_getInstance(), 16, 300, [to('cabo', 2), to('garrafa', 3), to('mola', 2)]), w(this, 'lasersqueijo', 'Laser de Queijo', 'Derrete tudo pelo caminho.', WeaponKind_BEAM_getInstance(), 23.0, 0.42, 620.0, 0.0, Effect_FIRE_getInstance(), 18, 350, [to('pilha', 3), to('ima', 2)]), w(this, 'pipa', 'Pipa Cortante', 'T\xE1 no ar, t\xE1 na \xE1rea.', WeaponKind_BOOMERANG_getInstance(), 44.0, 0.8, 600.0, 0.0, Effect_NONE_getInstance(), 20, 400, [to('lamina', 3), to('fita', 3), to('cabo', 2)]), w(this, 'bumbo', 'Bumbo S\xF4nico', 'Cad\xEAncia que empurra.', WeaponKind_SPIN_getInstance(), 40.0, 0.6, 230.0, 230.0, Effect_SHOCK_getInstance(), 23, 480, [to('panela', 3), to('pilha', 3)]), w(this, 'liquidifura', 'Liquidif\xFAria', 'Fun\xE7\xE3o pulsar infinita.', WeaponKind_SPIN_getInstance(), 24.0, 0.22, 175.0, 175.0, Effect_GOO_getInstance(), 26, 560, [to('motor', 3), to('lamina', 3), to('garrafa', 2)]), w(this, 'lancageladeira', 'Lan\xE7a-Geladeira', 'Entrega expressa de frio.', WeaponKind_LOB_getInstance(), 110.0, 1.4, 620.0, 220.0, Effect_ICE_getInstance(), 30, 650, [to('gelo', 5), to('motor', 2)]), w(this, 'berrante', 'Berrante El\xE9trico', 'O gado zumbi que lute.', WeaponKind_SPREAD_getInstance(), 62.0, 0.65, 360.0, 0.0, Effect_SHOCK_getInstance(), 34, 760, [to('pilha', 4), to('mola', 3), to('ima', 2)]), w(this, 'espetao', 'Espet\xE3o Flamejante', 'Domingo \xE9 dia.', WeaponKind_MELEE_getInstance(), 88.0, 0.55, 185.0, 90.0, Effect_FIRE_getInstance(), 38, 880, [to('lamina', 4), to('pimenta', 5), to('cabo', 3)]), w(this, 'varal', 'Varal de Trov\xE3o', 'Seca roupa e zumbi.', WeaponKind_BEAM_getInstance(), 70.0, 0.5, 720.0, 0.0, Effect_SHOCK_getInstance(), 45, 1200, [to('pilha', 6), to('cabo', 4), to('ima', 4)]), w(this, 'cetro_apocalipse', 'Cetro do Apocalipse', 'Quem segura sente o fim do mundo na palma da m\xE3o.', WeaponKind_BEAM_getInstance(), 280.0, 0.48, 780.0, 0.0, Effect_FIRE_getInstance(), 120, 8000, [to('gema', 5), to('cristal', 4), to('pilha', 6), to('pimenta', 4)]), w(this, 'martelo_trovao', 'Martelo do Trov\xE3o Eterno', 'Cada pancada ecoa por sete quarteir\xF5es.', WeaponKind_MELEE_getInstance(), 320.0, 0.7, 200.0, 180.0, Effect_SHOCK_getInstance(), 120, 9500, [to('gema', 5), to('cristal', 5), to('panela', 4), to('ima', 6)]), w(this, 'furia_estrelas', 'F\xFAria das Estrelas', 'Congela at\xE9 a esperan\xE7a dos inimigos.', WeaponKind_SPREAD_getInstance(), 180.0, 0.28, 400.0, 0.0, Effect_ICE_getInstance(), 120, 11000, [to('gema', 6), to('cristal', 5), to('gelo', 8), to('fogos', 4)])]);
-  this.pw_1 = mapOf([to(Rarity_COMMON_getInstance(), to(12.0, 62.0)), to(Rarity_RARE_getInstance(), to(66.0, 130.0)), to(Rarity_EPIC_getInstance(), to(138.0, 245.0)), to(Rarity_LEGENDARY_getInstance(), to(260.0, 900.0))]);
-  this.qw_1 = listOf_0([new Weapon('lanca_imperial', 'Lan\xE7a Imperial', 'Forjada nos sal\xF5es do castelo real. Inimigos viram confete.', WeaponKind_MELEE_getInstance(), 350.0, 0.58, 220.0, 160.0, Effect_FIRE_getInstance(), Rarity_LEGENDARY_getInstance(), 1, 0, emptyMap()), new Weapon('arco_celeste', 'Arco Celeste', 'Flechas de luz que atravessam o c\xE9u.', WeaponKind_SHOT_getInstance(), 240.0, 0.32, 820.0, 0.0, Effect_SHOCK_getInstance(), Rarity_LEGENDARY_getInstance(), 1, 0, emptyMap()), new Weapon('escudo_tempestade', 'Escudo da Tempestade', 'Gira e esmaga tudo num raio enorme.', WeaponKind_SPIN_getInstance(), 200.0, 0.4, 260.0, 260.0, Effect_ICE_getInstance(), Rarity_LEGENDARY_getInstance(), 1, 0, emptyMap())]);
+  tmp.qw_1 = destination;
+  this.rw_1 = listOf_0([w(this, 'vassoura', 'Vassoura', 'Varreu, morreu.', WeaponKind_MELEE_getInstance(), 12.0, 0.5, 120.0, 0.0, Effect_NONE_getInstance(), 1, 0, []), w(this, 'frigideira', 'Frigideira', 'Faz p\xE9\xE9\xE9\xE9im na cabe\xE7a.', WeaponKind_MELEE_getInstance(), 20.0, 0.62, 112.0, 0.0, Effect_NONE_getInstance(), 1, 10, [to('panela', 1), to('cabo', 1)]), w(this, 'estilingue', 'Estilingue de Coxinha', 'Salgado a 200 por hora.', WeaponKind_SHOT_getInstance(), 14.0, 0.48, 520.0, 0.0, Effect_NONE_getInstance(), 1, 15, [to('cabo', 1), to('mola', 1)]), w(this, 'tacao', 'Tac\xE3o de Prego', 'Taco, prego e m\xE1 inten\xE7\xE3o.', WeaponKind_MELEE_getInstance(), 27.0, 0.66, 128.0, 0.0, Effect_NONE_getInstance(), 2, 25, [to('cabo', 2), to('prego', 2)]), w(this, 'chinelo', 'Chinelo Teleguiado', 'Toda m\xE3e sabe: ele volta.', WeaponKind_BOOMERANG_getInstance(), 17.0, 0.85, 460.0, 0.0, Effect_NONE_getInstance(), 2, 30, [to('fita', 2), to('mola', 1)]), w(this, 'raquete', 'Raquete El\xE9trica', 'Era para mosquito.', WeaponKind_MELEE_getInstance(), 21.0, 0.44, 120.0, 0.0, Effect_SHOCK_getInstance(), 3, 40, [to('cabo', 1), to('pilha', 2)]), w(this, 'ventiserra', 'Ventiserra', 'Refresca e fatia.', WeaponKind_SPIN_getInstance(), 11.0, 0.3, 150.0, 150.0, Effect_NONE_getInstance(), 4, 60, [to('motor', 1), to('lamina', 2)]), w(this, 'picolanca', 'Picolan\xE7a', 'Gela at\xE9 a alma.', WeaponKind_MELEE_getInstance(), 26.0, 0.58, 150.0, 0.0, Effect_ICE_getInstance(), 5, 70, [to('cabo', 2), to('gelo', 2)]), w(this, 'foguetepet', 'Foguete PET', 'Trabalho de ci\xEAncias nota 10.', WeaponKind_LOB_getInstance(), 40.0, 1.15, 560.0, 150.0, Effect_FIRE_getInstance(), 6, 90, [to('garrafa', 2), to('fogos', 1)]), w(this, 'guardachuva', 'Guarda-Chuva Girat\xF3rio', 'Chuva de sopapo.', WeaponKind_SPIN_getInstance(), 18.0, 0.4, 165.0, 165.0, Effect_NONE_getInstance(), 7, 110, [to('cabo', 1), to('motor', 1), to('fita', 2)]), w(this, 'soprador', 'Soprador de Pimenta', 'H\xE1lito de vatap\xE1.', WeaponKind_SPREAD_getInstance(), 9.0, 0.2, 260.0, 0.0, Effect_FIRE_getInstance(), 8, 130, [to('motor', 1), to('pimenta', 3)]), w(this, 'ioio', 'Ioi\xF4 Magn\xE9tico', 'Vai, gruda e volta.', WeaponKind_BOOMERANG_getInstance(), 26.0, 0.75, 480.0, 0.0, Effect_SHOCK_getInstance(), 9, 150, [to('ima', 2), to('fita', 2)]), w(this, 'espalhamilho', 'Espalha-Milho', 'Pipoca para todos.', WeaponKind_SPREAD_getInstance(), 34.0, 0.8, 300.0, 0.0, Effect_NONE_getInstance(), 10, 180, [to('panela', 1), to('fogos', 2), to('fita', 1)]), w(this, 'garfosserra', 'Garfosserra', 'Almo\xE7o em dois segundos.', WeaponKind_MELEE_getInstance(), 16.0, 0.2, 130.0, 0.0, Effect_NONE_getInstance(), 12, 220, [to('motor', 2), to('lamina', 2), to('cabo', 1)]), w(this, 'pressao', 'Canh\xE3o de Press\xE3o', 'S\xF3 abra depois do chiado.', WeaponKind_LOB_getInstance(), 66.0, 1.3, 600.0, 190.0, Effect_FIRE_getInstance(), 14, 260, [to('panela', 2), to('mola', 2), to('pimenta', 2)]), w(this, 'gelatinao', 'Martelo Gelatina', 'Pesado e treme-treme.', WeaponKind_MELEE_getInstance(), 62.0, 0.95, 160.0, 130.0, Effect_GOO_getInstance(), 16, 300, [to('cabo', 2), to('garrafa', 3), to('mola', 2)]), w(this, 'lasersqueijo', 'Laser de Queijo', 'Derrete tudo pelo caminho.', WeaponKind_BEAM_getInstance(), 23.0, 0.42, 620.0, 0.0, Effect_FIRE_getInstance(), 18, 350, [to('pilha', 3), to('ima', 2)]), w(this, 'pipa', 'Pipa Cortante', 'T\xE1 no ar, t\xE1 na \xE1rea.', WeaponKind_BOOMERANG_getInstance(), 44.0, 0.8, 600.0, 0.0, Effect_NONE_getInstance(), 20, 400, [to('lamina', 3), to('fita', 3), to('cabo', 2)]), w(this, 'bumbo', 'Bumbo S\xF4nico', 'Cad\xEAncia que empurra.', WeaponKind_SPIN_getInstance(), 40.0, 0.6, 230.0, 230.0, Effect_SHOCK_getInstance(), 23, 480, [to('panela', 3), to('pilha', 3)]), w(this, 'liquidifura', 'Liquidif\xFAria', 'Fun\xE7\xE3o pulsar infinita.', WeaponKind_SPIN_getInstance(), 24.0, 0.22, 175.0, 175.0, Effect_GOO_getInstance(), 26, 560, [to('motor', 3), to('lamina', 3), to('garrafa', 2)]), w(this, 'lancageladeira', 'Lan\xE7a-Geladeira', 'Entrega expressa de frio.', WeaponKind_LOB_getInstance(), 110.0, 1.4, 620.0, 220.0, Effect_ICE_getInstance(), 30, 650, [to('gelo', 5), to('motor', 2)]), w(this, 'berrante', 'Berrante El\xE9trico', 'O gado zumbi que lute.', WeaponKind_SPREAD_getInstance(), 62.0, 0.65, 360.0, 0.0, Effect_SHOCK_getInstance(), 34, 760, [to('pilha', 4), to('mola', 3), to('ima', 2)]), w(this, 'espetao', 'Espet\xE3o Flamejante', 'Domingo \xE9 dia.', WeaponKind_MELEE_getInstance(), 88.0, 0.55, 185.0, 90.0, Effect_FIRE_getInstance(), 38, 880, [to('lamina', 4), to('pimenta', 5), to('cabo', 3)]), w(this, 'varal', 'Varal de Trov\xE3o', 'Seca roupa e zumbi.', WeaponKind_BEAM_getInstance(), 70.0, 0.5, 720.0, 0.0, Effect_SHOCK_getInstance(), 45, 1200, [to('pilha', 6), to('cabo', 4), to('ima', 4)]), w(this, 'cetro_apocalipse', 'Cetro do Apocalipse', 'Quem segura sente o fim do mundo na palma da m\xE3o.', WeaponKind_BEAM_getInstance(), 280.0, 0.48, 780.0, 0.0, Effect_FIRE_getInstance(), 120, 8000, [to('gema', 5), to('cristal', 4), to('pilha', 6), to('pimenta', 4)]), w(this, 'martelo_trovao', 'Martelo do Trov\xE3o Eterno', 'Cada pancada ecoa por sete quarteir\xF5es.', WeaponKind_MELEE_getInstance(), 320.0, 0.7, 200.0, 180.0, Effect_SHOCK_getInstance(), 120, 9500, [to('gema', 5), to('cristal', 5), to('panela', 4), to('ima', 6)]), w(this, 'furia_estrelas', 'F\xFAria das Estrelas', 'Congela at\xE9 a esperan\xE7a dos inimigos.', WeaponKind_SPREAD_getInstance(), 180.0, 0.28, 400.0, 0.0, Effect_ICE_getInstance(), 120, 11000, [to('gema', 6), to('cristal', 5), to('gelo', 8), to('fogos', 4)])]);
+  this.sw_1 = mapOf([to(Rarity_COMMON_getInstance(), to(12.0, 62.0)), to(Rarity_RARE_getInstance(), to(66.0, 130.0)), to(Rarity_EPIC_getInstance(), to(138.0, 245.0)), to(Rarity_LEGENDARY_getInstance(), to(260.0, 900.0))]);
+  this.tw_1 = listOf_0([new Weapon('lanca_imperial', 'Lan\xE7a Imperial', 'Forjada nos sal\xF5es do castelo real. Inimigos viram confete.', WeaponKind_MELEE_getInstance(), 350.0, 0.58, 220.0, 160.0, Effect_FIRE_getInstance(), Rarity_LEGENDARY_getInstance(), 1, 0, emptyMap()), new Weapon('arco_celeste', 'Arco Celeste', 'Flechas de luz que atravessam o c\xE9u.', WeaponKind_SHOT_getInstance(), 240.0, 0.32, 820.0, 0.0, Effect_SHOCK_getInstance(), Rarity_LEGENDARY_getInstance(), 1, 0, emptyMap()), new Weapon('escudo_tempestade', 'Escudo da Tempestade', 'Gira e esmaga tudo num raio enorme.', WeaponKind_SPIN_getInstance(), 200.0, 0.4, 260.0, 260.0, Effect_ICE_getInstance(), Rarity_LEGENDARY_getInstance(), 1, 0, emptyMap())]);
   var tmp_0 = this;
   // Inline function 'kotlin.collections.map' call
-  var this_1 = this.qw_1;
+  var this_1 = this.tw_1;
   // Inline function 'kotlin.collections.mapTo' call
   var destination_0 = ArrayList_init_$Create$(collectionSizeOrDefault(this_1, 10));
   var _iterator__ex2g4s_0 = this_1.j();
   while (_iterator__ex2g4s_0.k()) {
     var item_0 = _iterator__ex2g4s_0.l();
-    var tmp$ret$5 = item_0.ru_1;
+    var tmp$ret$5 = item_0.su_1;
     destination_0.h(tmp$ret$5);
   }
-  tmp_0.rw_1 = toSet(destination_0);
+  tmp_0.uw_1 = toSet(destination_0);
   var tmp_1 = this;
   // Inline function 'kotlin.collections.flatMap' call
   var tmp0 = values_1();
@@ -5788,40 +5831,40 @@ function Catalog() {
     var list = generatedWeapons(Catalog_getInstance(), element);
     addAll(destination_1, list);
   }
-  var tmp_2 = plus(this.ow_1, destination_1);
+  var tmp_2 = plus(this.rw_1, destination_1);
   // Inline function 'kotlin.collections.map' call
-  var this_2 = this.qw_1;
+  var this_2 = this.tw_1;
   // Inline function 'kotlin.collections.mapTo' call
   var destination_2 = ArrayList_init_$Create$(collectionSizeOrDefault(this_2, 10));
   var _iterator__ex2g4s_1 = this_2.j();
   while (_iterator__ex2g4s_1.k()) {
     var item_1 = _iterator__ex2g4s_1.l();
-    var tmp$ret$11 = item_1.fv(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 119);
+    var tmp$ret$11 = item_1.gv(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 119);
     destination_2.h(tmp$ret$11);
   }
-  tmp_1.sw_1 = balanced(this, plus(tmp_2, destination_2));
+  tmp_1.vw_1 = balanced(this, plus(tmp_2, destination_2));
   var tmp_3 = this;
   // Inline function 'kotlin.collections.filter' call
-  var tmp0_0 = this.sw_1;
+  var tmp0_0 = this.vw_1;
   // Inline function 'kotlin.collections.filterTo' call
   var destination_3 = ArrayList_init_$Create$_0();
   var _iterator__ex2g4s_2 = tmp0_0.j();
   while (_iterator__ex2g4s_2.k()) {
     var element_0 = _iterator__ex2g4s_2.l();
-    if (!Catalog_getInstance().rw_1.c1(element_0.ru_1)) {
+    if (!Catalog_getInstance().uw_1.c1(element_0.su_1)) {
       destination_3.h(element_0);
     }
   }
-  tmp_3.tw_1 = destination_3;
+  tmp_3.ww_1 = destination_3;
   var tmp_4 = this;
   // Inline function 'kotlin.collections.filter' call
-  var tmp0_1 = this.sw_1;
+  var tmp0_1 = this.vw_1;
   // Inline function 'kotlin.collections.filterTo' call
   var destination_4 = ArrayList_init_$Create$_0();
   var _iterator__ex2g4s_3 = tmp0_1.j();
   while (_iterator__ex2g4s_3.k()) {
     var element_1 = _iterator__ex2g4s_3.l();
-    if (Catalog_getInstance().rw_1.c1(element_1.ru_1)) {
+    if (Catalog_getInstance().uw_1.c1(element_1.su_1)) {
       destination_4.h(element_1);
     }
   }
@@ -5831,75 +5874,75 @@ function Catalog() {
   var _iterator__ex2g4s_4 = destination_4.j();
   while (_iterator__ex2g4s_4.k()) {
     var item_2 = _iterator__ex2g4s_4.l();
-    var tmp$ret$20 = item_2.fv(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 1);
+    var tmp$ret$20 = item_2.gv(VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, 1);
     destination_5.h(tmp$ret$20);
   }
-  tmp_4.uw_1 = destination_5;
+  tmp_4.xw_1 = destination_5;
   var tmp_5 = this;
   // Inline function 'kotlin.collections.associateBy' call
-  var this_3 = this.tw_1;
+  var this_3 = this.ww_1;
   var capacity = coerceAtLeast(mapCapacity(collectionSizeOrDefault(this_3, 10)), 16);
   // Inline function 'kotlin.collections.associateByTo' call
   var destination_6 = LinkedHashMap_init_$Create$_0(capacity);
   var _iterator__ex2g4s_5 = this_3.j();
   while (_iterator__ex2g4s_5.k()) {
     var element_2 = _iterator__ex2g4s_5.l();
-    var tmp$ret$23 = element_2.ru_1;
+    var tmp$ret$23 = element_2.su_1;
     destination_6.a3(tmp$ret$23, element_2);
   }
-  tmp_5.vw_1 = destination_6;
-  this.ww_1 = Poderes_getInstance().hz_1;
+  tmp_5.yw_1 = destination_6;
+  this.zw_1 = Poderes_getInstance().zz_1;
   var tmp_6 = this;
   // Inline function 'kotlin.collections.associateBy' call
-  var this_4 = this.ww_1;
+  var this_4 = this.zw_1;
   var capacity_0 = coerceAtLeast(mapCapacity(collectionSizeOrDefault(this_4, 10)), 16);
   // Inline function 'kotlin.collections.associateByTo' call
   var destination_7 = LinkedHashMap_init_$Create$_0(capacity_0);
   var _iterator__ex2g4s_6 = this_4.j();
   while (_iterator__ex2g4s_6.k()) {
     var element_3 = _iterator__ex2g4s_6.l();
-    var tmp$ret$26 = element_3.gy_1;
+    var tmp$ret$26 = element_3.qy_1;
     destination_7.a3(tmp$ret$26, element_3);
   }
-  tmp_6.xw_1 = destination_7;
-  this.yw_1 = listOf_0([new Upgrade('vida', 'Vida', 'Aguenta mais pancada', 20, 9999), new Upgrade('forca', 'For\xE7a', 'Bate mais forte', 25, 9999), new Upgrade('sorte', 'Sorte', 'Mais cr\xEDtico e mais tesouro', 30, 40), new Upgrade('pernas', 'Pernas', 'Corre mais r\xE1pido', 30, 25), new Upgrade('poder', 'Poder', 'Poderes mais fortes', 30, 9999)]);
+  tmp_6.ax_1 = destination_7;
+  this.bx_1 = listOf_0([new Upgrade('vida', 'Vida', 'Aguenta mais pancada', 20, 71500, 7140, 0.1), new Upgrade('forca', 'For\xE7a', 'Bate mais forte', 25, 9999, 1000, 0.03), new Upgrade('sorte', 'Sorte', 'Mais cr\xEDtico e mais tesouro', 30, 40), new Upgrade('pernas', 'Pernas', 'Corre mais r\xE1pido', 30, 25), new Upgrade('poder', 'Poder', 'Poderes mais fortes', 30, 9999, 1000, 0.03)]);
   var tmp_7 = this;
   // Inline function 'kotlin.collections.associateBy' call
-  var this_5 = this.yw_1;
+  var this_5 = this.bx_1;
   var capacity_1 = coerceAtLeast(mapCapacity(collectionSizeOrDefault(this_5, 10)), 16);
   // Inline function 'kotlin.collections.associateByTo' call
   var destination_8 = LinkedHashMap_init_$Create$_0(capacity_1);
   var _iterator__ex2g4s_7 = this_5.j();
   while (_iterator__ex2g4s_7.k()) {
     var element_4 = _iterator__ex2g4s_7.l();
-    var tmp$ret$29 = element_4.gv_1;
+    var tmp$ret$29 = element_4.hv_1;
     destination_8.a3(tmp$ret$29, element_4);
   }
-  tmp_7.zw_1 = destination_8;
-  this.ax_1 = listOf_0([new EnemyKind('zumbi', 'Zumbi', true, Brain_WALKER_getInstance(), 30.0, 7.0, 72.0, 62.0, 112.0, 56.0, 1, 5, 6), new EnemyKind('apressado', 'Zumbi Apressado', true, Brain_RUNNER_getInstance(), 22.0, 6.0, 185.0, 60.0, 104.0, 52.0, 1, 7, 3), new EnemyKind('bujao', 'Zumbi Buj\xE3o', true, Brain_TANK_getInstance(), 110.0, 16.0, 52.0, 78.0, 140.0, 108.0, 3, 16, 3), new EnemyKind('coxinha', 'Coxinha Brava', false, Brain_CHARGER_getInstance(), 40.0, 11.0, 90.0, 70.0, 104.0, 74.0, 2, 9), new EnemyKind('pastel', 'Pastel de Vento', false, Brain_FLYER_getInstance(), 24.0, 7.0, 150.0, 60.0, 80.0, 84.0, 2, 9), new EnemyKind('brigadeiro', 'Brigadeiro-Bomba', false, Brain_BOMBER_getInstance(), 26.0, 24.0, 135.0, 74.0, 78.0, 72.0, 2, 10), new EnemyKind('milho', 'Milho Metralha', false, Brain_SHOOTER_getInstance(), 34.0, 8.0, 70.0, 430.0, 118.0, 54.0, 2, 11), new EnemyKind('bule', 'Bule Cuspidor', false, Brain_SHOOTER_getInstance(), 52.0, 12.0, 56.0, 380.0, 96.0, 88.0, 3, 13), new EnemyKind('gelatina', 'Gelatina', false, Brain_SPLITTER_getInstance(), 48.0, 8.0, 85.0, 62.0, 88.0, 88.0, 2, 10), new EnemyKind('gelatininha', 'Gelatininha', false, Brain_RUNNER_getInstance(), 14.0, 4.0, 150.0, 50.0, 48.0, 48.0, 1, 3), new EnemyKind('jaca', 'Jaca Ninja', false, Brain_TANK_getInstance(), 130.0, 18.0, 66.0, 80.0, 124.0, 104.0, 4, 18), new EnemyKind('olhudo', 'Ovo Olhudo', false, Brain_FLYER_getInstance(), 40.0, 11.0, 110.0, 70.0, 92.0, 84.0, 3, 14), new EnemyKind('panelao', 'Panel\xE3o Sinistro', false, Brain_BOSS_getInstance(), 700.0, 20.0, 62.0, 130.0, 250.0, 230.0, 30, 130), new EnemyKind('geladeira', 'Dona Geladeira', false, Brain_BOSS_getInstance(), 900.0, 24.0, 58.0, 130.0, 300.0, 180.0, 40, 160), new EnemyKind('espaguete', 'Polvo de Espaguete', false, Brain_BOSS_getInstance(), 1000.0, 22.0, 80.0, 150.0, 260.0, 250.0, 50, 190), new EnemyKind('torradeira', 'Torratanque', false, Brain_BOSS_getInstance(), 1100.0, 26.0, 70.0, 140.0, 220.0, 240.0, 60, 220), new EnemyKind('bolorrei', 'Bolo Rei Zumbi', true, Brain_BOSS_getInstance(), 1300.0, 28.0, 56.0, 140.0, 300.0, 230.0, 80, 260), new EnemyKind('dragaobeterraba', 'Drag\xE3o de Beterraba', false, Brain_BOSS_getInstance(), 2800.0, 42.0, 48.0, 180.0, 380.0, 320.0, 150, 500), new EnemyKind('cogumelocosmico', 'Cogumelo C\xF3smico', false, Brain_BOSS_getInstance(), 2200.0, 36.0, 55.0, 160.0, 340.0, 290.0, 120, 400), new EnemyKind('vulcaovivo', 'Vulc\xE3o Vivo', false, Brain_BOSS_getInstance(), 3500.0, 50.0, 40.0, 200.0, 420.0, 380.0, 200, 650), new EnemyKind('leviatadoqueijo', 'Leviat\xE3 do Queijo', false, Brain_BOSS_getInstance(), 4000.0, 55.0, 35.0, 220.0, 450.0, 400.0, 250, 800), new EnemyKind('reimalagueta', 'Rei Malagueta Infernal', false, Brain_BOSS_getInstance(), 5000.0, 65.0, 30.0, 240.0, 500.0, 420.0, 350, 1000), new EnemyKind('mini_cristal', 'Golem de Cristal', false, Brain_MINIBOSS_getInstance(), 600.0, 22.0, 42.0, 135.0, 220.0, 180.0, 35, 140), new EnemyKind('mini_lava', 'Lava Ambulante', false, Brain_MINIBOSS_getInstance(), 500.0, 25.0, 60.0, 120.0, 170.0, 140.0, 30, 120), new EnemyKind('mini_serra', 'Dona Serra', true, Brain_MINIBOSS_getInstance(), 300.0, 13.0, 68.0, 115.0, 180.0, 126.0, 18, 75), new EnemyKind('mini_pedra', 'Pedregulho', false, Brain_MINIBOSS_getInstance(), 360.0, 15.0, 48.0, 125.0, 190.0, 150.0, 22, 90), new EnemyKind('bifeestragado', 'Bife Estragado', false, Brain_BOSS_getInstance(), 900.0, 20.0, 62.0, 170.0, 330.0, 250.0, 40, 170, VOID, Raid_NUVEM_getInstance()), new EnemyKind('ovopodre', 'Ovo Podre', false, Brain_BOSS_getInstance(), 850.0, 20.0, 60.0, 165.0, 320.0, 250.0, 40, 165, VOID, Raid_CHUVA_getInstance()), new EnemyKind('leiteazedo', 'Leite Azedo', false, Brain_BOSS_getInstance(), 880.0, 21.0, 58.0, 175.0, 340.0, 230.0, 42, 170, VOID, Raid_ONDA_getInstance()), new EnemyKind('pizzavencida', 'Pizza Vencida', false, Brain_BOSS_getInstance(), 820.0, 20.0, 70.0, 170.0, 330.0, 230.0, 42, 170, VOID, Raid_CHUVA_getInstance()), new EnemyKind('dogaoazedo', 'Dog\xE3o Azedo', false, Brain_BOSS_getInstance(), 860.0, 21.0, 74.0, 175.0, 350.0, 210.0, 44, 175, VOID, Raid_INVESTIDA_getInstance()), new EnemyKind('bananapassada', 'Banana Passada', false, Brain_BOSS_getInstance(), 840.0, 21.0, 78.0, 180.0, 360.0, 220.0, 44, 175, VOID, Raid_INVESTIDA_getInstance()), new EnemyKind('tomatepodre', 'Tomat\xE3o Podre', false, Brain_BOSS_getInstance(), 950.0, 22.0, 60.0, 165.0, 290.0, 250.0, 46, 180, VOID, Raid_ONDA_getInstance()), new EnemyKind('pipocamurcha', 'Pipoca Murcha', false, Brain_BOSS_getInstance(), 900.0, 21.0, 66.0, 185.0, 390.0, 240.0, 46, 180, VOID, Raid_CHUVA_getInstance()), new EnemyKind('hamburgao', 'Hamb\xFArguer Mofado', false, Brain_BOSS_getInstance(), 1150.0, 24.0, 56.0, 175.0, 320.0, 280.0, 56, 210, VOID, Raid_ONDA_getInstance()), new EnemyKind('sorvetederretido', 'Sorvete Derretido', false, Brain_BOSS_getInstance(), 1050.0, 23.0, 60.0, 190.0, 400.0, 220.0, 56, 210, VOID, Raid_NUVEM_getInstance()), new EnemyKind('frangozumbi', 'Frango Zumbi', false, Brain_BOSS_getInstance(), 1080.0, 24.0, 76.0, 175.0, 350.0, 260.0, 58, 215, VOID, Raid_INVESTIDA_getInstance()), new EnemyKind('cebolachorona', 'Cebola Chorona', false, Brain_BOSS_getInstance(), 1050.0, 23.0, 58.0, 190.0, 350.0, 260.0, 58, 215, VOID, Raid_ONDA_getInstance()), new EnemyKind('refrisemgas', 'Refri Sem G\xE1s', false, Brain_BOSS_getInstance(), 1040.0, 24.0, 72.0, 195.0, 380.0, 220.0, 60, 220, VOID, Raid_INVESTIDA_getInstance()), new EnemyKind('rosquinhamofada', 'Rosquinha Mofada', false, Brain_BOSS_getInstance(), 1120.0, 24.0, 70.0, 180.0, 360.0, 260.0, 60, 220, VOID, Raid_AJUDANTES_getInstance()), new EnemyKind('pudimtremendao', 'Pudim Tremend\xE3o', false, Brain_BOSS_getInstance(), 1200.0, 24.0, 54.0, 180.0, 350.0, 280.0, 62, 225, VOID, Raid_ONDA_getInstance()), new EnemyKind('peixepodre', 'Peixe Podre', false, Brain_BOSS_getInstance(), 1100.0, 25.0, 72.0, 180.0, 300.0, 260.0, 62, 225, VOID, Raid_CHUVA_getInstance()), new EnemyKind('melanciabomba', 'Melancia Bomba', false, Brain_BOSS_getInstance(), 1300.0, 27.0, 58.0, 190.0, 330.0, 280.0, 74, 260, VOID, Raid_CHUVA_getInstance()), new EnemyKind('marmitaesquecida', 'Marmita Esquecida', false, Brain_BOSS_getInstance(), 1350.0, 27.0, 54.0, 195.0, 340.0, 290.0, 76, 265, VOID, Raid_NUVEM_getInstance()), new EnemyKind('sushisamurai', 'Sushi Samurai', false, Brain_BOSS_getInstance(), 1250.0, 28.0, 82.0, 185.0, 320.0, 270.0, 78, 270, VOID, Raid_INVESTIDA_getInstance()), new EnemyKind('abacatesombrio', 'Abacate Sombrio', false, Brain_BOSS_getInstance(), 1320.0, 27.0, 62.0, 190.0, 370.0, 260.0, 78, 270, VOID, Raid_AJUDANTES_getInstance()), new EnemyKind('latadesardinha', 'Lata de Sardinhas', false, Brain_BOSS_getInstance(), 1300.0, 27.0, 58.0, 200.0, 350.0, 290.0, 80, 275, VOID, Raid_AJUDANTES_getInstance()), new EnemyKind('linguicaenroscada', 'Lingui\xE7a Enroscada', false, Brain_BOSS_getInstance(), 1280.0, 28.0, 74.0, 205.0, 380.0, 250.0, 82, 280, VOID, Raid_INVESTIDA_getInstance()), new EnemyKind('condealho', 'Conde Alho', false, Brain_BOSS_getInstance(), 1300.0, 28.0, 68.0, 195.0, 370.0, 250.0, 84, 285, VOID, Raid_AJUDANTES_getInstance()), new EnemyKind('brocolisbruto', 'Br\xF3colis Brutamonte', false, Brain_BOSS_getInstance(), 1550.0, 30.0, 56.0, 200.0, 410.0, 300.0, 90, 300, VOID, Raid_ONDA_getInstance()), new EnemyKind('reichorume', 'Rei Chorume', false, Brain_BOSS_getInstance(), 2000.0, 33.0, 56.0, 220.0, 480.0, 340.0, 140, 450, VOID, Raid_NUVEM_getInstance())]);
-  this.bx_1 = listOf(new EnemyKind('larapio', 'Lar\xE1pio', false, Brain_FUJAO_getInstance(), 20.0, 0.0, 260.0, 60.0, 128.0, 86.0, 0, 0));
+  tmp_7.cx_1 = destination_8;
+  this.dx_1 = listOf_0([new EnemyKind('zumbi', 'Zumbi', true, Brain_WALKER_getInstance(), 30.0, 7.0, 72.0, 62.0, 112.0, 56.0, 1, 5, 6), new EnemyKind('apressado', 'Zumbi Apressado', true, Brain_RUNNER_getInstance(), 22.0, 6.0, 185.0, 60.0, 104.0, 52.0, 1, 7, 3), new EnemyKind('bujao', 'Zumbi Buj\xE3o', true, Brain_TANK_getInstance(), 110.0, 16.0, 52.0, 78.0, 140.0, 108.0, 3, 16, 3), new EnemyKind('coxinha', 'Coxinha Brava', false, Brain_CHARGER_getInstance(), 40.0, 11.0, 90.0, 70.0, 104.0, 74.0, 2, 9), new EnemyKind('pastel', 'Pastel de Vento', false, Brain_FLYER_getInstance(), 24.0, 7.0, 150.0, 60.0, 80.0, 84.0, 2, 9), new EnemyKind('brigadeiro', 'Brigadeiro-Bomba', false, Brain_BOMBER_getInstance(), 26.0, 24.0, 135.0, 74.0, 78.0, 72.0, 2, 10), new EnemyKind('milho', 'Milho Metralha', false, Brain_SHOOTER_getInstance(), 34.0, 8.0, 70.0, 430.0, 118.0, 54.0, 2, 11), new EnemyKind('bule', 'Bule Cuspidor', false, Brain_SHOOTER_getInstance(), 52.0, 12.0, 56.0, 380.0, 96.0, 88.0, 3, 13), new EnemyKind('gelatina', 'Gelatina', false, Brain_SPLITTER_getInstance(), 48.0, 8.0, 85.0, 62.0, 88.0, 88.0, 2, 10), new EnemyKind('gelatininha', 'Gelatininha', false, Brain_RUNNER_getInstance(), 14.0, 4.0, 150.0, 50.0, 48.0, 48.0, 1, 3), new EnemyKind('jaca', 'Jaca Ninja', false, Brain_TANK_getInstance(), 130.0, 18.0, 66.0, 80.0, 124.0, 104.0, 4, 18), new EnemyKind('olhudo', 'Ovo Olhudo', false, Brain_FLYER_getInstance(), 40.0, 11.0, 110.0, 70.0, 92.0, 84.0, 3, 14), new EnemyKind('panelao', 'Panel\xE3o Sinistro', false, Brain_BOSS_getInstance(), 700.0, 20.0, 62.0, 130.0, 250.0, 230.0, 30, 130), new EnemyKind('geladeira', 'Dona Geladeira', false, Brain_BOSS_getInstance(), 900.0, 24.0, 58.0, 130.0, 300.0, 180.0, 40, 160), new EnemyKind('espaguete', 'Polvo de Espaguete', false, Brain_BOSS_getInstance(), 1000.0, 22.0, 80.0, 150.0, 260.0, 250.0, 50, 190), new EnemyKind('torradeira', 'Torratanque', false, Brain_BOSS_getInstance(), 1100.0, 26.0, 70.0, 140.0, 220.0, 240.0, 60, 220), new EnemyKind('bolorrei', 'Bolo Rei Zumbi', true, Brain_BOSS_getInstance(), 1300.0, 28.0, 56.0, 140.0, 300.0, 230.0, 80, 260), new EnemyKind('dragaobeterraba', 'Drag\xE3o de Beterraba', false, Brain_BOSS_getInstance(), 2800.0, 42.0, 48.0, 180.0, 380.0, 320.0, 150, 500), new EnemyKind('cogumelocosmico', 'Cogumelo C\xF3smico', false, Brain_BOSS_getInstance(), 2200.0, 36.0, 55.0, 160.0, 340.0, 290.0, 120, 400), new EnemyKind('vulcaovivo', 'Vulc\xE3o Vivo', false, Brain_BOSS_getInstance(), 3500.0, 50.0, 40.0, 200.0, 420.0, 380.0, 200, 650), new EnemyKind('leviatadoqueijo', 'Leviat\xE3 do Queijo', false, Brain_BOSS_getInstance(), 4000.0, 55.0, 35.0, 220.0, 450.0, 400.0, 250, 800), new EnemyKind('reimalagueta', 'Rei Malagueta Infernal', false, Brain_BOSS_getInstance(), 5000.0, 65.0, 30.0, 240.0, 500.0, 420.0, 350, 1000), new EnemyKind('mini_cristal', 'Golem de Cristal', false, Brain_MINIBOSS_getInstance(), 600.0, 22.0, 42.0, 135.0, 220.0, 180.0, 35, 140), new EnemyKind('mini_lava', 'Lava Ambulante', false, Brain_MINIBOSS_getInstance(), 500.0, 25.0, 60.0, 120.0, 170.0, 140.0, 30, 120), new EnemyKind('mini_serra', 'Dona Serra', true, Brain_MINIBOSS_getInstance(), 300.0, 13.0, 68.0, 115.0, 180.0, 126.0, 18, 75), new EnemyKind('mini_pedra', 'Pedregulho', false, Brain_MINIBOSS_getInstance(), 360.0, 15.0, 48.0, 125.0, 190.0, 150.0, 22, 90), new EnemyKind('bifeestragado', 'Bife Estragado', false, Brain_BOSS_getInstance(), 900.0, 20.0, 62.0, 170.0, 330.0, 250.0, 40, 170, VOID, Raid_NUVEM_getInstance()), new EnemyKind('ovopodre', 'Ovo Podre', false, Brain_BOSS_getInstance(), 850.0, 20.0, 60.0, 165.0, 320.0, 250.0, 40, 165, VOID, Raid_CHUVA_getInstance()), new EnemyKind('leiteazedo', 'Leite Azedo', false, Brain_BOSS_getInstance(), 880.0, 21.0, 58.0, 175.0, 340.0, 230.0, 42, 170, VOID, Raid_ONDA_getInstance()), new EnemyKind('pizzavencida', 'Pizza Vencida', false, Brain_BOSS_getInstance(), 820.0, 20.0, 70.0, 170.0, 330.0, 230.0, 42, 170, VOID, Raid_CHUVA_getInstance()), new EnemyKind('dogaoazedo', 'Dog\xE3o Azedo', false, Brain_BOSS_getInstance(), 860.0, 21.0, 74.0, 175.0, 350.0, 210.0, 44, 175, VOID, Raid_INVESTIDA_getInstance()), new EnemyKind('bananapassada', 'Banana Passada', false, Brain_BOSS_getInstance(), 840.0, 21.0, 78.0, 180.0, 360.0, 220.0, 44, 175, VOID, Raid_INVESTIDA_getInstance()), new EnemyKind('tomatepodre', 'Tomat\xE3o Podre', false, Brain_BOSS_getInstance(), 950.0, 22.0, 60.0, 165.0, 290.0, 250.0, 46, 180, VOID, Raid_ONDA_getInstance()), new EnemyKind('pipocamurcha', 'Pipoca Murcha', false, Brain_BOSS_getInstance(), 900.0, 21.0, 66.0, 185.0, 390.0, 240.0, 46, 180, VOID, Raid_CHUVA_getInstance()), new EnemyKind('hamburgao', 'Hamb\xFArguer Mofado', false, Brain_BOSS_getInstance(), 1150.0, 24.0, 56.0, 175.0, 320.0, 280.0, 56, 210, VOID, Raid_ONDA_getInstance()), new EnemyKind('sorvetederretido', 'Sorvete Derretido', false, Brain_BOSS_getInstance(), 1050.0, 23.0, 60.0, 190.0, 400.0, 220.0, 56, 210, VOID, Raid_NUVEM_getInstance()), new EnemyKind('frangozumbi', 'Frango Zumbi', false, Brain_BOSS_getInstance(), 1080.0, 24.0, 76.0, 175.0, 350.0, 260.0, 58, 215, VOID, Raid_INVESTIDA_getInstance()), new EnemyKind('cebolachorona', 'Cebola Chorona', false, Brain_BOSS_getInstance(), 1050.0, 23.0, 58.0, 190.0, 350.0, 260.0, 58, 215, VOID, Raid_ONDA_getInstance()), new EnemyKind('refrisemgas', 'Refri Sem G\xE1s', false, Brain_BOSS_getInstance(), 1040.0, 24.0, 72.0, 195.0, 380.0, 220.0, 60, 220, VOID, Raid_INVESTIDA_getInstance()), new EnemyKind('rosquinhamofada', 'Rosquinha Mofada', false, Brain_BOSS_getInstance(), 1120.0, 24.0, 70.0, 180.0, 360.0, 260.0, 60, 220, VOID, Raid_AJUDANTES_getInstance()), new EnemyKind('pudimtremendao', 'Pudim Tremend\xE3o', false, Brain_BOSS_getInstance(), 1200.0, 24.0, 54.0, 180.0, 350.0, 280.0, 62, 225, VOID, Raid_ONDA_getInstance()), new EnemyKind('peixepodre', 'Peixe Podre', false, Brain_BOSS_getInstance(), 1100.0, 25.0, 72.0, 180.0, 300.0, 260.0, 62, 225, VOID, Raid_CHUVA_getInstance()), new EnemyKind('melanciabomba', 'Melancia Bomba', false, Brain_BOSS_getInstance(), 1300.0, 27.0, 58.0, 190.0, 330.0, 280.0, 74, 260, VOID, Raid_CHUVA_getInstance()), new EnemyKind('marmitaesquecida', 'Marmita Esquecida', false, Brain_BOSS_getInstance(), 1350.0, 27.0, 54.0, 195.0, 340.0, 290.0, 76, 265, VOID, Raid_NUVEM_getInstance()), new EnemyKind('sushisamurai', 'Sushi Samurai', false, Brain_BOSS_getInstance(), 1250.0, 28.0, 82.0, 185.0, 320.0, 270.0, 78, 270, VOID, Raid_INVESTIDA_getInstance()), new EnemyKind('abacatesombrio', 'Abacate Sombrio', false, Brain_BOSS_getInstance(), 1320.0, 27.0, 62.0, 190.0, 370.0, 260.0, 78, 270, VOID, Raid_AJUDANTES_getInstance()), new EnemyKind('latadesardinha', 'Lata de Sardinhas', false, Brain_BOSS_getInstance(), 1300.0, 27.0, 58.0, 200.0, 350.0, 290.0, 80, 275, VOID, Raid_AJUDANTES_getInstance()), new EnemyKind('linguicaenroscada', 'Lingui\xE7a Enroscada', false, Brain_BOSS_getInstance(), 1280.0, 28.0, 74.0, 205.0, 380.0, 250.0, 82, 280, VOID, Raid_INVESTIDA_getInstance()), new EnemyKind('condealho', 'Conde Alho', false, Brain_BOSS_getInstance(), 1300.0, 28.0, 68.0, 195.0, 370.0, 250.0, 84, 285, VOID, Raid_AJUDANTES_getInstance()), new EnemyKind('brocolisbruto', 'Br\xF3colis Brutamonte', false, Brain_BOSS_getInstance(), 1550.0, 30.0, 56.0, 200.0, 410.0, 300.0, 90, 300, VOID, Raid_ONDA_getInstance()), new EnemyKind('reichorume', 'Rei Chorume', false, Brain_BOSS_getInstance(), 2000.0, 33.0, 56.0, 220.0, 480.0, 340.0, 140, 450, VOID, Raid_NUVEM_getInstance())]);
+  this.ex_1 = listOf(new EnemyKind('larapio', 'Lar\xE1pio', false, Brain_FUJAO_getInstance(), 20.0, 0.0, 260.0, 60.0, 128.0, 86.0, 0, 0));
   var tmp_8 = this;
   // Inline function 'kotlin.collections.associateBy' call
-  var this_6 = plus(this.ax_1, this.bx_1);
+  var this_6 = plus(this.dx_1, this.ex_1);
   var capacity_2 = coerceAtLeast(mapCapacity(collectionSizeOrDefault(this_6, 10)), 16);
   // Inline function 'kotlin.collections.associateByTo' call
   var destination_9 = LinkedHashMap_init_$Create$_0(capacity_2);
   var _iterator__ex2g4s_8 = this_6.j();
   while (_iterator__ex2g4s_8.k()) {
     var element_5 = _iterator__ex2g4s_8.l();
-    var tmp$ret$32 = element_5.gs_1;
+    var tmp$ret$32 = element_5.hs_1;
     destination_9.a3(tmp$ret$32, element_5);
   }
-  tmp_8.cx_1 = destination_9;
+  tmp_8.fx_1 = destination_9;
   var tmp_9 = this;
   // Inline function 'kotlin.collections.filter' call
-  var tmp0_2 = this.ax_1;
+  var tmp0_2 = this.dx_1;
   // Inline function 'kotlin.collections.filterTo' call
   var destination_10 = ArrayList_init_$Create$_0();
   var _iterator__ex2g4s_9 = tmp0_2.j();
   while (_iterator__ex2g4s_9.k()) {
     var element_6 = _iterator__ex2g4s_9.l();
-    if (element_6.js_1.equals(Brain_BOSS_getInstance()) && element_6.ts_1 == null) {
+    if (element_6.ks_1.equals(Brain_BOSS_getInstance()) && element_6.us_1 == null) {
       destination_10.h(element_6);
     }
   }
@@ -5909,149 +5952,149 @@ function Catalog() {
   var _iterator__ex2g4s_10 = destination_10.j();
   while (_iterator__ex2g4s_10.k()) {
     var item_3 = _iterator__ex2g4s_10.l();
-    var tmp$ret$38 = item_3.gs_1;
+    var tmp$ret$38 = item_3.hs_1;
     destination_11.h(tmp$ret$38);
   }
-  tmp_9.dx_1 = destination_11;
+  tmp_9.gx_1 = destination_11;
   var tmp_10 = this;
   // Inline function 'kotlin.collections.filter' call
-  var tmp0_3 = this.ax_1;
+  var tmp0_3 = this.dx_1;
   // Inline function 'kotlin.collections.filterTo' call
   var destination_12 = ArrayList_init_$Create$_0();
   var _iterator__ex2g4s_11 = tmp0_3.j();
   while (_iterator__ex2g4s_11.k()) {
     var element_7 = _iterator__ex2g4s_11.l();
-    if (!(element_7.ts_1 == null)) {
+    if (!(element_7.us_1 == null)) {
       destination_12.h(element_7);
     }
   }
-  tmp_10.ex_1 = destination_12;
-  this.fx_1 = listOf_0([c(this, 'corpo', 'feijao', 'Feij\xE3o', 0), c(this, 'corpo', 'gota', 'Gota', 0), c(this, 'corpo', 'ovo', 'Ovo', 0), c(this, 'corpo', 'pera', 'Pera', 30), c(this, 'corpo', 'abacate', 'Abacate', 80, 0, 3), c(this, 'corpo', 'cacto', 'Cacto', 120, 0, 5), c(this, 'corpo', 'cogumelo', 'Cogumelo', 160, 0, 8), c(this, 'corpo', 'caracol', 'Caracol', 200, 0, 10), c(this, 'corpo', 'estrela', 'Estrela', 240, 0, 12), c(this, 'corpo', 'polvinho', 'Polvinho', 320, 0, 16), c(this, 'corpo', 'vulcao', 'Vulc\xE3o', 420, 0, 19), c(this, 'corpo', 'morcego', 'Morcego', 520, 0, 23), c(this, 'cor', 'tomate', 'Tomate', 0), c(this, 'cor', 'ceu', 'C\xE9u', 0), c(this, 'cor', 'limao', 'Lim\xE3o', 0), c(this, 'cor', 'manga', 'Manga', 0), c(this, 'cor', 'chiclete', 'Chiclete', 0), c(this, 'cor', 'uva', 'Uva', 0), c(this, 'cor', 'menta', 'Menta', 25), c(this, 'cor', 'laranja', 'Laranja', 25), c(this, 'cor', 'cacau', 'Cacau', 25), c(this, 'cor', 'nuvem', 'Nuvem', 60, 0, 4), c(this, 'cor', 'noite', 'Noite', 60, 0, 4), c(this, 'cor', 'ouro', 'Ouro', 500, 0, 20), c(this, 'olhos', 'normal', 'Arregalado', 0), c(this, 'olhos', 'sono', 'Com sono', 0), c(this, 'olhos', 'bravo', 'Bravo', 0), c(this, 'olhos', 'ciclope', 'Ciclope', 20), c(this, 'olhos', 'trio', 'Trio', 40, 0, 3), c(this, 'olhos', 'brilho', 'Brilhante', 40, 0, 3), c(this, 'olhos', 'estrabico', 'Vesgo', 30), c(this, 'olhos', 'coracao', 'Apaixonado', 90, 0, 7), c(this, 'boca', 'sorriso', 'Sorriso', 0), c(this, 'boca', 'reta', 'Tanto faz', 0), c(this, 'boca', 'bico', 'Bico', 0), c(this, 'boca', 'dentes', 'Dent\xE3o', 20), c(this, 'boca', 'lingua', 'Linguarudo', 20), c(this, 'boca', 'bigode', 'Bigod\xE3o', 50, 0, 3), c(this, 'boca', 'presa', 'Presas', 60, 0, 5), c(this, 'boca', 'batom', 'Beijo', 40), c(this, 'cabelo', 'nenhum', 'Careca', 0), c(this, 'cabelo', 'topete', 'Topete', 0), c(this, 'cabelo', 'franja', 'Franja', 0), c(this, 'cabelo', 'black', 'Black Power', 40), c(this, 'cabelo', 'moicano', 'Moicano', 50), c(this, 'cabelo', 'trancas', 'Tran\xE7as', 60), c(this, 'cabelo', 'coque', 'Coque', 40), c(this, 'cabelo', 'cachos', 'Cachos', 60), c(this, 'cabelo', 'raio', 'Raio', 120, 0, 6), c(this, 'cabelo', 'macarrao', 'Miojo', 180, 0, 9), c(this, 'chapeu', 'nenhum', 'Sem chap\xE9u', 0), c(this, 'chapeu', 'bone', 'Bon\xE9', 20, 1), c(this, 'chapeu', 'palha', 'Chap\xE9u de Palha', 30, 2), c(this, 'chapeu', 'panela', 'Capacete Panela', 45, 1), c(this, 'chapeu', 'cone', 'Cone', 50, 1), c(this, 'chapeu', 'touca', 'Touca de Pompom', 60, 3), c(this, 'chapeu', 'chef', 'Chef', 80, 4, 3), c(this, 'chapeu', 'cartola', 'Cartola', 120, 5, 5), c(this, 'chapeu', 'antena', 'Antena Maluca', 130, 4, 6), c(this, 'chapeu', 'abacaxi', 'Coroa de Abacaxi', 160, 5, 8), c(this, 'chapeu', 'cangaco', 'Cangaceiro', 200, 6, 10), c(this, 'chapeu', 'tubarao', 'Tubar\xE3o', 260, 8, 13), c(this, 'chapeu', 'astronauta', 'Astronauta', 340, 9, 17), c(this, 'chapeu', 'chifres', 'Chifrudo', 380, 8, 20), c(this, 'chapeu', 'coroa', 'Coroa Real', 800, 12, 28), c(this, 'oculos', 'nenhum', 'Sem \xF3culos', 0), c(this, 'oculos', 'redondo', 'Redondinho', 20, 1), c(this, 'oculos', 'sol', 'De Sol', 35, 1), c(this, 'oculos', 'coracao', 'Cora\xE7\xE3o', 60, 2), c(this, 'oculos', 'tresd', 'Cinema 3D', 70, 2, 3), c(this, 'oculos', 'mergulho', 'Mergulho', 90, 3, 5), c(this, 'oculos', 'monoculo', 'Mon\xF3culo', 120, 2, 7), c(this, 'oculos', 'estrela', 'Popstar', 180, 4, 10), c(this, 'oculos', 'visor', 'Visor Turbo', 300, 6, 15), c(this, 'roupa', 'nenhum', 'Pelad\xE3o', 0), c(this, 'roupa', 'listrada', 'Camiseta Listrada', 0), c(this, 'roupa', 'macacao', 'Macac\xE3o Jeans', 35, 2), c(this, 'roupa', 'praia', 'Camisa de Praia', 45, 3), c(this, 'roupa', 'moletom', 'Moletom', 55, 3), c(this, 'roupa', 'junina', 'Xadrez Junino', 70, 4, 2), c(this, 'roupa', 'chuva', 'Capa de Chuva', 80, 4, 3), c(this, 'roupa', 'dez', 'Camisa 10', 100, 4, 4), c(this, 'roupa', 'dolma', 'D\xF3lm\xE3 de Chef', 120, 5, 6), c(this, 'roupa', 'terno', 'Terno Chique', 180, 7, 9), c(this, 'roupa', 'colete', 'Colete de Bolsos', 200, 7, 11), c(this, 'roupa', 'carnaval', 'Carnaval', 280, 10, 14), c(this, 'roupa', 'heroi', 'Super-Treco', 360, 10, 18), c(this, 'roupa', 'espacial', 'Traje Espacial', 480, 12, 22), c(this, 'roupa', 'armadura', 'Armadura de Lata', 700, 14, 30), c(this, 'bota', 'branca', 'Bota Branca', 0), c(this, 'bota', 'tenis', 'T\xEAnis', 0), c(this, 'bota', 'galocha', 'Galocha', 25, 1), c(this, 'bota', 'chinelo', 'Chinelo', 25, 1), c(this, 'bota', 'coturno', 'Coturno', 60, 3, 3), c(this, 'bota', 'pantufa', 'Pantufa de Monstro', 90, 4, 5), c(this, 'bota', 'patins', 'Patins', 150, 5, 9), c(this, 'bota', 'palhaco', 'Sapat\xE3o', 200, 6, 12), c(this, 'bota', 'foguete', 'Bota-Foguete', 420, 10, 21), c(this, 'costas', 'nenhum', 'Nada', 0), c(this, 'costas', 'mochila', 'Mochila', 30, 2), c(this, 'costas', 'capa', 'Capa', 60, 4, 2), c(this, 'costas', 'violao', 'Viol\xE3o', 110, 3, 6), c(this, 'costas', 'asas', 'Asinhas', 190, 6, 10), c(this, 'costas', 'cauda', 'Cauda de Drag\xE3o', 260, 7, 14), c(this, 'costas', 'guardasol', 'Guarda-Sol', 300, 8, 16), c(this, 'costas', 'jato', 'Mochila a Jato', 550, 12, 24), c(this, 'costas', 'borboleta', 'Borboleta', 650, 14, 27)]);
+  tmp_10.hx_1 = destination_12;
+  this.ix_1 = listOf_0([c(this, 'corpo', 'feijao', 'Feij\xE3o', 0), c(this, 'corpo', 'gota', 'Gota', 0), c(this, 'corpo', 'ovo', 'Ovo', 0), c(this, 'corpo', 'pera', 'Pera', 30), c(this, 'corpo', 'abacate', 'Abacate', 80, 0, 3), c(this, 'corpo', 'cacto', 'Cacto', 120, 0, 5), c(this, 'corpo', 'cogumelo', 'Cogumelo', 160, 0, 8), c(this, 'corpo', 'caracol', 'Caracol', 200, 0, 10), c(this, 'corpo', 'estrela', 'Estrela', 240, 0, 12), c(this, 'corpo', 'polvinho', 'Polvinho', 320, 0, 16), c(this, 'corpo', 'vulcao', 'Vulc\xE3o', 420, 0, 19), c(this, 'corpo', 'morcego', 'Morcego', 520, 0, 23), c(this, 'cor', 'tomate', 'Tomate', 0), c(this, 'cor', 'ceu', 'C\xE9u', 0), c(this, 'cor', 'limao', 'Lim\xE3o', 0), c(this, 'cor', 'manga', 'Manga', 0), c(this, 'cor', 'chiclete', 'Chiclete', 0), c(this, 'cor', 'uva', 'Uva', 0), c(this, 'cor', 'menta', 'Menta', 25), c(this, 'cor', 'laranja', 'Laranja', 25), c(this, 'cor', 'cacau', 'Cacau', 25), c(this, 'cor', 'nuvem', 'Nuvem', 60, 0, 4), c(this, 'cor', 'noite', 'Noite', 60, 0, 4), c(this, 'cor', 'ouro', 'Ouro', 500, 0, 20), c(this, 'olhos', 'normal', 'Arregalado', 0), c(this, 'olhos', 'sono', 'Com sono', 0), c(this, 'olhos', 'bravo', 'Bravo', 0), c(this, 'olhos', 'ciclope', 'Ciclope', 20), c(this, 'olhos', 'trio', 'Trio', 40, 0, 3), c(this, 'olhos', 'brilho', 'Brilhante', 40, 0, 3), c(this, 'olhos', 'estrabico', 'Vesgo', 30), c(this, 'olhos', 'coracao', 'Apaixonado', 90, 0, 7), c(this, 'boca', 'sorriso', 'Sorriso', 0), c(this, 'boca', 'reta', 'Tanto faz', 0), c(this, 'boca', 'bico', 'Bico', 0), c(this, 'boca', 'dentes', 'Dent\xE3o', 20), c(this, 'boca', 'lingua', 'Linguarudo', 20), c(this, 'boca', 'bigode', 'Bigod\xE3o', 50, 0, 3), c(this, 'boca', 'presa', 'Presas', 60, 0, 5), c(this, 'boca', 'batom', 'Beijo', 40), c(this, 'cabelo', 'nenhum', 'Careca', 0), c(this, 'cabelo', 'topete', 'Topete', 0), c(this, 'cabelo', 'franja', 'Franja', 0), c(this, 'cabelo', 'black', 'Black Power', 40), c(this, 'cabelo', 'moicano', 'Moicano', 50), c(this, 'cabelo', 'trancas', 'Tran\xE7as', 60), c(this, 'cabelo', 'coque', 'Coque', 40), c(this, 'cabelo', 'cachos', 'Cachos', 60), c(this, 'cabelo', 'raio', 'Raio', 120, 0, 6), c(this, 'cabelo', 'macarrao', 'Miojo', 180, 0, 9), c(this, 'chapeu', 'nenhum', 'Sem chap\xE9u', 0), c(this, 'chapeu', 'bone', 'Bon\xE9', 20, 1), c(this, 'chapeu', 'palha', 'Chap\xE9u de Palha', 30, 2), c(this, 'chapeu', 'panela', 'Capacete Panela', 45, 1), c(this, 'chapeu', 'cone', 'Cone', 50, 1), c(this, 'chapeu', 'touca', 'Touca de Pompom', 60, 3), c(this, 'chapeu', 'chef', 'Chef', 80, 4, 3), c(this, 'chapeu', 'cartola', 'Cartola', 120, 5, 5), c(this, 'chapeu', 'antena', 'Antena Maluca', 130, 4, 6), c(this, 'chapeu', 'abacaxi', 'Coroa de Abacaxi', 160, 5, 8), c(this, 'chapeu', 'cangaco', 'Cangaceiro', 200, 6, 10), c(this, 'chapeu', 'tubarao', 'Tubar\xE3o', 260, 8, 13), c(this, 'chapeu', 'astronauta', 'Astronauta', 340, 9, 17), c(this, 'chapeu', 'chifres', 'Chifrudo', 380, 8, 20), c(this, 'chapeu', 'coroa', 'Coroa Real', 800, 12, 28), c(this, 'oculos', 'nenhum', 'Sem \xF3culos', 0), c(this, 'oculos', 'redondo', 'Redondinho', 20, 1), c(this, 'oculos', 'sol', 'De Sol', 35, 1), c(this, 'oculos', 'coracao', 'Cora\xE7\xE3o', 60, 2), c(this, 'oculos', 'tresd', 'Cinema 3D', 70, 2, 3), c(this, 'oculos', 'mergulho', 'Mergulho', 90, 3, 5), c(this, 'oculos', 'monoculo', 'Mon\xF3culo', 120, 2, 7), c(this, 'oculos', 'estrela', 'Popstar', 180, 4, 10), c(this, 'oculos', 'visor', 'Visor Turbo', 300, 6, 15), c(this, 'roupa', 'nenhum', 'Pelad\xE3o', 0), c(this, 'roupa', 'listrada', 'Camiseta Listrada', 0), c(this, 'roupa', 'macacao', 'Macac\xE3o Jeans', 35, 2), c(this, 'roupa', 'praia', 'Camisa de Praia', 45, 3), c(this, 'roupa', 'moletom', 'Moletom', 55, 3), c(this, 'roupa', 'junina', 'Xadrez Junino', 70, 4, 2), c(this, 'roupa', 'chuva', 'Capa de Chuva', 80, 4, 3), c(this, 'roupa', 'dez', 'Camisa 10', 100, 4, 4), c(this, 'roupa', 'dolma', 'D\xF3lm\xE3 de Chef', 120, 5, 6), c(this, 'roupa', 'terno', 'Terno Chique', 180, 7, 9), c(this, 'roupa', 'colete', 'Colete de Bolsos', 200, 7, 11), c(this, 'roupa', 'carnaval', 'Carnaval', 280, 10, 14), c(this, 'roupa', 'heroi', 'Super-Treco', 360, 10, 18), c(this, 'roupa', 'espacial', 'Traje Espacial', 480, 12, 22), c(this, 'roupa', 'armadura', 'Armadura de Lata', 700, 14, 30), c(this, 'bota', 'branca', 'Bota Branca', 0), c(this, 'bota', 'tenis', 'T\xEAnis', 0), c(this, 'bota', 'galocha', 'Galocha', 25, 1), c(this, 'bota', 'chinelo', 'Chinelo', 25, 1), c(this, 'bota', 'coturno', 'Coturno', 60, 3, 3), c(this, 'bota', 'pantufa', 'Pantufa de Monstro', 90, 4, 5), c(this, 'bota', 'patins', 'Patins', 150, 5, 9), c(this, 'bota', 'palhaco', 'Sapat\xE3o', 200, 6, 12), c(this, 'bota', 'foguete', 'Bota-Foguete', 420, 10, 21), c(this, 'costas', 'nenhum', 'Nada', 0), c(this, 'costas', 'mochila', 'Mochila', 30, 2), c(this, 'costas', 'capa', 'Capa', 60, 4, 2), c(this, 'costas', 'violao', 'Viol\xE3o', 110, 3, 6), c(this, 'costas', 'asas', 'Asinhas', 190, 6, 10), c(this, 'costas', 'cauda', 'Cauda de Drag\xE3o', 260, 7, 14), c(this, 'costas', 'guardasol', 'Guarda-Sol', 300, 8, 16), c(this, 'costas', 'jato', 'Mochila a Jato', 550, 12, 24), c(this, 'costas', 'borboleta', 'Borboleta', 650, 14, 27)]);
   var tmp_11 = this;
   // Inline function 'kotlin.collections.associateBy' call
-  var this_7 = this.fx_1;
+  var this_7 = this.ix_1;
   var capacity_3 = coerceAtLeast(mapCapacity(collectionSizeOrDefault(this_7, 10)), 16);
   // Inline function 'kotlin.collections.associateByTo' call
   var destination_13 = LinkedHashMap_init_$Create$_0(capacity_3);
   var _iterator__ex2g4s_12 = this_7.j();
   while (_iterator__ex2g4s_12.k()) {
     var element_8 = _iterator__ex2g4s_12.l();
-    var tmp$ret$44 = element_8.lv_1;
+    var tmp$ret$44 = element_8.ov_1;
     destination_13.a3(tmp$ret$44, element_8);
   }
-  tmp_11.gx_1 = destination_13;
-  this.hx_1 = listOf_0(['corpo', 'cor', 'olhos', 'boca', 'cabelo', 'chapeu', 'oculos', 'roupa', 'bota', 'costas']);
-  this.ix_1 = mapOf([to('corpo', 'corpo.feijao'), to('cor', 'cor.ceu'), to('olhos', 'olhos.normal'), to('boca', 'boca.sorriso'), to('cabelo', 'cabelo.topete'), to('chapeu', 'chapeu.nenhum'), to('oculos', 'oculos.nenhum'), to('roupa', 'roupa.listrada'), to('bota', 'bota.branca'), to('costas', 'costas.nenhum')]);
-  this.jx_1 = listOf_0([new Long(10, 0), new Long(50, 0), new Long(100, 0), new Long(250, 0), new Long(500, 0), new Long(1000, 0)]);
-  this.kx_1 = listOf_0([new Long(1, 0), new Long(3, 0), new Long(5, 0), new Long(10, 0), new Long(25, 0), new Long(50, 0)]);
-  this.lx_1 = listOf_0([new Long(5, 0), new Long(15, 0), new Long(30, 0), new Long(60, 0), new Long(120, 0), new Long(250, 0)]);
-  this.mx_1 = listOf_0([new Achievement('zumbis', 'stat:zumbis', 'Faxina Geral', 'Derrote {n} zumbis', this.jx_1, 5), new Achievement('monstros', 'stat:monstros', 'Fome de Briga', 'Derrote {n} monstros de comida', this.jx_1, 5), new Achievement('cabeca', 'stat:cabeca', 'Na Moleira', 'Acerte {n} golpes na cabe\xE7a', listOf_0([new Long(5, 0), new Long(25, 0), new Long(75, 0), new Long(200, 0), new Long(500, 0), new Long(1200, 0)]), 5), new Achievement('chefes', 'stat:chefes', 'Peixe Grande', 'Derrote {n} {chef\xE3o|chef\xF5es}', this.kx_1, 20), new Achievement('minibosses', 'stat:minibosses', 'Ca\xE7ador de Mini-chefes', 'Derrote {n} mini-chefes', this.kx_1, 15), new Achievement('combo', 'max:combo', 'Combo Fam\xEDlia', 'Fa\xE7a um combo de {n}', listOf_0([new Long(10, 0), new Long(20, 0), new Long(35, 0), new Long(50, 0), new Long(80, 0), new Long(120, 0)]), 10), new Achievement('missoes', 'stat:missoes', 'Pau pra Toda Obra', 'Complete {n} miss\xF5es', listOf_0([new Long(3, 0), new Long(10, 0), new Long(25, 0), new Long(60, 0), new Long(120, 0), new Long(250, 0)]), 10), new Achievement('amigos', 'stat:missoes_amigos', 'Bonde Unido', 'Complete {n} {miss\xE3o|miss\xF5es} com amigos no mundo', this.kx_1, 15), new Achievement('semcair', 'stat:missoes_semcair', 'Casca Grossa', 'Complete {n} miss\xF5es sem cair', this.lx_1, 10), new Achievement('resgates', 'stat:resgates', 'Cora\xE7\xE3o de Ouro', 'Resgate {n} {sobrevivente|sobreviventes}', this.kx_1, 15), new Achievement('levanta', 'stat:levantadas', 'Levanta, Parceiro', 'Levante um amigo ca\xEDdo {n} {vez|vezes}', this.kx_1, 10), new Achievement('bau', 'stat:baus', 'Fu\xE7ador', 'Reviste {n} lugares', listOf_0([new Long(10, 0), new Long(40, 0), new Long(100, 0), new Long(250, 0), new Long(500, 0), new Long(1000, 0)]), 5), new Achievement('pecas', 'stat:pecas', 'Acumulador', 'Junte {n} pe\xE7as', listOf_0([new Long(20, 0), new Long(80, 0), new Long(200, 0), new Long(500, 0), new Long(1200, 0), new Long(3000, 0)]), 5), new Achievement('inventor', 'stat:armas', 'Inventor de Rua', 'Monte {n} {gambiarra|gambiarras}', listOf_0([new Long(1, 0), new Long(3, 0), new Long(6, 0), new Long(10, 0), new Long(16, 0), new Long(30, 0), new Long(50, 0), new Long(100, 0), new Long(150, 0), new Long(200, 0)]), 15), new Achievement('turbinar', 'stat:turbinadas', 'Mexe que Melhora', 'Turbine armas {n} vezes', this.lx_1, 10), new Achievement('estilo', 'stat:roupas', 'Na R\xE9gua', 'Tenha {n} pe\xE7as de visual novas', listOf_0([new Long(3, 0), new Long(8, 0), new Long(15, 0), new Long(30, 0), new Long(50, 0), new Long(70, 0)]), 10), new Achievement('telhado', 'stat:telhados', 'Gato de Telhado', 'Suba em {n} telhados diferentes', listOf_0([new Long(3, 0), new Long(10, 0), new Long(20, 0), new Long(35, 0), new Long(50, 0), new Long(65, 0)]), 10), new Achievement('andarilho', 'stat:metros', 'Perna pra que Te Quero', 'Ande {n} metros', listOf_0([new Long(500, 0), new Long(2000, 0), new Long(5000, 0), new Long(15000, 0), new Long(40000, 0), new Long(100000, 0)]), 5), new Achievement('bairros', 'stat:bairros', 'Turista', 'Conhe\xE7a {n} bairros', listOf_0([new Long(2, 0), new Long(4, 0), new Long(6, 0), new Long(8, 0), new Long(10, 0)]), 20), new Achievement('noite', 'stat:noite', 'Coruja', 'Derrote {n} inimigos \xE0 noite', this.jx_1, 5), new Achievement('poderes', 'stat:poderes', 'Superpoderoso', 'Use poderes {n} vezes', listOf_0([new Long(10, 0), new Long(40, 0), new Long(100, 0), new Long(250, 0), new Long(500, 0), new Long(1000, 0)]), 5), new Achievement('moedas', 'stat:moedas', 'Porquinho Cheio', 'Junte {n} moedas no total', listOf_0([new Long(100, 0), new Long(500, 0), new Long(1500, 0), new Long(5000, 0), new Long(15000, 0), new Long(50000, 0)]), 10), new Achievement('hordas', 'stat:hordas', 'Segura a Fila', 'Sobreviva a {n} {horda|hordas}', this.kx_1, 15), new Achievement('esquiva', 'stat:esquivas', 'Liso que Nem Quiabo', 'Escape de {n} golpes esquivando', listOf_0([new Long(5, 0), new Long(25, 0), new Long(60, 0), new Long(150, 0), new Long(400, 0), new Long(900, 0)]), 5)]);
+  tmp_11.jx_1 = destination_13;
+  this.kx_1 = listOf_0(['corpo', 'cor', 'olhos', 'boca', 'cabelo', 'chapeu', 'oculos', 'roupa', 'bota', 'costas']);
+  this.lx_1 = mapOf([to('corpo', 'corpo.feijao'), to('cor', 'cor.ceu'), to('olhos', 'olhos.normal'), to('boca', 'boca.sorriso'), to('cabelo', 'cabelo.topete'), to('chapeu', 'chapeu.nenhum'), to('oculos', 'oculos.nenhum'), to('roupa', 'roupa.listrada'), to('bota', 'bota.branca'), to('costas', 'costas.nenhum')]);
+  this.mx_1 = listOf_0([new Long(10, 0), new Long(50, 0), new Long(100, 0), new Long(250, 0), new Long(500, 0), new Long(1000, 0)]);
+  this.nx_1 = listOf_0([new Long(1, 0), new Long(3, 0), new Long(5, 0), new Long(10, 0), new Long(25, 0), new Long(50, 0)]);
+  this.ox_1 = listOf_0([new Long(5, 0), new Long(15, 0), new Long(30, 0), new Long(60, 0), new Long(120, 0), new Long(250, 0)]);
+  this.px_1 = listOf_0([new Achievement('zumbis', 'stat:zumbis', 'Faxina Geral', 'Derrote {n} zumbis', this.mx_1, 5), new Achievement('monstros', 'stat:monstros', 'Fome de Briga', 'Derrote {n} monstros de comida', this.mx_1, 5), new Achievement('cabeca', 'stat:cabeca', 'Na Moleira', 'Acerte {n} golpes na cabe\xE7a', listOf_0([new Long(5, 0), new Long(25, 0), new Long(75, 0), new Long(200, 0), new Long(500, 0), new Long(1200, 0)]), 5), new Achievement('chefes', 'stat:chefes', 'Peixe Grande', 'Derrote {n} {chef\xE3o|chef\xF5es}', this.nx_1, 20), new Achievement('minibosses', 'stat:minibosses', 'Ca\xE7ador de Mini-chefes', 'Derrote {n} mini-chefes', this.nx_1, 15), new Achievement('combo', 'max:combo', 'Combo Fam\xEDlia', 'Fa\xE7a um combo de {n}', listOf_0([new Long(10, 0), new Long(20, 0), new Long(35, 0), new Long(50, 0), new Long(80, 0), new Long(120, 0)]), 10), new Achievement('missoes', 'stat:missoes', 'Pau pra Toda Obra', 'Complete {n} miss\xF5es', listOf_0([new Long(3, 0), new Long(10, 0), new Long(25, 0), new Long(60, 0), new Long(120, 0), new Long(250, 0)]), 10), new Achievement('amigos', 'stat:missoes_amigos', 'Bonde Unido', 'Complete {n} {miss\xE3o|miss\xF5es} com amigos no mundo', this.nx_1, 15), new Achievement('semcair', 'stat:missoes_semcair', 'Casca Grossa', 'Complete {n} miss\xF5es sem cair', this.ox_1, 10), new Achievement('resgates', 'stat:resgates', 'Cora\xE7\xE3o de Ouro', 'Resgate {n} {sobrevivente|sobreviventes}', this.nx_1, 15), new Achievement('levanta', 'stat:levantadas', 'Levanta, Parceiro', 'Levante um amigo ca\xEDdo {n} {vez|vezes}', this.nx_1, 10), new Achievement('bau', 'stat:baus', 'Fu\xE7ador', 'Reviste {n} lugares', listOf_0([new Long(10, 0), new Long(40, 0), new Long(100, 0), new Long(250, 0), new Long(500, 0), new Long(1000, 0)]), 5), new Achievement('pecas', 'stat:pecas', 'Acumulador', 'Junte {n} pe\xE7as', listOf_0([new Long(20, 0), new Long(80, 0), new Long(200, 0), new Long(500, 0), new Long(1200, 0), new Long(3000, 0)]), 5), new Achievement('inventor', 'stat:armas', 'Inventor de Rua', 'Monte {n} {gambiarra|gambiarras}', listOf_0([new Long(1, 0), new Long(3, 0), new Long(6, 0), new Long(10, 0), new Long(16, 0), new Long(30, 0), new Long(50, 0), new Long(100, 0), new Long(150, 0), new Long(200, 0)]), 15), new Achievement('turbinar', 'stat:turbinadas', 'Mexe que Melhora', 'Turbine armas {n} vezes', this.ox_1, 10), new Achievement('estilo', 'stat:roupas', 'Na R\xE9gua', 'Tenha {n} pe\xE7as de visual novas', listOf_0([new Long(3, 0), new Long(8, 0), new Long(15, 0), new Long(30, 0), new Long(50, 0), new Long(70, 0)]), 10), new Achievement('telhado', 'stat:telhados', 'Gato de Telhado', 'Suba em {n} telhados diferentes', listOf_0([new Long(3, 0), new Long(10, 0), new Long(20, 0), new Long(35, 0), new Long(50, 0), new Long(65, 0)]), 10), new Achievement('andarilho', 'stat:metros', 'Perna pra que Te Quero', 'Ande {n} metros', listOf_0([new Long(500, 0), new Long(2000, 0), new Long(5000, 0), new Long(15000, 0), new Long(40000, 0), new Long(100000, 0)]), 5), new Achievement('bairros', 'stat:bairros', 'Turista', 'Conhe\xE7a {n} bairros', listOf_0([new Long(2, 0), new Long(4, 0), new Long(6, 0), new Long(8, 0), new Long(10, 0)]), 20), new Achievement('noite', 'stat:noite', 'Coruja', 'Derrote {n} inimigos \xE0 noite', this.mx_1, 5), new Achievement('poderes', 'stat:poderes', 'Superpoderoso', 'Use poderes {n} vezes', listOf_0([new Long(10, 0), new Long(40, 0), new Long(100, 0), new Long(250, 0), new Long(500, 0), new Long(1000, 0)]), 5), new Achievement('moedas', 'stat:moedas', 'Porquinho Cheio', 'Junte {n} moedas no total', listOf_0([new Long(100, 0), new Long(500, 0), new Long(1500, 0), new Long(5000, 0), new Long(15000, 0), new Long(50000, 0)]), 10), new Achievement('hordas', 'stat:hordas', 'Segura a Fila', 'Sobreviva a {n} {horda|hordas}', this.nx_1, 15), new Achievement('esquiva', 'stat:esquivas', 'Liso que Nem Quiabo', 'Escape de {n} golpes esquivando', listOf_0([new Long(5, 0), new Long(25, 0), new Long(60, 0), new Long(150, 0), new Long(400, 0), new Long(900, 0)]), 5)]);
   var tmp_12 = this;
   // Inline function 'kotlin.collections.map' call
-  var this_8 = this.tw_1;
+  var this_8 = this.ww_1;
   // Inline function 'kotlin.collections.mapTo' call
   var destination_14 = ArrayList_init_$Create$(collectionSizeOrDefault(this_8, 10));
   var _iterator__ex2g4s_13 = this_8.j();
   while (_iterator__ex2g4s_13.k()) {
     var item_4 = _iterator__ex2g4s_13.l();
-    var tmp$ret$47 = new Achievement('com_' + item_4.ru_1, 'kill:' + item_4.ru_1, 'Mestre: ' + item_4.su_1, 'Derrote {n} com ' + item_4.su_1, listOf_0([new Long(5, 0), new Long(25, 0), new Long(75, 0), new Long(200, 0), new Long(500, 0), new Long(1000, 0)]), 5);
+    var tmp$ret$47 = new Achievement('com_' + item_4.su_1, 'kill:' + item_4.su_1, 'Mestre: ' + item_4.tu_1, 'Derrote {n} com ' + item_4.tu_1, listOf_0([new Long(5, 0), new Long(25, 0), new Long(75, 0), new Long(200, 0), new Long(500, 0), new Long(1000, 0)]), 5);
     destination_14.h(tmp$ret$47);
   }
-  tmp_12.nx_1 = plus(this.mx_1, destination_14);
+  tmp_12.qx_1 = plus(this.px_1, destination_14);
   var tmp_13 = this;
   // Inline function 'kotlin.collections.associateBy' call
-  var this_9 = this.nx_1;
+  var this_9 = this.qx_1;
   var capacity_4 = coerceAtLeast(mapCapacity(collectionSizeOrDefault(this_9, 10)), 16);
   // Inline function 'kotlin.collections.associateByTo' call
   var destination_15 = LinkedHashMap_init_$Create$_0(capacity_4);
   var _iterator__ex2g4s_14 = this_9.j();
   while (_iterator__ex2g4s_14.k()) {
     var element_9 = _iterator__ex2g4s_14.l();
-    var tmp$ret$50 = element_9.aw_1;
+    var tmp$ret$50 = element_9.dw_1;
     destination_15.a3(tmp$ret$50, element_9);
   }
-  tmp_13.ox_1 = destination_15;
-  this.px_1 = listOf_0([new Preset('valentao', 'Valent\xE3o', 'Topete firme e cara de quem n\xE3o leva desaforo.', listOf_0(['corpo.feijao', 'cor.tomate', 'olhos.bravo', 'boca.bico', 'cabelo.topete', 'chapeu.nenhum', 'oculos.nenhum', 'roupa.listrada', 'bota.tenis', 'costas.nenhum']), 0, 1), new Preset('tranquilo', 'Tranquilo', 'Calma que d\xE1 certo. Ou n\xE3o, mas t\xE1 suave.', listOf_0(['corpo.gota', 'cor.ceu', 'olhos.sono', 'boca.reta', 'cabelo.franja', 'chapeu.nenhum', 'oculos.nenhum', 'roupa.nenhum', 'bota.branca', 'costas.nenhum']), 0, 1), new Preset('festeiro', 'Festeiro', 'Sorriso largo, chega dan\xE7ando e sai correndo.', listOf_0(['corpo.ovo', 'cor.chiclete', 'olhos.normal', 'boca.sorriso', 'cabelo.nenhum', 'chapeu.nenhum', 'oculos.nenhum', 'roupa.listrada', 'bota.tenis', 'costas.nenhum']), 0, 1), new Preset('azedinho', 'Azedinho', 'Verde por fora, bravo por dentro.', listOf_0(['corpo.feijao', 'cor.limao', 'olhos.bravo', 'boca.reta', 'cabelo.topete', 'chapeu.nenhum', 'oculos.nenhum', 'roupa.nenhum', 'bota.tenis', 'costas.nenhum']), 0, 1), new Preset('fofura', 'Fofura', 'Cor de manga e cora\xE7\xE3o mole.', listOf_0(['corpo.gota', 'cor.manga', 'olhos.normal', 'boca.sorriso', 'cabelo.franja', 'chapeu.nenhum', 'oculos.nenhum', 'roupa.listrada', 'bota.branca', 'costas.nenhum']), 0, 1)]);
-  this.qx_1 = listOf_0([new Preset('craque', 'Craque da V\xE1rzea', 'Camisa 10 de rua: anda fazendo embaixadinha.', listOf_0(['corpo.ovo', 'cor.cacau', 'olhos.normal', 'boca.sorriso', 'cabelo.black', 'chapeu.nenhum', 'oculos.nenhum', 'roupa.dez', 'bota.tenis', 'costas.nenhum']), 5000, 1), new Preset('bailarina', 'Bailarina', 'Na ponta do p\xE9, salta de um lado ao outro da rua.', listOf_0(['corpo.gota', 'cor.cacau', 'olhos.brilho', 'boca.batom', 'cabelo.coque', 'chapeu.nenhum', 'oculos.nenhum', 'roupa.praia', 'bota.branca', 'costas.nenhum']), 8000, 1), new Preset('vaqueiro', 'Vaqueiro', 'Galopa no cavalinho de pau e gira o la\xE7o.', listOf_0(['corpo.feijao', 'cor.laranja', 'olhos.normal', 'boca.bigode', 'cabelo.topete', 'chapeu.palha', 'oculos.nenhum', 'roupa.junina', 'bota.galocha', 'costas.nenhum']), 11000, 2), new Preset('fada', 'Fada das Flores', 'Voa batendo as asas e deixa p\xE9talas pelo caminho.', listOf_0(['corpo.gota', 'cor.manga', 'olhos.brilho', 'boca.sorriso', 'cabelo.cachos', 'chapeu.nenhum', 'oculos.nenhum', 'roupa.macacao', 'bota.pantufa', 'costas.borboleta']), 15000, 2), new Preset('capoeira', 'Mestre Ginga', 'Anda na ginga e, de vez em quando, solta um a\xFA.', listOf_0(['corpo.feijao', 'cor.cacau', 'olhos.normal', 'boca.sorriso', 'cabelo.trancas', 'chapeu.nenhum', 'oculos.nenhum', 'roupa.nenhum', 'bota.chinelo', 'costas.violao']), 19000, 3), new Preset('bruxinha', 'Bruxinha', 'Vai de vassoura, com o gatinho na garupa.', listOf_0(['corpo.pera', 'cor.limao', 'olhos.brilho', 'boca.presa', 'cabelo.trancas', 'chapeu.cone', 'oculos.nenhum', 'roupa.moletom', 'bota.coturno', 'costas.capa']), 23000, 3), new Preset('robo', 'Rob\xF4 Sucata', 'Recolhe os p\xE9s e roda em uma roda s\xF3.', listOf_0(['corpo.feijao', 'cor.menta', 'olhos.normal', 'boca.reta', 'cabelo.nenhum', 'chapeu.antena', 'oculos.visor', 'roupa.nenhum', 'bota.tenis', 'costas.mochila']), 28000, 4), new Preset('sereia', 'Sereia do Rio', 'Pega onda em plena cal\xE7ada, com um siri na cabe\xE7a.', listOf_0(['corpo.gota', 'cor.menta', 'olhos.brilho', 'boca.sorriso', 'cabelo.franja', 'chapeu.nenhum', 'oculos.nenhum', 'roupa.nenhum', 'bota.branca', 'costas.cauda']), 33000, 4), new Preset('motoqueira', 'Motoqueira', 'Sobe na lambreta e empina no meio da rua.', listOf_0(['corpo.feijao', 'cor.chiclete', 'olhos.normal', 'boca.sorriso', 'cabelo.franja', 'chapeu.bone', 'oculos.redondo', 'roupa.moletom', 'bota.coturno', 'costas.nenhum']), 39000, 5), new Preset('princesagelo', 'Princesa de Gelo', 'Faz nascer uma prancha de gelo e sai deslizando.', listOf_0(['corpo.ovo', 'cor.nuvem', 'olhos.brilho', 'boca.sorriso', 'cabelo.trancas', 'chapeu.coroa', 'oculos.nenhum', 'roupa.chuva', 'bota.patins', 'costas.capa']), 45000, 6)]);
-  this.rx_1 = listOf_0([new Preset('chef', 'Chef Raiz', 'Fog\xE3o no peito, panela na cabe\xE7a e bom humor de feira.', listOf_0(['corpo.feijao', 'cor.menta', 'olhos.brilho', 'boca.bigode', 'cabelo.coque', 'chapeu.chef', 'oculos.nenhum', 'roupa.dolma', 'bota.coturno', 'costas.mochila']), 50000, 8), new Preset('pirata', 'Pirata do Mangue', 'Um olho s\xF3, bota no p\xE9 e tesouro no bolso.', listOf_0(['corpo.polvinho', 'cor.cacau', 'olhos.ciclope', 'boca.presa', 'cabelo.black', 'chapeu.palha', 'oculos.nenhum', 'roupa.colete', 'bota.galocha', 'costas.mochila']), 55000, 7), new Preset('ninja', 'Ninja das Sombras', 'Sumiu e voltou com a panela na cabe\xE7a.', listOf_0(['corpo.cacto', 'cor.noite', 'olhos.bravo', 'boca.reta', 'cabelo.nenhum', 'chapeu.panela', 'oculos.visor', 'roupa.heroi', 'bota.coturno', 'costas.capa']), 62000, 11), new Preset('cangaceiro', 'Cangaceiro', 'Chap\xE9u de couro e alma de cabra da peste.', listOf_0(['corpo.cacto', 'cor.cacau', 'olhos.bravo', 'boca.presa', 'cabelo.moicano', 'chapeu.cangaco', 'oculos.sol', 'roupa.junina', 'bota.galocha', 'costas.capa']), 60000, 12), new Preset('palhaco', 'Palha\xE7o Maluco', 'Riso nervoso, sapato enorme e um cone na cabe\xE7a.', listOf_0(['corpo.ovo', 'cor.chiclete', 'olhos.estrabico', 'boca.lingua', 'cabelo.macarrao', 'chapeu.cone', 'oculos.coracao', 'roupa.carnaval', 'bota.palhaco', 'costas.guardasol']), 68000, 14), new Preset('popstar', 'Popstar', 'Brilha no palco e na briga.', listOf_0(['corpo.pera', 'cor.chiclete', 'olhos.coracao', 'boca.batom', 'cabelo.cachos', 'chapeu.touca', 'oculos.estrela', 'roupa.carnaval', 'bota.patins', 'costas.asas']), 72000, 16), new Preset('punk', 'Punk Rock', 'Moicano, atitude e um viol\xE3o nas costas.', listOf_0(['corpo.morcego', 'cor.uva', 'olhos.bravo', 'boca.dentes', 'cabelo.moicano', 'chapeu.antena', 'oculos.sol', 'roupa.heroi', 'bota.patins', 'costas.violao']), 75000, 18), new Preset('mergulhador', 'Mergulhador Abissal', 'Desce fundo e traz de volta coisas que ningu\xE9m queria.', listOf_0(['corpo.caracol', 'cor.menta', 'olhos.brilho', 'boca.bico', 'cabelo.nenhum', 'chapeu.astronauta', 'oculos.mergulho', 'roupa.espacial', 'bota.foguete', 'costas.jato']), 80000, 20), new Preset('astronauta', 'Astronauta', 'J\xE1 foi pra lua e trouxe saudade.', listOf_0(['corpo.cogumelo', 'cor.nuvem', 'olhos.brilho', 'boca.reta', 'cabelo.nenhum', 'chapeu.astronauta', 'oculos.visor', 'roupa.espacial', 'bota.foguete', 'costas.jato']), 85000, 22), new Preset('dragao', 'Drag\xE3o Urbano', 'Chifre de rua, cauda de beco e fogo nos olhos.', listOf_0(['corpo.vulcao', 'cor.tomate', 'olhos.trio', 'boca.presa', 'cabelo.raio', 'chapeu.chifres', 'oculos.nenhum', 'roupa.armadura', 'bota.foguete', 'costas.cauda']), 92000, 25), new Preset('monarca', 'Monarca Lend\xE1rio', 'Coroa na cabe\xE7a e trono no cora\xE7\xE3o.', listOf_0(['corpo.estrela', 'cor.ouro', 'olhos.trio', 'boca.presa', 'cabelo.raio', 'chapeu.coroa', 'oculos.monoculo', 'roupa.armadura', 'bota.foguete', 'costas.cauda']), 100000, 30)]);
-  this.sx_1 = plus(plus(this.px_1, this.qx_1), this.rx_1);
+  tmp_13.rx_1 = destination_15;
+  this.sx_1 = listOf_0([new Preset('valentao', 'Valent\xE3o', 'Topete firme e cara de quem n\xE3o leva desaforo.', listOf_0(['corpo.feijao', 'cor.tomate', 'olhos.bravo', 'boca.bico', 'cabelo.topete', 'chapeu.nenhum', 'oculos.nenhum', 'roupa.listrada', 'bota.tenis', 'costas.nenhum']), 0, 1), new Preset('tranquilo', 'Tranquilo', 'Calma que d\xE1 certo. Ou n\xE3o, mas t\xE1 suave.', listOf_0(['corpo.gota', 'cor.ceu', 'olhos.sono', 'boca.reta', 'cabelo.franja', 'chapeu.nenhum', 'oculos.nenhum', 'roupa.nenhum', 'bota.branca', 'costas.nenhum']), 0, 1), new Preset('festeiro', 'Festeiro', 'Sorriso largo, chega dan\xE7ando e sai correndo.', listOf_0(['corpo.ovo', 'cor.chiclete', 'olhos.normal', 'boca.sorriso', 'cabelo.nenhum', 'chapeu.nenhum', 'oculos.nenhum', 'roupa.listrada', 'bota.tenis', 'costas.nenhum']), 0, 1), new Preset('azedinho', 'Azedinho', 'Verde por fora, bravo por dentro.', listOf_0(['corpo.feijao', 'cor.limao', 'olhos.bravo', 'boca.reta', 'cabelo.topete', 'chapeu.nenhum', 'oculos.nenhum', 'roupa.nenhum', 'bota.tenis', 'costas.nenhum']), 0, 1), new Preset('fofura', 'Fofura', 'Cor de manga e cora\xE7\xE3o mole.', listOf_0(['corpo.gota', 'cor.manga', 'olhos.normal', 'boca.sorriso', 'cabelo.franja', 'chapeu.nenhum', 'oculos.nenhum', 'roupa.listrada', 'bota.branca', 'costas.nenhum']), 0, 1)]);
+  this.tx_1 = listOf_0([new Preset('craque', 'Craque da V\xE1rzea', 'Camisa 10 de rua: anda fazendo embaixadinha.', listOf_0(['corpo.ovo', 'cor.cacau', 'olhos.normal', 'boca.sorriso', 'cabelo.black', 'chapeu.nenhum', 'oculos.nenhum', 'roupa.dez', 'bota.tenis', 'costas.nenhum']), 5000, 1), new Preset('bailarina', 'Bailarina', 'Na ponta do p\xE9, salta de um lado ao outro da rua.', listOf_0(['corpo.gota', 'cor.cacau', 'olhos.brilho', 'boca.batom', 'cabelo.coque', 'chapeu.nenhum', 'oculos.nenhum', 'roupa.praia', 'bota.branca', 'costas.nenhum']), 8000, 1), new Preset('vaqueiro', 'Vaqueiro', 'Galopa no cavalinho de pau e gira o la\xE7o.', listOf_0(['corpo.feijao', 'cor.laranja', 'olhos.normal', 'boca.bigode', 'cabelo.topete', 'chapeu.palha', 'oculos.nenhum', 'roupa.junina', 'bota.galocha', 'costas.nenhum']), 11000, 2), new Preset('fada', 'Fada das Flores', 'Voa batendo as asas e deixa p\xE9talas pelo caminho.', listOf_0(['corpo.gota', 'cor.manga', 'olhos.brilho', 'boca.sorriso', 'cabelo.cachos', 'chapeu.nenhum', 'oculos.nenhum', 'roupa.macacao', 'bota.pantufa', 'costas.borboleta']), 15000, 2), new Preset('capoeira', 'Mestre Ginga', 'Anda na ginga e, de vez em quando, solta um a\xFA.', listOf_0(['corpo.feijao', 'cor.cacau', 'olhos.normal', 'boca.sorriso', 'cabelo.trancas', 'chapeu.nenhum', 'oculos.nenhum', 'roupa.nenhum', 'bota.chinelo', 'costas.violao']), 19000, 3), new Preset('bruxinha', 'Bruxinha', 'Vai de vassoura, com o gatinho na garupa.', listOf_0(['corpo.pera', 'cor.limao', 'olhos.brilho', 'boca.presa', 'cabelo.trancas', 'chapeu.cone', 'oculos.nenhum', 'roupa.moletom', 'bota.coturno', 'costas.capa']), 23000, 3), new Preset('robo', 'Rob\xF4 Sucata', 'Recolhe os p\xE9s e roda em uma roda s\xF3.', listOf_0(['corpo.feijao', 'cor.menta', 'olhos.normal', 'boca.reta', 'cabelo.nenhum', 'chapeu.antena', 'oculos.visor', 'roupa.nenhum', 'bota.tenis', 'costas.mochila']), 28000, 4), new Preset('sereia', 'Sereia do Rio', 'Pega onda em plena cal\xE7ada, com um siri na cabe\xE7a.', listOf_0(['corpo.gota', 'cor.menta', 'olhos.brilho', 'boca.sorriso', 'cabelo.franja', 'chapeu.nenhum', 'oculos.nenhum', 'roupa.nenhum', 'bota.branca', 'costas.cauda']), 33000, 4), new Preset('motoqueira', 'Motoqueira', 'Sobe na lambreta e empina no meio da rua.', listOf_0(['corpo.feijao', 'cor.chiclete', 'olhos.normal', 'boca.sorriso', 'cabelo.franja', 'chapeu.bone', 'oculos.redondo', 'roupa.moletom', 'bota.coturno', 'costas.nenhum']), 39000, 5), new Preset('princesagelo', 'Princesa de Gelo', 'Faz nascer uma prancha de gelo e sai deslizando.', listOf_0(['corpo.ovo', 'cor.nuvem', 'olhos.brilho', 'boca.sorriso', 'cabelo.trancas', 'chapeu.coroa', 'oculos.nenhum', 'roupa.chuva', 'bota.patins', 'costas.capa']), 45000, 6)]);
+  this.ux_1 = listOf_0([new Preset('chef', 'Chef Raiz', 'Fog\xE3o no peito, panela na cabe\xE7a e bom humor de feira.', listOf_0(['corpo.feijao', 'cor.menta', 'olhos.brilho', 'boca.bigode', 'cabelo.coque', 'chapeu.chef', 'oculos.nenhum', 'roupa.dolma', 'bota.coturno', 'costas.mochila']), 50000, 8), new Preset('pirata', 'Pirata do Mangue', 'Um olho s\xF3, bota no p\xE9 e tesouro no bolso.', listOf_0(['corpo.polvinho', 'cor.cacau', 'olhos.ciclope', 'boca.presa', 'cabelo.black', 'chapeu.palha', 'oculos.nenhum', 'roupa.colete', 'bota.galocha', 'costas.mochila']), 55000, 7), new Preset('ninja', 'Ninja das Sombras', 'Sumiu e voltou com a panela na cabe\xE7a.', listOf_0(['corpo.cacto', 'cor.noite', 'olhos.bravo', 'boca.reta', 'cabelo.nenhum', 'chapeu.panela', 'oculos.visor', 'roupa.heroi', 'bota.coturno', 'costas.capa']), 62000, 11), new Preset('cangaceiro', 'Cangaceiro', 'Chap\xE9u de couro e alma de cabra da peste.', listOf_0(['corpo.cacto', 'cor.cacau', 'olhos.bravo', 'boca.presa', 'cabelo.moicano', 'chapeu.cangaco', 'oculos.sol', 'roupa.junina', 'bota.galocha', 'costas.capa']), 60000, 12), new Preset('palhaco', 'Palha\xE7o Maluco', 'Riso nervoso, sapato enorme e um cone na cabe\xE7a.', listOf_0(['corpo.ovo', 'cor.chiclete', 'olhos.estrabico', 'boca.lingua', 'cabelo.macarrao', 'chapeu.cone', 'oculos.coracao', 'roupa.carnaval', 'bota.palhaco', 'costas.guardasol']), 68000, 14), new Preset('popstar', 'Popstar', 'Brilha no palco e na briga.', listOf_0(['corpo.pera', 'cor.chiclete', 'olhos.coracao', 'boca.batom', 'cabelo.cachos', 'chapeu.touca', 'oculos.estrela', 'roupa.carnaval', 'bota.patins', 'costas.asas']), 72000, 16), new Preset('punk', 'Punk Rock', 'Moicano, atitude e um viol\xE3o nas costas.', listOf_0(['corpo.morcego', 'cor.uva', 'olhos.bravo', 'boca.dentes', 'cabelo.moicano', 'chapeu.antena', 'oculos.sol', 'roupa.heroi', 'bota.patins', 'costas.violao']), 75000, 18), new Preset('mergulhador', 'Mergulhador Abissal', 'Desce fundo e traz de volta coisas que ningu\xE9m queria.', listOf_0(['corpo.caracol', 'cor.menta', 'olhos.brilho', 'boca.bico', 'cabelo.nenhum', 'chapeu.astronauta', 'oculos.mergulho', 'roupa.espacial', 'bota.foguete', 'costas.jato']), 80000, 20), new Preset('astronauta', 'Astronauta', 'J\xE1 foi pra lua e trouxe saudade.', listOf_0(['corpo.cogumelo', 'cor.nuvem', 'olhos.brilho', 'boca.reta', 'cabelo.nenhum', 'chapeu.astronauta', 'oculos.visor', 'roupa.espacial', 'bota.foguete', 'costas.jato']), 85000, 22), new Preset('dragao', 'Drag\xE3o Urbano', 'Chifre de rua, cauda de beco e fogo nos olhos.', listOf_0(['corpo.vulcao', 'cor.tomate', 'olhos.trio', 'boca.presa', 'cabelo.raio', 'chapeu.chifres', 'oculos.nenhum', 'roupa.armadura', 'bota.foguete', 'costas.cauda']), 92000, 25), new Preset('monarca', 'Monarca Lend\xE1rio', 'Coroa na cabe\xE7a e trono no cora\xE7\xE3o.', listOf_0(['corpo.estrela', 'cor.ouro', 'olhos.trio', 'boca.presa', 'cabelo.raio', 'chapeu.coroa', 'oculos.monoculo', 'roupa.armadura', 'bota.foguete', 'costas.cauda']), 100000, 30)]);
+  this.vx_1 = plus(plus(this.sx_1, this.tx_1), this.ux_1);
   var tmp_14 = this;
   // Inline function 'kotlin.collections.associateBy' call
-  var this_10 = this.sx_1;
+  var this_10 = this.vx_1;
   var capacity_5 = coerceAtLeast(mapCapacity(collectionSizeOrDefault(this_10, 10)), 16);
   // Inline function 'kotlin.collections.associateByTo' call
   var destination_16 = LinkedHashMap_init_$Create$_0(capacity_5);
   var _iterator__ex2g4s_15 = this_10.j();
   while (_iterator__ex2g4s_15.k()) {
     var element_10 = _iterator__ex2g4s_15.l();
-    var tmp$ret$53 = element_10.uv_1;
+    var tmp$ret$53 = element_10.xv_1;
     destination_16.a3(tmp$ret$53, element_10);
   }
-  tmp_14.tx_1 = destination_16;
-  this.ux_1 = listOf_0([new Cosmetic('roupa.samurai', 'roupa', 'Samurai Dourado', 0, 0, 1, Rarity_LEGENDARY_getInstance(), 0.18, 50), new Cosmetic('roupa.galaxia', 'roupa', 'Traje Gal\xE1xia', 0, 0, 1, Rarity_LEGENDARY_getInstance(), 0.16, 45), new Cosmetic('chapeu.dragao_fogo', 'chapeu', 'Capacete Drag\xE3o de Fogo', 0, 0, 1, Rarity_LEGENDARY_getInstance()), new Cosmetic('costas.asas_divinas', 'costas', 'Asas Divinas', 0, 0, 1, Rarity_LEGENDARY_getInstance()), new Cosmetic('bota.relampago', 'bota', 'Bota Rel\xE2mpago', 0, 0, 1, Rarity_LEGENDARY_getInstance()), new Cosmetic('oculos.holograma', 'oculos', 'Visor Holograma', 0, 0, 1, Rarity_LEGENDARY_getInstance())]);
+  tmp_14.wx_1 = destination_16;
+  this.xx_1 = listOf_0([new Cosmetic('roupa.samurai', 'roupa', 'Samurai Dourado', 0, 0, 1, Rarity_LEGENDARY_getInstance(), 0.18, 50), new Cosmetic('roupa.galaxia', 'roupa', 'Traje Gal\xE1xia', 0, 0, 1, Rarity_LEGENDARY_getInstance(), 0.16, 45), new Cosmetic('chapeu.dragao_fogo', 'chapeu', 'Capacete Drag\xE3o de Fogo', 0, 0, 1, Rarity_LEGENDARY_getInstance()), new Cosmetic('costas.asas_divinas', 'costas', 'Asas Divinas', 0, 0, 1, Rarity_LEGENDARY_getInstance()), new Cosmetic('bota.relampago', 'bota', 'Bota Rel\xE2mpago', 0, 0, 1, Rarity_LEGENDARY_getInstance()), new Cosmetic('oculos.holograma', 'oculos', 'Visor Holograma', 0, 0, 1, Rarity_LEGENDARY_getInstance())]);
   var tmp_15 = this;
   // Inline function 'kotlin.collections.associateBy' call
-  var this_11 = this.ux_1;
+  var this_11 = this.xx_1;
   var capacity_6 = coerceAtLeast(mapCapacity(collectionSizeOrDefault(this_11, 10)), 16);
   // Inline function 'kotlin.collections.associateByTo' call
   var destination_17 = LinkedHashMap_init_$Create$_0(capacity_6);
   var _iterator__ex2g4s_16 = this_11.j();
   while (_iterator__ex2g4s_16.k()) {
     var element_11 = _iterator__ex2g4s_16.l();
-    var tmp$ret$56 = element_11.lv_1;
+    var tmp$ret$56 = element_11.ov_1;
     destination_17.a3(tmp$ret$56, element_11);
   }
-  tmp_15.vx_1 = destination_17;
-  this.wx_1 = plus(this.fx_1, this.ux_1);
+  tmp_15.yx_1 = destination_17;
+  this.zx_1 = plus(this.ix_1, this.xx_1);
   var tmp_16 = this;
   // Inline function 'kotlin.collections.associateBy' call
-  var this_12 = this.wx_1;
+  var this_12 = this.zx_1;
   var capacity_7 = coerceAtLeast(mapCapacity(collectionSizeOrDefault(this_12, 10)), 16);
   // Inline function 'kotlin.collections.associateByTo' call
   var destination_18 = LinkedHashMap_init_$Create$_0(capacity_7);
   var _iterator__ex2g4s_17 = this_12.j();
   while (_iterator__ex2g4s_17.k()) {
     var element_12 = _iterator__ex2g4s_17.l();
-    var tmp$ret$59 = element_12.lv_1;
+    var tmp$ret$59 = element_12.ov_1;
     destination_18.a3(tmp$ret$59, element_12);
   }
-  tmp_16.xx_1 = destination_18;
+  tmp_16.ay_1 = destination_18;
   var tmp_17 = this;
   // Inline function 'kotlin.collections.associateBy' call
-  var this_13 = this.uw_1;
+  var this_13 = this.xw_1;
   var capacity_8 = coerceAtLeast(mapCapacity(collectionSizeOrDefault(this_13, 10)), 16);
   // Inline function 'kotlin.collections.associateByTo' call
   var destination_19 = LinkedHashMap_init_$Create$_0(capacity_8);
   var _iterator__ex2g4s_18 = this_13.j();
   while (_iterator__ex2g4s_18.k()) {
     var element_13 = _iterator__ex2g4s_18.l();
-    var tmp$ret$62 = element_13.ru_1;
+    var tmp$ret$62 = element_13.su_1;
     destination_19.a3(tmp$ret$62, element_13);
   }
-  tmp_17.yx_1 = destination_19;
-  this.zx_1 = plus(this.tw_1, this.uw_1);
+  tmp_17.by_1 = destination_19;
+  this.cy_1 = plus(this.ww_1, this.xw_1);
   var tmp_18 = this;
   // Inline function 'kotlin.collections.associateBy' call
-  var this_14 = this.zx_1;
+  var this_14 = this.cy_1;
   var capacity_9 = coerceAtLeast(mapCapacity(collectionSizeOrDefault(this_14, 10)), 16);
   // Inline function 'kotlin.collections.associateByTo' call
   var destination_20 = LinkedHashMap_init_$Create$_0(capacity_9);
   var _iterator__ex2g4s_19 = this_14.j();
   while (_iterator__ex2g4s_19.k()) {
     var element_14 = _iterator__ex2g4s_19.l();
-    var tmp$ret$65 = element_14.ru_1;
+    var tmp$ret$65 = element_14.su_1;
     destination_20.a3(tmp$ret$65, element_14);
   }
-  tmp_18.ay_1 = destination_20;
+  tmp_18.dy_1 = destination_20;
 }
-protoOf(Catalog).lz = function (a, tier) {
-  if (tier < a.ew_1.n())
-    return a.ew_1.m(tier);
-  if (a.aw_1 === 'bairros' || a.aw_1 === 'inventor' || a.aw_1 === 'telhado' || a.aw_1 === 'estilo')
+protoOf(Catalog).d10 = function (a, tier) {
+  if (tier < a.hw_1.n())
+    return a.hw_1.m(tier);
+  if (a.dw_1 === 'bairros' || a.dw_1 === 'inventor' || a.dw_1 === 'telhado' || a.dw_1 === 'estilo')
     return new Long(-1, 2147483647);
-  var v = last(a.ew_1);
+  var v = last(a.hw_1);
   // Inline function 'kotlin.comparisons.minOf' call
-  var a_0 = (tier - a.ew_1.n() | 0) + 1 | 0;
+  var a_0 = (tier - a.hw_1.n() | 0) + 1 | 0;
   // Inline function 'kotlin.repeat' call
   var times = Math.min(a_0, 40);
   var inductionVariable = 0;
@@ -6066,14 +6109,14 @@ protoOf(Catalog).lz = function (a, tier) {
      while (inductionVariable < times);
   return v;
 };
-protoOf(Catalog).mz = function (a, tier) {
-  var tmp0 = fromInt(a.fw_1);
+protoOf(Catalog).e10 = function (a, tier) {
+  var tmp0 = fromInt(a.iw_1);
   // Inline function 'kotlin.Long.times' call
   var other = tier + 1 | 0;
   var tmp$ret$0 = multiply(tmp0, fromInt(other));
   return coerceAtMost_0(tmp$ret$0, new Long(5000, 0));
 };
-protoOf(Catalog).nz = function () {
+protoOf(Catalog).f10 = function () {
   return json(Catalog$toJson$lambda);
 };
 var Catalog_instance;
@@ -6211,11 +6254,11 @@ function Raid_AJUDANTES_getInstance() {
   return Raid_AJUDANTES_instance;
 }
 function District(id, name, x, y, delta) {
-  this.oz_1 = id;
-  this.pz_1 = name;
-  this.qz_1 = x;
-  this.rz_1 = y;
-  this.sz_1 = delta;
+  this.g10_1 = id;
+  this.h10_1 = name;
+  this.i10_1 = x;
+  this.j10_1 = y;
+  this.k10_1 = delta;
 }
 function Building(id, district, x, y, w, d, h, style, ladderX, variant) {
   this.og_1 = id;
@@ -6230,26 +6273,26 @@ function Building(id, district, x, y, w, d, h, style, ladderX, variant) {
   this.xg_1 = variant;
 }
 function Thing(kind, x, y, variant, scale) {
-  this.jn_1 = kind;
-  this.kn_1 = x;
-  this.ln_1 = y;
-  this.mn_1 = variant;
-  this.nn_1 = scale;
+  this.kn_1 = kind;
+  this.ln_1 = x;
+  this.mn_1 = y;
+  this.nn_1 = variant;
+  this.on_1 = scale;
 }
 function Chest(id, x, y, z, kind, level) {
-  this.tz_1 = id;
-  this.uz_1 = x;
-  this.vz_1 = y;
-  this.wz_1 = z;
-  this.xz_1 = kind;
-  this.yz_1 = level;
+  this.l10_1 = id;
+  this.m10_1 = x;
+  this.n10_1 = y;
+  this.o10_1 = z;
+  this.p10_1 = kind;
+  this.q10_1 = level;
 }
 function Base(id, x, y, name, npc) {
-  this.zz_1 = id;
-  this.a10_1 = x;
-  this.b10_1 = y;
-  this.c10_1 = name;
-  this.d10_1 = npc;
+  this.r10_1 = id;
+  this.s10_1 = x;
+  this.t10_1 = y;
+  this.u10_1 = name;
+  this.v10_1 = npc;
 }
 var Move_WALK_instance;
 var Move_LADDER_instance;
@@ -6267,16 +6310,16 @@ function Move(name, ordinal) {
   Enum.call(this, name, ordinal);
 }
 function Waypoint(x, y, z, move, level) {
-  this.st_1 = x;
-  this.tt_1 = y;
-  this.ut_1 = z;
-  this.vt_1 = move;
-  this.wt_1 = level;
+  this.tt_1 = x;
+  this.ut_1 = y;
+  this.vt_1 = z;
+  this.wt_1 = move;
+  this.xt_1 = level;
 }
 function ci($this, x, y) {
   var c = numberToInt(x / 50);
   var r = numberToInt(y / 50);
-  return x < 0 || y < 0 || c >= $this.qn_1 || r >= $this.rn_1 ? -1 : imul(r, $this.qn_1) + c | 0;
+  return x < 0 || y < 0 || c >= $this.rn_1 || r >= $this.sn_1 ? -1 : imul(r, $this.rn_1) + c | 0;
 }
 function hash($this, x, y, s) {
   var h = (imul(x, 374761393) + imul(y, 668265263) | 0) + imul(s, 1274126177) | 0;
@@ -6300,7 +6343,7 @@ function stamp($this, x, y, r, f) {
           var c1 = inductionVariable_0;
           inductionVariable_0 = inductionVariable_0 + 1 | 0;
           var tmp;
-          if ((0 <= r1 ? r1 < $this.rn_1 : false) && (0 <= c1 ? c1 < $this.qn_1 : false)) {
+          if ((0 <= r1 ? r1 < $this.sn_1 : false) && (0 <= c1 ? c1 < $this.rn_1 : false)) {
             var tmp0 = (c1 + 0.5) * 50 - x;
             // Inline function 'kotlin.math.hypot' call
             var y_0 = (r1 + 0.5) * 50 - y;
@@ -6309,7 +6352,7 @@ function stamp($this, x, y, r, f) {
             tmp = false;
           }
           if (tmp)
-            f(imul(r1, $this.qn_1) + c1 | 0);
+            f(imul(r1, $this.rn_1) + c1 | 0);
         }
          while (!(c1 === last_0));
     }
@@ -6319,7 +6362,7 @@ function rect($this, x1, y1, x2, y2, f) {
   // Inline function 'kotlin.math.max' call
   var b = numberToInt(y1 / 50);
   var inductionVariable = Math.max(0, b);
-  var tmp0 = $this.rn_1 - 1 | 0;
+  var tmp0 = $this.sn_1 - 1 | 0;
   // Inline function 'kotlin.math.min' call
   var b_0 = numberToInt((y2 - 0.01) / 50);
   var last = Math.min(tmp0, b_0);
@@ -6330,7 +6373,7 @@ function rect($this, x1, y1, x2, y2, f) {
       // Inline function 'kotlin.math.max' call
       var b_1 = numberToInt(x1 / 50);
       var inductionVariable_0 = Math.max(0, b_1);
-      var tmp0_0 = $this.qn_1 - 1 | 0;
+      var tmp0_0 = $this.rn_1 - 1 | 0;
       // Inline function 'kotlin.math.min' call
       var b_2 = numberToInt((x2 - 0.01) / 50);
       var last_0 = Math.min(tmp0_0, b_2);
@@ -6338,14 +6381,14 @@ function rect($this, x1, y1, x2, y2, f) {
         do {
           var c = inductionVariable_0;
           inductionVariable_0 = inductionVariable_0 + 1 | 0;
-          f(imul(r, $this.qn_1) + c | 0);
+          f(imul(r, $this.rn_1) + c | 0);
         }
          while (!(c === last_0));
     }
      while (!(r === last));
 }
 function daCosta($this, x, y) {
-  var p = $this.ao_1;
+  var p = $this.bo_1;
   var m = 1.0E18;
   var dentro = x < 0;
   var k = 0;
@@ -6410,7 +6453,7 @@ function terreno($this, p) {
   var _iterator__ex2g4s = p.ne_1.j();
   while (_iterator__ex2g4s.k()) {
     var q = _iterator__ex2g4s.l();
-    var tmp0 = $this.do_1;
+    var tmp0 = $this.eo_1;
     // Inline function 'kotlin.collections.plusAssign' call
     var element = new Piso_0(q.jd_1, q.kd_1, q.ld_1, q.md_1, q.nd_1);
     tmp0.h(element);
@@ -6438,7 +6481,7 @@ function terreno($this, p) {
     if (q_1.qd_1.n() === 1) {
       var c = q_1.qd_1.m(0);
       // Inline function 'kotlin.collections.plusAssign' call
-      $this.eo_1.h(q_1);
+      $this.fo_1.h(q_1);
       var tmp = c[0] - q_1.rd_1;
       var tmp_0 = c[1] - q_1.sd_1;
       var tmp_1 = c[0] + q_1.rd_1;
@@ -6446,7 +6489,7 @@ function terreno($this, p) {
       rect($this, tmp, tmp_0, tmp_1, tmp_2, CityMap$terreno$lambda_2($this, c, q_1, molha));
     } else {
       var l = suave($this, q_1.qd_1);
-      var tmp0_0 = $this.eo_1;
+      var tmp0_0 = $this.fo_1;
       // Inline function 'kotlin.collections.plusAssign' call
       var element_0 = new Agua(q_1.od_1, q_1.pd_1, l);
       tmp0_0.h(element_0);
@@ -6471,7 +6514,7 @@ function terreno($this, p) {
   var _iterator__ex2g4s_2 = p.oe_1.j();
   while (_iterator__ex2g4s_2.k()) {
     var r = _iterator__ex2g4s_2.l();
-    var tmp0_1 = $this.zn_1;
+    var tmp0_1 = $this.ao_1;
     // Inline function 'kotlin.collections.plusAssign' call
     var element_1 = suave($this, r);
     tmp0_1.h(element_1);
@@ -6481,28 +6524,28 @@ function constroi($this, p) {
   var _iterator__ex2g4s = p.je_1.j();
   while (_iterator__ex2g4s.k()) {
     var q = _iterator__ex2g4s.l();
-    var m = getValue(Moldes_getInstance().e10_1, q.fd_1);
-    var b = new Building($this.vn_1.n(), p.ee_1, q.gd_1 - m.h10_1 / 2, q.hd_1, m.h10_1, m.i10_1, m.j10_1, q.fd_1, q.gd_1 + m.k10_1, 0);
+    var m = getValue(Moldes_getInstance().w10_1, q.fd_1);
+    var b = new Building($this.wn_1.n(), p.ee_1, q.gd_1 - m.z10_1 / 2, q.hd_1, m.z10_1, m.a11_1, m.b11_1, q.fd_1, q.gd_1 + m.c11_1, 0);
     // Inline function 'kotlin.collections.plusAssign' call
-    $this.vn_1.h(b);
-    if (m.l10_1.q10_1) {
+    $this.wn_1.h(b);
+    if (m.d11_1.i11_1) {
       var tmp = b.rg_1 - b.tg_1;
       var tmp_0 = b.qg_1 + b.sg_1;
       rect($this, b.qg_1, tmp, tmp_0, b.rg_1, CityMap$constroi$lambda($this));
     } else {
-      oval($this, q.gd_1, q.hd_1 - m.i10_1 / 2, m.h10_1 / 2 + 12, m.i10_1 / 2 + 12);
+      oval($this, q.gd_1, q.hd_1 - m.a11_1 / 2, m.z10_1 / 2 + 12, m.a11_1 / 2 + 12);
     }
-    var c = $this.r10(b.og_1 + 1 | 0, q.gd_1 - 46, q.hd_1 - m.i10_1 / 2 + 4);
+    var c = $this.j11(b.og_1 + 1 | 0, q.gd_1 - 46, q.hd_1 - m.a11_1 / 2 + 4);
     chest($this, c[0], c[1], b.ug_1, 'bau', b.og_1 + 1 | 0);
   }
   var _iterator__ex2g4s_0 = p.ke_1.j();
   while (_iterator__ex2g4s_0.k()) {
     var q_0 = _iterator__ex2g4s_0.l();
-    var m_0 = getValue(Moldes_getInstance().f10_1, q_0.fd_1);
-    var x1 = q_0.gd_1 - m_0.s10_1 / 2;
-    var x2 = q_0.gd_1 + m_0.s10_1 / 2;
-    var y1 = q_0.hd_1 - m_0.t10_1 / 2;
-    var y2 = q_0.hd_1 + m_0.t10_1 / 2;
+    var m_0 = getValue(Moldes_getInstance().x10_1, q_0.fd_1);
+    var x1 = q_0.gd_1 - m_0.k11_1 / 2;
+    var x2 = q_0.gd_1 + m_0.k11_1 / 2;
+    var y1 = q_0.hd_1 - m_0.l11_1 / 2;
+    var y2 = q_0.hd_1 + m_0.l11_1 / 2;
     rect($this, x1, y1, x2, y2, CityMap$constroi$lambda_0($this));
     // Inline function 'kotlin.doubleArrayOf' call
     var tmp_1 = new Float64Array([x1, y1, x2, y1 + 50]);
@@ -6521,19 +6564,19 @@ function constroi($this, p) {
       var tmp_7 = w[3];
       rect($this, tmp_4, tmp_5, tmp_6, tmp_7, CityMap$constroi$lambda_1($this));
     }
-    var tmp_8 = q_0.gd_1 + m_0.u10_1;
+    var tmp_8 = q_0.gd_1 + m_0.m11_1;
     var tmp_9 = y2 - 50;
-    var tmp_10 = q_0.gd_1 + m_0.v10_1;
+    var tmp_10 = q_0.gd_1 + m_0.n11_1;
     rect($this, tmp_8, tmp_9, tmp_10, y2, CityMap$constroi$lambda_2($this));
     var _iterator__ex2g4s_2 = listOf_0(['_c', '_t', '_f']).j();
     while (_iterator__ex2g4s_2.k()) {
       var z = _iterator__ex2g4s_2.l();
-      var tmp0 = $this.wn_1;
+      var tmp0 = $this.xn_1;
       // Inline function 'kotlin.collections.plusAssign' call
       var element = new Thing(q_0.fd_1 + z, q_0.gd_1, q_0.hd_1, 0, 1.0);
       tmp0.h(element);
     }
-    var tmp0_0 = $this.ho_1;
+    var tmp0_0 = $this.io_1;
     // Inline function 'kotlin.doubleArrayOf' call
     // Inline function 'kotlin.collections.plusAssign' call
     var element_0 = new Float64Array([q_0.gd_1, q_0.hd_1 + 10]);
@@ -6542,7 +6585,7 @@ function constroi($this, p) {
   var _iterator__ex2g4s_3 = p.le_1.j();
   while (_iterator__ex2g4s_3.k()) {
     var q_1 = _iterator__ex2g4s_3.l();
-    var tmp0_1 = $this.wn_1;
+    var tmp0_1 = $this.xn_1;
     // Inline function 'kotlin.collections.plusAssign' call
     var element_1 = new Thing(q_1.fd_1, q_1.gd_1, q_1.hd_1, 0, q_1.id_1);
     tmp0_1.h(element_1);
@@ -6565,8 +6608,8 @@ function constroi($this, p) {
          while (inductionVariable <= last);
       tmp$ret$9 = '';
     }
-    var arco = $this.go_1.i1(tmp$ret$9);
-    var tmp0_elvis_lhs = Moldes_getInstance().g10_1.i1(q_1.fd_1);
+    var arco = $this.ho_1.i1(tmp$ret$9);
+    var tmp0_elvis_lhs = Moldes_getInstance().y10_1.i1(q_1.fd_1);
     var tmp_11;
     if (tmp0_elvis_lhs == null) {
       // Inline function 'kotlin.error' call
@@ -6611,14 +6654,14 @@ function constroi($this, p) {
       oval($this, q_1.gd_1, q_1.hd_1, tmp_25, tmp$ret$13);
       var i = ci($this, q_1.gd_1, q_1.hd_1);
       if (i >= 0) {
-        $this.un_1[i] = true;
+        $this.vn_1[i] = true;
       }
     }
   }
   var _iterator__ex2g4s_5 = p.me_1.j();
   while (_iterator__ex2g4s_5.k()) {
     var q_2 = _iterator__ex2g4s_5.l();
-    var tmp0_3 = $this.wn_1;
+    var tmp0_3 = $this.xn_1;
     // Inline function 'kotlin.collections.plusAssign' call
     var element_2 = new Thing(q_2.fd_1, q_2.gd_1, q_2.hd_1, 0, q_2.id_1);
     tmp0_3.h(element_2);
@@ -6626,7 +6669,7 @@ function constroi($this, p) {
   var _iterator__ex2g4s_6 = p.se_1.j();
   while (_iterator__ex2g4s_6.k()) {
     var q_3 = _iterator__ex2g4s_6.l();
-    var l = $this.qo(q_3.gd_1, q_3.hd_1);
+    var l = $this.ro(q_3.gd_1, q_3.hd_1);
     chest($this, l[0], l[1], 0.0, q_3.fd_1, 0);
   }
 }
@@ -6650,10 +6693,10 @@ function postes($this, p) {
       var y_0 = a[1] + (b[0] - a[0]) / l * 128 * lado;
       lado = -lado | 0;
       var tmp;
-      if (VilaPanela_getInstance().o11(x, y_0) || $this.vs(x, y_0) || (!($this.jp(x, y_0) === 0) && !($this.jp(x, y_0) === 5)) || ocupado($this, x, y_0, 30.0) || naRua($this, x, y_0, 105.0)) {
+      if (VilaPanela_getInstance().g12(x, y_0) || $this.ws(x, y_0) || (!($this.kp(x, y_0) === 0) && !($this.kp(x, y_0) === 5)) || ocupado($this, x, y_0, 30.0) || naRua($this, x, y_0, 105.0)) {
         tmp = true;
       } else {
-        var tmp0_0 = $this.wn_1;
+        var tmp0_0 = $this.xn_1;
         var tmp$ret$1;
         $l$block_0: {
           // Inline function 'kotlin.collections.any' call
@@ -6670,10 +6713,10 @@ function postes($this, p) {
           var _iterator__ex2g4s = tmp0_0.j();
           while (_iterator__ex2g4s.k()) {
             var element = _iterator__ex2g4s.l();
-            var tmp0_1 = element.kn_1 - x;
+            var tmp0_1 = element.ln_1 - x;
             // Inline function 'kotlin.math.hypot' call
-            var y_1 = element.ln_1 - y_0;
-            if (hypot(tmp0_1, y_1) < (endsWith(element.jn_1, '_poste') || element.jn_1 === 'lumi' ? 330.0 : 125.0)) {
+            var y_1 = element.mn_1 - y_0;
+            if (hypot(tmp0_1, y_1) < (endsWith(element.kn_1, '_poste') || element.kn_1 === 'lumi' ? 330.0 : 125.0)) {
               tmp$ret$1 = true;
               break $l$block_0;
             }
@@ -6684,21 +6727,21 @@ function postes($this, p) {
       }
       if (tmp)
         continue $l$loop;
-      var d = $this.p11(x, y_0);
-      var tmp0_2 = $this.wn_1;
+      var d = $this.h12(x, y_0);
+      var tmp0_2 = $this.xn_1;
       // Inline function 'kotlin.collections.plusAssign' call
       var element_0 = new Thing(d === 0 ? 'lumi' : '' + d + '_poste', x, y_0, 0, 1.0);
       tmp0_2.h(element_0);
       var i = ci($this, x, y_0);
       if (i >= 0) {
-        $this.un_1[i] = true;
+        $this.vn_1[i] = true;
       }
     }
      while (!(k === last));
 }
 function ocupado($this, x, y, m) {
   var tmp;
-  var tmp0 = $this.vn_1;
+  var tmp0 = $this.wn_1;
   var tmp$ret$0;
   $l$block_0: {
     // Inline function 'kotlin.collections.any' call
@@ -6725,7 +6768,7 @@ function ocupado($this, x, y, m) {
   if (tmp$ret$0) {
     tmp = true;
   } else {
-    var tmp0_0 = $this.do_1;
+    var tmp0_0 = $this.eo_1;
     var tmp$ret$2;
     $l$block_2: {
       // Inline function 'kotlin.collections.any' call
@@ -6743,13 +6786,13 @@ function ocupado($this, x, y, m) {
       while (_iterator__ex2g4s_0.k()) {
         var element_0 = _iterator__ex2g4s_0.l();
         var tmp_2;
-        if (element_0.aq_1 === 0.0) {
-          var tmp0_1 = x - element_0.xp_1;
+        if (element_0.bq_1 === 0.0) {
+          var tmp0_1 = x - element_0.yp_1;
           // Inline function 'kotlin.math.hypot' call
-          var y_0 = y - element_0.yp_1;
-          tmp_2 = hypot(tmp0_1, y_0) < element_0.zp_1 + m;
+          var y_0 = y - element_0.zp_1;
+          tmp_2 = hypot(tmp0_1, y_0) < element_0.aq_1 + m;
         } else {
-          tmp_2 = (x > element_0.xp_1 - m && x < element_0.xp_1 + element_0.zp_1 + m && y > element_0.yp_1 - m && y < element_0.yp_1 + element_0.aq_1 + m);
+          tmp_2 = (x > element_0.yp_1 - m && x < element_0.yp_1 + element_0.aq_1 + m && y > element_0.zp_1 - m && y < element_0.zp_1 + element_0.bq_1 + m);
         }
         if (tmp_2) {
           tmp$ret$2 = true;
@@ -6763,7 +6806,7 @@ function ocupado($this, x, y, m) {
   return tmp;
 }
 function naRua($this, x, y, m) {
-  var tmp0 = $this.zn_1;
+  var tmp0 = $this.ao_1;
   var tmp$ret$0;
   $l$block_3: {
     // Inline function 'kotlin.collections.any' call
@@ -6844,11 +6887,11 @@ function naRua($this, x, y, m) {
   return tmp$ret$0;
 }
 function mata($this, r) {
-  var alto = booleanArray(imul($this.qn_1, $this.rn_1));
-  var baixo = booleanArray(imul($this.qn_1, $this.rn_1));
+  var alto = booleanArray(imul($this.rn_1, $this.sn_1));
+  var baixo = booleanArray(imul($this.rn_1, $this.sn_1));
   var nada = CityMap$mata$lambda(alto, baixo);
   var sol = CityMap$mata$lambda_0(alto);
-  var _iterator__ex2g4s = $this.zn_1.j();
+  var _iterator__ex2g4s = $this.ao_1.j();
   while (_iterator__ex2g4s.k()) {
     var p = _iterator__ex2g4s.l();
     var inductionVariable = 0;
@@ -6871,7 +6914,7 @@ function mata($this, r) {
       }
        while (inductionVariable < last);
   }
-  var _iterator__ex2g4s_0 = $this.vn_1.j();
+  var _iterator__ex2g4s_0 = $this.wn_1.j();
   while (_iterator__ex2g4s_0.k()) {
     var b = _iterator__ex2g4s_0.l();
     rect($this, b.qg_1 - 115, b.rg_1 - b.tg_1 - 20, b.qg_1 + b.sg_1 + 115, b.rg_1 + 430, sol);
@@ -6881,24 +6924,24 @@ function mata($this, r) {
     var tmp_2 = b.rg_1 + 90;
     rect($this, tmp, tmp_0, tmp_1, tmp_2, CityMap$mata$lambda_2(baixo));
   }
-  var _iterator__ex2g4s_1 = $this.co_1.j();
+  var _iterator__ex2g4s_1 = $this.do_1.j();
   while (_iterator__ex2g4s_1.k()) {
     var p_0 = _iterator__ex2g4s_1.l();
     var _iterator__ex2g4s_2 = p_0.ke_1.j();
     while (_iterator__ex2g4s_2.k()) {
       var s = _iterator__ex2g4s_2.l();
-      var m = getValue(Moldes_getInstance().f10_1, s.fd_1);
-      rect($this, s.gd_1 - m.s10_1 / 2 - 60, s.hd_1 - m.t10_1 / 2 - 20, s.gd_1 + m.s10_1 / 2 + 60, s.hd_1 + m.t10_1 / 2 + 470, sol);
-      var tmp_3 = s.gd_1 - m.s10_1 / 2 - 20;
-      var tmp_4 = s.hd_1 - m.t10_1 / 2 - 20;
-      var tmp_5 = s.gd_1 + m.s10_1 / 2 + 20;
-      var tmp_6 = s.hd_1 + m.t10_1 / 2 + 120;
+      var m = getValue(Moldes_getInstance().x10_1, s.fd_1);
+      rect($this, s.gd_1 - m.k11_1 / 2 - 60, s.hd_1 - m.l11_1 / 2 - 20, s.gd_1 + m.k11_1 / 2 + 60, s.hd_1 + m.l11_1 / 2 + 470, sol);
+      var tmp_3 = s.gd_1 - m.k11_1 / 2 - 20;
+      var tmp_4 = s.hd_1 - m.l11_1 / 2 - 20;
+      var tmp_5 = s.gd_1 + m.k11_1 / 2 + 20;
+      var tmp_6 = s.hd_1 + m.l11_1 / 2 + 120;
       rect($this, tmp_3, tmp_4, tmp_5, tmp_6, CityMap$mata$lambda_3(baixo));
     }
     var _iterator__ex2g4s_3 = plus(p_0.le_1, p_0.me_1).j();
     while (_iterator__ex2g4s_3.k()) {
       var q = _iterator__ex2g4s_3.l();
-      var pe = Moldes_getInstance().g10_1.i1(q.fd_1);
+      var pe = Moldes_getInstance().y10_1.i1(q.fd_1);
       var tmp1_elvis_lhs = pe == null ? null : pe[0];
       // Inline function 'kotlin.math.max' call
       var b_0 = tmp1_elvis_lhs == null ? 60 : tmp1_elvis_lhs;
@@ -6932,45 +6975,45 @@ function mata($this, r) {
       stamp($this, q_0.be_1, q_0.ce_1, tmp_11, tmp_12);
     }
   }
-  var _iterator__ex2g4s_5 = $this.do_1.j();
+  var _iterator__ex2g4s_5 = $this.eo_1.j();
   while (_iterator__ex2g4s_5.k()) {
     var q_1 = _iterator__ex2g4s_5.l();
-    if (q_1.aq_1 === 0.0) {
-      stamp($this, q_1.xp_1, q_1.yp_1, q_1.zp_1 + 50, sol);
-      var tmp_13 = q_1.zp_1 + 24;
-      stamp($this, q_1.xp_1, q_1.yp_1, tmp_13, CityMap$mata$lambda_6(baixo));
+    if (q_1.bq_1 === 0.0) {
+      stamp($this, q_1.yp_1, q_1.zp_1, q_1.aq_1 + 50, sol);
+      var tmp_13 = q_1.aq_1 + 24;
+      stamp($this, q_1.yp_1, q_1.zp_1, tmp_13, CityMap$mata$lambda_6(baixo));
     } else {
-      rect($this, q_1.xp_1 - 50, q_1.yp_1 - 50, q_1.xp_1 + q_1.zp_1 + 50, q_1.yp_1 + q_1.aq_1 + 280, sol);
-      var tmp_14 = q_1.xp_1 - 24;
-      var tmp_15 = q_1.yp_1 - 24;
-      var tmp_16 = q_1.xp_1 + q_1.zp_1 + 24;
-      var tmp_17 = q_1.yp_1 + q_1.aq_1 + 24;
+      rect($this, q_1.yp_1 - 50, q_1.zp_1 - 50, q_1.yp_1 + q_1.aq_1 + 50, q_1.zp_1 + q_1.bq_1 + 280, sol);
+      var tmp_14 = q_1.yp_1 - 24;
+      var tmp_15 = q_1.zp_1 - 24;
+      var tmp_16 = q_1.yp_1 + q_1.aq_1 + 24;
+      var tmp_17 = q_1.zp_1 + q_1.bq_1 + 24;
       rect($this, tmp_14, tmp_15, tmp_16, tmp_17, CityMap$mata$lambda_7(baixo));
     }
   }
-  var _iterator__ex2g4s_6 = $this.xn_1.j();
+  var _iterator__ex2g4s_6 = $this.yn_1.j();
   while (_iterator__ex2g4s_6.k()) {
     var q_2 = _iterator__ex2g4s_6.l();
-    if (q_2.yz_1 === 0) {
-      rect($this, q_2.uz_1 - 90, q_2.vz_1 - 30, q_2.uz_1 + 90, q_2.vz_1 + 260, sol);
-      stamp($this, q_2.uz_1, q_2.vz_1, 60.0, CityMap$mata$lambda_8(baixo));
+    if (q_2.q10_1 === 0) {
+      rect($this, q_2.m10_1 - 90, q_2.n10_1 - 30, q_2.m10_1 + 90, q_2.n10_1 + 260, sol);
+      stamp($this, q_2.m10_1, q_2.n10_1, 60.0, CityMap$mata$lambda_8(baixo));
     }
   }
-  var _iterator__ex2g4s_7 = $this.sn_1.j();
+  var _iterator__ex2g4s_7 = $this.tn_1.j();
   while (_iterator__ex2g4s_7.k()) {
     var d = _iterator__ex2g4s_7.l();
-    stamp($this, d.qz_1 - 300, d.rz_1 + 1150, 210.0, nada);
-    stamp($this, d.qz_1, d.rz_1, 480.0, nada);
+    stamp($this, d.i10_1 - 300, d.j10_1 + 1150, 210.0, nada);
+    stamp($this, d.i10_1, d.j10_1, 480.0, nada);
   }
   var inductionVariable_1 = 0;
-  var last_0 = $this.tn_1.length - 1 | 0;
+  var last_0 = $this.un_1.length - 1 | 0;
   if (inductionVariable_1 <= last_0)
     do {
       var i = inductionVariable_1;
       inductionVariable_1 = inductionVariable_1 + 1 | 0;
-      if ($this.tn_1[i] === 2) {
-        var x_0 = ((i % $this.qn_1 | 0) + 0.5) * 50;
-        var y_0 = ((i / $this.qn_1 | 0) + 0.5) * 50;
+      if ($this.un_1[i] === 2) {
+        var x_0 = ((i % $this.rn_1 | 0) + 0.5) * 50;
+        var y_0 = ((i / $this.rn_1 | 0) + 0.5) * 50;
         stamp($this, x_0, y_0, 75.0, sol);
         baixo[i] = true;
       }
@@ -6978,9 +7021,9 @@ function mata($this, r) {
      while (inductionVariable_1 <= last_0);
   var passo = 172;
   var gy = 60.0;
-  while (gy < $this.pn_1 - 40) {
+  while (gy < $this.qn_1 - 40) {
     var gx = 60.0;
-    $l$loop_1: while (gx < $this.on_1 - 40) {
+    $l$loop_1: while (gx < $this.pn_1 - 40) {
       var x_1 = gx + r.kb(-76, 76);
       var y_1 = gy + r.kb(-76, 76);
       gx = gx + passo;
@@ -6988,35 +7031,35 @@ function mata($this, r) {
       var t_0 = r.p(1000);
       var s_0 = 0.88 + r.mb() * 0.3;
       var i_0 = ci($this, x_1, y_1);
-      if (i_0 < 0 || VilaPanela_getInstance().o11(x_1, y_1))
+      if (i_0 < 0 || VilaPanela_getInstance().g12(x_1, y_1))
         continue $l$loop_1;
-      if ($this.tn_1[i_0] === 2) {
+      if ($this.un_1[i_0] === 2) {
         if (x_1 < 8000 && y_1 > 15000 && q_3 < 0.05 && daCosta($this, x_1, y_1) < -260) {
-          var tmp0 = $this.wn_1;
+          var tmp0 = $this.xn_1;
           // Inline function 'kotlin.collections.plusAssign' call
-          var element = new Thing(Mundo_getInstance().w11_1.m(t_0 % Mundo_getInstance().w11_1.n() | 0), x_1, y_1, 0, s_0);
+          var element = new Thing(Mundo_getInstance().o12_1.m(t_0 % Mundo_getInstance().o12_1.n() | 0), x_1, y_1, 0, s_0);
           tmp0.h(element);
         }
         continue $l$loop_1;
       }
-      if ($this.un_1[i_0])
+      if ($this.vn_1[i_0])
         continue $l$loop_1;
-      var d_0 = $this.p11(x_1, y_1);
+      var d_0 = $this.h12(x_1, y_1);
       var m_0 = Bairros_getInstance().qf_1.i1(d_0);
-      var areia = $this.tn_1[i_0] === 5;
-      var centro = $this.sn_1.m(d_0);
-      var tmp0_0 = x_1 - centro.qz_1;
+      var areia = $this.un_1[i_0] === 5;
+      var centro = $this.tn_1.m(d_0);
+      var tmp0_0 = x_1 - centro.i10_1;
       // Inline function 'kotlin.math.hypot' call
-      var y_2 = y_1 - centro.rz_1;
+      var y_2 = y_1 - centro.j10_1;
       var tmp$ret$5 = hypot(tmp0_0, y_2);
       var beira = coerceIn((tmp$ret$5 - 1500) / 1500, 0.0, 1.0);
       var tmp5_elvis_lhs = m_0 == null ? null : m_0.mf_1;
-      var mata = (tmp5_elvis_lhs == null ? 0.34 : tmp5_elvis_lhs) * (0.25 + 0.75 * beira) * (0.35 + 1.3 * $this.x11(x_1, y_1, 760.0, 71)) * (areia ? 0.4 : 1.0);
+      var mata = (tmp5_elvis_lhs == null ? 0.34 : tmp5_elvis_lhs) * (0.25 + 0.75 * beira) * (0.35 + 1.3 * $this.p12(x_1, y_1, 760.0, 71)) * (areia ? 0.4 : 1.0);
       var arvore = q_3 < mata;
       var moita = !arvore && q_3 < mata + 0.13;
       var pedra = !arvore && !moita && q_3 > 0.955;
       if (arvore && !alto[i_0]) {
-        var tmp0_1 = $this.wn_1;
+        var tmp0_1 = $this.xn_1;
         var tmp_18;
         if (areia && !(d_0 === 3) && !(d_0 === 11)) {
           tmp_18 = '3_coqueiro';
@@ -7030,18 +7073,18 @@ function mata($this, r) {
             tmp_19 = tmp7_safe_receiver.m(t_0 % tmp7_safe_receiver.n() | 0);
           }
           var tmp8_elvis_lhs = tmp_19;
-          tmp_18 = tmp8_elvis_lhs == null ? VilaPanela_getInstance().l11_1.m(t_0 % VilaPanela_getInstance().l11_1.n() | 0) : tmp8_elvis_lhs;
+          tmp_18 = tmp8_elvis_lhs == null ? VilaPanela_getInstance().d12_1.m(t_0 % VilaPanela_getInstance().d12_1.n() | 0) : tmp8_elvis_lhs;
         }
         // Inline function 'kotlin.collections.plusAssign' call
         var element_0 = new Thing(tmp_18, x_1, y_1, t_0 % 9 | 0, s_0);
         tmp0_1.h(element_0);
         var tmp_20 = y_1 - 6;
         stamp($this, x_1, tmp_20, 27.0, CityMap$mata$lambda_9($this));
-        if (t_0 < 45 && !$this.vs(x_1 + 85, y_1 + 25) && $this.jp(x_1 + 85, y_1 + 25) === 0) {
+        if (t_0 < 45 && !$this.ws(x_1 + 85, y_1 + 25) && $this.kp(x_1 + 85, y_1 + 25) === 0) {
           chest($this, x_1 + 85, y_1 + 25, 0.0, listOf_0(['bau', 'caixa', 'bau', 'lixeira', 'armario', 'caixa', 'bau', 'geladeira']).m(t_0 % 8 | 0), 0);
         }
       } else if (moita && !baixo[i_0]) {
-        var tmp0_2 = $this.wn_1;
+        var tmp0_2 = $this.xn_1;
         var tmp10_safe_receiver = m_0 == null ? null : m_0.of_1;
         var tmp_21;
         if (tmp10_safe_receiver == null) {
@@ -7052,10 +7095,10 @@ function mata($this, r) {
         }
         var tmp11_elvis_lhs = tmp_21;
         // Inline function 'kotlin.collections.plusAssign' call
-        var element_1 = new Thing(tmp11_elvis_lhs == null ? VilaPanela_getInstance().m11_1.m(t_0 % VilaPanela_getInstance().m11_1.n() | 0) : tmp11_elvis_lhs, x_1, y_1, t_0 % 9 | 0, s_0);
+        var element_1 = new Thing(tmp11_elvis_lhs == null ? VilaPanela_getInstance().e12_1.m(t_0 % VilaPanela_getInstance().e12_1.n() | 0) : tmp11_elvis_lhs, x_1, y_1, t_0 % 9 | 0, s_0);
         tmp0_2.h(element_1);
       } else if (pedra && !baixo[i_0]) {
-        var tmp0_3 = $this.wn_1;
+        var tmp0_3 = $this.xn_1;
         var tmp13_safe_receiver = m_0 == null ? null : m_0.pf_1;
         var tmp_22;
         if (tmp13_safe_receiver == null) {
@@ -7066,7 +7109,7 @@ function mata($this, r) {
         }
         var tmp14_elvis_lhs = tmp_22;
         // Inline function 'kotlin.collections.plusAssign' call
-        var element_2 = new Thing(tmp14_elvis_lhs == null ? VilaPanela_getInstance().n11_1.m(t_0 % VilaPanela_getInstance().n11_1.n() | 0) : tmp14_elvis_lhs, x_1, y_1, t_0 % 9 | 0, s_0);
+        var element_2 = new Thing(tmp14_elvis_lhs == null ? VilaPanela_getInstance().f12_1.m(t_0 % VilaPanela_getInstance().f12_1.n() | 0) : tmp14_elvis_lhs, x_1, y_1, t_0 % 9 | 0, s_0);
         tmp0_3.h(element_2);
         var tmp_23 = y_1 - 6;
         stamp($this, x_1, tmp_23, 30.0, CityMap$mata$lambda_10($this));
@@ -7074,7 +7117,7 @@ function mata($this, r) {
     }
     gy = gy + passo;
   }
-  var _iterator__ex2g4s_8 = $this.zn_1.j();
+  var _iterator__ex2g4s_8 = $this.ao_1.j();
   while (_iterator__ex2g4s_8.k()) {
     var p_1 = _iterator__ex2g4s_8.l();
     var progression = step(until(9, p_1.n() - 4 | 0), 14);
@@ -7085,7 +7128,7 @@ function mata($this, r) {
       do {
         var k_0 = inductionVariable_2;
         inductionVariable_2 = inductionVariable_2 + step_0 | 0;
-        var tmp0_4 = $this.ho_1;
+        var tmp0_4 = $this.io_1;
         // Inline function 'kotlin.doubleArrayOf' call
         // Inline function 'kotlin.collections.plusAssign' call
         var element_3 = new Float64Array([p_1.m(k_0)[0], p_1.m(k_0)[1]]);
@@ -7179,8 +7222,8 @@ function curva($this, p) {
   return out;
 }
 function tudoAlcancavel($this) {
-  var ok = booleanArray(imul($this.qn_1, $this.rn_1));
-  var fila = new Int32Array(imul($this.qn_1, $this.rn_1));
+  var ok = booleanArray(imul($this.rn_1, $this.sn_1));
+  var fila = new Int32Array(imul($this.rn_1, $this.sn_1));
   var a = 0;
   var b = 1;
   fila[0] = ci($this, 9000.0, 14600.0 + 60);
@@ -7189,15 +7232,15 @@ function tudoAlcancavel($this) {
     var _unary__edvuaz = a;
     a = _unary__edvuaz + 1 | 0;
     var q = fila[_unary__edvuaz];
-    var x = q % $this.qn_1 | 0;
+    var x = q % $this.rn_1 | 0;
     // Inline function 'kotlin.intArrayOf' call
-    var indexedObject = new Int32Array([x > 0 ? q - 1 | 0 : -1, x < ($this.qn_1 - 1 | 0) ? q + 1 | 0 : -1, q - $this.qn_1 | 0, q + $this.qn_1 | 0]);
+    var indexedObject = new Int32Array([x > 0 ? q - 1 | 0 : -1, x < ($this.rn_1 - 1 | 0) ? q + 1 | 0 : -1, q - $this.rn_1 | 0, q + $this.rn_1 | 0]);
     var inductionVariable = 0;
     var last = indexedObject.length;
     while (inductionVariable < last) {
       var n = indexedObject[inductionVariable];
       inductionVariable = inductionVariable + 1 | 0;
-      if (n >= 0 && n < ok.length && !ok[n] && !$this.un_1[n]) {
+      if (n >= 0 && n < ok.length && !ok[n] && !$this.vn_1[n]) {
         ok[n] = true;
         var _unary__edvuaz_0 = b;
         b = _unary__edvuaz_0 + 1 | 0;
@@ -7206,30 +7249,30 @@ function tudoAlcancavel($this) {
     }
   }
   var inductionVariable_0 = 0;
-  var last_0 = $this.xn_1.n() - 1 | 0;
+  var last_0 = $this.yn_1.n() - 1 | 0;
   if (inductionVariable_0 <= last_0)
     $l$loop: do {
       var i = inductionVariable_0;
       inductionVariable_0 = inductionVariable_0 + 1 | 0;
-      var q_0 = $this.xn_1.m(i);
-      if (!(q_0.yz_1 === 0) || !(tudoAlcancavel$perto($this, ok, q_0.uz_1, q_0.vz_1, 1) == null))
+      var q_0 = $this.yn_1.m(i);
+      if (!(q_0.q10_1 === 0) || !(tudoAlcancavel$perto($this, ok, q_0.m10_1, q_0.n10_1, 1) == null))
         continue $l$loop;
-      var tmp0_safe_receiver = tudoAlcancavel$perto($this, ok, q_0.uz_1, q_0.vz_1, 30);
+      var tmp0_safe_receiver = tudoAlcancavel$perto($this, ok, q_0.m10_1, q_0.n10_1, 30);
       if (tmp0_safe_receiver == null)
         null;
       else {
         // Inline function 'kotlin.let' call
-        $this.xn_1.s(i, new Chest(q_0.tz_1, tmp0_safe_receiver[0], tmp0_safe_receiver[1], 0.0, q_0.xz_1, 0));
+        $this.yn_1.s(i, new Chest(q_0.l10_1, tmp0_safe_receiver[0], tmp0_safe_receiver[1], 0.0, q_0.p10_1, 0));
       }
     }
      while (inductionVariable_0 <= last_0);
   var inductionVariable_1 = 0;
-  var last_1 = $this.ho_1.n() - 1 | 0;
+  var last_1 = $this.io_1.n() - 1 | 0;
   if (inductionVariable_1 <= last_1)
     do {
       var i_0 = inductionVariable_1;
       inductionVariable_1 = inductionVariable_1 + 1 | 0;
-      var q_1 = $this.ho_1.m(i_0);
+      var q_1 = $this.io_1.m(i_0);
       var n_0 = ci($this, q_1[0], q_1[1]);
       if (n_0 < 0 || !ok[n_0]) {
         var tmp1_safe_receiver = tudoAlcancavel$perto($this, ok, q_1[0], q_1[1], 30);
@@ -7237,7 +7280,7 @@ function tudoAlcancavel($this) {
           null;
         else {
           // Inline function 'kotlin.let' call
-          $this.ho_1.s(i_0, tmp1_safe_receiver);
+          $this.io_1.s(i_0, tmp1_safe_receiver);
         }
       }
     }
@@ -7247,26 +7290,26 @@ function vila($this, seed) {
   var v = VilaPanela_getInstance();
   // Inline function 'kotlin.collections.forEachIndexed' call
   var index = 0;
-  var _iterator__ex2g4s = v.a11_1.j();
+  var _iterator__ex2g4s = v.s11_1.j();
   while (_iterator__ex2g4s.k()) {
     var item = _iterator__ex2g4s.l();
     var _unary__edvuaz = index;
     index = _unary__edvuaz + 1 | 0;
     var i = checkIndexOverflow(_unary__edvuaz);
-    var tmp0 = $this.zn_1;
+    var tmp0 = $this.ao_1;
     // Inline function 'kotlin.collections.plusAssign' call
-    var element = plus(suave($this, plus(item, take(Mundo_getInstance().t11_1.m(i), 2))), drop(suave($this, drop(Mundo_getInstance().t11_1.m(i), 1)), 1));
+    var element = plus(suave($this, plus(item, take(Mundo_getInstance().l12_1.m(i), 2))), drop(suave($this, drop(Mundo_getInstance().l12_1.m(i), 1)), 1));
     tmp0.h(element);
   }
-  var _iterator__ex2g4s_0 = v.b11_1.j();
+  var _iterator__ex2g4s_0 = v.t11_1.j();
   while (_iterator__ex2g4s_0.k()) {
     var rua = _iterator__ex2g4s_0.l();
-    var tmp0_0 = $this.zn_1;
+    var tmp0_0 = $this.ao_1;
     // Inline function 'kotlin.collections.plusAssign' call
     var element_0 = suave($this, rua);
     tmp0_0.h(element_0);
   }
-  var _iterator__ex2g4s_1 = $this.zn_1.j();
+  var _iterator__ex2g4s_1 = $this.ao_1.j();
   while (_iterator__ex2g4s_1.k()) {
     var p = _iterator__ex2g4s_1.l();
     var inductionVariable = 0;
@@ -7290,66 +7333,66 @@ function vila($this, seed) {
       }
        while (inductionVariable < last);
   }
-  var _iterator__ex2g4s_2 = v.c11_1.j();
+  var _iterator__ex2g4s_2 = v.u11_1.j();
   while (_iterator__ex2g4s_2.k()) {
     var q_0 = _iterator__ex2g4s_2.l();
     // Inline function 'kotlin.collections.plusAssign' call
-    $this.do_1.h(q_0);
+    $this.eo_1.h(q_0);
     var f = CityMap$vila$lambda_0($this);
-    if (q_0.aq_1 === 0.0) {
-      stamp($this, q_0.xp_1, q_0.yp_1, q_0.zp_1, f);
+    if (q_0.bq_1 === 0.0) {
+      stamp($this, q_0.yp_1, q_0.zp_1, q_0.aq_1, f);
     } else {
-      rect($this, q_0.xp_1, q_0.yp_1, q_0.xp_1 + q_0.zp_1, q_0.yp_1 + q_0.aq_1, f);
+      rect($this, q_0.yp_1, q_0.zp_1, q_0.yp_1 + q_0.aq_1, q_0.zp_1 + q_0.bq_1, f);
     }
   }
-  var _iterator__ex2g4s_3 = v.d11_1.j();
+  var _iterator__ex2g4s_3 = v.v11_1.j();
   while (_iterator__ex2g4s_3.k()) {
     var q_1 = _iterator__ex2g4s_3.l();
-    var tmp_1 = q_1.z11_1 - q_1.b12_1 / 2;
-    var tmp_2 = q_1.a12_1 - q_1.c12_1 / 2;
-    var tmp_3 = q_1.z11_1 + q_1.b12_1 / 2;
-    var tmp_4 = q_1.a12_1 + q_1.c12_1 / 2;
+    var tmp_1 = q_1.r12_1 - q_1.t12_1 / 2;
+    var tmp_2 = q_1.s12_1 - q_1.u12_1 / 2;
+    var tmp_3 = q_1.r12_1 + q_1.t12_1 / 2;
+    var tmp_4 = q_1.s12_1 + q_1.u12_1 / 2;
     rect($this, tmp_1, tmp_2, tmp_3, tmp_4, CityMap$vila$lambda_1($this));
-    var tmp0_1 = $this.wn_1;
+    var tmp0_1 = $this.xn_1;
     // Inline function 'kotlin.collections.plusAssign' call
-    var element_1 = new Thing(q_1.y11_1, q_1.z11_1, q_1.a12_1, 0, 1.0);
+    var element_1 = new Thing(q_1.q12_1, q_1.r12_1, q_1.s12_1, 0, 1.0);
     tmp0_1.h(element_1);
-    if (q_1.b12_1 > q_1.c12_1) {
-      var tmp0_2 = $this.wn_1;
+    if (q_1.t12_1 > q_1.u12_1) {
+      var tmp0_2 = $this.xn_1;
       // Inline function 'kotlin.collections.plusAssign' call
-      var element_2 = new Thing(q_1.y11_1 + '_f', q_1.z11_1, q_1.a12_1, 0, 1.0);
+      var element_2 = new Thing(q_1.q12_1 + '_f', q_1.r12_1, q_1.s12_1, 0, 1.0);
       tmp0_2.h(element_2);
     }
   }
-  var _iterator__ex2g4s_4 = v.z10_1.j();
+  var _iterator__ex2g4s_4 = v.r11_1.j();
   while (_iterator__ex2g4s_4.k()) {
     var q_2 = _iterator__ex2g4s_4.l();
-    var b_0 = new Building($this.vn_1.n(), 0, q_2.e12_1, q_2.f12_1, q_2.g12_1, q_2.h12_1, q_2.i12_1, q_2.d12_1, q_2.e12_1 + q_2.g12_1 / 2 + q_2.j12_1, 0);
+    var b_0 = new Building($this.wn_1.n(), 0, q_2.w12_1, q_2.x12_1, q_2.y12_1, q_2.z12_1, q_2.a13_1, q_2.v12_1, q_2.w12_1 + q_2.y12_1 / 2 + q_2.b13_1, 0);
     // Inline function 'kotlin.collections.plusAssign' call
-    $this.vn_1.h(b_0);
-    var t = getValue(v.y10_1, q_2.d12_1);
-    if (t.q10_1) {
-      var tmp_5 = q_2.f12_1 - q_2.h12_1;
-      var tmp_6 = q_2.e12_1 + q_2.g12_1;
-      rect($this, q_2.e12_1, tmp_5, tmp_6, q_2.f12_1, CityMap$vila$lambda_2($this));
+    $this.wn_1.h(b_0);
+    var t = getValue(v.q11_1, q_2.v12_1);
+    if (t.i11_1) {
+      var tmp_5 = q_2.x12_1 - q_2.z12_1;
+      var tmp_6 = q_2.w12_1 + q_2.y12_1;
+      rect($this, q_2.w12_1, tmp_5, tmp_6, q_2.x12_1, CityMap$vila$lambda_2($this));
     } else {
-      oval($this, q_2.e12_1 + q_2.g12_1 / 2, q_2.f12_1 - q_2.h12_1 / 2, q_2.g12_1 / 2 + 12, q_2.h12_1 / 2 + 12);
+      oval($this, q_2.w12_1 + q_2.y12_1 / 2, q_2.x12_1 - q_2.z12_1 / 2, q_2.y12_1 / 2 + 12, q_2.z12_1 / 2 + 12);
     }
-    var c = $this.r10(b_0.og_1 + 1 | 0, q_2.e12_1 + q_2.g12_1 / 2 - 46, q_2.f12_1 - q_2.h12_1 / 2 + 4);
+    var c = $this.j11(b_0.og_1 + 1 | 0, q_2.w12_1 + q_2.y12_1 / 2 - 46, q_2.x12_1 - q_2.z12_1 / 2 + 4);
     chest($this, c[0], c[1], b_0.ug_1, 'bau', b_0.og_1 + 1 | 0);
   }
-  var _iterator__ex2g4s_5 = v.e11_1.j();
+  var _iterator__ex2g4s_5 = v.w11_1.j();
   while (_iterator__ex2g4s_5.k()) {
     var q_3 = _iterator__ex2g4s_5.l();
-    var tmp_7 = q_3.l12_1 - q_3.n12_1 / 2;
-    var tmp_8 = q_3.m12_1 - q_3.o12_1 / 2;
-    var tmp_9 = q_3.l12_1 + q_3.n12_1 / 2;
-    var tmp_10 = q_3.m12_1 + q_3.o12_1 / 2;
+    var tmp_7 = q_3.d13_1 - q_3.f13_1 / 2;
+    var tmp_8 = q_3.e13_1 - q_3.g13_1 / 2;
+    var tmp_9 = q_3.d13_1 + q_3.f13_1 / 2;
+    var tmp_10 = q_3.e13_1 + q_3.g13_1 / 2;
     rect($this, tmp_7, tmp_8, tmp_9, tmp_10, CityMap$vila$lambda_3($this));
-    var x1 = q_3.l12_1 - q_3.n12_1 / 2;
-    var x2 = q_3.l12_1 + q_3.n12_1 / 2;
-    var y1 = q_3.m12_1 - q_3.o12_1 / 2;
-    var y2 = q_3.m12_1 + q_3.o12_1 / 2;
+    var x1 = q_3.d13_1 - q_3.f13_1 / 2;
+    var x2 = q_3.d13_1 + q_3.f13_1 / 2;
+    var y1 = q_3.e13_1 - q_3.g13_1 / 2;
+    var y2 = q_3.e13_1 + q_3.g13_1 / 2;
     // Inline function 'kotlin.doubleArrayOf' call
     var tmp_11 = new Float64Array([x1, y1, x2, y1 + 50]);
     // Inline function 'kotlin.doubleArrayOf' call
@@ -7367,43 +7410,43 @@ function vila($this, seed) {
       var tmp_17 = w[3];
       rect($this, tmp_14, tmp_15, tmp_16, tmp_17, CityMap$vila$lambda_4($this));
     }
-    var _iterator__ex2g4s_7 = q_3.p12_1.j();
+    var _iterator__ex2g4s_7 = q_3.h13_1.j();
     while (_iterator__ex2g4s_7.k()) {
       var w_0 = _iterator__ex2g4s_7.l();
-      var tmp_18 = q_3.l12_1 + w_0[0];
-      var tmp_19 = q_3.m12_1 + w_0[1];
-      var tmp_20 = q_3.l12_1 + w_0[2];
-      var tmp_21 = q_3.m12_1 + w_0[3];
+      var tmp_18 = q_3.d13_1 + w_0[0];
+      var tmp_19 = q_3.e13_1 + w_0[1];
+      var tmp_20 = q_3.d13_1 + w_0[2];
+      var tmp_21 = q_3.e13_1 + w_0[3];
       rect($this, tmp_18, tmp_19, tmp_20, tmp_21, CityMap$vila$lambda_5($this));
     }
     var _iterator__ex2g4s_8 = listOf_0(['_c', '_t', '_f']).j();
     while (_iterator__ex2g4s_8.k()) {
       var z = _iterator__ex2g4s_8.l();
-      var tmp0_3 = $this.wn_1;
+      var tmp0_3 = $this.xn_1;
       // Inline function 'kotlin.collections.plusAssign' call
-      var element_3 = new Thing(q_3.k12_1 + z, q_3.l12_1, q_3.m12_1, 0, 1.0);
+      var element_3 = new Thing(q_3.c13_1 + z, q_3.d13_1, q_3.e13_1, 0, 1.0);
       tmp0_3.h(element_3);
     }
-    var _iterator__ex2g4s_9 = q_3.q12_1.j();
+    var _iterator__ex2g4s_9 = q_3.i13_1.j();
     while (_iterator__ex2g4s_9.k()) {
       var z_0 = _iterator__ex2g4s_9.l();
-      chest($this, q_3.l12_1 + z_0[0], q_3.m12_1 + z_0[1], 0.0, q_3.k12_1 === 'r_geladeira' ? 'geladeira' : 'bau', 0);
+      chest($this, q_3.d13_1 + z_0[0], q_3.e13_1 + z_0[1], 0.0, q_3.c13_1 === 'r_geladeira' ? 'geladeira' : 'bau', 0);
     }
-    var tmp0_4 = $this.ho_1;
+    var tmp0_4 = $this.io_1;
     // Inline function 'kotlin.doubleArrayOf' call
     // Inline function 'kotlin.collections.plusAssign' call
-    var element_4 = new Float64Array([q_3.l12_1, q_3.m12_1 + 10]);
+    var element_4 = new Float64Array([q_3.d13_1, q_3.e13_1 + 10]);
     tmp0_4.h(element_4);
   }
   rect($this, 6700.0, 12450.0, 6750.0, 12700.0, CityMap$vila$lambda_6($this));
   var inductionVariable_1 = 0;
-  var last_0 = v.k11_1.n() - 1 | 0;
+  var last_0 = v.c12_1.n() - 1 | 0;
   if (inductionVariable_1 <= last_0)
     do {
       var i_0 = inductionVariable_1;
       inductionVariable_1 = inductionVariable_1 + 1 | 0;
-      var q_4 = v.r12(i_0);
-      var tmp0_5 = $this.wn_1;
+      var q_4 = v.j13(i_0);
+      var tmp0_5 = $this.xn_1;
       // Inline function 'kotlin.collections.plusAssign' call
       var element_5 = new Thing('arena_b' + i_0, q_4[0], q_4[1], 0, 1.0);
       tmp0_5.h(element_5);
@@ -7432,7 +7475,7 @@ function vila($this, seed) {
   VilaPanela_getInstance();
   var tmp_29 = 16000.0 + 60;
   rect($this, tmp_26, tmp_27, tmp_28, tmp_29, CityMap$vila$lambda_9($this));
-  var tmp0_6 = $this.ho_1;
+  var tmp0_6 = $this.io_1;
   VilaPanela_getInstance();
   var tmp_30 = 10500.0 - 220;
   VilaPanela_getInstance();
@@ -7440,22 +7483,22 @@ function vila($this, seed) {
   // Inline function 'kotlin.collections.plusAssign' call
   var element_6 = new Float64Array([tmp_30, 16000.0 + 60]);
   tmp0_6.h(element_6);
-  var _iterator__ex2g4s_11 = v.i11_1.j();
+  var _iterator__ex2g4s_11 = v.a12_1.j();
   while (_iterator__ex2g4s_11.k()) {
     var q_6 = _iterator__ex2g4s_11.l();
-    var tmp0_7 = $this.wn_1;
+    var tmp0_7 = $this.xn_1;
     // Inline function 'kotlin.collections.plusAssign' call
-    var element_7 = new Thing(q_6.s12_1, q_6.t12_1, q_6.u12_1, q_6.x12_1, q_6.w12_1);
+    var element_7 = new Thing(q_6.k13_1, q_6.l13_1, q_6.m13_1, q_6.p13_1, q_6.o13_1);
     tmp0_7.h(element_7);
-    if (q_6.v12_1 > 0) {
-      var tmp_31 = q_6.u12_1 - 4;
-      stamp($this, q_6.t12_1, tmp_31, q_6.v12_1, CityMap$vila$lambda_10($this));
+    if (q_6.n13_1 > 0) {
+      var tmp_31 = q_6.m13_1 - 4;
+      stamp($this, q_6.l13_1, tmp_31, q_6.n13_1, CityMap$vila$lambda_10($this));
     }
-    if (q_6.s12_1 === 'linguica') {
-      var tmp_32 = q_6.t12_1 - 100;
-      var tmp_33 = q_6.u12_1 - 25;
-      var tmp_34 = q_6.t12_1 + 100;
-      var tmp_35 = q_6.u12_1 + 25;
+    if (q_6.k13_1 === 'linguica') {
+      var tmp_32 = q_6.l13_1 - 100;
+      var tmp_33 = q_6.m13_1 - 25;
+      var tmp_34 = q_6.l13_1 + 100;
+      var tmp_35 = q_6.m13_1 + 25;
       rect($this, tmp_32, tmp_33, tmp_34, tmp_35, CityMap$vila$lambda_11($this));
     }
   }
@@ -7489,7 +7532,7 @@ function vila($this, seed) {
       stamp($this, tmp_38, y, 30.0, CityMap$vila$lambda_13($this));
     }
   }
-  var _iterator__ex2g4s_14 = v.j11_1.j();
+  var _iterator__ex2g4s_14 = v.b12_1.j();
   while (_iterator__ex2g4s_14.k()) {
     var q_7 = _iterator__ex2g4s_14.l();
     var inductionVariable_3 = 0;
@@ -7500,7 +7543,7 @@ function vila($this, seed) {
         inductionVariable_3 = inductionVariable_3 + 1 | 0;
         if (q_7[3] === 0) {
           var x_0 = q_7[0] + k_1 * 100.0;
-          var tmp0_8 = $this.wn_1;
+          var tmp0_8 = $this.xn_1;
           // Inline function 'kotlin.collections.plusAssign' call
           var element_8 = new Thing('cercah', x_0, q_7[1], 0, 1.0);
           tmp0_8.h(element_8);
@@ -7510,7 +7553,7 @@ function vila($this, seed) {
           rect($this, x_0, tmp_39, tmp_40, tmp_41, CityMap$vila$lambda_14($this));
         } else {
           var y_0 = q_7[1] - k_1 * 100.0;
-          var tmp0_9 = $this.wn_1;
+          var tmp0_9 = $this.xn_1;
           // Inline function 'kotlin.collections.plusAssign' call
           var element_9 = new Thing('cercav', q_7[0], y_0, 0, 1.0);
           tmp0_9.h(element_9);
@@ -7527,8 +7570,8 @@ function vila($this, seed) {
     var _destruct__k2r9zo_0 = _iterator__ex2g4s_15.l();
     var x_1 = _destruct__k2r9zo_0.y8();
     var y_1 = _destruct__k2r9zo_0.z8();
-    removeAll($this.wn_1, CityMap$vila$lambda_16(x_1, y_1));
-    var tmp0_10 = $this.wn_1;
+    removeAll($this.xn_1, CityMap$vila$lambda_16(x_1, y_1));
+    var tmp0_10 = $this.xn_1;
     // Inline function 'kotlin.collections.plusAssign' call
     var element_10 = new Thing('portal', x_1, y_1, 0, 1.0);
     tmp0_10.h(element_10);
@@ -7542,18 +7585,18 @@ function vila($this, seed) {
   var _iterator__ex2g4s_17 = listOf_0([to(10530, 12330), to(6290, 16170), to(10480, 16150), to(8120, 16930), to(7800, 16350), to(9180, 13520), to(10960, 13500), to(11760, 13650), to(8240, 14920), to(6560, 14240), to(8860, 12000), to(10060, 14900), to(11640, 15300), to(9300, 16150), to(7300, 15880), to(6960, 12960)]).j();
   while (_iterator__ex2g4s_17.k()) {
     var q_8 = _iterator__ex2g4s_17.l();
-    var p_0 = $this.qo(q_8.h9_1, q_8.i9_1);
-    chest($this, p_0[0], p_0[1], 0.0, listOf_0(['bau', 'caixa', 'bau', 'lixeira']).m($this.xn_1.n() % 4 | 0), 0);
+    var p_0 = $this.ro(q_8.h9_1, q_8.i9_1);
+    chest($this, p_0[0], p_0[1], 0.0, listOf_0(['bau', 'caixa', 'bau', 'lixeira']).m($this.yn_1.n() % 4 | 0), 0);
   }
   var _iterator__ex2g4s_18 = listOf_0([to(9900, 13560), to(7700, 14300), to(11600, 16100), to(8000, 13000)]).j();
   while (_iterator__ex2g4s_18.k()) {
     var q_9 = _iterator__ex2g4s_18.l();
-    var tmp0_11 = $this.ho_1;
+    var tmp0_11 = $this.io_1;
     // Inline function 'kotlin.collections.plusAssign' call
-    var element_11 = $this.qo(q_9.h9_1, q_9.i9_1);
+    var element_11 = $this.ro(q_9.h9_1, q_9.i9_1);
     tmp0_11.h(element_11);
   }
-  var _iterator__ex2g4s_19 = $this.zn_1.j();
+  var _iterator__ex2g4s_19 = $this.ao_1.j();
   while (_iterator__ex2g4s_19.k()) {
     var p_1 = _iterator__ex2g4s_19.l();
     var lado = 1;
@@ -7575,10 +7618,10 @@ function vila($this, seed) {
         var y_3 = a_1[1] + (b_1[0] - a_1[0]) / l * 128 * lado;
         lado = -lado | 0;
         var tmp_46;
-        if (vila$fora(v, x_2, y_3) || $this.vs(x_2, y_3) || !($this.jp(x_2, y_3) === 0) || vila$ocupado($this, x_2, y_3, 30.0) || vila$rua($this, x_2, y_3, 105.0)) {
+        if (vila$fora(v, x_2, y_3) || $this.ws(x_2, y_3) || !($this.kp(x_2, y_3) === 0) || vila$ocupado($this, x_2, y_3, 30.0) || vila$rua($this, x_2, y_3, 105.0)) {
           tmp_46 = true;
         } else {
-          var tmp0_13 = $this.wn_1;
+          var tmp0_13 = $this.xn_1;
           var tmp$ret$26;
           $l$block_0: {
             // Inline function 'kotlin.collections.any' call
@@ -7595,10 +7638,10 @@ function vila($this, seed) {
             var _iterator__ex2g4s_20 = tmp0_13.j();
             while (_iterator__ex2g4s_20.k()) {
               var element_12 = _iterator__ex2g4s_20.l();
-              var tmp0_14 = element_12.kn_1 - x_2;
+              var tmp0_14 = element_12.ln_1 - x_2;
               // Inline function 'kotlin.math.hypot' call
-              var y_4 = element_12.ln_1 - y_3;
-              if (hypot(tmp0_14, y_4) < (element_12.jn_1 === 'lumi' ? 330.0 : startsWith(element_12.jn_1, 'ponte') ? 300.0 : 125.0)) {
+              var y_4 = element_12.mn_1 - y_3;
+              if (hypot(tmp0_14, y_4) < (element_12.kn_1 === 'lumi' ? 330.0 : startsWith(element_12.kn_1, 'ponte') ? 300.0 : 125.0)) {
                 tmp$ret$26 = true;
                 break $l$block_0;
               }
@@ -7609,7 +7652,7 @@ function vila($this, seed) {
         }
         if (tmp_46)
           continue $l$loop;
-        var tmp0_15 = $this.wn_1;
+        var tmp0_15 = $this.xn_1;
         // Inline function 'kotlin.collections.plusAssign' call
         var element_13 = new Thing('lumi', x_2, y_3, 0, 1.0);
         tmp0_15.h(element_13);
@@ -7629,7 +7672,7 @@ function vila($this, seed) {
       var q_10 = r.mb();
       var t_0 = r.p(1000);
       var s_1 = 0.86 + r.mb() * 0.3;
-      if (vila$fora(v, x_3, y_5) || $this.vs(x_3, y_5) || !($this.jp(x_3, y_5) === 0))
+      if (vila$fora(v, x_3, y_5) || $this.ws(x_3, y_5) || !($this.kp(x_3, y_5) === 0))
         continue $l$loop_4;
       VilaPanela_getInstance();
       var tmp0_16 = x_3 - 9000.0;
@@ -7637,7 +7680,7 @@ function vila($this, seed) {
       // Inline function 'kotlin.math.hypot' call
       var y_6 = (y_5 - 14600.0) * 0.96;
       var beira = (hypot(tmp0_16, y_6) - 1700) / 1300;
-      var mata = (x_3 < 7600 && y_5 < 14600 ? 0.34 : x_3 < 6700 ? 0.42 : 0.05 + 0.36 * coerceIn(beira, 0.0, 1.0)) * (0.45 + 1.1 * $this.x11(x_3, y_5, 520.0, 71));
+      var mata = (x_3 < 7600 && y_5 < 14600 ? 0.34 : x_3 < 6700 ? 0.42 : 0.05 + 0.36 * coerceIn(beira, 0.0, 1.0)) * (0.45 + 1.1 * $this.p12(x_3, y_5, 520.0, 71));
       var alto = q_10 < mata;
       var moita = !alto && q_10 < mata + 0.17;
       var pedra = !alto && !moita && q_10 > 0.945;
@@ -7652,7 +7695,7 @@ function vila($this, seed) {
         var tmp_51;
         var tmp_52;
         var tmp_53;
-        var tmp0_17 = $this.vn_1;
+        var tmp0_17 = $this.wn_1;
         var tmp$ret$31;
         $l$block_2: {
           // Inline function 'kotlin.collections.any' call
@@ -7679,7 +7722,7 @@ function vila($this, seed) {
         if (tmp$ret$31) {
           tmp_53 = true;
         } else {
-          var tmp0_18 = $this.do_1;
+          var tmp0_18 = $this.eo_1;
           var tmp$ret$33;
           $l$block_4: {
             // Inline function 'kotlin.collections.any' call
@@ -7696,7 +7739,7 @@ function vila($this, seed) {
             var _iterator__ex2g4s_22 = tmp0_18.j();
             while (_iterator__ex2g4s_22.k()) {
               var element_15 = _iterator__ex2g4s_22.l();
-              if (element_15.aq_1 > 0 && x_3 > element_15.xp_1 - 40 && x_3 < element_15.xp_1 + element_15.zp_1 + 40 && y_5 > element_15.yp_1 && y_5 < element_15.yp_1 + element_15.aq_1 + 300) {
+              if (element_15.bq_1 > 0 && x_3 > element_15.yp_1 - 40 && x_3 < element_15.yp_1 + element_15.aq_1 + 40 && y_5 > element_15.zp_1 && y_5 < element_15.zp_1 + element_15.bq_1 + 300) {
                 tmp$ret$33 = true;
                 break $l$block_4;
               }
@@ -7708,7 +7751,7 @@ function vila($this, seed) {
         if (tmp_53) {
           tmp_52 = true;
         } else {
-          var tmp0_19 = v.e11_1;
+          var tmp0_19 = v.w11_1;
           var tmp$ret$35;
           $l$block_6: {
             // Inline function 'kotlin.collections.any' call
@@ -7728,14 +7771,14 @@ function vila($this, seed) {
               var tmp_57;
               var tmp_58;
               // Inline function 'kotlin.math.abs' call
-              var x_4 = element_16.l12_1 - x_3;
-              if (Math.abs(x_4) < element_16.n12_1 / 2 + 60) {
-                tmp_58 = y_5 > element_16.m12_1;
+              var x_4 = element_16.d13_1 - x_3;
+              if (Math.abs(x_4) < element_16.f13_1 / 2 + 60) {
+                tmp_58 = y_5 > element_16.e13_1;
               } else {
                 tmp_58 = false;
               }
               if (tmp_58) {
-                tmp_57 = y_5 < element_16.m12_1 + element_16.o12_1 / 2 + 470;
+                tmp_57 = y_5 < element_16.e13_1 + element_16.g13_1 / 2 + 470;
               } else {
                 tmp_57 = false;
               }
@@ -7751,7 +7794,7 @@ function vila($this, seed) {
         if (tmp_52) {
           tmp_51 = true;
         } else {
-          var tmp0_20 = $this.xn_1;
+          var tmp0_20 = $this.yn_1;
           var tmp$ret$38;
           $l$block_8: {
             // Inline function 'kotlin.collections.any' call
@@ -7771,20 +7814,20 @@ function vila($this, seed) {
               var tmp_60;
               var tmp_61;
               var tmp_62;
-              if (element_17.yz_1 === 0) {
+              if (element_17.q10_1 === 0) {
                 // Inline function 'kotlin.math.abs' call
-                var x_5 = element_17.uz_1 - x_3;
+                var x_5 = element_17.m10_1 - x_3;
                 tmp_62 = Math.abs(x_5) < 90;
               } else {
                 tmp_62 = false;
               }
               if (tmp_62) {
-                tmp_61 = y_5 > element_17.vz_1 - 30;
+                tmp_61 = y_5 > element_17.n10_1 - 30;
               } else {
                 tmp_61 = false;
               }
               if (tmp_61) {
-                tmp_60 = y_5 < element_17.vz_1 + 260;
+                tmp_60 = y_5 < element_17.n10_1 + 260;
               } else {
                 tmp_60 = false;
               }
@@ -7800,7 +7843,7 @@ function vila($this, seed) {
         if (tmp_51) {
           tmp_50 = true;
         } else {
-          var tmp0_21 = $this.wn_1;
+          var tmp0_21 = $this.xn_1;
           var tmp$ret$41;
           $l$block_10: {
             // Inline function 'kotlin.collections.any' call
@@ -7820,20 +7863,20 @@ function vila($this, seed) {
               var tmp_64;
               var tmp_65;
               var tmp_66;
-              if (!(element_18.jn_1 === 'lumi') && !v.l11_1.c1(element_18.jn_1) && !v.m11_1.c1(element_18.jn_1) && !v.n11_1.c1(element_18.jn_1)) {
+              if (!(element_18.kn_1 === 'lumi') && !v.d12_1.c1(element_18.kn_1) && !v.e12_1.c1(element_18.kn_1) && !v.f12_1.c1(element_18.kn_1)) {
                 // Inline function 'kotlin.math.abs' call
-                var x_6 = element_18.kn_1 - x_3;
+                var x_6 = element_18.ln_1 - x_3;
                 tmp_66 = Math.abs(x_6) < 130;
               } else {
                 tmp_66 = false;
               }
               if (tmp_66) {
-                tmp_65 = y_5 > element_18.ln_1 - 60;
+                tmp_65 = y_5 > element_18.mn_1 - 60;
               } else {
                 tmp_65 = false;
               }
               if (tmp_65) {
-                tmp_64 = y_5 < element_18.ln_1 + 280;
+                tmp_64 = y_5 < element_18.mn_1 + 280;
               } else {
                 tmp_64 = false;
               }
@@ -7870,7 +7913,7 @@ function vila($this, seed) {
         var _iterator__ex2g4s_26 = tmp0_22.j();
         while (_iterator__ex2g4s_26.k()) {
           var element_19 = _iterator__ex2g4s_26.l();
-          if ($this.jp(x_3 + element_19, y_5) === 2 || $this.jp(x_3, y_5 + element_19) === 2) {
+          if ($this.kp(x_3 + element_19, y_5) === 2 || $this.kp(x_3, y_5 + element_19) === 2) {
             tmp$ret$44 = true;
             break $l$block_12;
           }
@@ -7884,9 +7927,9 @@ function vila($this, seed) {
       }
       if (tmp_67)
         continue $l$loop_4;
-      var tmp0_23 = $this.wn_1;
+      var tmp0_23 = $this.xn_1;
       // Inline function 'kotlin.collections.plusAssign' call
-      var element_20 = new Thing(alto ? v.l11_1.m(t_0 % v.l11_1.n() | 0) : moita ? v.m11_1.m(t_0 % v.m11_1.n() | 0) : v.n11_1.m(t_0 % v.n11_1.n() | 0), x_3, y_5, t_0 % 9 | 0, s_1);
+      var element_20 = new Thing(alto ? v.d12_1.m(t_0 % v.d12_1.n() | 0) : moita ? v.e12_1.m(t_0 % v.e12_1.n() | 0) : v.f12_1.m(t_0 % v.f12_1.n() | 0), x_3, y_5, t_0 % 9 | 0, s_1);
       tmp0_23.h(element_20);
       if (!moita) {
         var tmp_69 = y_5 - 6;
@@ -7913,18 +7956,18 @@ function vila($this, seed) {
   VilaPanela_getInstance();
   var tmp_76 = 14600.0 - 60;
   stamp($this, tmp_75, tmp_76, 40.0, CityMap$vila$lambda_22($this));
-  var _iterator__ex2g4s_27 = v.z10_1.j();
+  var _iterator__ex2g4s_27 = v.r11_1.j();
   while (_iterator__ex2g4s_27.k()) {
     var q_11 = _iterator__ex2g4s_27.l();
-    var tmp_77 = q_11.e12_1 + q_11.g12_1 / 2 + q_11.j12_1;
-    var tmp_78 = q_11.f12_1 + 46;
+    var tmp_77 = q_11.w12_1 + q_11.y12_1 / 2 + q_11.b13_1;
+    var tmp_78 = q_11.x12_1 + 46;
     stamp($this, tmp_77, tmp_78, 30.0, CityMap$vila$lambda_23($this));
   }
 }
 function portao($this, norte) {
   var y = norte ? 11780.0 : 17420.0;
   // Inline function 'kotlin.collections.filter' call
-  var tmp0 = flatten($this.zn_1);
+  var tmp0 = flatten($this.ao_1);
   // Inline function 'kotlin.collections.filterTo' call
   var destination = ArrayList_init_$Create$_0();
   var _iterator__ex2g4s = tmp0.j();
@@ -7969,84 +8012,84 @@ function portao($this, norte) {
   return to(p[0], p[1]);
 }
 function chest($this, x, y, z, kind, level) {
-  var tmp0 = $this.xn_1;
+  var tmp0 = $this.yn_1;
   // Inline function 'kotlin.collections.plusAssign' call
-  var element = new Chest($this.xn_1.n(), x, y, z, kind, level);
+  var element = new Chest($this.yn_1.n(), x, y, z, kind, level);
   tmp0.h(element);
 }
 function teto($this, estilo) {
-  var tmp0_elvis_lhs = VilaPanela_getInstance().y10_1.i1(estilo);
+  var tmp0_elvis_lhs = VilaPanela_getInstance().q11_1.i1(estilo);
   var tmp;
   if (tmp0_elvis_lhs == null) {
-    var tmp1_safe_receiver = Moldes_getInstance().e10_1.i1(estilo);
-    tmp = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.l10_1;
+    var tmp1_safe_receiver = Moldes_getInstance().w10_1.i1(estilo);
+    tmp = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.d11_1;
   } else {
     tmp = tmp0_elvis_lhs;
   }
   return tmp;
 }
 function push($this, i) {
-  var _unary__edvuaz = $this.po_1;
-  $this.po_1 = _unary__edvuaz + 1 | 0;
+  var _unary__edvuaz = $this.qo_1;
+  $this.qo_1 = _unary__edvuaz + 1 | 0;
   var c = _unary__edvuaz;
-  $this.io_1[c] = i;
+  $this.jo_1[c] = i;
   $l$loop: while (c > 0) {
     var p = (c - 1 | 0) / 2 | 0;
-    if ($this.jo_1[$this.io_1[p]] <= $this.jo_1[$this.io_1[c]])
+    if ($this.ko_1[$this.jo_1[p]] <= $this.ko_1[$this.jo_1[c]])
       break $l$loop;
-    var t = $this.io_1[p];
-    $this.io_1[p] = $this.io_1[c];
-    $this.io_1[c] = t;
+    var t = $this.jo_1[p];
+    $this.jo_1[p] = $this.jo_1[c];
+    $this.jo_1[c] = t;
     c = p;
   }
 }
 function pop($this) {
-  var top = $this.io_1[0];
-  $this.po_1 = $this.po_1 - 1 | 0;
-  $this.io_1[0] = $this.io_1[$this.po_1];
+  var top = $this.jo_1[0];
+  $this.qo_1 = $this.qo_1 - 1 | 0;
+  $this.jo_1[0] = $this.jo_1[$this.qo_1];
   var c = 0;
   $l$loop: while (true) {
     var m = c;
     var l = imul(2, c) + 1 | 0;
-    if (l < $this.po_1 && $this.jo_1[$this.io_1[l]] < $this.jo_1[$this.io_1[m]])
+    if (l < $this.qo_1 && $this.ko_1[$this.jo_1[l]] < $this.ko_1[$this.jo_1[m]])
       m = l;
-    if ((l + 1 | 0) < $this.po_1 && $this.jo_1[$this.io_1[l + 1 | 0]] < $this.jo_1[$this.io_1[m]])
+    if ((l + 1 | 0) < $this.qo_1 && $this.ko_1[$this.jo_1[l + 1 | 0]] < $this.ko_1[$this.jo_1[m]])
       m = l + 1 | 0;
     if (m === c)
       break $l$loop;
-    var t = $this.io_1[m];
-    $this.io_1[m] = $this.io_1[c];
-    $this.io_1[c] = t;
+    var t = $this.jo_1[m];
+    $this.jo_1[m] = $this.jo_1[c];
+    $this.jo_1[c] = t;
     c = m;
   }
   return top;
 }
 function busca($this, x1, y1, goal, limit) {
-  var st = $this.qo(x1, y1);
+  var st = $this.ro(x1, y1);
   var s = ci($this, st[0], st[1]);
   var e = ci($this, goal[0], goal[1]);
   if (s < 0 || e < 0)
     return emptyList();
-  $this.oo_1 = $this.oo_1 + 1 | 0;
-  $this.po_1 = 0;
+  $this.po_1 = $this.po_1 + 1 | 0;
+  $this.qo_1 = 0;
+  $this.lo_1[s] = 0.0;
   $this.ko_1[s] = 0.0;
-  $this.jo_1[s] = 0.0;
-  $this.lo_1[s] = -1;
-  $this.mo_1[s] = $this.oo_1;
+  $this.mo_1[s] = -1;
+  $this.no_1[s] = $this.po_1;
   push($this, s);
-  var ex = e % $this.qn_1 | 0;
-  var ey = e / $this.qn_1 | 0;
+  var ex = e % $this.rn_1 | 0;
+  var ey = e / $this.rn_1 | 0;
   var best = s;
   var bh = 3.4028235E38;
   var n = 0;
-  $l$loop_0: while ($this.po_1 > 0 && n < limit) {
+  $l$loop_0: while ($this.qo_1 > 0 && n < limit) {
     var c = pop($this);
-    if ($this.no_1[c] === $this.oo_1)
+    if ($this.oo_1[c] === $this.po_1)
       continue $l$loop_0;
-    $this.no_1[c] = $this.oo_1;
+    $this.oo_1[c] = $this.po_1;
     n = n + 1 | 0;
-    var cx = c % $this.qn_1 | 0;
-    var cy = c / $this.qn_1 | 0;
+    var cx = c % $this.rn_1 | 0;
+    var cy = c / $this.rn_1 | 0;
     var tmp0 = cx - ex | 0;
     // Inline function 'kotlin.math.hypot' call
     var y = cy - ey | 0;
@@ -8071,23 +8114,23 @@ function busca($this, x1, y1, goal, limit) {
               continue $l$loop_4;
             var nx = cx + dx | 0;
             var ny = cy + dy | 0;
-            if (nx < 0 || ny < 0 || nx >= $this.qn_1 || ny >= $this.rn_1)
+            if (nx < 0 || ny < 0 || nx >= $this.rn_1 || ny >= $this.sn_1)
               continue $l$loop_4;
-            var i = imul(ny, $this.qn_1) + nx | 0;
-            if ($this.un_1[i] || $this.no_1[i] === $this.oo_1)
+            var i = imul(ny, $this.rn_1) + nx | 0;
+            if ($this.vn_1[i] || $this.oo_1[i] === $this.po_1)
               continue $l$loop_4;
-            if (!(dx === 0) && !(dy === 0) && ($this.un_1[imul(cy, $this.qn_1) + nx | 0] || $this.un_1[imul(ny, $this.qn_1) + cx | 0]))
+            if (!(dx === 0) && !(dy === 0) && ($this.vn_1[imul(cy, $this.rn_1) + nx | 0] || $this.vn_1[imul(ny, $this.rn_1) + cx | 0]))
               continue $l$loop_4;
-            var k = $this.ko_1[c] + (!(dx === 0) && !(dy === 0) ? 1.4142 : 1.0) * ($this.tn_1[i] === 1 ? 0.9 : 1.0);
-            if (!($this.mo_1[i] === $this.oo_1) || k < $this.ko_1[i]) {
-              $this.mo_1[i] = $this.oo_1;
-              $this.ko_1[i] = k;
-              $this.lo_1[i] = c;
+            var k = $this.lo_1[c] + (!(dx === 0) && !(dy === 0) ? 1.4142 : 1.0) * ($this.un_1[i] === 1 ? 0.9 : 1.0);
+            if (!($this.no_1[i] === $this.po_1) || k < $this.lo_1[i]) {
+              $this.no_1[i] = $this.po_1;
+              $this.lo_1[i] = k;
+              $this.mo_1[i] = c;
               var tmp0_0 = nx - ex | 0;
               // Inline function 'kotlin.math.hypot' call
               var y_0 = ny - ey | 0;
               var tmp$ret$1 = hypot(tmp0_0, y_0);
-              $this.jo_1[i] = k + tmp$ret$1 * 0.98;
+              $this.ko_1[i] = k + tmp$ret$1 * 0.98;
               push($this, i);
             }
           }
@@ -8100,9 +8143,9 @@ function busca($this, x1, y1, goal, limit) {
   while (c_0 >= 0) {
     // Inline function 'kotlin.doubleArrayOf' call
     // Inline function 'kotlin.collections.plusAssign' call
-    var element = new Float64Array([((c_0 % $this.qn_1 | 0) + 0.5) * 50, ((c_0 / $this.qn_1 | 0) + 0.5) * 50]);
+    var element = new Float64Array([((c_0 % $this.rn_1 | 0) + 0.5) * 50, ((c_0 / $this.rn_1 | 0) + 0.5) * 50]);
     raw.h(element);
-    c_0 = $this.lo_1[c_0];
+    c_0 = $this.mo_1[c_0];
   }
   reverse(raw);
   if (best === e) {
@@ -8115,7 +8158,7 @@ function busca($this, x1, y1, goal, limit) {
   var i_0 = 0;
   while (i_0 < raw.n()) {
     var j = i_0;
-    while ((j + 1 | 0) < raw.n() && (j - i_0 | 0) < 24 && $this.yt(px, py, raw.m(j + 1 | 0)[0], raw.m(j + 1 | 0)[1])) {
+    while ((j + 1 | 0) < raw.n() && (j - i_0 | 0) < 24 && $this.zt(px, py, raw.m(j + 1 | 0)[0], raw.m(j + 1 | 0)[1])) {
       j = j + 1 | 0;
     }
     // Inline function 'kotlin.collections.plusAssign' call
@@ -8129,33 +8172,33 @@ function busca($this, x1, y1, goal, limit) {
 }
 function CityMap$lambda(this$0) {
   return function (it) {
-    this$0.tn_1[it] = 2;
+    this$0.un_1[it] = 2;
     return Unit_instance;
   };
 }
 function CityMap$lambda_0(this$0) {
   return function (it) {
-    this$0.un_1[it] = false;
+    this$0.vn_1[it] = false;
     return Unit_instance;
   };
 }
 function CityMap$lambda_1(this$0) {
   return function (it) {
-    this$0.un_1[it] = true;
+    this$0.vn_1[it] = true;
     return Unit_instance;
   };
 }
 function CityMap$lambda_2(this$0) {
   return function (it) {
-    this$0.un_1[it] = true;
+    this$0.vn_1[it] = true;
     return Unit_instance;
   };
 }
 function CityMap$lambda_3(this$0) {
   return function (it) {
     var tmp;
-    if (!(this$0.tn_1[it] === 2)) {
-      this$0.un_1[it] = false;
+    if (!(this$0.un_1[it] === 2)) {
+      this$0.vn_1[it] = false;
       tmp = Unit_instance;
     }
     return Unit_instance;
@@ -8164,22 +8207,22 @@ function CityMap$lambda_3(this$0) {
 function CityMap$asfalta$lambda(this$0) {
   return function (it) {
     var tmp;
-    if (VilaPanela_getInstance().o11(((it % this$0.qn_1 | 0) + 0.5) * 50, ((it / this$0.qn_1 | 0) + 0.5) * 50)) {
+    if (VilaPanela_getInstance().g12(((it % this$0.rn_1 | 0) + 0.5) * 50, ((it / this$0.rn_1 | 0) + 0.5) * 50)) {
       return Unit_instance;
     }
-    var g = this$0.tn_1[it];
-    this$0.tn_1[it] = toByte(g === 2 || g === 6 ? 6 : 1);
-    this$0.un_1[it] = false;
+    var g = this$0.un_1[it];
+    this$0.un_1[it] = toByte(g === 2 || g === 6 ? 6 : 1);
+    this$0.vn_1[it] = false;
     return Unit_instance;
   };
 }
 function CityMap$oval$lambda(this$0, $x, $y, $rx, $ry) {
   return function (it) {
-    var dx = ((it % this$0.qn_1 | 0) + 0.5) * 50 - $x;
-    var dy = ((it / this$0.qn_1 | 0) + 0.5) * 50 - $y;
+    var dx = ((it % this$0.rn_1 | 0) + 0.5) * 50 - $x;
+    var dy = ((it / this$0.rn_1 | 0) + 0.5) * 50 - $y;
     var tmp;
     if (dx / $rx * (dx / $rx) + dy / $ry * (dy / $ry) <= 1) {
-      this$0.un_1[it] = true;
+      this$0.vn_1[it] = true;
       tmp = Unit_instance;
     }
     return Unit_instance;
@@ -8188,8 +8231,8 @@ function CityMap$oval$lambda(this$0, $x, $y, $rx, $ry) {
 function CityMap$terreno$lambda(this$0) {
   return function (i) {
     var tmp;
-    if (!(this$0.tn_1[i] === 2)) {
-      this$0.tn_1[i] = 4;
+    if (!(this$0.un_1[i] === 2)) {
+      this$0.un_1[i] = 4;
       tmp = Unit_instance;
     }
     return Unit_instance;
@@ -8197,21 +8240,21 @@ function CityMap$terreno$lambda(this$0) {
 }
 function CityMap$terreno$lambda_0(this$0) {
   return function (i) {
-    this$0.tn_1[i] = 4;
+    this$0.un_1[i] = 4;
     return Unit_instance;
   };
 }
 function CityMap$terreno$lambda_1(this$0) {
   return function (i) {
-    this$0.tn_1[i] = 2;
-    this$0.un_1[i] = true;
+    this$0.un_1[i] = 2;
+    this$0.vn_1[i] = true;
     return Unit_instance;
   };
 }
 function CityMap$terreno$lambda_2(this$0, $c, $q, $molha) {
   return function (it) {
-    var dx = (((it % this$0.qn_1 | 0) + 0.5) * 50 - $c[0]) / $q.rd_1;
-    var dy = (((it / this$0.qn_1 | 0) + 0.5) * 50 - $c[1]) / $q.sd_1;
+    var dx = (((it % this$0.rn_1 | 0) + 0.5) * 50 - $c[0]) / $q.rd_1;
+    var dy = (((it / this$0.rn_1 | 0) + 0.5) * 50 - $c[1]) / $q.sd_1;
     if (dx * dx + dy * dy < 1)
       $molha(it);
     return Unit_instance;
@@ -8219,50 +8262,50 @@ function CityMap$terreno$lambda_2(this$0, $c, $q, $molha) {
 }
 function CityMap$constroi$lambda(this$0) {
   return function (it) {
-    this$0.un_1[it] = true;
+    this$0.vn_1[it] = true;
     return Unit_instance;
   };
 }
 function CityMap$constroi$lambda_0(this$0) {
   return function (it) {
-    this$0.tn_1[it] = 4;
+    this$0.un_1[it] = 4;
     return Unit_instance;
   };
 }
 function CityMap$constroi$lambda_1(this$0) {
   return function (it) {
-    this$0.un_1[it] = true;
+    this$0.vn_1[it] = true;
     return Unit_instance;
   };
 }
 function CityMap$constroi$lambda_2(this$0) {
   return function (it) {
-    this$0.un_1[it] = false;
+    this$0.vn_1[it] = false;
     return Unit_instance;
   };
 }
 function CityMap$constroi$lambda_3(this$0) {
   return function (it) {
-    this$0.un_1[it] = true;
+    this$0.vn_1[it] = true;
     return Unit_instance;
   };
 }
 function CityMap$constroi$lambda_4(this$0) {
   return function (it) {
-    this$0.un_1[it] = true;
+    this$0.vn_1[it] = true;
     return Unit_instance;
   };
 }
 function CityMap$constroi$lambda_5(this$0) {
   return function (it) {
-    this$0.un_1[it] = true;
+    this$0.vn_1[it] = true;
     return Unit_instance;
   };
 }
 function CityMap$constroi$lambda_6(this$0) {
   return function (it) {
-    this$0.tn_1[it] = 6;
-    this$0.un_1[it] = false;
+    this$0.un_1[it] = 6;
+    this$0.vn_1[it] = false;
     return Unit_instance;
   };
 }
@@ -8326,13 +8369,13 @@ function CityMap$mata$lambda_8($baixo) {
 }
 function CityMap$mata$lambda_9(this$0) {
   return function (it) {
-    this$0.un_1[it] = true;
+    this$0.vn_1[it] = true;
     return Unit_instance;
   };
 }
 function CityMap$mata$lambda_10(this$0) {
   return function (it) {
-    this$0.un_1[it] = true;
+    this$0.vn_1[it] = true;
     return Unit_instance;
   };
 }
@@ -8353,7 +8396,7 @@ function tudoAlcancavel$perto(this$0, ok, x, y, folga) {
           inductionVariable_0 = inductionVariable_0 + 1 | 0;
           var px = cx + dx | 0;
           var py = cy + dy | 0;
-          if (px < 0 || py < 0 || px >= this$0.qn_1 || py >= this$0.rn_1 || !ok[imul(py, this$0.qn_1) + px | 0])
+          if (px < 0 || py < 0 || px >= this$0.rn_1 || py >= this$0.sn_1 || !ok[imul(py, this$0.rn_1) + px | 0])
             continue $l$loop;
           var tmp0 = (px + 0.5) * 50 - x;
           // Inline function 'kotlin.math.hypot' call
@@ -8371,14 +8414,14 @@ function tudoAlcancavel$perto(this$0, ok, x, y, folga) {
   return best;
 }
 function vila$fora(v, x, y) {
-  return !v.o11(x, y);
+  return !v.g12(x, y);
 }
 function CityMap$vila$lambda(this$0, $v) {
   return function (it) {
     var tmp;
-    if (!vila$fora($v, ((it % this$0.qn_1 | 0) + 0.5) * 50, ((it / this$0.qn_1 | 0) + 0.5) * 50) && !(this$0.tn_1[it] === 2) && !(this$0.tn_1[it] === 6)) {
-      this$0.tn_1[it] = 1;
-      this$0.un_1[it] = false;
+    if (!vila$fora($v, ((it % this$0.rn_1 | 0) + 0.5) * 50, ((it / this$0.rn_1 | 0) + 0.5) * 50) && !(this$0.un_1[it] === 2) && !(this$0.un_1[it] === 6)) {
+      this$0.un_1[it] = 1;
+      this$0.vn_1[it] = false;
       tmp = Unit_instance;
     }
     return Unit_instance;
@@ -8387,8 +8430,8 @@ function CityMap$vila$lambda(this$0, $v) {
 function CityMap$vila$lambda_0(this$0) {
   return function (i) {
     var tmp;
-    if (!(this$0.tn_1[i] === 2)) {
-      this$0.tn_1[i] = 4;
+    if (!(this$0.un_1[i] === 2)) {
+      this$0.un_1[i] = 4;
       tmp = Unit_instance;
     }
     return Unit_instance;
@@ -8396,58 +8439,58 @@ function CityMap$vila$lambda_0(this$0) {
 }
 function CityMap$vila$lambda_1(this$0) {
   return function (it) {
-    this$0.tn_1[it] = 6;
-    this$0.un_1[it] = false;
+    this$0.un_1[it] = 6;
+    this$0.vn_1[it] = false;
     return Unit_instance;
   };
 }
 function CityMap$vila$lambda_2(this$0) {
   return function (it) {
-    this$0.un_1[it] = true;
+    this$0.vn_1[it] = true;
     return Unit_instance;
   };
 }
 function CityMap$vila$lambda_3(this$0) {
   return function (it) {
-    this$0.tn_1[it] = 4;
+    this$0.un_1[it] = 4;
     return Unit_instance;
   };
 }
 function CityMap$vila$lambda_4(this$0) {
   return function (it) {
-    this$0.un_1[it] = true;
+    this$0.vn_1[it] = true;
     return Unit_instance;
   };
 }
 function CityMap$vila$lambda_5(this$0) {
   return function (it) {
-    this$0.un_1[it] = false;
+    this$0.vn_1[it] = false;
     return Unit_instance;
   };
 }
 function CityMap$vila$lambda_6(this$0) {
   return function (it) {
-    this$0.un_1[it] = true;
+    this$0.vn_1[it] = true;
     return Unit_instance;
   };
 }
 function CityMap$vila$lambda_7(this$0) {
   return function (it) {
-    this$0.un_1[it] = true;
+    this$0.vn_1[it] = true;
     return Unit_instance;
   };
 }
 function CityMap$vila$lambda_8(this$0) {
   return function (it) {
-    this$0.un_1[it] = false;
+    this$0.vn_1[it] = false;
     return Unit_instance;
   };
 }
 function CityMap$vila$lambda_9(this$0) {
   return function (it) {
     var tmp;
-    if (!(this$0.tn_1[it] === 2)) {
-      this$0.tn_1[it] = 4;
+    if (!(this$0.un_1[it] === 2)) {
+      this$0.un_1[it] = 4;
       tmp = Unit_instance;
     }
     return Unit_instance;
@@ -8455,57 +8498,57 @@ function CityMap$vila$lambda_9(this$0) {
 }
 function CityMap$vila$lambda_10(this$0) {
   return function (it) {
-    this$0.un_1[it] = true;
+    this$0.vn_1[it] = true;
     return Unit_instance;
   };
 }
 function CityMap$vila$lambda_11(this$0) {
   return function (it) {
-    this$0.un_1[it] = true;
+    this$0.vn_1[it] = true;
     return Unit_instance;
   };
 }
 function CityMap$vila$lambda_12(this$0) {
   return function (it) {
-    this$0.un_1[it] = true;
+    this$0.vn_1[it] = true;
     return Unit_instance;
   };
 }
 function CityMap$vila$lambda_13(this$0) {
   return function (it) {
-    this$0.un_1[it] = true;
+    this$0.vn_1[it] = true;
     return Unit_instance;
   };
 }
 function CityMap$vila$lambda_14(this$0) {
   return function (it) {
-    this$0.un_1[it] = true;
+    this$0.vn_1[it] = true;
     return Unit_instance;
   };
 }
 function CityMap$vila$lambda_15(this$0) {
   return function (it) {
-    this$0.un_1[it] = true;
+    this$0.vn_1[it] = true;
     return Unit_instance;
   };
 }
 function CityMap$vila$lambda_16($x, $y) {
   return function (it) {
-    var tmp0 = it.kn_1 - $x;
+    var tmp0 = it.ln_1 - $x;
     // Inline function 'kotlin.math.hypot' call
-    var y = it.ln_1 - $y;
+    var y = it.mn_1 - $y;
     return hypot(tmp0, y) < 330;
   };
 }
 function CityMap$vila$lambda_17(this$0) {
   return function (it) {
-    this$0.un_1[it] = true;
+    this$0.vn_1[it] = true;
     return Unit_instance;
   };
 }
 function vila$ocupado(this$0, x, y, m) {
   var tmp;
-  var tmp0 = this$0.vn_1;
+  var tmp0 = this$0.wn_1;
   var tmp$ret$0;
   $l$block_0: {
     // Inline function 'kotlin.collections.any' call
@@ -8532,7 +8575,7 @@ function vila$ocupado(this$0, x, y, m) {
   if (tmp$ret$0) {
     tmp = true;
   } else {
-    var tmp0_0 = this$0.do_1;
+    var tmp0_0 = this$0.eo_1;
     var tmp$ret$2;
     $l$block_2: {
       // Inline function 'kotlin.collections.any' call
@@ -8550,13 +8593,13 @@ function vila$ocupado(this$0, x, y, m) {
       while (_iterator__ex2g4s_0.k()) {
         var element_0 = _iterator__ex2g4s_0.l();
         var tmp_2;
-        if (element_0.aq_1 === 0.0) {
-          var tmp0_1 = x - element_0.xp_1;
+        if (element_0.bq_1 === 0.0) {
+          var tmp0_1 = x - element_0.yp_1;
           // Inline function 'kotlin.math.hypot' call
-          var y_0 = y - element_0.yp_1;
-          tmp_2 = hypot(tmp0_1, y_0) < element_0.zp_1 + m;
+          var y_0 = y - element_0.zp_1;
+          tmp_2 = hypot(tmp0_1, y_0) < element_0.aq_1 + m;
         } else {
-          tmp_2 = (x > element_0.xp_1 - m && x < element_0.xp_1 + element_0.zp_1 + m && y > element_0.yp_1 - m && y < element_0.yp_1 + element_0.aq_1 + m);
+          tmp_2 = (x > element_0.yp_1 - m && x < element_0.yp_1 + element_0.aq_1 + m && y > element_0.zp_1 - m && y < element_0.zp_1 + element_0.bq_1 + m);
         }
         if (tmp_2) {
           tmp$ret$2 = true;
@@ -8570,7 +8613,7 @@ function vila$ocupado(this$0, x, y, m) {
   return tmp;
 }
 function vila$rua(this$0, x, y, m) {
-  var tmp0 = this$0.zn_1;
+  var tmp0 = this$0.ao_1;
   var tmp$ret$0;
   $l$block_4: {
     // Inline function 'kotlin.collections.any' call
@@ -8666,37 +8709,37 @@ function vila$rua(this$0, x, y, m) {
 }
 function CityMap$vila$lambda_18(this$0) {
   return function (it) {
-    this$0.un_1[it] = true;
+    this$0.vn_1[it] = true;
     return Unit_instance;
   };
 }
 function CityMap$vila$lambda_19(this$0) {
   return function (it) {
-    this$0.un_1[it] = true;
+    this$0.vn_1[it] = true;
     return Unit_instance;
   };
 }
 function CityMap$vila$lambda_20(this$0) {
   return function (it) {
-    this$0.un_1[it] = false;
+    this$0.vn_1[it] = false;
     return Unit_instance;
   };
 }
 function CityMap$vila$lambda_21(this$0) {
   return function (it) {
-    this$0.un_1[it] = true;
+    this$0.vn_1[it] = true;
     return Unit_instance;
   };
 }
 function CityMap$vila$lambda_22(this$0) {
   return function (it) {
-    this$0.un_1[it] = true;
+    this$0.vn_1[it] = true;
     return Unit_instance;
   };
 }
 function CityMap$vila$lambda_23(this$0) {
   return function (it) {
-    this$0.un_1[it] = false;
+    this$0.vn_1[it] = false;
     return Unit_instance;
   };
 }
@@ -8706,20 +8749,20 @@ function CityMap$walk$lambda(this$0, $x1, $y1, $goal, $limit) {
   };
 }
 function CityMap$toJson$lambda$lambda($this$arr, it) {
-  $this$arr.cy(CityMap$toJson$lambda$lambda$lambda(it));
+  $this$arr.my(CityMap$toJson$lambda$lambda$lambda(it));
   return Unit_instance;
 }
 function CityMap$toJson$lambda$lambda$lambda($it) {
   return function ($this$obj) {
-    $this$obj.ey('id', $it.oz_1);
-    $this$obj.dy('name', $it.pz_1);
-    $this$obj.ey('x', $it.qz_1);
-    $this$obj.ey('y', $it.rz_1);
+    $this$obj.oy('id', $it.g10_1);
+    $this$obj.ny('name', $it.h10_1);
+    $this$obj.oy('x', $it.i10_1);
+    $this$obj.oy('y', $it.j10_1);
     return Unit_instance;
   };
 }
 function CityMap$toJson$lambda$lambda_0($this$arr, p) {
-  $this$arr.y12(CityMap$toJson$lambda$lambda$lambda_0(p));
+  $this$arr.q13(CityMap$toJson$lambda$lambda$lambda_0(p));
   return Unit_instance;
 }
 function CityMap$toJson$lambda$lambda$lambda_0($p) {
@@ -8728,8 +8771,8 @@ function CityMap$toJson$lambda$lambda$lambda_0($p) {
     var _iterator__ex2g4s = $p.j();
     while (_iterator__ex2g4s.k()) {
       var element = _iterator__ex2g4s.l();
-      $this$list.mt(numberToInt(element[0]));
-      $this$list.mt(numberToInt(element[1]));
+      $this$list.nt(numberToInt(element[0]));
+      $this$list.nt(numberToInt(element[1]));
     }
     return Unit_instance;
   };
@@ -8737,11 +8780,11 @@ function CityMap$toJson$lambda$lambda$lambda_0($p) {
 function CityMap$toJson$lambda$lambda_1(this$0) {
   return function ($this$list) {
     // Inline function 'kotlin.collections.forEach' call
-    var _iterator__ex2g4s = this$0.bo_1.j();
+    var _iterator__ex2g4s = this$0.co_1.j();
     while (_iterator__ex2g4s.k()) {
       var element = _iterator__ex2g4s.l();
-      $this$list.mt(numberToInt(element[0]));
-      $this$list.mt(numberToInt(element[1]));
+      $this$list.nt(numberToInt(element[0]));
+      $this$list.nt(numberToInt(element[1]));
     }
     return Unit_instance;
   };
@@ -8749,154 +8792,154 @@ function CityMap$toJson$lambda$lambda_1(this$0) {
 function CityMap$toJson$lambda$lambda_2(this$0) {
   return function ($this$list) {
     // Inline function 'kotlin.collections.forEach' call
-    var _iterator__ex2g4s = this$0.ao_1.j();
+    var _iterator__ex2g4s = this$0.bo_1.j();
     while (_iterator__ex2g4s.k()) {
       var element = _iterator__ex2g4s.l();
-      $this$list.mt(numberToInt(element[0]));
-      $this$list.mt(numberToInt(element[1]));
+      $this$list.nt(numberToInt(element[0]));
+      $this$list.nt(numberToInt(element[1]));
     }
     return Unit_instance;
   };
 }
 function CityMap$toJson$lambda$lambda_3($this$arr, b) {
-  $this$arr.cy(CityMap$toJson$lambda$lambda$lambda_1(b));
+  $this$arr.my(CityMap$toJson$lambda$lambda$lambda_1(b));
   return Unit_instance;
 }
 function CityMap$toJson$lambda$lambda$lambda_1($b) {
   return function ($this$obj) {
-    $this$obj.ey('id', $b.og_1);
-    $this$obj.ey('d', $b.pg_1);
-    $this$obj.ey('x', $b.qg_1);
-    $this$obj.ey('y', $b.rg_1);
-    $this$obj.ey('w', $b.sg_1);
-    $this$obj.ey('dep', $b.tg_1);
-    $this$obj.ey('h', $b.ug_1);
-    $this$obj.dy('st', $b.vg_1);
-    $this$obj.ey('lx', $b.wg_1);
-    $this$obj.ey('v', $b.xg_1);
+    $this$obj.oy('id', $b.og_1);
+    $this$obj.oy('d', $b.pg_1);
+    $this$obj.oy('x', $b.qg_1);
+    $this$obj.oy('y', $b.rg_1);
+    $this$obj.oy('w', $b.sg_1);
+    $this$obj.oy('dep', $b.tg_1);
+    $this$obj.oy('h', $b.ug_1);
+    $this$obj.ny('st', $b.vg_1);
+    $this$obj.oy('lx', $b.wg_1);
+    $this$obj.oy('v', $b.xg_1);
     return Unit_instance;
   };
 }
 function CityMap$toJson$lambda$lambda_4($this$arr, it) {
-  $this$arr.lt(it);
+  $this$arr.mt(it);
   return Unit_instance;
 }
 function CityMap$toJson$lambda$lambda$lambda_2($ix, $it) {
   return function ($this$list) {
-    $this$list.mt(getValue($ix, $it.jn_1));
-    $this$list.mt(numberToInt($it.kn_1));
-    $this$list.mt(numberToInt($it.ln_1));
-    $this$list.mt($it.mn_1);
-    $this$list.mt($it.nn_1);
+    $this$list.nt(getValue($ix, $it.kn_1));
+    $this$list.nt(numberToInt($it.ln_1));
+    $this$list.nt(numberToInt($it.mn_1));
+    $this$list.nt($it.nn_1);
+    $this$list.nt($it.on_1);
     return Unit_instance;
   };
 }
 function CityMap$toJson$lambda$lambda_5($ix) {
   return function ($this$arr, it) {
-    $this$arr.y12(CityMap$toJson$lambda$lambda$lambda_2($ix, it));
+    $this$arr.q13(CityMap$toJson$lambda$lambda$lambda_2($ix, it));
     return Unit_instance;
   };
 }
 function CityMap$toJson$lambda$lambda_6($this$arr, q) {
-  $this$arr.y12(CityMap$toJson$lambda$lambda$lambda_3(q));
+  $this$arr.q13(CityMap$toJson$lambda$lambda$lambda_3(q));
   return Unit_instance;
 }
 function CityMap$toJson$lambda$lambda$lambda_3($q) {
   return function ($this$list) {
-    $this$list.lt($q.od_1);
-    $this$list.mt($q.pd_1);
-    $this$list.mt($q.rd_1);
-    $this$list.mt($q.sd_1);
+    $this$list.mt($q.od_1);
+    $this$list.nt($q.pd_1);
+    $this$list.nt($q.rd_1);
+    $this$list.nt($q.sd_1);
     // Inline function 'kotlin.collections.forEach' call
     var _iterator__ex2g4s = $q.qd_1.j();
     while (_iterator__ex2g4s.k()) {
       var element = _iterator__ex2g4s.l();
-      $this$list.mt(numberToInt(element[0]));
-      $this$list.mt(numberToInt(element[1]));
+      $this$list.nt(numberToInt(element[0]));
+      $this$list.nt(numberToInt(element[1]));
     }
     return Unit_instance;
   };
 }
 function CityMap$toJson$lambda$lambda_7($this$arr, it) {
-  $this$arr.y12(CityMap$toJson$lambda$lambda$lambda_4(it));
+  $this$arr.q13(CityMap$toJson$lambda$lambda$lambda_4(it));
   return Unit_instance;
 }
 function CityMap$toJson$lambda$lambda$lambda_4($it) {
   return function ($this$list) {
-    $this$list.lt($it.td_1);
-    $this$list.mt($it.ud_1);
-    $this$list.mt($it.vd_1);
-    $this$list.mt($it.wd_1);
-    $this$list.mt($it.xd_1);
-    $this$list.mt($it.yd_1);
-    $this$list.mt($it.zd_1);
+    $this$list.mt($it.td_1);
+    $this$list.nt($it.ud_1);
+    $this$list.nt($it.vd_1);
+    $this$list.nt($it.wd_1);
+    $this$list.nt($it.xd_1);
+    $this$list.nt($it.yd_1);
+    $this$list.nt($it.zd_1);
     return Unit_instance;
   };
 }
 function CityMap$toJson$lambda$lambda_8($this$arr, _destruct__k2r9zo) {
   var d = _destruct__k2r9zo.y8();
   var q = _destruct__k2r9zo.z8();
-  $this$arr.y12(CityMap$toJson$lambda$lambda$lambda_5(q, d));
+  $this$arr.q13(CityMap$toJson$lambda$lambda$lambda_5(q, d));
   return Unit_instance;
 }
 function CityMap$toJson$lambda$lambda$lambda_5($q, $d) {
   return function ($this$list) {
-    $this$list.lt($q.ae_1);
-    $this$list.mt($d);
-    $this$list.mt($q.be_1);
-    $this$list.mt($q.ce_1);
-    $this$list.mt($q.de_1);
+    $this$list.mt($q.ae_1);
+    $this$list.nt($d);
+    $this$list.nt($q.be_1);
+    $this$list.nt($q.ce_1);
+    $this$list.nt($q.de_1);
     return Unit_instance;
   };
 }
 function CityMap$toJson$lambda$lambda_9($this$arr, it) {
-  $this$arr.y12(CityMap$toJson$lambda$lambda$lambda_6(it));
+  $this$arr.q13(CityMap$toJson$lambda$lambda$lambda_6(it));
   return Unit_instance;
 }
 function CityMap$toJson$lambda$lambda$lambda_6($it) {
   return function ($this$list) {
-    $this$list.lt($it.wp_1);
     $this$list.mt($it.xp_1);
-    $this$list.mt($it.yp_1);
-    $this$list.mt($it.zp_1);
-    $this$list.mt($it.aq_1);
+    $this$list.nt($it.yp_1);
+    $this$list.nt($it.zp_1);
+    $this$list.nt($it.aq_1);
+    $this$list.nt($it.bq_1);
     return Unit_instance;
   };
 }
 function CityMap$toJson$lambda$lambda_10($this$arr, it) {
-  $this$arr.y12(CityMap$toJson$lambda$lambda$lambda_7(it));
+  $this$arr.q13(CityMap$toJson$lambda$lambda$lambda_7(it));
   return Unit_instance;
 }
 function CityMap$toJson$lambda$lambda$lambda_7($it) {
   return function ($this$list) {
-    $this$list.mt(numberToInt($it.uz_1));
-    $this$list.mt(numberToInt($it.vz_1));
-    $this$list.mt(numberToInt($it.wz_1));
-    $this$list.lt($it.xz_1);
+    $this$list.nt(numberToInt($it.m10_1));
+    $this$list.nt(numberToInt($it.n10_1));
+    $this$list.nt(numberToInt($it.o10_1));
+    $this$list.mt($it.p10_1);
     return Unit_instance;
   };
 }
 function CityMap$toJson$lambda$lambda_11($this$arr, it) {
-  $this$arr.cy(CityMap$toJson$lambda$lambda$lambda_8(it));
+  $this$arr.my(CityMap$toJson$lambda$lambda$lambda_8(it));
   return Unit_instance;
 }
 function CityMap$toJson$lambda$lambda$lambda_8($it) {
   return function ($this$obj) {
-    $this$obj.ey('id', $it.zz_1);
-    $this$obj.ey('x', $it.a10_1);
-    $this$obj.ey('y', $it.b10_1);
-    $this$obj.dy('name', $it.c10_1);
-    $this$obj.dy('npc', $it.d10_1);
+    $this$obj.oy('id', $it.r10_1);
+    $this$obj.oy('x', $it.s10_1);
+    $this$obj.oy('y', $it.t10_1);
+    $this$obj.ny('name', $it.u10_1);
+    $this$obj.ny('npc', $it.v10_1);
     return Unit_instance;
   };
 }
 function CityMap$toJson$lambda(this$0) {
   return function ($this$json) {
-    $this$json.ey('versao', 2);
-    $this$json.ey('w', 34000);
-    $this$json.ey('h', 27000);
-    $this$json.ey('cell', 50);
-    $this$json.by('districts', this$0.sn_1, CityMap$toJson$lambda$lambda);
+    $this$json.oy('versao', 2);
+    $this$json.oy('w', 34000);
+    $this$json.oy('h', 27000);
+    $this$json.oy('cell', 50);
+    $this$json.ey('districts', this$0.tn_1, CityMap$toJson$lambda$lambda);
     var sb = StringBuilder_init_$Create$();
     var inductionVariable = 0;
     var tmp;
@@ -8909,16 +8952,16 @@ function CityMap$toJson$lambda(this$0) {
           do {
             var c = inductionVariable_0;
             inductionVariable_0 = inductionVariable_0 + 1 | 0;
-            sb.g6(toString_1(this$0.p11(c * 200.0 + 100, q * 200.0 + 100), 36));
+            sb.g6(toString_1(this$0.h12(c * 200.0 + 100, q * 200.0 + 100), 36));
           }
            while (inductionVariable_0 < 170);
       }
        while (inductionVariable < 135);
       tmp = Unit_instance;
     }
-    $this$json.dy('regions', sb.toString());
+    $this$json.ny('regions', sb.toString());
     var gs = StringBuilder_init_$Create$();
-    var progression = step(until(0, this$0.rn_1), 2);
+    var progression = step(until(0, this$0.sn_1), 2);
     var inductionVariable_1 = progression.x_1;
     var last = progression.y_1;
     var step_0 = progression.z_1;
@@ -8927,7 +8970,7 @@ function CityMap$toJson$lambda(this$0) {
       do {
         var q_0 = inductionVariable_1;
         inductionVariable_1 = inductionVariable_1 + step_0 | 0;
-        var progression_0 = step(until(0, this$0.qn_1), 2);
+        var progression_0 = step(until(0, this$0.rn_1), 2);
         var inductionVariable_2 = progression_0.x_1;
         var last_0 = progression_0.y_1;
         var step_1 = progression_0.z_1;
@@ -8935,32 +8978,32 @@ function CityMap$toJson$lambda(this$0) {
           do {
             var c_0 = inductionVariable_2;
             inductionVariable_2 = inductionVariable_2 + step_1 | 0;
-            gs.a8(this$0.tn_1[imul(q_0, this$0.qn_1) + c_0 | 0]);
+            gs.a8(this$0.un_1[imul(q_0, this$0.rn_1) + c_0 | 0]);
           }
            while (!(c_0 === last_0));
       }
        while (!(q_0 === last));
       tmp_0 = Unit_instance;
     }
-    $this$json.dy('ground', gs.toString());
-    $this$json.by('roads', this$0.zn_1, CityMap$toJson$lambda$lambda_0);
-    $this$json.fy('river');
-    $this$json.y12(CityMap$toJson$lambda$lambda_1(this$0));
-    $this$json.fy('shore');
-    $this$json.y12(CityMap$toJson$lambda$lambda_2(this$0));
-    $this$json.by('buildings', this$0.vn_1, CityMap$toJson$lambda$lambda_3);
+    $this$json.ny('ground', gs.toString());
+    $this$json.ey('roads', this$0.ao_1, CityMap$toJson$lambda$lambda_0);
+    $this$json.py('river');
+    $this$json.q13(CityMap$toJson$lambda$lambda_1(this$0));
+    $this$json.py('shore');
+    $this$json.q13(CityMap$toJson$lambda$lambda_2(this$0));
+    $this$json.ey('buildings', this$0.wn_1, CityMap$toJson$lambda$lambda_3);
     // Inline function 'kotlin.collections.map' call
-    var this_0 = this$0.wn_1;
+    var this_0 = this$0.xn_1;
     // Inline function 'kotlin.collections.mapTo' call
     var destination = ArrayList_init_$Create$(collectionSizeOrDefault(this_0, 10));
     var _iterator__ex2g4s = this_0.j();
     while (_iterator__ex2g4s.k()) {
       var item = _iterator__ex2g4s.l();
-      var tmp$ret$2 = item.jn_1;
+      var tmp$ret$2 = item.kn_1;
       destination.h(tmp$ret$2);
     }
     var kinds = distinct(destination);
-    $this$json.by('kinds', kinds, CityMap$toJson$lambda$lambda_4);
+    $this$json.ey('kinds', kinds, CityMap$toJson$lambda$lambda_4);
     // Inline function 'kotlin.collections.associate' call
     var this_1 = withIndex(kinds);
     var capacity = coerceAtLeast(mapCapacity(collectionSizeOrDefault(this_1, 10)), 16);
@@ -8974,9 +9017,9 @@ function CityMap$toJson$lambda(this$0) {
       destination_0.a3(pair.h9_1, pair.i9_1);
     }
     var ix = destination_0;
-    $this$json.by('things', this$0.wn_1, CityMap$toJson$lambda$lambda_5(ix));
-    $this$json.by('aguas', this$0.eo_1, CityMap$toJson$lambda$lambda_6);
-    $this$json.by('zonas', this$0.fo_1, CityMap$toJson$lambda$lambda_7);
+    $this$json.ey('things', this$0.xn_1, CityMap$toJson$lambda$lambda_5(ix));
+    $this$json.ey('aguas', this$0.fo_1, CityMap$toJson$lambda$lambda_6);
+    $this$json.ey('zonas', this$0.go_1, CityMap$toJson$lambda$lambda_7);
     // Inline function 'kotlin.collections.flatMap' call
     var tmp0 = Bairros_getInstance().rf_1;
     // Inline function 'kotlin.collections.flatMapTo' call
@@ -8998,19 +9041,19 @@ function CityMap$toJson$lambda(this$0) {
       addAll(destination_1, list);
     }
     var tmp_1 = destination_1;
-    $this$json.by('pontos', tmp_1, CityMap$toJson$lambda$lambda_8);
-    $this$json.by('pisos', this$0.do_1, CityMap$toJson$lambda$lambda_9);
-    $this$json.by('chests', this$0.xn_1, CityMap$toJson$lambda$lambda_10);
-    $this$json.by('bases', this$0.yn_1, CityMap$toJson$lambda$lambda_11);
+    $this$json.ey('pontos', tmp_1, CityMap$toJson$lambda$lambda_8);
+    $this$json.ey('pisos', this$0.eo_1, CityMap$toJson$lambda$lambda_9);
+    $this$json.ey('chests', this$0.yn_1, CityMap$toJson$lambda$lambda_10);
+    $this$json.ey('bases', this$0.zn_1, CityMap$toJson$lambda$lambda_11);
     return Unit_instance;
   };
 }
 function CityMap(seed) {
   seed = seed === VOID ? 2026 : seed;
-  this.on_1 = 34000;
-  this.pn_1 = 27000;
-  this.qn_1 = 680;
-  this.rn_1 = 540;
+  this.pn_1 = 34000;
+  this.qn_1 = 27000;
+  this.rn_1 = 680;
+  this.sn_1 = 540;
   var tmp = this;
   // Inline function 'kotlin.collections.mapIndexed' call
   var this_0 = listOf_0([to('Vila Panela', 0), to('Feira Livre', 0), to('Centro Frito', 2), to('Praia do Caldo', 2), to('Parque Abacaxi', 3), to('Morro do Queijo', 4), to('Shopping Mofo', 5), to('F\xE1brica Gororoba', 6), to('Castelo do Caldeir\xE3o', 7), to('Montanhas Geladas', 8), to('Cratera Viva', 9), to('Jardim Proibido', 7), to('Cemit\xE9rio dos Temperos', 10)]);
@@ -9032,14 +9075,14 @@ function CityMap(seed) {
     var tmp$ret$2 = new District(i, nome, tmp_0, tmp3_elvis_lhs == null ? 14600.0 : tmp3_elvis_lhs, delta);
     destination.h(tmp$ret$2);
   }
-  tmp.sn_1 = destination;
-  this.tn_1 = new Int8Array(imul(this.qn_1, this.rn_1));
-  this.un_1 = booleanArray(imul(this.qn_1, this.rn_1));
-  this.vn_1 = ArrayList_init_$Create$_0();
+  tmp.tn_1 = destination;
+  this.un_1 = new Int8Array(imul(this.rn_1, this.sn_1));
+  this.vn_1 = booleanArray(imul(this.rn_1, this.sn_1));
   this.wn_1 = ArrayList_init_$Create$_0();
   this.xn_1 = ArrayList_init_$Create$_0();
+  this.yn_1 = ArrayList_init_$Create$_0();
   var tmp_1 = this;
-  var tmp0 = this.sn_1;
+  var tmp0 = this.tn_1;
   // Inline function 'kotlin.collections.zip' call
   var other = listOf_0(['marmita', 'linha', 'bipe', 'parafuso', 'marmita', 'linha', 'bipe', 'parafuso', 'parafuso', 'marmita', 'linha', 'bipe', 'parafuso']);
   var first = tmp0.j();
@@ -9052,16 +9095,16 @@ function CityMap(seed) {
   while (first.k() && second.k()) {
     var tmp0_1 = first.l();
     var npc = second.l();
-    var tmp$ret$5 = new Base(tmp0_1.oz_1, tmp0_1.qz_1, tmp0_1.rz_1, 'Base ' + tmp0_1.pz_1, npc);
+    var tmp$ret$5 = new Base(tmp0_1.g10_1, tmp0_1.i10_1, tmp0_1.j10_1, 'Base ' + tmp0_1.h10_1, npc);
     list.h(tmp$ret$5);
   }
-  tmp_1.yn_1 = list;
-  this.zn_1 = ArrayList_init_$Create$_0();
-  this.ao_1 = Mundo_getInstance().s11_1;
-  this.bo_1 = Mundo_getInstance().r11_1;
-  this.co_1 = plus(Bairros_getInstance().rf_1, Mundo_getInstance().v11_1);
-  this.do_1 = ArrayList_init_$Create$_0();
+  tmp_1.zn_1 = list;
+  this.ao_1 = ArrayList_init_$Create$_0();
+  this.bo_1 = Mundo_getInstance().k12_1;
+  this.co_1 = Mundo_getInstance().j12_1;
+  this.do_1 = plus(Bairros_getInstance().rf_1, Mundo_getInstance().n12_1);
   this.eo_1 = ArrayList_init_$Create$_0();
+  this.fo_1 = ArrayList_init_$Create$_0();
   var tmp_2 = this;
   // Inline function 'kotlin.collections.flatMap' call
   var tmp0_2 = Bairros_getInstance().rf_1;
@@ -9073,36 +9116,36 @@ function CityMap(seed) {
     var list_0 = element.qe_1;
     addAll(destination_0, list_0);
   }
-  tmp_2.fo_1 = destination_0;
-  this.go_1 = mapOf([to('g_portal', 200.0), to('_largada', 150.0), to('g_prensa', 130.0), to('g_garra', 190.0)]);
-  this.ho_1 = ArrayList_init_$Create$_0();
+  tmp_2.go_1 = destination_0;
+  this.ho_1 = mapOf([to('g_portal', 200.0), to('_largada', 150.0), to('g_prensa', 130.0), to('g_garra', 190.0)]);
+  this.io_1 = ArrayList_init_$Create$_0();
   var inductionVariable = 0;
-  var last = this.rn_1;
+  var last = this.sn_1;
   if (inductionVariable < last)
     do {
       var q = inductionVariable;
       inductionVariable = inductionVariable + 1 | 0;
       var inductionVariable_0 = 0;
       // Inline function 'kotlin.math.min' call
-      var a = this.qn_1;
+      var a = this.rn_1;
       var last_0 = Math.min(a, 164);
       if (inductionVariable_0 < last_0)
         do {
           var c = inductionVariable_0;
           inductionVariable_0 = inductionVariable_0 + 1 | 0;
           var d = daCosta(this, (c + 0.5) * 50, (q + 0.5) * 50);
-          var i_0 = imul(q, this.qn_1) + c | 0;
+          var i_0 = imul(q, this.rn_1) + c | 0;
           if (d < 0) {
-            this.tn_1[i_0] = 2;
+            this.un_1[i_0] = 2;
           } else if (d < 330 || (d < 700 && imul(c, 50) < 5600 && imul(q, 50) < 18000)) {
-            this.tn_1[i_0] = 5;
+            this.un_1[i_0] = 5;
           }
         }
          while (inductionVariable_0 < last_0);
     }
      while (inductionVariable < last);
   // Inline function 'kotlin.let' call
-  var p_0 = curva(this, this.bo_1);
+  var p_0 = curva(this, this.co_1);
   var inductionVariable_1 = 0;
   var last_1 = p_0.n() - 1 | 0;
   if (inductionVariable_1 < last_1)
@@ -9122,59 +9165,59 @@ function CityMap(seed) {
     }
      while (inductionVariable_1 < last_1);
   var inductionVariable_3 = 0;
-  var last_2 = this.tn_1.length - 1 | 0;
+  var last_2 = this.un_1.length - 1 | 0;
   if (inductionVariable_3 <= last_2)
     do {
       var i_1 = inductionVariable_3;
       inductionVariable_3 = inductionVariable_3 + 1 | 0;
-      if (this.tn_1[i_1] === 2) {
-        this.un_1[i_1] = true;
+      if (this.un_1[i_1] === 2) {
+        this.vn_1[i_1] = true;
       }
     }
      while (inductionVariable_3 <= last_2);
   vila(this, seed);
-  var _iterator__ex2g4s_1 = this.co_1.j();
+  var _iterator__ex2g4s_1 = this.do_1.j();
   while (_iterator__ex2g4s_1.k()) {
     var p_1 = _iterator__ex2g4s_1.l();
     terreno(this, p_1);
   }
-  var _iterator__ex2g4s_2 = Mundo_getInstance().u11_1.j();
+  var _iterator__ex2g4s_2 = Mundo_getInstance().m12_1.j();
   while (_iterator__ex2g4s_2.k()) {
     var p_2 = _iterator__ex2g4s_2.l();
-    var tmp0_3 = this.zn_1;
+    var tmp0_3 = this.ao_1;
     // Inline function 'kotlin.collections.plusAssign' call
     var element_0 = suave(this, p_2);
     tmp0_3.h(element_0);
   }
-  var _iterator__ex2g4s_3 = this.zn_1.j();
+  var _iterator__ex2g4s_3 = this.ao_1.j();
   while (_iterator__ex2g4s_3.k()) {
     var p_3 = _iterator__ex2g4s_3.l();
     asfalta(this, p_3);
   }
-  var _iterator__ex2g4s_4 = this.co_1.j();
+  var _iterator__ex2g4s_4 = this.do_1.j();
   while (_iterator__ex2g4s_4.k()) {
     var p_4 = _iterator__ex2g4s_4.l();
     constroi(this, p_4);
   }
-  var _iterator__ex2g4s_5 = plus(drop(this.zn_1, VilaPanela_getInstance().a11_1.n() + VilaPanela_getInstance().b11_1.n() | 0), Mundo_getInstance().t11_1).j();
+  var _iterator__ex2g4s_5 = plus(drop(this.ao_1, VilaPanela_getInstance().s11_1.n() + VilaPanela_getInstance().t11_1.n() | 0), Mundo_getInstance().l12_1).j();
   while (_iterator__ex2g4s_5.k()) {
     var p_5 = _iterator__ex2g4s_5.l();
     postes(this, p_5);
   }
-  var _iterator__ex2g4s_6 = drop(this.yn_1, 1).j();
+  var _iterator__ex2g4s_6 = drop(this.zn_1, 1).j();
   while (_iterator__ex2g4s_6.k()) {
     var b_0 = _iterator__ex2g4s_6.l();
-    stamp(this, b_0.a10_1, b_0.b10_1, 300.0, CityMap$lambda_0(this));
-    var tmp_5 = b_0.a10_1 - 430;
-    var tmp_6 = b_0.b10_1 - 190;
-    var tmp_7 = b_0.a10_1 - 150;
-    var tmp_8 = b_0.b10_1 - 100;
+    stamp(this, b_0.s10_1, b_0.t10_1, 300.0, CityMap$lambda_0(this));
+    var tmp_5 = b_0.s10_1 - 430;
+    var tmp_6 = b_0.t10_1 - 190;
+    var tmp_7 = b_0.s10_1 - 150;
+    var tmp_8 = b_0.t10_1 - 100;
     rect(this, tmp_5, tmp_6, tmp_7, tmp_8, CityMap$lambda_1(this));
-    var tmp_9 = b_0.a10_1 + 170;
-    var tmp_10 = b_0.b10_1 - 60;
+    var tmp_9 = b_0.s10_1 + 170;
+    var tmp_10 = b_0.t10_1 - 60;
     stamp(this, tmp_9, tmp_10, 40.0, CityMap$lambda_2(this));
   }
-  var _iterator__ex2g4s_7 = this.vn_1.j();
+  var _iterator__ex2g4s_7 = this.wn_1.j();
   while (_iterator__ex2g4s_7.k()) {
     var b_1 = _iterator__ex2g4s_7.l();
     var tmp_11 = b_1.rg_1 + 46;
@@ -9182,16 +9225,16 @@ function CityMap(seed) {
   }
   mata(this, Random(seed ^ 935));
   tudoAlcancavel(this);
-  this.io_1 = new Int32Array(imul(this.qn_1, this.rn_1) + 1 | 0);
-  this.jo_1 = new Float32Array(imul(this.qn_1, this.rn_1));
-  this.ko_1 = new Float32Array(imul(this.qn_1, this.rn_1));
-  this.lo_1 = new Int32Array(imul(this.qn_1, this.rn_1));
-  this.mo_1 = new Int32Array(imul(this.qn_1, this.rn_1));
-  this.no_1 = new Int32Array(imul(this.qn_1, this.rn_1));
-  this.oo_1 = 0;
+  this.jo_1 = new Int32Array(imul(this.rn_1, this.sn_1) + 1 | 0);
+  this.ko_1 = new Float32Array(imul(this.rn_1, this.sn_1));
+  this.lo_1 = new Float32Array(imul(this.rn_1, this.sn_1));
+  this.mo_1 = new Int32Array(imul(this.rn_1, this.sn_1));
+  this.no_1 = new Int32Array(imul(this.rn_1, this.sn_1));
+  this.oo_1 = new Int32Array(imul(this.rn_1, this.sn_1));
   this.po_1 = 0;
+  this.qo_1 = 0;
 }
-protoOf(CityMap).nt = function (bairro, nome) {
+protoOf(CityMap).ot = function (bairro, nome) {
   var tmp;
   if (bairro === 0) {
     tmp = emptyList();
@@ -9211,15 +9254,15 @@ protoOf(CityMap).nt = function (bairro, nome) {
   }
   return tmp;
 };
-protoOf(CityMap).jp = function (x, y) {
+protoOf(CityMap).kp = function (x, y) {
   var i = ci(this, x, y);
-  return i < 0 ? 2 : this.tn_1[i];
+  return i < 0 ? 2 : this.un_1[i];
 };
-protoOf(CityMap).vs = function (x, y) {
+protoOf(CityMap).ws = function (x, y) {
   var i = ci(this, x, y);
-  return i < 0 || this.un_1[i];
+  return i < 0 || this.vn_1[i];
 };
-protoOf(CityMap).x11 = function (x, y, size, s) {
+protoOf(CityMap).p12 = function (x, y, size, s) {
   var fx = x / size;
   var fy = y / size;
   // Inline function 'kotlin.math.floor' call
@@ -9238,7 +9281,7 @@ protoOf(CityMap).x11 = function (x, y, size, s) {
   var d = hash(this, ix + 1 | 0, iy + 1 | 0, s);
   return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
 };
-protoOf(CityMap).p11 = function (x, y) {
+protoOf(CityMap).h12 = function (x, y) {
   if (VilaPanela_getInstance().te(x, y, 0.97))
     return 0;
   var _iterator__ex2g4s = Bairros_getInstance().rf_1.j();
@@ -9263,26 +9306,26 @@ protoOf(CityMap).p11 = function (x, y) {
     if (tmp)
       return p.ee_1;
   }
-  var wx = x + (this.x11(x, y, 1500.0, 5) - 0.5) * 1700;
-  var wy = y + (this.x11(x, y, 1500.0, 6) - 0.5) * 1700;
+  var wx = x + (this.p12(x, y, 1500.0, 5) - 0.5) * 1700;
+  var wy = y + (this.p12(x, y, 1500.0, 6) - 0.5) * 1700;
   var best = 0;
   var bd = 1.7976931348623157E308;
-  var _iterator__ex2g4s_0 = this.sn_1.j();
+  var _iterator__ex2g4s_0 = this.tn_1.j();
   while (_iterator__ex2g4s_0.k()) {
     var d = _iterator__ex2g4s_0.l();
-    var tmp0 = wx - d.qz_1;
+    var tmp0 = wx - d.i10_1;
     // Inline function 'kotlin.math.hypot' call
-    var y_0 = (wy - d.rz_1) * 0.72;
+    var y_0 = (wy - d.j10_1) * 0.72;
     var q = hypot(tmp0, y_0);
     if (q < bd) {
       bd = q;
-      best = d.oz_1;
+      best = d.g10_1;
     }
   }
   return best;
 };
-protoOf(CityMap).z12 = function (x, y) {
-  var tmp0 = this.yn_1;
+protoOf(CityMap).r13 = function (x, y) {
+  var tmp0 = this.zn_1;
   var tmp$ret$0;
   $l$block_0: {
     // Inline function 'kotlin.collections.minByOrNull' call
@@ -9297,15 +9340,15 @@ protoOf(CityMap).z12 = function (x, y) {
       break $l$block_0;
     }
     var it = minElem;
-    var tmp0_0 = it.a10_1 - x;
+    var tmp0_0 = it.s10_1 - x;
     // Inline function 'kotlin.math.hypot' call
-    var y_0 = it.b10_1 - y;
+    var y_0 = it.t10_1 - y;
     var minValue = hypot(tmp0_0, y_0);
     do {
       var e = iterator.l();
-      var tmp0_1 = e.a10_1 - x;
+      var tmp0_1 = e.s10_1 - x;
       // Inline function 'kotlin.math.hypot' call
-      var y_1 = e.b10_1 - y;
+      var y_1 = e.t10_1 - y;
       var v = hypot(tmp0_1, y_1);
       if (compareTo(minValue, v) > 0) {
         minElem = e;
@@ -9317,48 +9360,48 @@ protoOf(CityMap).z12 = function (x, y) {
   }
   return ensureNotNull(tmp$ret$0);
 };
-protoOf(CityMap).a13 = function (level) {
-  return this.vn_1.m(level - 1 | 0);
+protoOf(CityMap).s13 = function (level) {
+  return this.wn_1.m(level - 1 | 0);
 };
-protoOf(CityMap).b13 = function (level) {
-  return level === 0 ? 0.0 : this.a13(level).ug_1;
+protoOf(CityMap).t13 = function (level) {
+  return level === 0 ? 0.0 : this.s13(level).ug_1;
 };
-protoOf(CityMap).r10 = function (level, x, y) {
-  var b = this.a13(level);
+protoOf(CityMap).j11 = function (level, x, y) {
+  var b = this.s13(level);
   var t = teto(this, b.vg_1);
   if (!(t == null)) {
     var cx = b.qg_1 + b.sg_1 / 2;
     var cy = b.rg_1 - b.tg_1 / 2;
     var dx = x - cx;
     var tmp = y - cy;
-    var tmp0 = t.o10_1;
+    var tmp0 = t.g11_1;
     // Inline function 'kotlin.math.min' call
-    var b_0 = t.n10_1;
+    var b_0 = t.f11_1;
     var tmp_0 = -Math.min(tmp0, b_0);
-    var tmp0_0 = t.p10_1;
+    var tmp0_0 = t.h11_1;
     // Inline function 'kotlin.math.min' call
-    var b_1 = t.n10_1;
+    var b_1 = t.f11_1;
     var tmp$ret$1 = Math.min(tmp0_0, b_1);
     var dy = coerceIn(tmp, tmp_0, tmp$ret$1);
-    if (t.q10_1)
-      dx = coerceIn(dx, -t.m10_1, t.m10_1);
+    if (t.i11_1)
+      dx = coerceIn(dx, -t.e11_1, t.e11_1);
     else {
       // Inline function 'kotlin.math.max' call
-      var b_2 = 1 - dy / t.n10_1 * (dy / t.n10_1);
+      var b_2 = 1 - dy / t.f11_1 * (dy / t.f11_1);
       // Inline function 'kotlin.math.sqrt' call
       var x_0 = Math.max(0.0, b_2);
       var tmp$ret$3 = Math.sqrt(x_0);
-      var lim = t.m10_1 * tmp$ret$3;
+      var lim = t.e11_1 * tmp$ret$3;
       // Inline function 'kotlin.math.abs' call
       var x_1 = dy;
-      if (Math.abs(x_1) >= t.n10_1 * 0.97)
+      if (Math.abs(x_1) >= t.f11_1 * 0.97)
         dy = dy * 0.97;
       var tmp_1 = dx;
       // Inline function 'kotlin.math.max' call
-      var b_3 = t.m10_1 * 0.2;
+      var b_3 = t.e11_1 * 0.2;
       var tmp_2 = -Math.max(lim, b_3);
       // Inline function 'kotlin.math.max' call
-      var b_4 = t.m10_1 * 0.2;
+      var b_4 = t.e11_1 * 0.2;
       var tmp$ret$6 = Math.max(lim, b_4);
       dx = coerceIn(tmp_1, tmp_2, tmp$ret$6);
     }
@@ -9368,12 +9411,12 @@ protoOf(CityMap).r10 = function (level, x, y) {
   // Inline function 'kotlin.doubleArrayOf' call
   return new Float64Array([coerceIn(x, b.qg_1 + 26, b.qg_1 + b.sg_1 - 26), coerceIn(y, b.rg_1 - b.tg_1 + 34, b.rg_1 - 26)]);
 };
-protoOf(CityMap).c13 = function (x, y, z) {
+protoOf(CityMap).u13 = function (x, y, z) {
   var tmp;
   if (z <= 1) {
     tmp = 0;
   } else {
-    var tmp0 = this.vn_1;
+    var tmp0 = this.wn_1;
     var tmp$ret$0;
     $l$block: {
       // Inline function 'kotlin.collections.firstOrNull' call
@@ -9409,7 +9452,7 @@ protoOf(CityMap).c13 = function (x, y, z) {
   }
   return tmp;
 };
-protoOf(CityMap).yt = function (x1, y1, x2, y2) {
+protoOf(CityMap).zt = function (x1, y1, x2, y2) {
   var tmp0 = x2 - x1;
   // Inline function 'kotlin.math.hypot' call
   var y = y2 - y1;
@@ -9420,14 +9463,14 @@ protoOf(CityMap).yt = function (x1, y1, x2, y2) {
     do {
       var k = inductionVariable;
       inductionVariable = inductionVariable + 1 | 0;
-      if (this.vs(x1 + (x2 - x1) * k / n, y1 + (y2 - y1) * k / n))
+      if (this.ws(x1 + (x2 - x1) * k / n, y1 + (y2 - y1) * k / n))
         return false;
     }
      while (!(k === n));
   return true;
 };
-protoOf(CityMap).qo = function (x, y) {
-  if (!this.vs(x, y)) {
+protoOf(CityMap).ro = function (x, y) {
+  if (!this.ws(x, y)) {
     // Inline function 'kotlin.doubleArrayOf' call
     return new Float64Array([x, y]);
   }
@@ -9455,7 +9498,7 @@ protoOf(CityMap).qo = function (x, y) {
                 continue $l$loop;
               var nx = ((numberToInt(x / 50) + dx | 0) + 0.5) * 50;
               var ny = ((numberToInt(y / 50) + dy | 0) + 0.5) * 50;
-              if (!this.vs(nx, ny)) {
+              if (!this.ws(nx, ny)) {
                 var tmp0_0 = nx - x;
                 // Inline function 'kotlin.math.hypot' call
                 var y_0 = ny - y;
@@ -9477,33 +9520,33 @@ protoOf(CityMap).qo = function (x, y) {
   // Inline function 'kotlin.doubleArrayOf' call
   return new Float64Array([x, y]);
 };
-protoOf(CityMap).d13 = function (x1, y1, x2, y2, limit) {
-  var goal = this.qo(x2, y2);
+protoOf(CityMap).v13 = function (x1, y1, x2, y2, limit) {
+  var goal = this.ro(x2, y2);
   var tmp;
-  if (this.yt(x1, y1, goal[0], goal[1])) {
+  if (this.zt(x1, y1, goal[0], goal[1])) {
     tmp = listOf(goal);
   } else {
     tmp = umPorVez(this, CityMap$walk$lambda(this, x1, y1, goal, limit));
   }
   return tmp;
 };
-protoOf(CityMap).e13 = function (b) {
-  return this.qo(b.wg_1, b.rg_1 + 30);
+protoOf(CityMap).w13 = function (b) {
+  return this.ro(b.wg_1, b.rg_1 + 30);
 };
-protoOf(CityMap).f13 = function (fl, x, y, tl, tx, ty, limit) {
+protoOf(CityMap).x13 = function (fl, x, y, tl, tx, ty, limit) {
   var out = ArrayList_init_$Create$_0();
   if (fl === tl && fl > 0) {
-    var p = this.r10(fl, tx, ty);
-    return listOf(new Waypoint(p[0], p[1], this.a13(fl).ug_1, Move_WALK_getInstance(), fl));
+    var p = this.j11(fl, tx, ty);
+    return listOf(new Waypoint(p[0], p[1], this.s13(fl).ug_1, Move_WALK_getInstance(), fl));
   }
   var gx = x;
   var gy = y;
   if (fl > 0) {
-    var b = this.a13(fl);
+    var b = this.s13(fl);
     var ex = coerceIn(tx, b.qg_1 + 40, b.qg_1 + b.sg_1 - 40);
     var tmp;
     if (!(teto(this, b.vg_1) == null)) {
-      tmp = this.r10(fl, ex, b.rg_1);
+      tmp = this.j11(fl, ex, b.rg_1);
     } else {
       // Inline function 'kotlin.doubleArrayOf' call
       tmp = new Float64Array([ex, b.rg_1 - 14]);
@@ -9512,7 +9555,7 @@ protoOf(CityMap).f13 = function (fl, x, y, tl, tx, ty, limit) {
     // Inline function 'kotlin.collections.plusAssign' call
     var element = new Waypoint(beira[0], beira[1], b.ug_1, Move_WALK_getInstance(), fl);
     out.h(element);
-    var land = this.qo(ex, b.rg_1 + 40);
+    var land = this.ro(ex, b.rg_1 + 40);
     // Inline function 'kotlin.collections.plusAssign' call
     var element_0 = new Waypoint(land[0], land[1], 0.0, Move_DROP_getInstance(), 0);
     out.h(element_0);
@@ -9521,7 +9564,7 @@ protoOf(CityMap).f13 = function (fl, x, y, tl, tx, ty, limit) {
   }
   if (tl === 0) {
     // Inline function 'kotlin.collections.forEach' call
-    var _iterator__ex2g4s = this.d13(gx, gy, tx, ty, limit).j();
+    var _iterator__ex2g4s = this.v13(gx, gy, tx, ty, limit).j();
     while (_iterator__ex2g4s.k()) {
       var element_1 = _iterator__ex2g4s.l();
       // Inline function 'kotlin.collections.plusAssign' call
@@ -9530,9 +9573,9 @@ protoOf(CityMap).f13 = function (fl, x, y, tl, tx, ty, limit) {
     }
     return out;
   }
-  var b_0 = this.a13(tl);
-  var ft = this.e13(b_0);
-  var w = this.d13(gx, gy, ft[0], ft[1], limit);
+  var b_0 = this.s13(tl);
+  var ft = this.w13(b_0);
+  var w = this.v13(gx, gy, ft[0], ft[1], limit);
   var tmp_0;
   if (w.o()) {
     tmp_0 = true;
@@ -9562,10 +9605,10 @@ protoOf(CityMap).f13 = function (fl, x, y, tl, tx, ty, limit) {
     var element_4 = new Waypoint(element_3[0], element_3[1], 0.0, Move_WALK_getInstance(), 0);
     out.h(element_4);
   }
-  var p_0 = this.r10(tl, tx, ty);
+  var p_0 = this.j11(tl, tx, ty);
   var tmp_1;
   if (!(teto(this, b_0.vg_1) == null)) {
-    tmp_1 = this.r10(tl, b_0.wg_1, b_0.rg_1);
+    tmp_1 = this.j11(tl, b_0.wg_1, b_0.rg_1);
   } else {
     // Inline function 'kotlin.doubleArrayOf' call
     tmp_1 = new Float64Array([b_0.wg_1, b_0.rg_1 - 30]);
@@ -9579,11 +9622,11 @@ protoOf(CityMap).f13 = function (fl, x, y, tl, tx, ty, limit) {
   out.h(element_6);
   return out;
 };
-protoOf(CityMap).ro = function (fl, x, y, tl, tx, ty, limit, $super) {
+protoOf(CityMap).so = function (fl, x, y, tl, tx, ty, limit, $super) {
   limit = limit === VOID ? 14000 : limit;
-  return $super === VOID ? this.f13(fl, x, y, tl, tx, ty, limit) : $super.f13.call(this, fl, x, y, tl, tx, ty, limit);
+  return $super === VOID ? this.x13(fl, x, y, tl, tx, ty, limit) : $super.x13.call(this, fl, x, y, tl, tx, ty, limit);
 };
-protoOf(CityMap).nz = function () {
+protoOf(CityMap).f10 = function () {
   return json(CityMap$toJson$lambda(this));
 };
 function Move_WALK_getInstance() {
@@ -9599,42 +9642,42 @@ function Move_DROP_getInstance() {
   return Move_DROP_instance;
 }
 function Evento(tipo, x, y, dura, temLugar) {
-  this.g13_1 = tipo;
-  this.h13_1 = x;
-  this.i13_1 = y;
-  this.j13_1 = dura;
-  this.k13_1 = temLugar;
-  this.l13_1 = -12.0;
-  this.m13_1 = LinkedHashMap_init_$Create$();
-  this.n13_1 = HashMap_init_$Create$();
-  this.o13_1 = HashSet_init_$Create$();
-  this.p13_1 = HashSet_init_$Create$();
-  this.q13_1 = 0.0;
-  this.r13_1 = 0;
-  this.s13_1 = 3.0;
-  this.t13_1 = 0.0;
-  this.u13_1 = emptyList();
-  this.v13_1 = 0;
-  this.w13_1 = null;
-  this.x13_1 = 0.0;
-  this.y13_1 = 0.0;
-  this.z13_1 = 1.0;
-  this.a14_1 = 0.0;
-  this.b14_1 = null;
-  this.c14_1 = ArrayList_init_$Create$_0();
-  this.d14_1 = 0;
+  this.y13_1 = tipo;
+  this.z13_1 = x;
+  this.a14_1 = y;
+  this.b14_1 = dura;
+  this.c14_1 = temLugar;
+  this.d14_1 = -12.0;
+  this.e14_1 = LinkedHashMap_init_$Create$();
+  this.f14_1 = HashMap_init_$Create$();
+  this.g14_1 = HashSet_init_$Create$();
+  this.h14_1 = HashSet_init_$Create$();
+  this.i14_1 = 0.0;
+  this.j14_1 = 0;
+  this.k14_1 = 3.0;
+  this.l14_1 = 0.0;
+  this.m14_1 = emptyList();
+  this.n14_1 = 0;
+  this.o14_1 = null;
+  this.p14_1 = 0.0;
+  this.q14_1 = 0.0;
+  this.r14_1 = 1.0;
+  this.s14_1 = 0.0;
+  this.t14_1 = null;
+  this.u14_1 = ArrayList_init_$Create$_0();
+  this.v14_1 = 0;
 }
-protoOf(Evento).e14 = function () {
-  return this.l13_1 >= 0;
+protoOf(Evento).w14 = function () {
+  return this.d14_1 >= 0;
 };
 function festa_0($this, tipo, x, y, z, quem, n) {
   z = z === VOID ? 0.0 : z;
   quem = quem === VOID ? '' : quem;
   n = n === VOID ? 0 : n;
-  return $this.kp_1.gn(x, y, VOID, Eventos$festa$lambda(tipo, x, y, z, quem, n));
+  return $this.lp_1.hn(x, y, VOID, Eventos$festa$lambda(tipo, x, y, z, quem, n));
 }
 function diz_0($this, p, texto, icone) {
-  return $this.kp_1.in(p.hn(), 'festa', texto, icone);
+  return $this.lp_1.jn(p.in(), 'festa', texto, icone);
 }
 function longe_0($this, p, x, y) {
   var tmp0 = p.sk_1 - x;
@@ -9644,20 +9687,20 @@ function longe_0($this, p, x, y) {
 }
 function perto($this, x, y, raio) {
   // Inline function 'kotlin.collections.filter' call
-  var tmp0 = $this.kp_1.kh_1.z2();
+  var tmp0 = $this.lp_1.kh_1.z2();
   // Inline function 'kotlin.collections.filterTo' call
   var destination = ArrayList_init_$Create$_0();
   var _iterator__ex2g4s = tmp0.j();
   while (_iterator__ex2g4s.k()) {
     var element = _iterator__ex2g4s.l();
-    if (element.fn() && element.pm_1 == null && element.vk_1 === 0 && longe_0($this, element, x, y) < raio) {
+    if (element.gn() && element.qm_1 == null && element.vk_1 === 0 && longe_0($this, element, x, y) < raio) {
       destination.h(element);
     }
   }
   return destination;
 }
 function soma($this, p, n) {
-  var tmp0_elvis_lhs = $this.np_1;
+  var tmp0_elvis_lhs = $this.op_1;
   var tmp;
   if (tmp0_elvis_lhs == null) {
     return Unit_instance;
@@ -9665,27 +9708,27 @@ function soma($this, p, n) {
     tmp = tmp0_elvis_lhs;
   }
   var e = tmp;
-  var tmp0 = e.m13_1;
-  var tmp2 = p.hn();
-  var tmp1_elvis_lhs = e.m13_1.i1(p.hn());
+  var tmp0 = e.e14_1;
+  var tmp2 = p.in();
+  var tmp1_elvis_lhs = e.e14_1.i1(p.in());
   // Inline function 'kotlin.collections.set' call
   var value = (tmp1_elvis_lhs == null ? 0.0 : tmp1_elvis_lhs) + n;
   tmp0.a3(tmp2, value);
-  var tmp0_0 = e.n13_1;
-  var tmp2_0 = p.hn();
+  var tmp0_0 = e.f14_1;
+  var tmp2_0 = p.in();
   // Inline function 'kotlin.collections.set' call
-  var value_0 = $this.kp_1.uh_1;
+  var value_0 = $this.lp_1.uh_1;
   tmp0_0.a3(tmp2_0, value_0);
 }
 function vale($this, tipo) {
-  var tmp0_safe_receiver = $this.np_1;
+  var tmp0_safe_receiver = $this.op_1;
   var tmp;
   if (tmp0_safe_receiver == null) {
     tmp = null;
   } else {
     // Inline function 'kotlin.takeIf' call
     var tmp_0;
-    if (tmp0_safe_receiver.g13_1 === tipo && tmp0_safe_receiver.e14()) {
+    if (tmp0_safe_receiver.y13_1 === tipo && tmp0_safe_receiver.w14()) {
       tmp_0 = tmp0_safe_receiver;
     } else {
       tmp_0 = null;
@@ -9695,21 +9738,21 @@ function vale($this, tipo) {
   return tmp;
 }
 function limpa($this) {
-  var tmp0_safe_receiver = $this.np_1;
-  var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.b14_1;
+  var tmp0_safe_receiver = $this.op_1;
+  var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.t14_1;
   if (tmp1_safe_receiver == null)
     null;
   else {
     // Inline function 'kotlin.let' call
-    tmp1_safe_receiver.lq_1 = 0.0;
-    $this.kp_1.lh_1.y1(tmp1_safe_receiver);
+    tmp1_safe_receiver.mq_1 = 0.0;
+    $this.lp_1.lh_1.y1(tmp1_safe_receiver);
   }
-  $this.np_1 = null;
-  $this.rp_1.j3();
-  $this.pp_1 = 75.0;
+  $this.op_1 = null;
+  $this.sp_1.j3();
+  $this.qp_1 = 75.0;
 }
 function lugar($this, aberto) {
-  var gente = toList_1($this.kp_1.kh_1.z2());
+  var gente = toList_1($this.lp_1.kh_1.z2());
   if (gente.o())
     return null;
   // Inline function 'kotlin.repeat' call
@@ -9718,17 +9761,17 @@ function lugar($this, aberto) {
     do {
       var index = inductionVariable;
       inductionVariable = inductionVariable + 1 | 0;
-      var p = gente.m($this.lp_1.p(gente.n()));
-      var a = $this.lp_1.mb() * 2 * 3.141592653589793;
-      var d = 1300 + $this.lp_1.mb() * (1700 + imul(index, 20) | 0);
+      var p = gente.m($this.mp_1.p(gente.n()));
+      var a = $this.mp_1.mb() * 2 * 3.141592653589793;
+      var d = 1300 + $this.mp_1.mb() * (1700 + imul(index, 20) | 0);
       var tmp = p.sk_1;
       // Inline function 'kotlin.math.cos' call
       var tmp$ret$2 = Math.cos(a);
-      var tmp_0 = coerceIn(tmp + tmp$ret$2 * d, 1100.0, $this.mp_1.on_1 - 1100);
+      var tmp_0 = coerceIn(tmp + tmp$ret$2 * d, 1100.0, $this.np_1.pn_1 - 1100);
       var tmp_1 = p.tk_1;
       // Inline function 'kotlin.math.sin' call
       var tmp$ret$3 = Math.sin(a);
-      var q = $this.mp_1.qo(tmp_0, coerceIn(tmp_1 + tmp$ret$3 * d, 1100.0, $this.mp_1.pn_1 - 1100));
+      var q = $this.np_1.ro(tmp_0, coerceIn(tmp_1 + tmp$ret$3 * d, 1100.0, $this.np_1.qn_1 - 1100));
       if (bom($this, q[0], q[1], aberto, index < 110 ? 1.0 : 0.62))
         return q;
     }
@@ -9736,12 +9779,12 @@ function lugar($this, aberto) {
   return null;
 }
 function bom($this, x, y, aberto, f) {
-  if ($this.mp_1.jp(x, y) === 2)
+  if ($this.np_1.kp(x, y) === 2)
     return false;
-  var b = $this.mp_1.z12(x, y);
-  var tmp0 = b.a10_1 - x;
+  var b = $this.np_1.r13(x, y);
+  var tmp0 = b.s10_1 - x;
   // Inline function 'kotlin.math.hypot' call
-  var y_0 = b.b10_1 - y;
+  var y_0 = b.t10_1 - y;
   if (hypot(tmp0, y_0) < 950)
     return false;
   var inductionVariable = 0;
@@ -9757,29 +9800,29 @@ function bom($this, x, y, aberto, f) {
         var tmp = x + Math.cos(a) * aberto * k;
         // Inline function 'kotlin.math.sin' call
         var tmp$ret$2 = Math.sin(a);
-        if ($this.mp_1.vs(tmp, y + tmp$ret$2 * aberto * k))
+        if ($this.np_1.ws(tmp, y + tmp$ret$2 * aberto * k))
           return false;
       }
     }
      while (inductionVariable < 12);
-  if (!$this.f14(x, y, f))
+  if (!$this.x14(x, y, f))
     return false;
   // Inline function 'kotlin.collections.isNotEmpty' call
-  return !$this.mp_1.ro(0, b.a10_1, b.b10_1 + 130, 0, x, y).o();
+  return !$this.np_1.so(0, b.s10_1, b.t10_1 + 130, 0, x, y).o();
 }
 function abre($this, e) {
-  switch (e.g13_1) {
+  switch (e.y13_1) {
     case 'ladrao':
-      var b = $this.kp_1.g14('larapio', 1, e.h13_1, e.i13_1);
-      b.kq_1 = 10.0 + imul(5, coerceAtMost_1($this.kp_1.kh_1.n(), 9));
-      b.lq_1 = b.kq_1;
-      e.b14_1 = b;
+      var b = $this.lp_1.y14('larapio', 1, e.z13_1, e.a14_1);
+      b.lq_1 = 10.0 + imul(5, coerceAtMost_1($this.lp_1.kh_1.n(), 9));
+      b.mq_1 = b.lq_1;
+      e.t14_1 = b;
       break;
     case 'tesouro':
       var k = 0;
       $l$loop: while (true) {
         var tmp;
-        if (e.c14_1.n() < 5) {
+        if (e.u14_1.n() < 5) {
           var _unary__edvuaz = k;
           k = _unary__edvuaz + 1 | 0;
           tmp = _unary__edvuaz < 160;
@@ -9789,19 +9832,19 @@ function abre($this, e) {
         if (!tmp) {
           break $l$loop;
         }
-        var a = $this.lp_1.mb() * 2 * 3.141592653589793;
-        var d = 180 + $this.lp_1.mb() * 760;
-        var tmp_0 = e.h13_1;
+        var a = $this.mp_1.mb() * 2 * 3.141592653589793;
+        var d = 180 + $this.mp_1.mb() * 760;
+        var tmp_0 = e.z13_1;
         // Inline function 'kotlin.math.cos' call
         var tmp_1 = tmp_0 + Math.cos(a) * d;
-        var tmp_2 = e.i13_1;
+        var tmp_2 = e.a14_1;
         // Inline function 'kotlin.math.sin' call
         var tmp$ret$1 = Math.sin(a);
-        var q = $this.mp_1.qo(tmp_1, tmp_2 + tmp$ret$1 * d);
+        var q = $this.np_1.ro(tmp_1, tmp_2 + tmp$ret$1 * d);
         var tmp_3;
         var tmp_4;
-        if (!($this.mp_1.jp(q[0], q[1]) === 2)) {
-          var tmp0 = e.c14_1;
+        if (!($this.np_1.kp(q[0], q[1]) === 2)) {
+          var tmp0 = e.u14_1;
           var tmp$ret$2;
           $l$block_0: {
             // Inline function 'kotlin.collections.none' call
@@ -9834,87 +9877,87 @@ function abre($this, e) {
         }
         if (tmp_4) {
           // Inline function 'kotlin.collections.isNotEmpty' call
-          tmp_3 = !$this.mp_1.ro(0, q[0], q[1], 0, e.h13_1, e.i13_1).o();
+          tmp_3 = !$this.np_1.so(0, q[0], q[1], 0, e.z13_1, e.a14_1).o();
         } else {
           tmp_3 = false;
         }
         if (tmp_3) {
           // Inline function 'kotlin.collections.plusAssign' call
-          e.c14_1.h(q);
+          e.u14_1.h(q);
         }
       }
 
       break;
     case 'caixa':
-      e.a14_1 = 1500.0;
+      e.s14_1 = 1500.0;
       break;
   }
 }
 function caminho($this, e) {
   // Inline function 'kotlin.collections.filter' call
-  var tmp0 = $this.mp_1.vn_1;
+  var tmp0 = $this.np_1.wn_1;
   // Inline function 'kotlin.collections.filterTo' call
   var destination = ArrayList_init_$Create$_0();
   var _iterator__ex2g4s = tmp0.j();
   while (_iterator__ex2g4s.k()) {
     var element = _iterator__ex2g4s.l();
-    var tmp0_0 = element.qg_1 + element.sg_1 / 2 - e.h13_1;
+    var tmp0_0 = element.qg_1 + element.sg_1 / 2 - e.z13_1;
     // Inline function 'kotlin.math.hypot' call
-    var y = element.rg_1 - e.i13_1;
+    var y = element.rg_1 - e.a14_1;
     var containsArg = hypot(tmp0_0, y);
     if (2300.0 <= containsArg ? containsArg <= 4300.0 : false) {
       destination.h(element);
     }
   }
-  var _iterator__ex2g4s_0 = take(shuffled(destination, $this.lp_1), 14).j();
+  var _iterator__ex2g4s_0 = take(shuffled(destination, $this.mp_1), 14).j();
   $l$loop_0: while (_iterator__ex2g4s_0.k()) {
     var b = _iterator__ex2g4s_0.l();
-    var rota = $this.mp_1.ro(0, e.h13_1, e.i13_1, 0, b.qg_1 + b.sg_1 / 2, b.rg_1 + 95);
+    var rota = $this.np_1.so(0, e.z13_1, e.a14_1, 0, b.qg_1 + b.sg_1 / 2, b.rg_1 + 95);
     if (rota.o())
       continue $l$loop_0;
-    var x = e.h13_1;
-    var y_0 = e.i13_1;
+    var x = e.z13_1;
+    var y_0 = e.a14_1;
     var d = 0.0;
     var _iterator__ex2g4s_1 = rota.j();
     while (_iterator__ex2g4s_1.k()) {
       var p = _iterator__ex2g4s_1.l();
       var tmp = d;
-      var tmp0_1 = p.st_1 - x;
+      var tmp0_1 = p.tt_1 - x;
       // Inline function 'kotlin.math.hypot' call
-      var y_1 = p.tt_1 - y_0;
+      var y_1 = p.ut_1 - y_0;
       d = tmp + hypot(tmp0_1, y_1);
-      x = p.st_1;
-      y_0 = p.tt_1;
+      x = p.tt_1;
+      y_0 = p.ut_1;
     }
     if (d > 5600)
       continue $l$loop_0;
-    e.u13_1 = rota;
-    e.w13_1 = b;
-    e.z13_1 = d;
-    e.y13_1 = d;
-    $this.sp_1.cg_1 = e.h13_1;
-    $this.sp_1.dg_1 = e.i13_1;
-    var tmp0_2 = $this.rp_1;
+    e.m14_1 = rota;
+    e.o14_1 = b;
+    e.r14_1 = d;
+    e.q14_1 = d;
+    $this.tp_1.cg_1 = e.z13_1;
+    $this.tp_1.dg_1 = e.a14_1;
+    var tmp0_2 = $this.sp_1;
     // Inline function 'kotlin.collections.plusAssign' call
-    var element_0 = $this.sp_1;
+    var element_0 = $this.tp_1;
     tmp0_2.h(element_0);
-    var tmp0_3 = $this.rp_1;
+    var tmp0_3 = $this.sp_1;
     // Inline function 'kotlin.collections.plusAssign' call
-    var element_1 = new Coisa($this.kp_1.so(), 'mamae', b.qg_1 + b.sg_1 / 2 + 62, b.rg_1 + 78);
+    var element_1 = new Coisa($this.lp_1.to(), 'mamae', b.qg_1 + b.sg_1 / 2 + 62, b.rg_1 + 78);
     tmp0_3.h(element_1);
     return true;
   }
   return false;
 }
 function crianca($this, e, dt) {
-  var c = $this.sp_1;
-  if (!e.e14()) {
-    $this.sp_1.gg_1 = 0.0;
-    e.r13_1 = 0;
+  var c = $this.tp_1;
+  if (!e.w14()) {
+    $this.tp_1.gg_1 = 0.0;
+    e.j14_1 = 0;
     return Unit_instance;
   }
   var turma = perto($this, c.cg_1, c.dg_1, 380.0);
-  var tmp0 = $this.kp_1.lh_1;
+  var tmp0 = $this.lp_1.lh_1;
   var tmp$ret$0;
   $l$block_0: {
     // Inline function 'kotlin.collections.any' call
@@ -9932,10 +9975,10 @@ function crianca($this, e, dt) {
     while (_iterator__ex2g4s.k()) {
       var element = _iterator__ex2g4s.l();
       var tmp_0;
-      if (!element.fs() && element.gq_1 === 0) {
-        var tmp0_0 = element.eq_1 - c.cg_1;
+      if (!element.gs() && element.hq_1 === 0) {
+        var tmp0_0 = element.fq_1 - c.cg_1;
         // Inline function 'kotlin.math.hypot' call
-        var y = element.fq_1 - c.dg_1;
+        var y = element.gq_1 - c.dg_1;
         tmp_0 = hypot(tmp0_0, y) < 235;
       } else {
         tmp_0 = false;
@@ -9948,63 +9991,63 @@ function crianca($this, e, dt) {
     tmp$ret$0 = false;
   }
   var medo = tmp$ret$0;
-  e.r13_1 = medo ? 2 : turma.o() ? 0 : 1;
+  e.j14_1 = medo ? 2 : turma.o() ? 0 : 1;
   var _iterator__ex2g4s_0 = turma.j();
   while (_iterator__ex2g4s_0.k()) {
     var p = _iterator__ex2g4s_0.l();
     soma($this, p, dt);
   }
-  e.s13_1 = e.s13_1 - dt;
+  e.k14_1 = e.k14_1 - dt;
   var tmp_1;
-  if (e.s13_1 <= 0) {
+  if (e.k14_1 <= 0) {
     // Inline function 'kotlin.collections.isNotEmpty' call
     tmp_1 = !turma.o();
   } else {
     tmp_1 = false;
   }
   if (tmp_1) {
-    e.s13_1 = 7.0;
+    e.k14_1 = 7.0;
     ataque($this, c.cg_1, c.dg_1, 1 + turma.n() | 0, 9);
   }
-  if (e.r13_1 === 1) {
+  if (e.j14_1 === 1) {
     // Inline function 'kotlin.math.min' call
     var b = 112.0 + imul(14, turma.n());
     var v = Math.min(185.0, b) * dt;
-    while (v > 0 && e.v13_1 < e.u13_1.n()) {
-      var q = e.u13_1.m(e.v13_1);
-      var tmp0_1 = q.st_1 - c.cg_1;
+    while (v > 0 && e.n14_1 < e.m14_1.n()) {
+      var q = e.m14_1.m(e.n14_1);
+      var tmp0_1 = q.tt_1 - c.cg_1;
       // Inline function 'kotlin.math.hypot' call
-      var y_0 = q.tt_1 - c.dg_1;
+      var y_0 = q.ut_1 - c.dg_1;
       var d = hypot(tmp0_1, y_0);
       if (d > 1) {
-        c.gg_1 = (q.st_1 - c.cg_1) / d;
-        c.hg_1 = (q.tt_1 - c.dg_1) / d;
+        c.gg_1 = (q.tt_1 - c.cg_1) / d;
+        c.hg_1 = (q.ut_1 - c.dg_1) / d;
       }
       if (d <= v) {
-        c.cg_1 = q.st_1;
-        c.dg_1 = q.tt_1;
-        e.v13_1 = e.v13_1 + 1 | 0;
-        e.y13_1 = e.y13_1 - d;
+        c.cg_1 = q.tt_1;
+        c.dg_1 = q.ut_1;
+        e.n14_1 = e.n14_1 + 1 | 0;
+        e.q14_1 = e.q14_1 - d;
         v = v - d;
       } else {
         c.cg_1 = c.cg_1 + c.gg_1 * v;
         c.dg_1 = c.dg_1 + c.hg_1 * v;
-        e.y13_1 = e.y13_1 - v;
+        e.q14_1 = e.q14_1 - v;
         v = 0.0;
       }
     }
-    if (e.v13_1 >= e.u13_1.n()) {
+    if (e.n14_1 >= e.m14_1.n()) {
       festa_0($this, 'abraco', c.cg_1, c.dg_1, 60.0);
       fim($this, e, 'O P\xE3ozinho chegou em casa!', true);
       return Unit_instance;
     }
   }
-  e.h13_1 = c.cg_1;
-  e.i13_1 = c.dg_1;
-  e.q13_1 = 1 - coerceAtLeast_0(e.y13_1, 0.0) / e.z13_1;
+  e.z13_1 = c.cg_1;
+  e.a14_1 = c.dg_1;
+  e.i14_1 = 1 - coerceAtLeast_0(e.q14_1, 0.0) / e.r14_1;
 }
 function ataque($this, x, y, n, teto) {
-  var tmp0 = $this.kp_1.lh_1;
+  var tmp0 = $this.lp_1.lh_1;
   var tmp$ret$0;
   $l$block: {
     // Inline function 'kotlin.collections.count' call
@@ -10023,10 +10066,10 @@ function ataque($this, x, y, n, teto) {
     while (_iterator__ex2g4s.k()) {
       var element = _iterator__ex2g4s.l();
       var tmp_0;
-      if (!element.fs()) {
-        var tmp0_0 = element.eq_1 - x;
+      if (!element.gs()) {
+        var tmp0_0 = element.fq_1 - x;
         // Inline function 'kotlin.math.hypot' call
-        var y_0 = element.fq_1 - y;
+        var y_0 = element.gq_1 - y;
         tmp_0 = hypot(tmp0_0, y_0) < 1000;
       } else {
         tmp_0 = false;
@@ -10038,9 +10081,9 @@ function ataque($this, x, y, n, teto) {
     }
     tmp$ret$0 = count;
   }
-  if (tmp$ret$0 >= (teto + $this.kp_1.kh_1.n() | 0))
+  if (tmp$ret$0 >= (teto + $this.lp_1.kh_1.n() | 0))
     return Unit_instance;
-  var a = $this.lp_1.mb() * 2 * 3.141592653589793;
+  var a = $this.mp_1.mb() * 2 * 3.141592653589793;
   // Inline function 'kotlin.math.min' call
   // Inline function 'kotlin.repeat' call
   var times = Math.min(n, 6);
@@ -10054,55 +10097,55 @@ function ataque($this, x, y, n, teto) {
       var tmp_1 = x + Math.cos(b) * 760;
       // Inline function 'kotlin.math.sin' call
       var tmp$ret$7 = Math.sin(b);
-      var q = $this.mp_1.qo(tmp_1, y + tmp$ret$7 * 860);
-      if (!($this.mp_1.jp(q[0], q[1]) === 2)) {
-        $this.kp_1.g14($this.lp_1.p(4) === 0 ? 'apressado' : 'zumbi', $this.kp_1.h14(x, y), q[0], q[1]);
+      var q = $this.np_1.ro(tmp_1, y + tmp$ret$7 * 860);
+      if (!($this.np_1.kp(q[0], q[1]) === 2)) {
+        $this.lp_1.y14($this.mp_1.p(4) === 0 ? 'apressado' : 'zumbi', $this.lp_1.z14(x, y), q[0], q[1]);
       }
     }
      while (inductionVariable < times);
 }
 function cacada($this, e, dt) {
-  if (!e.e14())
+  if (!e.w14())
     return Unit_instance;
-  e.s13_1 = e.s13_1 - dt;
-  if (e.s13_1 > 0)
+  e.k14_1 = e.k14_1 - dt;
+  if (e.k14_1 > 0)
     return Unit_instance;
-  e.s13_1 = 2.6;
-  var _iterator__ex2g4s = $this.kp_1.kh_1.z2().j();
+  e.k14_1 = 2.6;
+  var _iterator__ex2g4s = $this.lp_1.kh_1.z2().j();
   while (_iterator__ex2g4s.k()) {
     var p = _iterator__ex2g4s.l();
-    if (p.fn() && $this.kp_1.lh_1.n() < 110) {
+    if (p.gn() && $this.lp_1.lh_1.n() < 110) {
       ataque($this, p.sk_1, p.tk_1, 2, 9);
     }
   }
 }
 function caixa($this, e, dt) {
-  if (!e.e14())
+  if (!e.w14())
     return Unit_instance;
-  if (e.a14_1 > 0) {
-    e.a14_1 = e.a14_1 - 190 * dt;
-    if (e.a14_1 <= 0) {
-      e.a14_1 = 0.0;
-      festa_0($this, 'caiu', e.h13_1, e.i13_1);
-      var _iterator__ex2g4s = perto($this, e.h13_1, e.i13_1, 90.0).j();
+  if (e.s14_1 > 0) {
+    e.s14_1 = e.s14_1 - 190 * dt;
+    if (e.s14_1 <= 0) {
+      e.s14_1 = 0.0;
+      festa_0($this, 'caiu', e.z13_1, e.a14_1);
+      var _iterator__ex2g4s = perto($this, e.z13_1, e.a14_1, 90.0).j();
       while (_iterator__ex2g4s.k()) {
         var p = _iterator__ex2g4s.l();
-        var q = $this.mp_1.qo(p.sk_1 + 130, p.tk_1 + 90);
+        var q = $this.np_1.ro(p.sk_1 + 130, p.tk_1 + 90);
         p.sk_1 = q[0];
         p.tk_1 = q[1];
       }
     }
     return Unit_instance;
   }
-  if (e.r13_1 === 2) {
-    e.t13_1 = e.t13_1 - dt;
-    if (e.t13_1 <= 0) {
+  if (e.j14_1 === 2) {
+    e.l14_1 = e.l14_1 - dt;
+    if (e.l14_1 <= 0) {
       fim($this, e, 'O caixote abriu!', true);
     }
     return Unit_instance;
   }
-  var turma = perto($this, e.h13_1, e.i13_1, 240.0);
-  var tmp0 = $this.kp_1.lh_1;
+  var turma = perto($this, e.z13_1, e.a14_1, 240.0);
+  var tmp0 = $this.lp_1.lh_1;
   var tmp$ret$0;
   $l$block_0: {
     // Inline function 'kotlin.collections.any' call
@@ -10120,10 +10163,10 @@ function caixa($this, e, dt) {
     while (_iterator__ex2g4s_0.k()) {
       var element = _iterator__ex2g4s_0.l();
       var tmp_0;
-      if (!element.fs() && element.gq_1 === 0) {
-        var tmp0_0 = element.eq_1 - e.h13_1;
+      if (!element.gs() && element.hq_1 === 0) {
+        var tmp0_0 = element.fq_1 - e.z13_1;
         // Inline function 'kotlin.math.hypot' call
-        var y = element.fq_1 - e.i13_1;
+        var y = element.gq_1 - e.a14_1;
         tmp_0 = hypot(tmp0_0, y) < 240.0;
       } else {
         tmp_0 = false;
@@ -10136,17 +10179,17 @@ function caixa($this, e, dt) {
     tmp$ret$0 = false;
   }
   var sujo = tmp$ret$0;
-  e.s13_1 = e.s13_1 - dt;
+  e.k14_1 = e.k14_1 - dt;
   var tmp_1;
-  if (e.s13_1 <= 0) {
+  if (e.k14_1 <= 0) {
     // Inline function 'kotlin.collections.isNotEmpty' call
     tmp_1 = !turma.o();
   } else {
     tmp_1 = false;
   }
   if (tmp_1) {
-    e.s13_1 = 6.0;
-    ataque($this, e.h13_1, e.i13_1, 2 + turma.n() | 0, 10);
+    e.k14_1 = 6.0;
+    ataque($this, e.z13_1, e.a14_1, 2 + turma.n() | 0, 10);
   }
   var _iterator__ex2g4s_1 = turma.j();
   while (_iterator__ex2g4s_1.k()) {
@@ -10167,20 +10210,20 @@ function caixa($this, e, dt) {
   } else {
     tmp_3 = 0;
   }
-  tmp_2.r13_1 = tmp_3;
+  tmp_2.j14_1 = tmp_3;
   if (turma.o() || sujo)
     return Unit_instance;
   var tmp_5 = e;
-  var tmp_6 = e.q13_1;
+  var tmp_6 = e.i14_1;
   // Inline function 'kotlin.math.min' call
   var b = turma.n();
-  tmp_5.q13_1 = tmp_6 + dt * (0.055 + 0.022 * Math.min(6, b));
-  if (e.q13_1 < 1)
+  tmp_5.i14_1 = tmp_6 + dt * (0.055 + 0.022 * Math.min(6, b));
+  if (e.i14_1 < 1)
     return Unit_instance;
-  e.q13_1 = 1.0;
-  e.r13_1 = 2;
-  e.t13_1 = 7.0;
-  festa_0($this, 'abriu', e.h13_1, e.i13_1, 90.0);
+  e.i14_1 = 1.0;
+  e.j14_1 = 2;
+  e.l14_1 = 7.0;
+  festa_0($this, 'abriu', e.z13_1, e.a14_1, 90.0);
   // Inline function 'kotlin.repeat' call
   var times = 8 + imul(3, coerceAtMost_1(turma.n(), 6)) | 0;
   var inductionVariable = 0;
@@ -10188,7 +10231,7 @@ function caixa($this, e, dt) {
     do {
       var index = inductionVariable;
       inductionVariable = inductionVariable + 1 | 0;
-      $this.kp_1.v14('part:' + ((index % 5 | 0) === 0 ? Companion_getInstance_0().q14_1.m($this.lp_1.p(Companion_getInstance_0().q14_1.n())) : comum($this)), e.h13_1, e.i13_1);
+      $this.lp_1.n15('part:' + ((index % 5 | 0) === 0 ? Companion_getInstance_0().i15_1.m($this.mp_1.p(Companion_getInstance_0().i15_1.n())) : comum($this)), e.z13_1, e.a14_1);
     }
      while (inductionVariable < times);
   // Inline function 'kotlin.repeat' call
@@ -10197,12 +10240,12 @@ function caixa($this, e, dt) {
     do {
       var index_0 = inductionVariable_0;
       inductionVariable_0 = inductionVariable_0 + 1 | 0;
-      $this.kp_1.v14('coin:5', e.h13_1, e.i13_1);
+      $this.lp_1.n15('coin:5', e.z13_1, e.a14_1);
     }
      while (inductionVariable_0 < 6);
 }
 function chuva($this, e, dt) {
-  var i = $this.rp_1.j();
+  var i = $this.sp_1.j();
   $l$loop_1: while (i.k()) {
     var c = i.l();
     if (c.eg_1 > 0) {
@@ -10213,7 +10256,7 @@ function chuva($this, e, dt) {
       var tmp_0 = c;
       var tmp_1 = c.cg_1;
       // Inline function 'kotlin.math.sin' call
-      var x = $this.kp_1.uh_1 * 1.8 + c.ag_1;
+      var x = $this.lp_1.uh_1 * 1.8 + c.ag_1;
       tmp_0.cg_1 = tmp_1 + Math.sin(x) * 26 * dt;
     } else {
       c.fg_1 = c.fg_1 - dt;
@@ -10225,13 +10268,13 @@ function chuva($this, e, dt) {
     if (c.eg_1 > 135)
       continue $l$loop_1;
     // Inline function 'kotlin.collections.filter' call
-    var tmp0 = $this.kp_1.kh_1.z2();
+    var tmp0 = $this.lp_1.kh_1.z2();
     // Inline function 'kotlin.collections.filterTo' call
     var destination = ArrayList_init_$Create$_0();
     var _iterator__ex2g4s = tmp0.j();
     while (_iterator__ex2g4s.k()) {
       var element = _iterator__ex2g4s.l();
-      if (element.fn() && element.pm_1 == null && element.vk_1 === 0 && longe_0($this, element, c.cg_1, c.dg_1) < 86) {
+      if (element.gn() && element.qm_1 == null && element.vk_1 === 0 && longe_0($this, element, c.cg_1, c.dg_1) < 86) {
         destination.h(element);
       }
     }
@@ -10271,40 +10314,40 @@ function chuva($this, e, dt) {
     var p = tmp_2;
     i.a2();
     var id = substringAfter(c.bg_1, _Char___init__impl__6a9atx(58));
-    var n = Companion_getInstance_0().q14_1.c1(id) ? 3 : 1;
-    $this.kp_1.w14(p, id, 1);
+    var n = Companion_getInstance_0().i15_1.c1(id) ? 3 : 1;
+    $this.lp_1.o15(p, id, 1);
     soma($this, p, n);
-    festa_0($this, 'pegapeca', c.cg_1, c.dg_1, c.eg_1 + 40, p.hn(), n);
+    festa_0($this, 'pegapeca', c.cg_1, c.dg_1, c.eg_1 + 40, p.in(), n);
   }
-  if (!e.e14() || e.l13_1 > e.j13_1 - 5)
+  if (!e.w14() || e.d14_1 > e.b14_1 - 5)
     return Unit_instance;
-  e.t13_1 = e.t13_1 - dt;
-  if (e.t13_1 > 0 || $this.rp_1.n() > 46)
+  e.l14_1 = e.l14_1 - dt;
+  if (e.l14_1 > 0 || $this.sp_1.n() > 46)
     return Unit_instance;
   var tmp_3 = e;
   // Inline function 'kotlin.math.max' call
-  var b_0 = 0.5 - 0.05 * perto($this, e.h13_1, e.i13_1, 1100.0).n();
-  tmp_3.t13_1 = Math.max(0.16, b_0);
-  var a = $this.lp_1.mb() * 2 * 3.141592653589793;
+  var b_0 = 0.5 - 0.05 * perto($this, e.z13_1, e.a14_1, 1100.0).n();
+  tmp_3.l14_1 = Math.max(0.16, b_0);
+  var a = $this.mp_1.mb() * 2 * 3.141592653589793;
   // Inline function 'kotlin.math.sqrt' call
-  var x_0 = $this.lp_1.mb();
+  var x_0 = $this.mp_1.mb();
   var d = Math.sqrt(x_0) * 640.0;
-  var tmp_4 = e.h13_1;
+  var tmp_4 = e.z13_1;
   // Inline function 'kotlin.math.cos' call
   var tmp_5 = tmp_4 + Math.cos(a) * d;
-  var tmp_6 = e.i13_1;
+  var tmp_6 = e.a14_1;
   // Inline function 'kotlin.math.sin' call
   var tmp$ret$11 = Math.sin(a);
-  var q = $this.mp_1.qo(tmp_5, tmp_6 + tmp$ret$11 * d);
-  if ($this.mp_1.jp(q[0], q[1]) === 2)
+  var q = $this.np_1.ro(tmp_5, tmp_6 + tmp$ret$11 * d);
+  if ($this.np_1.kp(q[0], q[1]) === 2)
     return Unit_instance;
-  var tmp0_0 = $this.rp_1;
+  var tmp0_0 = $this.sp_1;
   // Inline function 'kotlin.collections.plusAssign' call
-  var element_0 = new Coisa($this.kp_1.so(), 'peca:' + ($this.lp_1.p(9) === 0 ? Companion_getInstance_0().q14_1.m($this.lp_1.p(Companion_getInstance_0().q14_1.n())) : comum($this)), q[0], q[1], 950.0, 8.0);
+  var element_0 = new Coisa($this.lp_1.to(), 'peca:' + ($this.mp_1.p(9) === 0 ? Companion_getInstance_0().i15_1.m($this.mp_1.p(Companion_getInstance_0().i15_1.n())) : comum($this)), q[0], q[1], 950.0, 8.0);
   tmp0_0.h(element_0);
 }
 function ladrao($this, e, dt) {
-  var tmp0_elvis_lhs = e.b14_1;
+  var tmp0_elvis_lhs = e.t14_1;
   var tmp;
   if (tmp0_elvis_lhs == null) {
     return Unit_instance;
@@ -10312,30 +10355,30 @@ function ladrao($this, e, dt) {
     tmp = tmp0_elvis_lhs;
   }
   var b = tmp;
-  if (b.fs()) {
-    e.b14_1 = null;
+  if (b.gs()) {
+    e.t14_1 = null;
     return Unit_instance;
   }
-  e.h13_1 = b.eq_1;
-  e.i13_1 = b.fq_1;
-  e.q13_1 = b.lq_1 / b.kq_1;
-  e.t13_1 = e.t13_1 - dt;
+  e.z13_1 = b.fq_1;
+  e.a14_1 = b.gq_1;
+  e.i14_1 = b.mq_1 / b.lq_1;
+  e.l14_1 = e.l14_1 - dt;
 }
 function tesouro($this, e, dt) {
-  var _iterator__ex2g4s = $this.kp_1.kh_1.z2().j();
+  var _iterator__ex2g4s = $this.lp_1.kh_1.z2().j();
   $l$loop_2: while (_iterator__ex2g4s.k()) {
     var p = _iterator__ex2g4s.l();
-    if (p.en_1 <= 0)
+    if (p.fn_1 <= 0)
       continue $l$loop_2;
-    if (!p.fn() || !(p.pm_1 == null) || p.al_1 || p.il_1 > 0) {
-      p.en_1 = 0.0;
+    if (!p.gn() || !(p.qm_1 == null) || p.bl_1 || p.jl_1 > 0) {
+      p.fn_1 = 0.0;
       continue $l$loop_2;
     }
-    p.en_1 = p.en_1 - dt;
-    if (p.en_1 > 0)
+    p.fn_1 = p.fn_1 - dt;
+    if (p.fn_1 > 0)
       continue $l$loop_2;
-    p.en_1 = 0.0;
-    var tmp0 = e.c14_1;
+    p.fn_1 = 0.0;
+    var tmp0 = e.u14_1;
     var tmp$ret$0;
     $l$block_0: {
       // Inline function 'kotlin.collections.minByOrNull' call
@@ -10364,45 +10407,45 @@ function tesouro($this, e, dt) {
     }
     var c = tmp$ret$0;
     var achou = !(c == null) && longe_0($this, p, c[0], c[1]) < 105;
-    var tmp0_0 = $this.rp_1;
+    var tmp0_0 = $this.sp_1;
     // Inline function 'kotlin.collections.plusAssign' call
-    var element = new Coisa($this.kp_1.so(), achou ? 'bauzinho' : 'buraco', p.sk_1, p.tk_1 + 14);
+    var element = new Coisa($this.lp_1.to(), achou ? 'bauzinho' : 'buraco', p.sk_1, p.tk_1 + 14);
     tmp0_0.h(element);
     if (!achou) {
-      festa_0($this, 'minhoca', p.sk_1, p.tk_1 + 14, 0.0, p.hn());
+      festa_0($this, 'minhoca', p.sk_1, p.tk_1 + 14, 0.0, p.in());
       continue $l$loop_2;
     }
-    e.c14_1.y1(c);
-    e.d14_1 = e.d14_1 + 1 | 0;
+    e.u14_1.y1(c);
+    e.v14_1 = e.v14_1 + 1 | 0;
     soma($this, p, 1.0);
-    festa_0($this, 'achou', p.sk_1, p.tk_1 + 14, 0.0, p.hn(), e.d14_1);
-    $this.kp_1.v14('part:' + Companion_getInstance_0().q14_1.m($this.lp_1.p(Companion_getInstance_0().q14_1.n())), p.sk_1, p.tk_1);
+    festa_0($this, 'achou', p.sk_1, p.tk_1 + 14, 0.0, p.in(), e.v14_1);
+    $this.lp_1.n15('part:' + Companion_getInstance_0().i15_1.m($this.mp_1.p(Companion_getInstance_0().i15_1.n())), p.sk_1, p.tk_1);
     // Inline function 'kotlin.repeat' call
     var inductionVariable = 0;
     if (inductionVariable < 3)
       do {
         var index = inductionVariable;
         inductionVariable = inductionVariable + 1 | 0;
-        $this.kp_1.v14('part:' + comum($this), p.sk_1, p.tk_1);
+        $this.lp_1.n15('part:' + comum($this), p.sk_1, p.tk_1);
       }
        while (inductionVariable < 3);
     // Inline function 'kotlin.collections.isNotEmpty' call
-    if (!e.c14_1.o()) {
-      var _iterator__ex2g4s_0 = $this.kp_1.kh_1.z2().j();
+    if (!e.u14_1.o()) {
+      var _iterator__ex2g4s_0 = $this.lp_1.kh_1.z2().j();
       while (_iterator__ex2g4s_0.k()) {
         var o = _iterator__ex2g4s_0.l();
-        if (e.p13_1.c1(o.hn()) && !(o === p)) {
-          diz_0($this, o, p.rk_1.vo_1 + ' achou um tesouro! Restam ' + e.c14_1.n(), 'tesouro');
+        if (e.h14_1.c1(o.in()) && !(o === p)) {
+          diz_0($this, o, p.rk_1.wo_1 + ' achou um tesouro! Restam ' + e.u14_1.n(), 'tesouro');
         }
       }
     }
   }
-  if (e.e14() && e.c14_1.o()) {
+  if (e.w14() && e.u14_1.o()) {
     fim($this, e, 'Todos os tesouros foram achados!', true);
   }
 }
 function calor($this, p, e) {
-  var tmp0 = e.c14_1;
+  var tmp0 = e.u14_1;
   var tmp$ret$0;
   $l$block: {
     // Inline function 'kotlin.collections.minOfOrNull' call
@@ -10427,17 +10470,17 @@ function calor($this, p, e) {
   return d < 105 ? 4 : d < 230 ? 3 : d < 420 ? 2 : d < 660 ? 1 : 0;
 }
 function comum($this) {
-  return Companion_getInstance_0().r14_1.m($this.lp_1.p(Companion_getInstance_0().r14_1.n()));
+  return Companion_getInstance_0().j15_1.m($this.mp_1.p(Companion_getInstance_0().j15_1.n()));
 }
 function boa($this, p) {
   // Inline function 'kotlin.collections.filter' call
-  var tmp0 = Catalog_getInstance().tw_1;
+  var tmp0 = Catalog_getInstance().ww_1;
   // Inline function 'kotlin.collections.filterTo' call
   var destination = ArrayList_init_$Create$_0();
   var _iterator__ex2g4s = tmp0.j();
   while (_iterator__ex2g4s.k()) {
     var element = _iterator__ex2g4s.l();
-    if (!p.x14(element.ru_1) && element.bv_1 <= (p.y14() + 12 | 0)) {
+    if (!p.p15(element.su_1) && element.cv_1 <= (p.q15() + 12 | 0)) {
       destination.h(element);
     }
   }
@@ -10448,7 +10491,7 @@ function boa($this, p) {
   while (_iterator__ex2g4s_0.k()) {
     var element_0 = _iterator__ex2g4s_0.l();
     // Inline function 'kotlin.collections.filter' call
-    var tmp0_0 = element_0.dv_1;
+    var tmp0_0 = element_0.ev_1;
     // Inline function 'kotlin.collections.filterTo' call
     var destination_1 = LinkedHashMap_init_$Create$();
     // Inline function 'kotlin.collections.iterator' call
@@ -10459,7 +10502,7 @@ function boa($this, p) {
       var k = element_1.u();
       // Inline function 'kotlin.collections.component2' call
       var n = element_1.v();
-      if (Companion_getInstance_0().q14_1.c1(k) && compare(p.z14('part:' + k), fromInt(n)) < 0) {
+      if (Companion_getInstance_0().i15_1.c1(k) && compare(p.r15('part:' + k), fromInt(n)) < 0) {
         destination_1.a3(element_1.u(), element_1.v());
       }
     }
@@ -10467,31 +10510,31 @@ function boa($this, p) {
     addAll(destination_0, list);
   }
   var falta = destination_0;
-  return falta.o() ? Companion_getInstance_0().q14_1.m($this.lp_1.p(Companion_getInstance_0().q14_1.n())) : falta.m($this.lp_1.p(falta.n()));
+  return falta.o() ? Companion_getInstance_0().i15_1.m($this.mp_1.p(Companion_getInstance_0().i15_1.n())) : falta.m($this.mp_1.p(falta.n()));
 }
 function fim($this, e, texto, deuCerto) {
-  var l = $this.a15(e);
-  var junto = Companion_getInstance_0().p14_1.c1(e.g13_1);
-  $this.np_1 = null;
-  var tmp0_safe_receiver = e.b14_1;
+  var l = $this.s15(e);
+  var junto = Companion_getInstance_0().h15_1.c1(e.y13_1);
+  $this.op_1 = null;
+  var tmp0_safe_receiver = e.t14_1;
   if (tmp0_safe_receiver == null)
     null;
   else {
     // Inline function 'kotlin.let' call
-    tmp0_safe_receiver.lq_1 = 0.0;
-    $this.kp_1.lh_1.y1(tmp0_safe_receiver);
+    tmp0_safe_receiver.mq_1 = 0.0;
+    $this.lp_1.lh_1.y1(tmp0_safe_receiver);
   }
-  if (e.g13_1 === 'tesouro') {
-    $this.rp_1.j3();
+  if (e.y13_1 === 'tesouro') {
+    $this.sp_1.j3();
   } else {
-    removeAll($this.rp_1, Eventos$fim$lambda);
+    removeAll($this.sp_1, Eventos$fim$lambda);
   }
-  if (!(e.g13_1 === 'crianca')) {
-    $this.rp_1.j3();
+  if (!(e.y13_1 === 'crianca')) {
+    $this.sp_1.j3();
   }
-  $this.pp_1 = 75.0;
-  if (e.g13_1 === 'crianca')
-    $this.up_1 = 6.0;
+  $this.qp_1 = 75.0;
+  if (e.y13_1 === 'crianca')
+    $this.vp_1 = 6.0;
   // Inline function 'kotlin.collections.mapNotNull' call
   var tmp0 = take(l, 3);
   // Inline function 'kotlin.collections.mapNotNullTo' call
@@ -10500,7 +10543,7 @@ function fim($this, e, texto, deuCerto) {
   var _iterator__ex2g4s = tmp0.j();
   while (_iterator__ex2g4s.k()) {
     var element = _iterator__ex2g4s.l();
-    var tmp0_safe_receiver_0 = $this.kp_1.kh_1.i1(element.u());
+    var tmp0_safe_receiver_0 = $this.lp_1.kh_1.i1(element.u());
     var tmp;
     if (tmp0_safe_receiver_0 == null) {
       tmp = null;
@@ -10517,7 +10560,7 @@ function fim($this, e, texto, deuCerto) {
     }
   }
   var topo = destination;
-  var _iterator__ex2g4s_0 = toList_1($this.kp_1.kh_1.z2()).j();
+  var _iterator__ex2g4s_0 = toList_1($this.lp_1.kh_1.z2()).j();
   while (_iterator__ex2g4s_0.k()) {
     var p = _iterator__ex2g4s_0.l();
     var tmp$ret$11;
@@ -10527,7 +10570,7 @@ function fim($this, e, texto, deuCerto) {
       var _iterator__ex2g4s_1 = l.j();
       while (_iterator__ex2g4s_1.k()) {
         var item = _iterator__ex2g4s_1.l();
-        if (item.u() === p.hn()) {
+        if (item.u() === p.in()) {
           tmp$ret$11 = index;
           break $l$block;
         }
@@ -10540,7 +10583,7 @@ function fim($this, e, texto, deuCerto) {
     var ganhou = LinkedHashMap_init_$Create$();
     var moedas = {_v: 0};
     if (pos >= 0) {
-      var tmp1_elvis_lhs = Companion_getInstance_0().s14_1.i1(e.g13_1);
+      var tmp1_elvis_lhs = Companion_getInstance_0().k15_1.i1(e.y13_1);
       var bom = pts >= (tmp1_elvis_lhs == null ? 1 : tmp1_elvis_lhs);
       var tmp_0;
       if (!bom) {
@@ -10611,40 +10654,40 @@ function fim($this, e, texto, deuCerto) {
         var id = _destruct__k2r9zo.u();
         // Inline function 'kotlin.collections.component2' call
         var n = _destruct__k2r9zo.v();
-        $this.kp_1.w14(p, id, n);
+        $this.lp_1.o15(p, id, n);
       }
-      p.rk_1.ot(fromInt(moedas._v), 'evento');
-      p.rk_1.dp('stat:eventos', new Long(1, 0));
+      p.rk_1.pt(fromInt(moedas._v), 'evento');
+      p.rk_1.ep('stat:eventos', new Long(1, 0));
       if (pos === 0 && !junto) {
-        p.rk_1.dp('stat:vitorias', new Long(1, 0));
+        p.rk_1.ep('stat:vitorias', new Long(1, 0));
       }
       var tmp0_0 = new Long(12, 0);
       // Inline function 'kotlin.Long.plus' call
-      var other = imul(4, p.rk_1.y14());
+      var other = imul(4, p.rk_1.q15());
       var tmp$ret$20 = add(tmp0_0, fromInt(other));
-      $this.kp_1.b15(p, tmp$ret$20);
+      $this.lp_1.t15(p, tmp$ret$20);
     }
     var tmp_2 = p.sk_1;
     var tmp_3 = p.tk_1;
-    var tmp_4 = p.hn();
-    $this.kp_1.ip(tmp_2, tmp_3, tmp_4, Eventos$fim$lambda_0(e, texto, pos, pts, moedas, ganhou, topo));
+    var tmp_4 = p.in();
+    $this.lp_1.jp(tmp_2, tmp_3, tmp_4, Eventos$fim$lambda_0(e, texto, pos, pts, moedas, ganhou, topo));
   }
 }
 function texto($this, p, e) {
-  if (!e.e14())
-    return getValue(Companion_getInstance_0().t14_1, e.g13_1);
+  if (!e.w14())
+    return getValue(Companion_getInstance_0().l15_1, e.y13_1);
   var tmp;
-  switch (e.g13_1) {
+  switch (e.y13_1) {
     case 'crianca':
       var tmp_0;
-      switch (e.r13_1) {
+      switch (e.j14_1) {
         case 2:
           tmp_0 = 'Zumbi perto! Proteja o P\xE3ozinho';
           break;
         case 1:
           // Inline function 'kotlin.math.ceil' call
 
-          var x = e.y13_1 / 50;
+          var x = e.q14_1 / 50;
           var tmp$ret$0 = Math.ceil(x);
           tmp_0 = 'Fique junto! Faltam ' + numberToInt(tmp$ret$0) + ' m';
           break;
@@ -10659,10 +10702,10 @@ function texto($this, p, e) {
       tmp = 'Derrote o m\xE1ximo que conseguir';
       break;
     case 'pescaria':
-      tmp = !(p.sm_1 == null) ? 'Puxe quando mexer!' : 'Vale pescar em qualquer \xE1gua';
+      tmp = !(p.tm_1 == null) ? 'Puxe quando mexer!' : 'Vale pescar em qualquer \xE1gua';
       break;
     case 'caixa':
-      tmp = e.a14_1 > 0 ? 'Est\xE1 caindo do c\xE9u...' : e.r13_1 === 2 ? 'Abriu! Pegue as pe\xE7as' : e.r13_1 === 1 ? 'Zumbi no c\xEDrculo! Limpe a \xE1rea' : 'Fique no c\xEDrculo para abrir';
+      tmp = e.s14_1 > 0 ? 'Est\xE1 caindo do c\xE9u...' : e.j14_1 === 2 ? 'Abriu! Pegue as pe\xE7as' : e.j14_1 === 1 ? 'Zumbi no c\xEDrculo! Limpe a \xE1rea' : 'Fique no c\xEDrculo para abrir';
       break;
     case 'chuva':
       tmp = 'Pegue as pe\xE7as antes que sumam';
@@ -10671,38 +10714,38 @@ function texto($this, p, e) {
       tmp = 'Acerte o Lar\xE1pio para ele soltar pe\xE7as';
       break;
     default:
-      tmp = longe_0($this, p, e.h13_1, e.i13_1) > 1150 ? 'Volte para a \xE1rea do tesouro' : Companion_getInstance_0().u14_1.m(calor($this, p, e));
+      tmp = longe_0($this, p, e.z13_1, e.a14_1) > 1150 ? 'Volte para a \xE1rea do tesouro' : Companion_getInstance_0().m15_1.m(calor($this, p, e));
       break;
   }
   return tmp;
 }
 function Companion_0() {
   Companion_instance_0 = this;
-  this.i14_1 = 12.0;
-  this.j14_1 = 70.0;
-  this.k14_1 = 75.0;
-  this.l14_1 = 240.0;
-  this.m14_1 = 640.0;
-  this.n14_1 = 5;
-  this.o14_1 = listOf_0(['crianca', 'cacada', 'pescaria', 'caixa', 'chuva', 'ladrao', 'tesouro']);
-  this.p14_1 = setOf(['crianca', 'caixa']);
-  this.q14_1 = listOf_0(['engrenagem', 'cristal', 'gema']);
+  this.a15_1 = 12.0;
+  this.b15_1 = 70.0;
+  this.c15_1 = 75.0;
+  this.d15_1 = 240.0;
+  this.e15_1 = 640.0;
+  this.f15_1 = 5;
+  this.g15_1 = listOf_0(['crianca', 'cacada', 'pescaria', 'caixa', 'chuva', 'ladrao', 'tesouro']);
+  this.h15_1 = setOf(['crianca', 'caixa']);
+  this.i15_1 = listOf_0(['engrenagem', 'cristal', 'gema']);
   var tmp = this;
   // Inline function 'kotlin.collections.filter' call
-  var tmp0 = Catalog_getInstance().nw_1;
+  var tmp0 = Catalog_getInstance().qw_1;
   // Inline function 'kotlin.collections.filterTo' call
   var destination = ArrayList_init_$Create$_0();
   var _iterator__ex2g4s = tmp0.j();
   while (_iterator__ex2g4s.k()) {
     var element = _iterator__ex2g4s.l();
-    if (!Companion_getInstance_0().q14_1.c1(element) && !(element === 'retalho')) {
+    if (!Companion_getInstance_0().i15_1.c1(element) && !(element === 'retalho')) {
       destination.h(element);
     }
   }
-  tmp.r14_1 = destination;
-  this.s14_1 = mapOf([to('crianca', 8), to('cacada', 6), to('pescaria', 4), to('caixa', 5), to('chuva', 4), to('ladrao', 3), to('tesouro', 1)]);
-  this.t14_1 = mapOf([to('crianca', 'O P\xE3ozinho se perdeu da mam\xE3e!'), to('cacada', 'Prepare a arma!'), to('pescaria', 'Pegue sua vara e ache uma \xE1gua'), to('caixa', 'Olhe para o c\xE9u!'), to('chuva', 'Vai chover pe\xE7a!'), to('ladrao', 'O Lar\xE1pio roubou um saco de pe\xE7as!'), to('tesouro', 'Tem tesouro enterrado por aqui')]);
-  this.u14_1 = listOf_0(['Congelado... ande mais', 'Frio', 'Morno', 'Quente!', 'FERVENDO! Cave aqui!']);
+  tmp.j15_1 = destination;
+  this.k15_1 = mapOf([to('crianca', 8), to('cacada', 6), to('pescaria', 4), to('caixa', 5), to('chuva', 4), to('ladrao', 3), to('tesouro', 1)]);
+  this.l15_1 = mapOf([to('crianca', 'O P\xE3ozinho se perdeu da mam\xE3e!'), to('cacada', 'Prepare a arma!'), to('pescaria', 'Pegue sua vara e ache uma \xE1gua'), to('caixa', 'Olhe para o c\xE9u!'), to('chuva', 'Vai chover pe\xE7a!'), to('ladrao', 'O Lar\xE1pio roubou um saco de pe\xE7as!'), to('tesouro', 'Tem tesouro enterrado por aqui')]);
+  this.m15_1 = listOf_0(['Congelado... ande mais', 'Frio', 'Morno', 'Quente!', 'FERVENDO! Cave aqui!']);
 }
 var Companion_instance_0;
 function Companion_getInstance_0() {
@@ -10711,16 +10754,16 @@ function Companion_getInstance_0() {
   return Companion_instance_0;
 }
 function sam$kotlin_Comparator$0_0(function_0) {
-  this.c15_1 = function_0;
+  this.u15_1 = function_0;
 }
 protoOf(sam$kotlin_Comparator$0_0).d8 = function (a, b) {
-  return this.c15_1(a, b);
+  return this.u15_1(a, b);
 };
 protoOf(sam$kotlin_Comparator$0_0).compare = function (a, b) {
   return this.d8(a, b);
 };
 protoOf(sam$kotlin_Comparator$0_0).u1 = function () {
-  return this.c15_1;
+  return this.u15_1;
 };
 protoOf(sam$kotlin_Comparator$0_0).equals = function (other) {
   var tmp;
@@ -10742,13 +10785,13 @@ protoOf(sam$kotlin_Comparator$0_0).hashCode = function () {
 };
 function Eventos$festa$lambda($tipo, $x, $y, $z, $quem, $n) {
   return function ($this$ev) {
-    $this$ev.lt('festa');
-    $this$ev.lt($tipo);
-    $this$ev.mt($x);
-    $this$ev.mt($y);
-    $this$ev.mt($z);
-    $this$ev.lt($quem);
-    $this$ev.mt($n);
+    $this$ev.mt('festa');
+    $this$ev.mt($tipo);
+    $this$ev.nt($x);
+    $this$ev.nt($y);
+    $this$ev.nt($z);
+    $this$ev.mt($quem);
+    $this$ev.nt($n);
     return Unit_instance;
   };
 }
@@ -10756,52 +10799,52 @@ function Eventos$tick$lambda(this$0) {
   return function (it) {
     // Inline function 'kotlin.collections.contains' call
     // Inline function 'kotlin.collections.containsKey' call
-    var this_0 = this$0.kp_1.kh_1;
+    var this_0 = this$0.lp_1.kh_1;
     return !(isInterface(this_0, KtMap) ? this_0 : THROW_CCE()).g1(it);
   };
 }
 function Eventos$tick$lambda_0($e) {
   return function ($this$ev) {
-    $this$ev.lt('evconta');
+    $this$ev.mt('evconta');
     // Inline function 'kotlin.math.ceil' call
-    var x = -$e.l13_1;
+    var x = -$e.d14_1;
     var tmp$ret$0 = Math.ceil(x);
-    $this$ev.mt(numberToInt(tmp$ret$0));
+    $this$ev.nt(numberToInt(tmp$ret$0));
     return Unit_instance;
   };
 }
 function Eventos$tick$lambda_1($e) {
   return function ($this$ev) {
-    $this$ev.lt('evvale');
-    $this$ev.lt($e.g13_1);
+    $this$ev.mt('evvale');
+    $this$ev.mt($e.y13_1);
     return Unit_instance;
   };
 }
 function Eventos$comeca$lambda($e, this$0) {
   return function ($this$ev) {
-    $this$ev.lt('evento');
-    $this$ev.lt($e._v.g13_1);
-    $this$ev.lt($e._v.k13_1 ? this$0.mp_1.sn_1.m(this$0.mp_1.p11($e._v.h13_1, $e._v.i13_1)).pz_1 : 'No mundo todo');
+    $this$ev.mt('evento');
+    $this$ev.mt($e._v.y13_1);
+    $this$ev.mt($e._v.c14_1 ? this$0.np_1.tn_1.m(this$0.np_1.h12($e._v.z13_1, $e._v.a14_1)).h10_1 : 'No mundo todo');
     return Unit_instance;
   };
 }
 function Eventos$vem$lambda($p) {
   return function ($this$ev) {
-    $this$ev.lt('trip');
-    $this$ev.lt($p.hn());
+    $this$ev.mt('trip');
+    $this$ev.mt($p.in());
     return Unit_instance;
   };
 }
 function Eventos$acertou$lambda($i) {
   return function ($this$ev) {
-    $this$ev.lt('hit');
-    $this$ev.mt($i.bq_1);
-    $this$ev.mt(1);
-    $this$ev.mt(2);
-    $this$ev.mt($i.eq_1);
-    $this$ev.mt($i.fq_1);
-    $this$ev.mt($i.pq_1 + $i.d15());
-    $this$ev.mt(0);
+    $this$ev.mt('hit');
+    $this$ev.nt($i.cq_1);
+    $this$ev.nt(1);
+    $this$ev.nt(2);
+    $this$ev.nt($i.fq_1);
+    $this$ev.nt($i.gq_1);
+    $this$ev.nt($i.qq_1 + $i.v15());
+    $this$ev.nt(0);
     return Unit_instance;
   };
 }
@@ -10819,9 +10862,9 @@ function Eventos$placar$lambda_0($this, $e) {
       tmp = previousCompare;
     } else {
       // Inline function 'kotlin.comparisons.compareValuesBy' call
-      var tmp0_elvis_lhs = $e.n13_1.i1(a.u());
+      var tmp0_elvis_lhs = $e.f14_1.i1(a.u());
       var tmp_0 = tmp0_elvis_lhs == null ? 0.0 : tmp0_elvis_lhs;
-      var tmp0_elvis_lhs_0 = $e.n13_1.i1(b.u());
+      var tmp0_elvis_lhs_0 = $e.f14_1.i1(b.u());
       var tmp$ret$2 = tmp0_elvis_lhs_0 == null ? 0.0 : tmp0_elvis_lhs_0;
       tmp = compareValues(tmp_0, tmp$ret$2);
     }
@@ -10839,8 +10882,8 @@ function fim$da(ganhou, id) {
 }
 function Eventos$fim$lambda$lambda$lambda($id, $n) {
   return function ($this$list) {
-    $this$list.lt($id);
-    $this$list.mt($n);
+    $this$list.mt($id);
+    $this$list.nt($n);
     return Unit_instance;
   };
 }
@@ -10854,17 +10897,17 @@ function Eventos$fim$lambda$lambda($ganhou) {
       var id = _destruct__k2r9zo.u();
       // Inline function 'kotlin.collections.component2' call
       var n = _destruct__k2r9zo.v();
-      $this$list.y12(Eventos$fim$lambda$lambda$lambda(id, n));
+      $this$list.q13(Eventos$fim$lambda$lambda$lambda(id, n));
     }
     return Unit_instance;
   };
 }
 function Eventos$fim$lambda$lambda$lambda_0($o, $n) {
   return function ($this$list) {
-    $this$list.lt($o.hn());
-    $this$list.lt($o.rk_1.vo_1);
-    $this$list.lt($o.rk_1.e15());
-    $this$list.mt($n);
+    $this$list.mt($o.in());
+    $this$list.mt($o.rk_1.wo_1);
+    $this$list.mt($o.rk_1.w15());
+    $this$list.nt($n);
     return Unit_instance;
   };
 }
@@ -10875,21 +10918,21 @@ function Eventos$fim$lambda$lambda_0($topo) {
       var _destruct__k2r9zo = _iterator__ex2g4s.l();
       var o = _destruct__k2r9zo.y8();
       var n = _destruct__k2r9zo.z8();
-      $this$list.y12(Eventos$fim$lambda$lambda$lambda_0(o, n));
+      $this$list.q13(Eventos$fim$lambda$lambda$lambda_0(o, n));
     }
     return Unit_instance;
   };
 }
 function Eventos$fim$lambda_0($e, $texto, $pos, $pts, $moedas, $ganhou, $topo) {
   return function ($this$ev) {
-    $this$ev.lt('evfim');
-    $this$ev.lt($e.g13_1);
-    $this$ev.lt($texto);
-    $this$ev.mt($pos + 1 | 0);
-    $this$ev.mt($pts);
-    $this$ev.mt($moedas._v);
-    $this$ev.y12(Eventos$fim$lambda$lambda($ganhou));
-    $this$ev.y12(Eventos$fim$lambda$lambda_0($topo));
+    $this$ev.mt('evfim');
+    $this$ev.mt($e.y13_1);
+    $this$ev.mt($texto);
+    $this$ev.nt($pos + 1 | 0);
+    $this$ev.nt($pts);
+    $this$ev.nt($moedas._v);
+    $this$ev.q13(Eventos$fim$lambda$lambda($ganhou));
+    $this$ev.q13(Eventos$fim$lambda$lambda_0($topo));
     return Unit_instance;
   };
 }
@@ -10898,139 +10941,139 @@ function Eventos$adeus$lambda(it) {
 }
 function Eventos$escreve$lambda$lambda$lambda($it, this$0) {
   return function ($this$list) {
-    $this$list.lt($it.u());
-    var tmp0_safe_receiver = this$0.kp_1.kh_1.i1($it.u());
+    $this$list.mt($it.u());
+    var tmp0_safe_receiver = this$0.lp_1.kh_1.i1($it.u());
     var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.rk_1;
-    var tmp2_elvis_lhs = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.vo_1;
-    $this$list.lt(tmp2_elvis_lhs == null ? '' : tmp2_elvis_lhs);
-    $this$list.mt(numberToInt($it.v()));
+    var tmp2_elvis_lhs = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.wo_1;
+    $this$list.mt(tmp2_elvis_lhs == null ? '' : tmp2_elvis_lhs);
+    $this$list.nt(numberToInt($it.v()));
     return Unit_instance;
   };
 }
 function Eventos$escreve$lambda$lambda(this$0) {
   return function ($this$arr, it) {
-    $this$arr.y12(Eventos$escreve$lambda$lambda$lambda(it, this$0));
+    $this$arr.q13(Eventos$escreve$lambda$lambda$lambda(it, this$0));
     return Unit_instance;
   };
 }
 function Eventos$escreve$lambda($e, this$0, $p, $pos, $l, $q) {
   return function ($this$obj) {
-    $this$obj.dy('k', $e.g13_1);
-    $this$obj.ey('t', $e.e14() ? $e.j13_1 - $e.l13_1 : $e.l13_1);
-    $this$obj.ey('x', $e.h13_1);
-    $this$obj.ey('y', $e.i13_1);
-    $this$obj.ey('z', $e.a14_1);
-    $this$obj.ey('lugar', $e.k13_1 ? 1 : 0);
-    $this$obj.ey('est', $e.r13_1);
-    $this$obj.dy('txt', texto(this$0, $p, $e));
-    $this$obj.ey('meu', $pos >= 0 ? numberToInt($l.m($pos).v()) : 0);
-    $this$obj.ey('pos', $pos + 1 | 0);
-    $this$obj.ey('ir', this$0.f15($p) ? 1 : 0);
-    $this$obj.ey('q', $q);
+    $this$obj.ny('k', $e.y13_1);
+    $this$obj.oy('t', $e.w14() ? $e.b14_1 - $e.d14_1 : $e.d14_1);
+    $this$obj.oy('x', $e.z13_1);
+    $this$obj.oy('y', $e.a14_1);
+    $this$obj.oy('z', $e.s14_1);
+    $this$obj.oy('lugar', $e.c14_1 ? 1 : 0);
+    $this$obj.oy('est', $e.j14_1);
+    $this$obj.ny('txt', texto(this$0, $p, $e));
+    $this$obj.oy('meu', $pos >= 0 ? numberToInt($l.m($pos).v()) : 0);
+    $this$obj.oy('pos', $pos + 1 | 0);
+    $this$obj.oy('ir', this$0.x15($p) ? 1 : 0);
+    $this$obj.oy('q', $q);
     var tmp = take($l, 3);
-    $this$obj.by('top', tmp, Eventos$escreve$lambda$lambda(this$0));
+    $this$obj.ey('top', tmp, Eventos$escreve$lambda$lambda(this$0));
     return Unit_instance;
   };
 }
 function Eventos(w, r) {
   Companion_getInstance_0();
-  this.kp_1 = w;
-  this.lp_1 = r;
-  this.mp_1 = this.kp_1.ih_1;
-  this.np_1 = null;
-  this.op_1 = false;
-  this.pp_1 = 70.0;
-  this.qp_1 = ArrayList_init_$Create$_0();
+  this.lp_1 = w;
+  this.mp_1 = r;
+  this.np_1 = this.lp_1.ih_1;
+  this.op_1 = null;
+  this.pp_1 = false;
+  this.qp_1 = 70.0;
   this.rp_1 = ArrayList_init_$Create$_0();
-  this.sp_1 = new Coisa(this.kp_1.so(), 'crianca', 0.0, 0.0);
-  this.tp_1 = HashMap_init_$Create$();
-  this.up_1 = 0.0;
+  this.sp_1 = ArrayList_init_$Create$_0();
+  this.tp_1 = new Coisa(this.lp_1.to(), 'crianca', 0.0, 0.0);
+  this.up_1 = HashMap_init_$Create$();
+  this.vp_1 = 0.0;
 }
-protoOf(Eventos).ou = function (dt) {
-  var e = this.np_1;
+protoOf(Eventos).pu = function (dt) {
+  var e = this.op_1;
   if (e == null) {
-    if (this.op_1 || this.kp_1.kh_1.o())
+    if (this.pp_1 || this.lp_1.kh_1.o())
       return Unit_instance;
-    this.pp_1 = this.pp_1 - dt;
-    if (this.pp_1 > 0)
+    this.qp_1 = this.qp_1 - dt;
+    if (this.qp_1 > 0)
       return Unit_instance;
-    var containsArg = this.kp_1.g15();
+    var containsArg = this.lp_1.y15();
     if (0.0 <= containsArg ? containsArg <= 18.0 : false) {
-      this.pp_1 = 4.0;
+      this.qp_1 = 4.0;
       return Unit_instance;
     }
-    if (this.qp_1.o()) {
-      var tmp0 = this.qp_1;
+    if (this.rp_1.o()) {
+      var tmp0 = this.rp_1;
       // Inline function 'kotlin.collections.plusAssign' call
-      var elements = Companion_getInstance_0().o14_1;
+      var elements = Companion_getInstance_0().g15_1;
       addAll(tmp0, elements);
-      shuffle(this.qp_1, this.lp_1);
+      shuffle(this.rp_1, this.mp_1);
     }
-    if (!this.h15(this.qp_1.f2(this.qp_1.n() - 1 | 0)))
-      this.pp_1 = 6.0;
+    if (!this.z15(this.rp_1.f2(this.rp_1.n() - 1 | 0)))
+      this.qp_1 = 6.0;
     return Unit_instance;
   }
-  if (this.kp_1.kh_1.o()) {
+  if (this.lp_1.kh_1.o()) {
     limpa(this);
     return Unit_instance;
   }
-  var antes = e.l13_1;
-  e.l13_1 = e.l13_1 + dt;
-  var tmp = e.m13_1.j1();
+  var antes = e.d14_1;
+  e.d14_1 = e.d14_1 + dt;
+  var tmp = e.e14_1.j1();
   removeAll_0(tmp, Eventos$tick$lambda(this));
   var tmp_0;
   var tmp_1;
-  if (antes < 0 && e.l13_1 < 0) {
+  if (antes < 0 && e.d14_1 < 0) {
     // Inline function 'kotlin.math.ceil' call
     var x = -antes;
     var tmp$ret$1 = Math.ceil(x);
     var tmp_2 = numberToInt(tmp$ret$1);
     // Inline function 'kotlin.math.ceil' call
-    var x_0 = -e.l13_1;
+    var x_0 = -e.d14_1;
     var tmp$ret$2 = Math.ceil(x_0);
     tmp_1 = !(tmp_2 === numberToInt(tmp$ret$2));
   } else {
     tmp_1 = false;
   }
   if (tmp_1) {
-    tmp_0 = -e.l13_1 < 3;
+    tmp_0 = -e.d14_1 < 3;
   } else {
     tmp_0 = false;
   }
   if (tmp_0) {
-    var _iterator__ex2g4s = this.kp_1.kh_1.z2().j();
+    var _iterator__ex2g4s = this.lp_1.kh_1.z2().j();
     while (_iterator__ex2g4s.k()) {
       var p = _iterator__ex2g4s.l();
       var tmp_3 = p.sk_1;
       var tmp_4 = p.tk_1;
-      var tmp_5 = p.hn();
-      this.kp_1.ip(tmp_3, tmp_4, tmp_5, Eventos$tick$lambda_0(e));
+      var tmp_5 = p.in();
+      this.lp_1.jp(tmp_3, tmp_4, tmp_5, Eventos$tick$lambda_0(e));
     }
   }
-  if (antes < 0 && e.l13_1 >= 0) {
-    var _iterator__ex2g4s_0 = this.kp_1.kh_1.z2().j();
+  if (antes < 0 && e.d14_1 >= 0) {
+    var _iterator__ex2g4s_0 = this.lp_1.kh_1.z2().j();
     while (_iterator__ex2g4s_0.k()) {
       var p_0 = _iterator__ex2g4s_0.l();
       var tmp_6 = p_0.sk_1;
       var tmp_7 = p_0.tk_1;
-      var tmp_8 = p_0.hn();
-      this.kp_1.ip(tmp_6, tmp_7, tmp_8, Eventos$tick$lambda_1(e));
+      var tmp_8 = p_0.in();
+      this.lp_1.jp(tmp_6, tmp_7, tmp_8, Eventos$tick$lambda_1(e));
     }
     abre(this, e);
   }
-  if (e.k13_1) {
-    var _iterator__ex2g4s_1 = this.kp_1.kh_1.z2().j();
+  if (e.c14_1) {
+    var _iterator__ex2g4s_1 = this.lp_1.kh_1.z2().j();
     while (_iterator__ex2g4s_1.k()) {
       var p_1 = _iterator__ex2g4s_1.l();
-      if (p_1.fn() && longe_0(this, p_1, e.h13_1, e.i13_1) < 1500) {
-        var tmp0_0 = e.p13_1;
+      if (p_1.gn() && longe_0(this, p_1, e.z13_1, e.a14_1) < 1500) {
+        var tmp0_0 = e.h14_1;
         // Inline function 'kotlin.collections.plusAssign' call
-        var element = p_1.hn();
+        var element = p_1.in();
         tmp0_0.h(element);
       }
     }
   }
-  switch (e.g13_1) {
+  switch (e.y13_1) {
     case 'crianca':
       crianca(this, e, dt);
       break;
@@ -11050,12 +11093,12 @@ protoOf(Eventos).ou = function (dt) {
       tesouro(this, e, dt);
       break;
   }
-  if (this.np_1 === e && e.l13_1 >= e.j13_1) {
-    var tmp1_subject = e.g13_1;
-    fim(this, e, tmp1_subject === 'crianca' ? 'Anoiteceu e a mam\xE3e veio buscar o P\xE3ozinho' : tmp1_subject === 'ladrao' ? 'O Lar\xE1pio fugiu pelo bueiro!' : tmp1_subject === 'caixa' ? 'O caixote quebrou sozinho' : '', !Companion_getInstance_0().p14_1.c1(e.g13_1));
+  if (this.op_1 === e && e.d14_1 >= e.b14_1) {
+    var tmp1_subject = e.y13_1;
+    fim(this, e, tmp1_subject === 'crianca' ? 'Anoiteceu e a mam\xE3e veio buscar o P\xE3ozinho' : tmp1_subject === 'ladrao' ? 'O Lar\xE1pio fugiu pelo bueiro!' : tmp1_subject === 'caixa' ? 'O caixote quebrou sozinho' : '', !Companion_getInstance_0().h15_1.c1(e.y13_1));
   }
 };
-protoOf(Eventos).h15 = function (tipo) {
+protoOf(Eventos).z15 = function (tipo) {
   limpa(this);
   var e = {_v: null};
   switch (tipo) {
@@ -11063,7 +11106,7 @@ protoOf(Eventos).h15 = function (tipo) {
       e._v = new Evento(tipo, 0.0, 0.0, 100.0, false);
       break;
     case 'pescaria':
-      var p = first(this.mp_1.nt(3, 'pesca'));
+      var p = first(this.np_1.ot(3, 'pesca'));
       e._v = new Evento(tipo, p.be_1, p.ce_1, 120.0, true);
       break;
     default:
@@ -11083,19 +11126,19 @@ protoOf(Eventos).h15 = function (tipo) {
         return false;
       break;
   }
-  this.np_1 = e._v;
-  var _iterator__ex2g4s = this.kp_1.kh_1.z2().j();
+  this.op_1 = e._v;
+  var _iterator__ex2g4s = this.lp_1.kh_1.z2().j();
   while (_iterator__ex2g4s.k()) {
     var p_0 = _iterator__ex2g4s.l();
     var tmp_2 = p_0.sk_1;
     var tmp_3 = p_0.tk_1;
-    var tmp_4 = p_0.hn();
-    this.kp_1.ip(tmp_2, tmp_3, tmp_4, Eventos$comeca$lambda(e, this));
+    var tmp_4 = p_0.in();
+    this.lp_1.jp(tmp_2, tmp_3, tmp_4, Eventos$comeca$lambda(e, this));
   }
   return true;
 };
-protoOf(Eventos).f14 = function (x, y, f) {
-  var tmp0 = this.mp_1.wn_1;
+protoOf(Eventos).x14 = function (x, y, f) {
+  var tmp0 = this.np_1.xn_1;
   var tmp$ret$0;
   $l$block_0: {
     // Inline function 'kotlin.collections.none' call
@@ -11112,7 +11155,7 @@ protoOf(Eventos).f14 = function (x, y, f) {
     var _iterator__ex2g4s = tmp0.j();
     while (_iterator__ex2g4s.k()) {
       var element = _iterator__ex2g4s.l();
-      if (element.kn_1 > x - 230 * f && element.kn_1 < x + 230 * f && element.ln_1 > y - 170 * f && element.ln_1 < y + 400 * f) {
+      if (element.ln_1 > x - 230 * f && element.ln_1 < x + 230 * f && element.mn_1 > y - 170 * f && element.mn_1 < y + 400 * f) {
         tmp$ret$0 = false;
         break $l$block_0;
       }
@@ -11121,8 +11164,8 @@ protoOf(Eventos).f14 = function (x, y, f) {
   }
   return tmp$ret$0;
 };
-protoOf(Eventos).f15 = function (p) {
-  var tmp0_elvis_lhs = this.np_1;
+protoOf(Eventos).x15 = function (p) {
+  var tmp0_elvis_lhs = this.op_1;
   var tmp;
   if (tmp0_elvis_lhs == null) {
     return false;
@@ -11133,8 +11176,8 @@ protoOf(Eventos).f15 = function (p) {
   var tmp_0;
   var tmp_1;
   var tmp_2;
-  if (e.k13_1 && p.fn() && p.pm_1 == null && !p.bl_1 && !e.o13_1.c1(p.hn()) && p.hm_1 <= 0) {
-    var tmp0 = this.kp_1.kh_1.z2();
+  if (e.c14_1 && p.gn() && p.qm_1 == null && !p.cl_1 && !e.g14_1.c1(p.in()) && p.im_1 <= 0) {
+    var tmp0 = this.lp_1.kh_1.z2();
     var tmp$ret$0;
     $l$block_0: {
       // Inline function 'kotlin.collections.none' call
@@ -11151,7 +11194,7 @@ protoOf(Eventos).f15 = function (p) {
       var _iterator__ex2g4s = tmp0.j();
       while (_iterator__ex2g4s.k()) {
         var element = _iterator__ex2g4s.l();
-        if (element.wl_1 === p.hn()) {
+        if (element.xl_1 === p.in()) {
           tmp$ret$0 = false;
           break $l$block_0;
         }
@@ -11163,46 +11206,46 @@ protoOf(Eventos).f15 = function (p) {
     tmp_2 = false;
   }
   if (tmp_2) {
-    tmp_1 = e.j13_1 - e.l13_1 > 9;
+    tmp_1 = e.b14_1 - e.d14_1 > 9;
   } else {
     tmp_1 = false;
   }
   if (tmp_1) {
-    tmp_0 = longe_0(this, p, e.h13_1, e.i13_1) > 1300;
+    tmp_0 = longe_0(this, p, e.z13_1, e.a14_1) > 1300;
   } else {
     tmp_0 = false;
   }
   return tmp_0;
 };
-protoOf(Eventos).i15 = function (p) {
-  if (!this.f15(p))
+protoOf(Eventos).a16 = function (p) {
+  if (!this.x15(p))
     return Unit_instance;
-  var e = ensureNotNull(this.np_1);
-  var tmp0 = e.o13_1;
+  var e = ensureNotNull(this.op_1);
+  var tmp0 = e.g14_1;
   // Inline function 'kotlin.collections.plusAssign' call
-  var element = p.hn();
+  var element = p.in();
   tmp0.h(element);
-  var a = this.lp_1.mb() * 2 * 3.141592653589793;
+  var a = this.mp_1.mb() * 2 * 3.141592653589793;
   // Inline function 'kotlin.doubleArrayOf' call
-  var q = new Float64Array([e.h13_1, e.i13_1 + 260]);
+  var q = new Float64Array([e.z13_1, e.a14_1 + 260]);
   var inductionVariable = 0;
   if (inductionVariable < 16)
     $l$loop: do {
       var k = inductionVariable;
       inductionVariable = inductionVariable + 1 | 0;
-      var tmp = e.h13_1;
+      var tmp = e.z13_1;
       // Inline function 'kotlin.math.cos' call
       var x = a + k * 0.4;
       var tmp_0 = tmp + Math.cos(x) * (330 + imul(k, 12) | 0);
-      var tmp_1 = e.i13_1;
+      var tmp_1 = e.a14_1;
       // Inline function 'kotlin.math.sin' call
       var x_0 = a + k * 0.4;
       var tmp$ret$3 = Math.sin(x_0);
-      var c = this.mp_1.qo(tmp_0, tmp_1 + tmp$ret$3 * (300 + imul(k, 12) | 0));
+      var c = this.np_1.ro(tmp_0, tmp_1 + tmp$ret$3 * (300 + imul(k, 12) | 0));
       var tmp_2;
-      if (!(this.mp_1.jp(c[0], c[1]) === 2)) {
+      if (!(this.np_1.kp(c[0], c[1]) === 2)) {
         // Inline function 'kotlin.collections.isNotEmpty' call
-        tmp_2 = !this.mp_1.ro(0, c[0], c[1], 0, e.h13_1, e.i13_1).o();
+        tmp_2 = !this.np_1.so(0, c[0], c[1], 0, e.z13_1, e.a14_1).o();
       } else {
         tmp_2 = false;
       }
@@ -11212,28 +11255,28 @@ protoOf(Eventos).i15 = function (p) {
       }
     }
      while (inductionVariable < 16);
-  this.kp_1.hi_1.du(p);
+  this.lp_1.hi_1.eu(p);
   p.sk_1 = q[0] - 150;
   p.tk_1 = q[1];
-  p.km_1.j3();
-  p.dl_1 = 0;
-  p.wl_1 = '';
-  var _iterator__ex2g4s = this.kp_1.oh_1.j();
+  p.lm_1.j3();
+  p.el_1 = 0;
+  p.xl_1 = '';
+  var _iterator__ex2g4s = this.lp_1.oh_1.j();
   while (_iterator__ex2g4s.k()) {
     var s = _iterator__ex2g4s.l();
-    if (s.o15_1 === p.hn()) {
-      s.l15_1 = q[0];
-      s.m15_1 = q[1];
-      s.n15_1 = 0.0;
+    if (s.g16_1 === p.in()) {
+      s.d16_1 = q[0];
+      s.e16_1 = q[1];
+      s.f16_1 = 0.0;
     }
   }
   var tmp_3 = p.sk_1;
   var tmp_4 = p.tk_1;
-  this.kp_1.gn(tmp_3, tmp_4, VOID, Eventos$vem$lambda(p));
-  this.kp_1.hi_1.us(p, 'paraquedas', q[0], q[1], 1150.0, 3.0);
+  this.lp_1.hn(tmp_3, tmp_4, VOID, Eventos$vem$lambda(p));
+  this.lp_1.hi_1.vs(p, 'paraquedas', q[0], q[1], 1150.0, 3.0);
 };
-protoOf(Eventos).p15 = function (p, i) {
-  var tmp0_elvis_lhs = this.np_1;
+protoOf(Eventos).h16 = function (p, i) {
+  var tmp0_elvis_lhs = this.op_1;
   var tmp;
   if (tmp0_elvis_lhs == null) {
     return Unit_instance;
@@ -11241,122 +11284,122 @@ protoOf(Eventos).p15 = function (p, i) {
     tmp = tmp0_elvis_lhs;
   }
   var e = tmp;
-  if (!e.e14())
+  if (!e.w14())
     return Unit_instance;
-  switch (e.g13_1) {
+  switch (e.y13_1) {
     case 'cacada':
-      soma(this, p, i.cq_1.js_1.equals(Brain_BOSS_getInstance()) ? 10.0 : i.cq_1.js_1.equals(Brain_MINIBOSS_getInstance()) ? 5.0 : !(i.iq_1 === 0) || i.cq_1.js_1.equals(Brain_TANK_getInstance()) ? 2.0 : 1.0);
+      soma(this, p, i.dq_1.ks_1.equals(Brain_BOSS_getInstance()) ? 10.0 : i.dq_1.ks_1.equals(Brain_MINIBOSS_getInstance()) ? 5.0 : !(i.jq_1 === 0) || i.dq_1.ks_1.equals(Brain_TANK_getInstance()) ? 2.0 : 1.0);
       break;
     case 'crianca':
     case 'caixa':
-      var tmp0 = i.eq_1 - e.h13_1;
+      var tmp0 = i.fq_1 - e.z13_1;
       // Inline function 'kotlin.math.hypot' call
 
-      var y = i.fq_1 - e.i13_1;
+      var y = i.gq_1 - e.a14_1;
       if (hypot(tmp0, y) < 950) {
         soma(this, p, 4.0);
       }
 
       break;
     case 'ladrao':
-      if (i === e.b14_1) {
+      if (i === e.t14_1) {
         soma(this, p, 3.0);
         // Inline function 'kotlin.repeat' call
-        var times = 6 + imul(2, coerceAtMost_1(e.m13_1.n(), 6)) | 0;
+        var times = 6 + imul(2, coerceAtMost_1(e.e14_1.n(), 6)) | 0;
         var inductionVariable = 0;
         if (inductionVariable < times)
           do {
             var index = inductionVariable;
             inductionVariable = inductionVariable + 1 | 0;
-            this.kp_1.v14('part:' + comum(this), i.eq_1, i.fq_1);
+            this.lp_1.n15('part:' + comum(this), i.fq_1, i.gq_1);
           }
            while (inductionVariable < times);
-        e.b14_1 = null;
-        festa_0(this, 'pegaladrao', i.eq_1, i.fq_1, 80.0, p.hn());
-        fim(this, e, p.rk_1.vo_1 + ' derrubou o Lar\xE1pio!', true);
+        e.t14_1 = null;
+        festa_0(this, 'pegaladrao', i.fq_1, i.gq_1, 80.0, p.in());
+        fim(this, e, p.rk_1.wo_1 + ' derrubou o Lar\xE1pio!', true);
       }
 
       break;
   }
 };
-protoOf(Eventos).gu = function () {
+protoOf(Eventos).hu = function () {
   return !(vale(this, 'pescaria') == null);
 };
-protoOf(Eventos).vp = function (p, valor) {
+protoOf(Eventos).wp = function (p, valor) {
   if (!(vale(this, 'pescaria') == null)) {
     soma(this, p, valor);
   }
 };
-protoOf(Eventos).q15 = function (p, i) {
-  if (!i.cq_1.js_1.equals(Brain_FUJAO_getInstance()))
+protoOf(Eventos).i16 = function (p, i) {
+  if (!i.dq_1.ks_1.equals(Brain_FUJAO_getInstance()))
     return false;
-  var e = this.np_1;
-  if (e == null || !(e.b14_1 === i)) {
-    i.lq_1 = 0.0;
+  var e = this.op_1;
+  if (e == null || !(e.t14_1 === i)) {
+    i.mq_1 = 0.0;
     return true;
   }
-  var tmp0_elvis_lhs = this.tp_1.i1(p.hn());
+  var tmp0_elvis_lhs = this.up_1.i1(p.in());
   var u = tmp0_elvis_lhs == null ? -9.0 : tmp0_elvis_lhs;
-  if (this.kp_1.uh_1 - u < 0.22)
+  if (this.lp_1.uh_1 - u < 0.22)
     return true;
-  var tmp0 = this.tp_1;
-  var tmp2 = p.hn();
+  var tmp0 = this.up_1;
+  var tmp2 = p.in();
   // Inline function 'kotlin.collections.set' call
-  var value = this.kp_1.uh_1;
+  var value = this.lp_1.uh_1;
   tmp0.a3(tmp2, value);
-  i.lq_1 = i.lq_1 - 1;
-  i.uq_1 = 0.16;
-  i.bs_1 = 0.6;
-  i.jr_1 = p.hn();
+  i.mq_1 = i.mq_1 - 1;
+  i.vq_1 = 0.16;
+  i.cs_1 = 0.6;
+  i.kr_1 = p.in();
   soma(this, p, 1.0);
-  p.gm_1 = 0.0;
-  if (this.lp_1.p(100) < 45) {
-    this.kp_1.v14(this.lp_1.p(12) === 0 ? 'part:' + Companion_getInstance_0().q14_1.m(this.lp_1.p(Companion_getInstance_0().q14_1.n())) : this.lp_1.lb() ? 'part:' + comum(this) : 'coin:1', i.eq_1, i.fq_1);
+  p.hm_1 = 0.0;
+  if (this.mp_1.p(100) < 45) {
+    this.lp_1.n15(this.mp_1.p(12) === 0 ? 'part:' + Companion_getInstance_0().i15_1.m(this.mp_1.p(Companion_getInstance_0().i15_1.n())) : this.mp_1.lb() ? 'part:' + comum(this) : 'coin:1', i.fq_1, i.gq_1);
   }
-  var tmp = i.eq_1;
-  var tmp_0 = i.fq_1;
-  this.kp_1.gn(tmp, tmp_0, VOID, Eventos$acertou$lambda(i));
-  if (i.lq_1 <= 0) {
-    this.kp_1.r15(p, i);
+  var tmp = i.fq_1;
+  var tmp_0 = i.gq_1;
+  this.lp_1.hn(tmp, tmp_0, VOID, Eventos$acertou$lambda(i));
+  if (i.mq_1 <= 0) {
+    this.lp_1.j16(p, i);
   }
   return true;
 };
-protoOf(Eventos).s15 = function (i, dt) {
-  var e = this.np_1;
-  if (e == null || !(e.b14_1 === i)) {
-    i.lq_1 = 0.0;
+protoOf(Eventos).k16 = function (i, dt) {
+  var e = this.op_1;
+  if (e == null || !(e.t14_1 === i)) {
+    i.mq_1 = 0.0;
     return Unit_instance;
   }
-  i.bs_1 = i.bs_1 - dt;
-  i.fr_1 = true;
+  i.cs_1 = i.cs_1 - dt;
+  i.gr_1 = true;
   // Inline function 'kotlin.collections.filter' call
-  var tmp0 = this.kp_1.kh_1.z2();
+  var tmp0 = this.lp_1.kh_1.z2();
   // Inline function 'kotlin.collections.filterTo' call
   var destination = ArrayList_init_$Create$_0();
   var _iterator__ex2g4s = tmp0.j();
   while (_iterator__ex2g4s.k()) {
     var element = _iterator__ex2g4s.l();
-    if (element.fn() && longe_0(this, element, i.eq_1, i.fq_1) < 420) {
+    if (element.gn() && longe_0(this, element, i.fq_1, i.gq_1) < 420) {
       destination.h(element);
     }
   }
   var perigo = destination;
   var tmp;
-  if (i.ir_1 <= 0 && (i.gr_1.o() || i.bs_1 > 0.5)) {
+  if (i.jr_1 <= 0 && (i.hr_1.o() || i.cs_1 > 0.5)) {
     tmp = true;
   } else {
     var tmp_0;
     // Inline function 'kotlin.collections.isNotEmpty' call
-    if (!i.gr_1.o()) {
-      tmp_0 = i.hr_1 >= i.gr_1.n();
+    if (!i.hr_1.o()) {
+      tmp_0 = i.ir_1 >= i.hr_1.n();
     } else {
       tmp_0 = false;
     }
     tmp = tmp_0;
   }
   if (tmp) {
-    i.hr_1 = 0;
-    i.gr_1 = emptyList();
+    i.ir_1 = 0;
+    i.hr_1 = emptyList();
     var melhor = -1.0E9;
     // Inline function 'kotlin.repeat' call
     var inductionVariable = 0;
@@ -11365,17 +11408,17 @@ protoOf(Eventos).s15 = function (i, dt) {
         var index = inductionVariable;
         inductionVariable = inductionVariable + 1 | 0;
         $l$block_0: {
-          var a = this.lp_1.mb() * 2 * 3.141592653589793;
-          var d = 520 + this.lp_1.mb() * 620;
-          var tmp_1 = i.eq_1;
+          var a = this.mp_1.mb() * 2 * 3.141592653589793;
+          var d = 520 + this.mp_1.mb() * 620;
+          var tmp_1 = i.fq_1;
           // Inline function 'kotlin.math.cos' call
           var tmp$ret$6 = Math.cos(a);
-          var tmp_2 = coerceIn(tmp_1 + tmp$ret$6 * d, 700.0, this.mp_1.on_1 - 700);
-          var tmp_3 = i.fq_1;
+          var tmp_2 = coerceIn(tmp_1 + tmp$ret$6 * d, 700.0, this.np_1.pn_1 - 700);
+          var tmp_3 = i.gq_1;
           // Inline function 'kotlin.math.sin' call
           var tmp$ret$7 = Math.sin(a);
-          var q = this.mp_1.qo(tmp_2, coerceIn(tmp_3 + tmp$ret$7 * d, 700.0, this.mp_1.pn_1 - 700));
-          if (this.mp_1.jp(q[0], q[1]) === 2) {
+          var q = this.np_1.ro(tmp_2, coerceIn(tmp_3 + tmp$ret$7 * d, 700.0, this.np_1.qn_1 - 700));
+          if (this.np_1.kp(q[0], q[1]) === 2) {
             break $l$block_0;
           }
           // Inline function 'kotlin.collections.sumOf' call
@@ -11385,52 +11428,52 @@ protoOf(Eventos).s15 = function (i, dt) {
             var element_0 = _iterator__ex2g4s_0.l();
             var tmp_4 = sum;
             // Inline function 'kotlin.math.cos' call
-            var tmp_5 = Math.cos(a) * (i.eq_1 - element_0.sk_1);
+            var tmp_5 = Math.cos(a) * (i.fq_1 - element_0.sk_1);
             // Inline function 'kotlin.math.sin' call
-            sum = tmp_4 + (tmp_5 + Math.sin(a) * (i.fq_1 - element_0.tk_1)) / (longe_0(this, element_0, i.eq_1, i.fq_1) + 30);
+            sum = tmp_4 + (tmp_5 + Math.sin(a) * (i.gq_1 - element_0.tk_1)) / (longe_0(this, element_0, i.fq_1, i.gq_1) + 30);
           }
-          var nota = sum * 300 + this.lp_1.mb() * 260;
+          var nota = sum * 300 + this.mp_1.mb() * 260;
           if (nota <= melhor) {
             break $l$block_0;
           }
-          var c = this.mp_1.f13(0, i.eq_1, i.fq_1, 0, q[0], q[1], 2600);
+          var c = this.np_1.x13(0, i.fq_1, i.gq_1, 0, q[0], q[1], 2600);
           // Inline function 'kotlin.collections.isNotEmpty' call
           if (!c.o()) {
             melhor = nota;
-            i.gr_1 = c;
+            i.hr_1 = c;
           }
         }
       }
        while (inductionVariable < 9);
-    i.ir_1 = i.gr_1.o() ? 0.25 : 1.6;
+    i.jr_1 = i.hr_1.o() ? 0.25 : 1.6;
   }
-  var v = (i.bs_1 > 0 ? 380.0 : perigo.o() ? 170.0 : 244.0) * dt;
-  while (v > 0 && i.hr_1 < i.gr_1.n()) {
-    var q_0 = i.gr_1.m(i.hr_1);
-    var tmp0_0 = q_0.st_1 - i.eq_1;
+  var v = (i.cs_1 > 0 ? 380.0 : perigo.o() ? 170.0 : 244.0) * dt;
+  while (v > 0 && i.ir_1 < i.hr_1.n()) {
+    var q_0 = i.hr_1.m(i.ir_1);
+    var tmp0_0 = q_0.tt_1 - i.fq_1;
     // Inline function 'kotlin.math.hypot' call
-    var y = q_0.tt_1 - i.fq_1;
+    var y = q_0.ut_1 - i.gq_1;
     var d_0 = hypot(tmp0_0, y);
     if (d_0 > 1) {
       var tmp_6 = i;
-      var tmp0_1 = q_0.tt_1 - i.fq_1;
+      var tmp0_1 = q_0.ut_1 - i.gq_1;
       // Inline function 'kotlin.math.atan2' call
-      var x = q_0.st_1 - i.eq_1;
-      tmp_6.qq_1 = Math.atan2(tmp0_1, x);
+      var x = q_0.tt_1 - i.fq_1;
+      tmp_6.rq_1 = Math.atan2(tmp0_1, x);
     }
     if (d_0 <= v) {
-      i.eq_1 = q_0.st_1;
       i.fq_1 = q_0.tt_1;
-      i.hr_1 = i.hr_1 + 1 | 0;
+      i.gq_1 = q_0.ut_1;
+      i.ir_1 = i.ir_1 + 1 | 0;
       v = v - d_0;
     } else {
-      i.eq_1 = i.eq_1 + (q_0.st_1 - i.eq_1) / d_0 * v;
       i.fq_1 = i.fq_1 + (q_0.tt_1 - i.fq_1) / d_0 * v;
+      i.gq_1 = i.gq_1 + (q_0.ut_1 - i.gq_1) / d_0 * v;
       v = 0.0;
     }
   }
 };
-protoOf(Eventos).fu = function (p) {
+protoOf(Eventos).gu = function (p) {
   var tmp0_elvis_lhs = vale(this, 'tesouro');
   var tmp;
   if (tmp0_elvis_lhs == null) {
@@ -11439,19 +11482,19 @@ protoOf(Eventos).fu = function (p) {
     tmp = tmp0_elvis_lhs;
   }
   var e = tmp;
-  return longe_0(this, p, e.h13_1, e.i13_1) < 1150;
+  return longe_0(this, p, e.z13_1, e.a14_1) < 1150;
 };
-protoOf(Eventos).iu = function (p) {
-  if (this.fu(p) && p.en_1 <= 0) {
-    p.yk_1 = emptyList();
-    p.al_1 = false;
-    p.en_1 = 1.0;
-    festa_0(this, 'cavando', p.sk_1, p.tk_1, 0.0, p.hn());
+protoOf(Eventos).ju = function (p) {
+  if (this.gu(p) && p.fn_1 <= 0) {
+    p.zk_1 = emptyList();
+    p.bl_1 = false;
+    p.fn_1 = 1.0;
+    festa_0(this, 'cavando', p.sk_1, p.tk_1, 0.0, p.in());
   }
 };
-protoOf(Eventos).a15 = function (e) {
+protoOf(Eventos).s15 = function (e) {
   // Inline function 'kotlin.collections.filter' call
-  var tmp0 = e.m13_1.t();
+  var tmp0 = e.e14_1.t();
   // Inline function 'kotlin.collections.filterTo' call
   var destination = ArrayList_init_$Create$_0();
   var _iterator__ex2g4s = tmp0.j();
@@ -11470,23 +11513,23 @@ protoOf(Eventos).a15 = function (e) {
   var tmp$ret$4 = new sam$kotlin_Comparator$0_0(tmp_1);
   return sortedWith(tmp, tmp$ret$4);
 };
-protoOf(Eventos).t15 = function (dt) {
-  if (this.up_1 > 0) {
-    this.up_1 = this.up_1 - dt;
+protoOf(Eventos).l16 = function (dt) {
+  if (this.vp_1 > 0) {
+    this.vp_1 = this.vp_1 - dt;
     var tmp;
-    if (this.up_1 <= 0) {
-      var tmp0_safe_receiver = this.np_1;
-      tmp = !((tmp0_safe_receiver == null ? null : tmp0_safe_receiver.g13_1) === 'crianca');
+    if (this.vp_1 <= 0) {
+      var tmp0_safe_receiver = this.op_1;
+      tmp = !((tmp0_safe_receiver == null ? null : tmp0_safe_receiver.y13_1) === 'crianca');
     } else {
       tmp = false;
     }
     if (tmp) {
-      removeAll(this.rp_1, Eventos$adeus$lambda);
+      removeAll(this.sp_1, Eventos$adeus$lambda);
     }
   }
 };
-protoOf(Eventos).u15 = function (p, j) {
-  var tmp0_elvis_lhs = this.np_1;
+protoOf(Eventos).m16 = function (p, j) {
+  var tmp0_elvis_lhs = this.op_1;
   var tmp;
   if (tmp0_elvis_lhs == null) {
     return Unit_instance;
@@ -11494,7 +11537,7 @@ protoOf(Eventos).u15 = function (p, j) {
     tmp = tmp0_elvis_lhs;
   }
   var e = tmp;
-  var l = this.a15(e);
+  var l = this.s15(e);
   var tmp$ret$0;
   $l$block: {
     // Inline function 'kotlin.collections.indexOfFirst' call
@@ -11502,7 +11545,7 @@ protoOf(Eventos).u15 = function (p, j) {
     var _iterator__ex2g4s = l.j();
     while (_iterator__ex2g4s.k()) {
       var item = _iterator__ex2g4s.l();
-      if (item.u() === p.hn()) {
+      if (item.u() === p.in()) {
         tmp$ret$0 = index;
         break $l$block;
       }
@@ -11512,25 +11555,25 @@ protoOf(Eventos).u15 = function (p, j) {
   }
   var pos = tmp$ret$0;
   var q;
-  switch (e.g13_1) {
+  switch (e.y13_1) {
     case 'crianca':
     case 'caixa':
     case 'ladrao':
-      q = e.q13_1;
+      q = e.i14_1;
       break;
     case 'tesouro':
-      q = e.e14() && longe_0(this, p, e.h13_1, e.i13_1) < 1150 ? calor(this, p, e) : -1.0;
+      q = e.w14() && longe_0(this, p, e.z13_1, e.a14_1) < 1150 ? calor(this, p, e) : -1.0;
       break;
     default:
       q = -1.0;
       break;
   }
   // Inline function 'kotlin.with' call
-  j.fy('W');
-  j.cy(Eventos$escreve$lambda(e, this, p, pos, l, q));
+  j.py('W');
+  j.my(Eventos$escreve$lambda(e, this, p, pos, l, q));
 };
-protoOf(Eventos).ku = function (p) {
-  var tmp0_elvis_lhs = this.np_1;
+protoOf(Eventos).lu = function (p) {
+  var tmp0_elvis_lhs = this.op_1;
   var tmp;
   if (tmp0_elvis_lhs == null) {
     return null;
@@ -11538,41 +11581,41 @@ protoOf(Eventos).ku = function (p) {
     tmp = tmp0_elvis_lhs;
   }
   var e = tmp;
-  if (!e.k13_1 || (!e.o13_1.c1(p.hn()) && longe_0(this, p, e.h13_1, e.i13_1) > 2600))
+  if (!e.c14_1 || (!e.g14_1.c1(p.in()) && longe_0(this, p, e.z13_1, e.a14_1) > 2600))
     return null;
-  if (longe_0(this, p, e.h13_1, e.i13_1) < (e.g13_1 === 'chuva' || e.g13_1 === 'tesouro' ? 700.0 : 160.0))
+  if (longe_0(this, p, e.z13_1, e.a14_1) < (e.y13_1 === 'chuva' || e.y13_1 === 'tesouro' ? 700.0 : 160.0))
     return null;
-  if (e.g13_1 === 'pescaria' && e.e14() && longe_0(this, p, e.h13_1, e.i13_1) < 900)
+  if (e.y13_1 === 'pescaria' && e.w14() && longe_0(this, p, e.z13_1, e.a14_1) < 900)
     return null;
   // Inline function 'kotlin.doubleArrayOf' call
-  return new Float64Array([e.h13_1, e.i13_1, 0.0]);
+  return new Float64Array([e.z13_1, e.a14_1, 0.0]);
 };
 function comma($this) {
-  if (!$this.kt_1) {
-    $this.jt_1.h6(_Char___init__impl__6a9atx(44));
+  if (!$this.lt_1) {
+    $this.kt_1.h6(_Char___init__impl__6a9atx(44));
   }
-  $this.kt_1 = false;
+  $this.lt_1 = false;
 }
 function str($this, v) {
-  $this.jt_1.h6(_Char___init__impl__6a9atx(34));
+  $this.kt_1.h6(_Char___init__impl__6a9atx(34));
   var inductionVariable = 0;
   var last = v.length;
   while (inductionVariable < last) {
     var ch = charCodeAt(v, inductionVariable);
     inductionVariable = inductionVariable + 1 | 0;
     if (ch === _Char___init__impl__6a9atx(34))
-      $this.jt_1.g6('\\"');
+      $this.kt_1.g6('\\"');
     else if (ch === _Char___init__impl__6a9atx(92))
-      $this.jt_1.g6('\\\\');
+      $this.kt_1.g6('\\\\');
     else if (Char__compareTo_impl_ypi4mb(ch, _Char___init__impl__6a9atx(32)) < 0) {
-      var tmp = $this.jt_1.g6('\\u');
+      var tmp = $this.kt_1.g6('\\u');
       // Inline function 'kotlin.code' call
       var tmp$ret$0 = Char__toInt_impl_vasixd(ch);
       tmp.g6(padStart(toString_1(tmp$ret$0, 16), 4, _Char___init__impl__6a9atx(48)));
     } else
-      $this.jt_1.h6(ch);
+      $this.kt_1.h6(ch);
   }
-  $this.jt_1.h6(_Char___init__impl__6a9atx(34));
+  $this.kt_1.h6(_Char___init__impl__6a9atx(34));
 }
 function JsonWriter$arr$lambda($items, $each) {
   return function ($this$list) {
@@ -11587,58 +11630,58 @@ function JsonWriter$arr$lambda($items, $each) {
 }
 function JsonWriter(sb) {
   sb = sb === VOID ? StringBuilder_init_$Create$_0(1024) : sb;
-  this.jt_1 = sb;
-  this.kt_1 = true;
+  this.kt_1 = sb;
+  this.lt_1 = true;
 }
-protoOf(JsonWriter).fy = function (k) {
+protoOf(JsonWriter).py = function (k) {
   comma(this);
   str(this, k);
-  this.jt_1.h6(_Char___init__impl__6a9atx(58));
-  this.kt_1 = true;
+  this.kt_1.h6(_Char___init__impl__6a9atx(58));
+  this.lt_1 = true;
   return this;
 };
-protoOf(JsonWriter).cy = function (block) {
+protoOf(JsonWriter).my = function (block) {
   comma(this);
-  this.jt_1.h6(_Char___init__impl__6a9atx(123));
-  this.kt_1 = true;
+  this.kt_1.h6(_Char___init__impl__6a9atx(123));
+  this.lt_1 = true;
   block(this);
-  this.jt_1.h6(_Char___init__impl__6a9atx(125));
-  this.kt_1 = false;
+  this.kt_1.h6(_Char___init__impl__6a9atx(125));
+  this.lt_1 = false;
 };
-protoOf(JsonWriter).y12 = function (block) {
+protoOf(JsonWriter).q13 = function (block) {
   comma(this);
-  this.jt_1.h6(_Char___init__impl__6a9atx(91));
-  this.kt_1 = true;
+  this.kt_1.h6(_Char___init__impl__6a9atx(91));
+  this.lt_1 = true;
   block(this);
-  this.jt_1.h6(_Char___init__impl__6a9atx(93));
-  this.kt_1 = false;
+  this.kt_1.h6(_Char___init__impl__6a9atx(93));
+  this.lt_1 = false;
 };
-protoOf(JsonWriter).by = function (k, items, each) {
-  this.fy(k);
-  this.y12(JsonWriter$arr$lambda(items, each));
+protoOf(JsonWriter).ey = function (k, items, each) {
+  this.py(k);
+  this.q13(JsonWriter$arr$lambda(items, each));
 };
-protoOf(JsonWriter).dy = function (k, v) {
-  this.fy(k);
-  this.lt(v);
-};
-protoOf(JsonWriter).ey = function (k, v) {
-  this.fy(k);
+protoOf(JsonWriter).ny = function (k, v) {
+  this.py(k);
   this.mt(v);
 };
-protoOf(JsonWriter).ez = function (k, v) {
-  this.fy(k);
-  comma(this);
-  this.jt_1.z7(v);
+protoOf(JsonWriter).oy = function (k, v) {
+  this.py(k);
+  this.nt(v);
 };
-protoOf(JsonWriter).v15 = function (j) {
+protoOf(JsonWriter).oz = function (k, v) {
+  this.py(k);
   comma(this);
-  this.jt_1.g6(j);
+  this.kt_1.z7(v);
 };
-protoOf(JsonWriter).lt = function (v) {
+protoOf(JsonWriter).n16 = function (j) {
+  comma(this);
+  this.kt_1.g6(j);
+};
+protoOf(JsonWriter).mt = function (v) {
   comma(this);
   str(this, v);
 };
-protoOf(JsonWriter).mt = function (v) {
+protoOf(JsonWriter).nt = function (v) {
   comma(this);
   var tmp;
   if (typeof v === 'number') {
@@ -11647,44 +11690,44 @@ protoOf(JsonWriter).mt = function (v) {
     tmp = v instanceof Long;
   }
   if (tmp)
-    this.jt_1.g6(toString(v));
+    this.kt_1.g6(toString(v));
   else {
     var d = numberToDouble(v);
     var r = round(d * 100) / 100;
     if (isNaN_0(r) || isInfinite(r))
-      this.jt_1.h6(_Char___init__impl__6a9atx(48));
+      this.kt_1.h6(_Char___init__impl__6a9atx(48));
     else if (r === toNumber(numberToLong(r)))
-      this.jt_1.b8(numberToLong(r));
+      this.kt_1.b8(numberToLong(r));
     else
-      this.jt_1.g6(r.toString());
+      this.kt_1.g6(r.toString());
   }
 };
 protoOf(JsonWriter).toString = function () {
-  return this.jt_1.toString();
+  return this.kt_1.toString();
 };
 function json(block) {
   var w = new JsonWriter();
-  w.cy(block);
+  w.my(block);
   return w.toString();
 }
 function Goal(kind, target, amount, text) {
-  this.w15_1 = kind;
-  this.x15_1 = target;
-  this.y15_1 = amount;
-  this.z15_1 = text;
+  this.o16_1 = kind;
+  this.p16_1 = target;
+  this.q16_1 = amount;
+  this.r16_1 = text;
 }
 function Mission(key, title, npc, intro, outro, goals, coins, xp, parts, strict) {
   strict = strict === VOID ? false : strict;
-  this.a16_1 = key;
-  this.b16_1 = title;
-  this.c16_1 = npc;
-  this.d16_1 = intro;
-  this.e16_1 = outro;
-  this.f16_1 = goals;
-  this.g16_1 = coins;
-  this.h16_1 = xp;
-  this.i16_1 = parts;
-  this.j16_1 = strict;
+  this.s16_1 = key;
+  this.t16_1 = title;
+  this.u16_1 = npc;
+  this.v16_1 = intro;
+  this.w16_1 = outro;
+  this.x16_1 = goals;
+  this.y16_1 = coins;
+  this.z16_1 = xp;
+  this.a17_1 = parts;
+  this.b17_1 = strict;
 }
 function g($this, kind, target, n, text) {
   return new Goal(kind, target, n, text);
@@ -11715,22 +11758,22 @@ function pick($this, r, size) {
     case 6:
       var e = listOf_0(['coxinha', 'pastel', 'milho', 'bule', 'jaca', 'brigadeiro', 'olhudo']).m(r.p(7));
       var n = 5 + imul(2, s) | 0;
-      tmp = g($this, 'enemy', e, n, 'Derrote ' + n + ': ' + getValue(Catalog_getInstance().cx_1, e).hs_1);
+      tmp = g($this, 'enemy', e, n, 'Derrote ' + n + ': ' + getValue(Catalog_getInstance().fx_1, e).is_1);
       break;
     case 7:
       tmp = g($this, 'horde', '', 1, 'Sobreviva a uma horda');
       break;
     default:
-      var pt = $this.o16_1.m(r.p($this.o16_1.n()));
+      var pt = $this.g17_1.m(r.p($this.g17_1.n()));
       var n_0 = 3 + s | 0;
-      var tmp0 = Catalog_getInstance().mw_1;
+      var tmp0 = Catalog_getInstance().pw_1;
       var tmp$ret$1;
       $l$block: {
         // Inline function 'kotlin.collections.first' call
         var _iterator__ex2g4s = tmp0.j();
         while (_iterator__ex2g4s.k()) {
           var element = _iterator__ex2g4s.l();
-          if (element.pu_1 === pt) {
+          if (element.qu_1 === pt) {
             tmp$ret$1 = element;
             break $l$block;
           }
@@ -11738,58 +11781,58 @@ function pick($this, r, size) {
         throw NoSuchElementException_init_$Create$('Collection contains no element matching the predicate.');
       }
 
-      tmp = g($this, 'part', pt, n_0, 'Junte ' + n_0 + ': ' + tmp$ret$1.qu_1);
+      tmp = g($this, 'part', pt, n_0, 'Junte ' + n_0 + ': ' + tmp$ret$1.ru_1);
       break;
   }
   return tmp;
 }
 function Done(mission, story, levels) {
-  this.p16_1 = mission;
-  this.q16_1 = story;
-  this.r16_1 = levels;
+  this.h17_1 = mission;
+  this.i17_1 = story;
+  this.j17_1 = levels;
 }
 function matches($this, g, kind, target) {
-  return g.w15_1 === kind && (g.x15_1 === '' || g.x15_1 === target);
+  return g.o16_1 === kind && (g.p16_1 === '' || g.p16_1 === target);
 }
 function advance($this, p, key, g, amount) {
-  if (g.w15_1 === 'combo') {
-    p.s16(key, fromInt(amount));
+  if (g.o16_1 === 'combo') {
+    p.k17(key, fromInt(amount));
   } else {
-    p.dp(key, fromInt(amount));
+    p.ep(key, fromInt(amount));
   }
 }
 function reward($this, p, m, friends) {
-  p.ot(fromInt(m.g16_1), 'missao');
+  p.pt(fromInt(m.y16_1), 'missao');
   // Inline function 'kotlin.collections.forEach' call
   // Inline function 'kotlin.collections.iterator' call
-  var _iterator__ex2g4s = m.i16_1.t().j();
+  var _iterator__ex2g4s = m.a17_1.t().j();
   while (_iterator__ex2g4s.k()) {
     var element = _iterator__ex2g4s.l();
     // Inline function 'kotlin.collections.component1' call
     var k = element.u();
     // Inline function 'kotlin.collections.component2' call
     var v = element.v();
-    p.dp('part:' + k, fromInt(v));
+    p.ep('part:' + k, fromInt(v));
   }
-  p.dp('stat:missoes', new Long(1, 0));
+  p.ep('stat:missoes', new Long(1, 0));
   if (friends) {
-    p.dp('stat:missoes_amigos', new Long(1, 0));
+    p.ep('stat:missoes_amigos', new Long(1, 0));
   }
-  if (m.j16_1) {
-    p.dp('stat:missoes_semcair', new Long(1, 0));
+  if (m.b17_1) {
+    p.ep('stat:missoes_semcair', new Long(1, 0));
   }
-  return p.t16(fromInt(m.h16_1));
+  return p.l17(fromInt(m.z16_1));
 }
 function Missions$write$lambda$lambda($this$arr, it) {
-  $this$arr.cy(Missions$write$lambda$lambda$lambda(it));
+  $this$arr.my(Missions$write$lambda$lambda$lambda(it));
   return Unit_instance;
 }
 function Missions$write$lambda$lambda$lambda($it) {
   return function ($this$obj) {
-    $this$obj.dy('kind', $it.w15_1);
-    $this$obj.dy('target', $it.x15_1);
-    $this$obj.ey('amount', $it.y15_1);
-    $this$obj.dy('text', $it.z15_1);
+    $this$obj.ny('kind', $it.o16_1);
+    $this$obj.ny('target', $it.p16_1);
+    $this$obj.oy('amount', $it.q16_1);
+    $this$obj.ny('text', $it.r16_1);
     return Unit_instance;
   };
 }
@@ -11797,14 +11840,14 @@ function Missions$write$lambda$lambda_0($m) {
   return function ($this$obj) {
     // Inline function 'kotlin.collections.forEach' call
     // Inline function 'kotlin.collections.iterator' call
-    var _iterator__ex2g4s = $m.i16_1.t().j();
+    var _iterator__ex2g4s = $m.a17_1.t().j();
     while (_iterator__ex2g4s.k()) {
       var element = _iterator__ex2g4s.l();
       // Inline function 'kotlin.collections.component1' call
       var k = element.u();
       // Inline function 'kotlin.collections.component2' call
       var v = element.v();
-      $this$obj.ey(k, v);
+      $this$obj.oy(k, v);
     }
     return Unit_instance;
   };
@@ -11814,32 +11857,32 @@ function Missions$write$lambda($pm) {
     var _destruct__k2r9zo = $pm;
     var m = _destruct__k2r9zo.y8();
     var st = _destruct__k2r9zo.z8();
-    $this$obj.dy('key', m.a16_1);
-    $this$obj.dy('title', m.b16_1);
-    $this$obj.dy('npc', m.c16_1);
-    $this$obj.dy('intro', m.d16_1);
-    $this$obj.dy('outro', m.e16_1);
-    $this$obj.ey('coins', m.g16_1);
-    $this$obj.ey('xp', m.h16_1);
-    $this$obj.ez('strict', m.j16_1);
-    $this$obj.ey('step', st.bd_1);
-    $this$obj.ey('have', st.cd_1);
-    $this$obj.ey('slot', st.dd_1);
-    $this$obj.by('goals', m.f16_1, Missions$write$lambda$lambda);
-    $this$obj.fy('parts');
-    $this$obj.cy(Missions$write$lambda$lambda_0(m));
+    $this$obj.ny('key', m.s16_1);
+    $this$obj.ny('title', m.t16_1);
+    $this$obj.ny('npc', m.u16_1);
+    $this$obj.ny('intro', m.v16_1);
+    $this$obj.ny('outro', m.w16_1);
+    $this$obj.oy('coins', m.y16_1);
+    $this$obj.oy('xp', m.z16_1);
+    $this$obj.oz('strict', m.b17_1);
+    $this$obj.oy('step', st.bd_1);
+    $this$obj.oy('have', st.cd_1);
+    $this$obj.oy('slot', st.dd_1);
+    $this$obj.ey('goals', m.x16_1, Missions$write$lambda$lambda);
+    $this$obj.py('parts');
+    $this$obj.my(Missions$write$lambda$lambda_0(m));
     return Unit_instance;
   };
 }
 function Missions() {
   Missions_instance = this;
-  this.k16_1 = listOf_0([new Mission('c0', 'O caldo entornou', 'marmita', 'Ei, voc\xEA! A F\xE1brica Gororoba jogou TODAS as comidas da cidade numa panela s\xF3. Quem comeu virou zumbi. Quem sobrou no prato criou perna. Me ajuda a limpar a rua?', 'Nada mau para quem tem bra\xE7o de macarr\xE3o! Agora a gente precisa de arma de verdade.', listOf_0([g(this, 'zombie', '', 5, 'Derrote 5 zumbis'), g(this, 'chest', '', 2, 'Reviste 2 lixeiras ou caixas')]), 25, 40, mapOf([to('panela', 1), to('cabo', 1)])), new Mission('c1', 'Faz com o que tem', 'parafuso', 'Sou o Seu Parafuso. Loja fechou? Abre a gaveta! Junta um peda\xE7o daqui, outro dali e pronto: gambiarra. Abre a Oficina e monta a sua primeira.', 'Olha que beleza! Feia, torta e funciona. Assim que eu gosto.', listOf_0([g(this, 'craft', '', 1, 'Monte uma arma na Oficina'), g(this, 'weaponkill', '', 8, 'Derrote 8 inimigos')]), 35, 60, mapOf([to('mola', 1), to('cabo', 1), to('prego', 2)])), new Mission('c2', 'Tem gente no telhado!', 'marmita', 'Escuta... gritaram l\xE1 de cima! Tem sobrevivente preso nos pr\xE9dios. Toca no telhado que voc\xEA acha a escada sozinho. Traz esse povo para a base!', 'Mais uma boca pra alimentar. Do jeito que eu gosto!', listOf_0([g(this, 'roof', '', 2, 'Suba em 2 telhados'), g(this, 'rescue', '', 1, 'Leve 1 sobrevivente at\xE9 uma base')]), 45, 90, mapOf([to('fita', 2), to('retalho', 3)])), new Mission('c3', 'Feira do fim do mundo', 'linha', 'Eu sou a Tia Linha, costuro para as estrelas. Meus tecidos ficaram na Feira Livre e a coxinha tomou conta! Vai l\xE1, meu anjo.', 'Meus retalhos! Passa no Ateli\xEA que eu te deixo um luxo.', listOf_0([g(this, 'district', '1', 1, 'Chegue \xE0 Feira Livre'), g(this, 'monster', '', 10, 'Derrote 10 monstros de comida')]), 60, 130, mapOf_0(to('retalho', 6))), new Mission('c4', 'A panela que anda', 'marmita', 'Eu conhe\xE7o essa panela. Era MINHA! Agora tem dente, perna e raiva. Leva seus amigos e desliga esse fogo.', 'Descansa, minha velha. A sopa era boa.', listOf(g(this, 'boss', 'panelao', 1, 'Derrote o Panel\xE3o Sinistro')), 100, 220, mapOf([to('motor', 1), to('lamina', 2)])), new Mission('c5', 'Centro Frito', 'bipe', 'BIPE. Unidade de entregas B1P3 pede socorro. Muitos zumbis no Centro. Dica de rob\xF4: toque NA CABE\xC7A deles para dano dobrado. BIPE.', 'BIPE! Efici\xEAncia craniana aprovada.', listOf_0([g(this, 'district', '2', 1, 'Chegue ao Centro Frito'), g(this, 'head', '', 12, 'Acerte 12 golpes na cabe\xE7a')]), 90, 260, mapOf_0(to('pilha', 3))), new Mission('c6', 'Sinal nas alturas', 'bipe', 'BIPE. Preciso de pilhas e de um lugar alto para captar o sinal da F\xE1brica. Algo l\xE1 dentro ainda est\xE1 cozinhando.', "Sinal captado: 'mais... sal...'. Isso \xE9 preocupante. BIPE.", listOf_0([g(this, 'part', 'pilha', 5, 'Junte 5 pilhas'), g(this, 'roof', '', 5, 'Suba em 5 telhados')]), 110, 320, mapOf_0(to('ima', 2))), new Mission('c7', 'Caldo salgado', 'parafuso', 'A \xE1gua da Praia virou caldo! O milho est\xE1 atirando em todo mundo. Vai l\xE1 e usa o ambiente: esquiva deslizando o dedo.', 'Voltou inteiro e bronzeado. Respeito.', listOf_0([g(this, 'district', '3', 1, 'Chegue \xE0 Praia do Caldo'), g(this, 'enemy', 'milho', 8, 'Derrote 8 Milhos Metralha'), g(this, 'dodge', '', 3, 'Esquive de 3 golpes')]), 130, 380, mapOf([to('garrafa', 2), to('fogos', 2)])), new Mission('c8', 'Dona Geladeira', 'linha', 'Meu casaco de inverno est\xE1 DENTRO da Dona Geladeira. Ela anda por a\xED, gelando a turma. Quero meu casaco de volta!', 'Est\xE1 com cheiro de peixe, mas \xE9 meu. Obrigada, criatura!', listOf(g(this, 'boss', 'geladeira', 1, 'Derrote a Dona Geladeira')), 180, 500, mapOf([to('gelo', 3), to('retalho', 8)])), new Mission('c9', 'Montanha-russa de zumbi', 'marmita', 'O Parque Abacaxi ficou cheio! Quero ver combo grande. N\xE3o deixa a peteca cair!', 'Isso sim \xE9 divers\xE3o em fam\xEDlia.', listOf_0([g(this, 'district', '4', 1, 'Chegue ao Parque Abacaxi'), g(this, 'combo', '', 15, 'Fa\xE7a um combo de 15'), g(this, 'kill', '', 25, 'Derrote 25 inimigos')]), 170, 560, mapOf([to('mola', 3), to('ima', 1)])), new Mission('c10', 'Ningu\xE9m fica para tr\xE1s', 'bipe', 'BIPE. Tr\xEAs sobreviventes localizados. Antes da F\xE1brica, todos precisam estar seguros. \xC9 o protocolo do cora\xE7\xE3o.', 'Todos a salvo. Meu cora\xE7\xE3o \xE9 uma pilha, mas bateu. BIPE.', listOf_0([g(this, 'rescue', '', 3, 'Resgate 3 sobreviventes'), g(this, 'horde', '', 1, 'Sobreviva a uma horda')]), 220, 700, mapOf([to('motor', 2), to('pilha', 3)])), new Mission('c11', 'A F\xE1brica Gororoba', 'marmita', '\xC9 agora. O Polvo de Espaguete guarda o caldeir\xE3o. Junta o bonde, enche o bolso de gambiarra e vai!', 'Conseguimos! Mas... ih. A receita est\xE1 mudando sozinha. Cada panela que a gente desliga, acende outra. Bom, fome eu nunca passo. Bora de novo?', listOf_0([g(this, 'district', '7', 1, 'Chegue \xE0 F\xE1brica Gororoba'), g(this, 'kill', '', 30, 'Limpe a F\xE1brica: 30 inimigos'), g(this, 'boss', 'espaguete', 1, 'Derrote o Polvo de Espaguete')]), 400, 1200, mapOf([to('lamina', 3), to('motor', 3), to('retalho', 15)]))]);
-  this.l16_1 = this.k16_1.n();
-  this.m16_1 = listOf_0(['Farofa Furiosa', 'Mingau Maldito', 'Pir\xE3o Pirado', 'Vatap\xE1 Valente', 'Moqueca Maluca', 'Angu Assombrado', 'Cuscuz C\xF3smico', 'Quindim Quebrado', 'Tapioca Turbinada', 'Rabada Radioativa', 'Sopa Sinistra', 'Pudim Perdido']);
-  this.n16_1 = listOf_0(['marmita', 'parafuso', 'linha', 'bipe']);
+  this.c17_1 = listOf_0([new Mission('c0', 'O caldo entornou', 'marmita', 'Ei, voc\xEA! A F\xE1brica Gororoba jogou TODAS as comidas da cidade numa panela s\xF3. Quem comeu virou zumbi. Quem sobrou no prato criou perna. Me ajuda a limpar a rua?', 'Nada mau para quem tem bra\xE7o de macarr\xE3o! Agora a gente precisa de arma de verdade.', listOf_0([g(this, 'zombie', '', 5, 'Derrote 5 zumbis'), g(this, 'chest', '', 2, 'Reviste 2 lixeiras ou caixas')]), 25, 40, mapOf([to('panela', 1), to('cabo', 1)])), new Mission('c1', 'Faz com o que tem', 'parafuso', 'Sou o Seu Parafuso. Loja fechou? Abre a gaveta! Junta um peda\xE7o daqui, outro dali e pronto: gambiarra. Abre a Oficina e monta a sua primeira.', 'Olha que beleza! Feia, torta e funciona. Assim que eu gosto.', listOf_0([g(this, 'craft', '', 1, 'Monte uma arma na Oficina'), g(this, 'weaponkill', '', 8, 'Derrote 8 inimigos')]), 35, 60, mapOf([to('mola', 1), to('cabo', 1), to('prego', 2)])), new Mission('c2', 'Tem gente no telhado!', 'marmita', 'Escuta... gritaram l\xE1 de cima! Tem sobrevivente preso nos pr\xE9dios. Toca no telhado que voc\xEA acha a escada sozinho. Traz esse povo para a base!', 'Mais uma boca pra alimentar. Do jeito que eu gosto!', listOf_0([g(this, 'roof', '', 2, 'Suba em 2 telhados'), g(this, 'rescue', '', 1, 'Leve 1 sobrevivente at\xE9 uma base')]), 45, 90, mapOf([to('fita', 2), to('retalho', 3)])), new Mission('c3', 'Feira do fim do mundo', 'linha', 'Eu sou a Tia Linha, costuro para as estrelas. Meus tecidos ficaram na Feira Livre e a coxinha tomou conta! Vai l\xE1, meu anjo.', 'Meus retalhos! Passa no Ateli\xEA que eu te deixo um luxo.', listOf_0([g(this, 'district', '1', 1, 'Chegue \xE0 Feira Livre'), g(this, 'monster', '', 10, 'Derrote 10 monstros de comida')]), 60, 130, mapOf_0(to('retalho', 6))), new Mission('c4', 'A panela que anda', 'marmita', 'Eu conhe\xE7o essa panela. Era MINHA! Agora tem dente, perna e raiva. Leva seus amigos e desliga esse fogo.', 'Descansa, minha velha. A sopa era boa.', listOf(g(this, 'boss', 'panelao', 1, 'Derrote o Panel\xE3o Sinistro')), 100, 220, mapOf([to('motor', 1), to('lamina', 2)])), new Mission('c5', 'Centro Frito', 'bipe', 'BIPE. Unidade de entregas B1P3 pede socorro. Muitos zumbis no Centro. Dica de rob\xF4: toque NA CABE\xC7A deles para dano dobrado. BIPE.', 'BIPE! Efici\xEAncia craniana aprovada.', listOf_0([g(this, 'district', '2', 1, 'Chegue ao Centro Frito'), g(this, 'head', '', 12, 'Acerte 12 golpes na cabe\xE7a')]), 90, 260, mapOf_0(to('pilha', 3))), new Mission('c6', 'Sinal nas alturas', 'bipe', 'BIPE. Preciso de pilhas e de um lugar alto para captar o sinal da F\xE1brica. Algo l\xE1 dentro ainda est\xE1 cozinhando.', "Sinal captado: 'mais... sal...'. Isso \xE9 preocupante. BIPE.", listOf_0([g(this, 'part', 'pilha', 5, 'Junte 5 pilhas'), g(this, 'roof', '', 5, 'Suba em 5 telhados')]), 110, 320, mapOf_0(to('ima', 2))), new Mission('c7', 'Caldo salgado', 'parafuso', 'A \xE1gua da Praia virou caldo! O milho est\xE1 atirando em todo mundo. Vai l\xE1 e usa o ambiente: esquiva deslizando o dedo.', 'Voltou inteiro e bronzeado. Respeito.', listOf_0([g(this, 'district', '3', 1, 'Chegue \xE0 Praia do Caldo'), g(this, 'enemy', 'milho', 8, 'Derrote 8 Milhos Metralha'), g(this, 'dodge', '', 3, 'Esquive de 3 golpes')]), 130, 380, mapOf([to('garrafa', 2), to('fogos', 2)])), new Mission('c8', 'Dona Geladeira', 'linha', 'Meu casaco de inverno est\xE1 DENTRO da Dona Geladeira. Ela anda por a\xED, gelando a turma. Quero meu casaco de volta!', 'Est\xE1 com cheiro de peixe, mas \xE9 meu. Obrigada, criatura!', listOf(g(this, 'boss', 'geladeira', 1, 'Derrote a Dona Geladeira')), 180, 500, mapOf([to('gelo', 3), to('retalho', 8)])), new Mission('c9', 'Montanha-russa de zumbi', 'marmita', 'O Parque Abacaxi ficou cheio! Quero ver combo grande. N\xE3o deixa a peteca cair!', 'Isso sim \xE9 divers\xE3o em fam\xEDlia.', listOf_0([g(this, 'district', '4', 1, 'Chegue ao Parque Abacaxi'), g(this, 'combo', '', 15, 'Fa\xE7a um combo de 15'), g(this, 'kill', '', 25, 'Derrote 25 inimigos')]), 170, 560, mapOf([to('mola', 3), to('ima', 1)])), new Mission('c10', 'Ningu\xE9m fica para tr\xE1s', 'bipe', 'BIPE. Tr\xEAs sobreviventes localizados. Antes da F\xE1brica, todos precisam estar seguros. \xC9 o protocolo do cora\xE7\xE3o.', 'Todos a salvo. Meu cora\xE7\xE3o \xE9 uma pilha, mas bateu. BIPE.', listOf_0([g(this, 'rescue', '', 3, 'Resgate 3 sobreviventes'), g(this, 'horde', '', 1, 'Sobreviva a uma horda')]), 220, 700, mapOf([to('motor', 2), to('pilha', 3)])), new Mission('c11', 'A F\xE1brica Gororoba', 'marmita', '\xC9 agora. O Polvo de Espaguete guarda o caldeir\xE3o. Junta o bonde, enche o bolso de gambiarra e vai!', 'Conseguimos! Mas... ih. A receita est\xE1 mudando sozinha. Cada panela que a gente desliga, acende outra. Bom, fome eu nunca passo. Bora de novo?', listOf_0([g(this, 'district', '7', 1, 'Chegue \xE0 F\xE1brica Gororoba'), g(this, 'kill', '', 30, 'Limpe a F\xE1brica: 30 inimigos'), g(this, 'boss', 'espaguete', 1, 'Derrote o Polvo de Espaguete')]), 400, 1200, mapOf([to('lamina', 3), to('motor', 3), to('retalho', 15)]))]);
+  this.d17_1 = this.c17_1.n();
+  this.e17_1 = listOf_0(['Farofa Furiosa', 'Mingau Maldito', 'Pir\xE3o Pirado', 'Vatap\xE1 Valente', 'Moqueca Maluca', 'Angu Assombrado', 'Cuscuz C\xF3smico', 'Quindim Quebrado', 'Tapioca Turbinada', 'Rabada Radioativa', 'Sopa Sinistra', 'Pudim Perdido']);
+  this.f17_1 = listOf_0(['marmita', 'parafuso', 'linha', 'bipe']);
   var tmp = this;
   // Inline function 'kotlin.collections.filter' call
-  var tmp0 = Catalog_getInstance().nw_1;
+  var tmp0 = Catalog_getInstance().qw_1;
   // Inline function 'kotlin.collections.filterTo' call
   var destination = ArrayList_init_$Create$_0();
   var _iterator__ex2g4s = tmp0.j();
@@ -11849,26 +11892,26 @@ function Missions() {
       destination.h(element);
     }
   }
-  tmp.o16_1 = destination;
+  tmp.g17_1 = destination;
 }
-protoOf(Missions).u16 = function (p) {
-  var i = convertToInt(p.z14('story:i'));
-  if (i < this.k16_1.n())
-    return this.k16_1.m(i);
-  var n = (i - this.k16_1.n() | 0) + 1 | 0;
-  var r = Random(imul(convertToInt(p.z14('seed')), 31) + i | 0);
-  var boss = Catalog_getInstance().dx_1.m(r.p(Catalog_getInstance().dx_1.n()));
-  var dish = this.m16_1.m((i + r.p(this.m16_1.n()) | 0) % this.m16_1.n() | 0);
+protoOf(Missions).m17 = function (p) {
+  var i = convertToInt(p.r15('story:i'));
+  if (i < this.c17_1.n())
+    return this.c17_1.m(i);
+  var n = (i - this.c17_1.n() | 0) + 1 | 0;
+  var r = Random(imul(convertToInt(p.r15('seed')), 31) + i | 0);
+  var boss = Catalog_getInstance().gx_1.m(r.p(Catalog_getInstance().gx_1.n()));
+  var dish = this.e17_1.m((i + r.p(this.e17_1.n()) | 0) % this.e17_1.n() | 0);
   var d = r.p(8);
-  var dName = City_getInstance().w16().sn_1.m(d).pz_1;
+  var dName = City_getInstance().o17().tn_1.m(d).h10_1;
   var size = 1 + (n / 6 | 0) | 0;
   var middle = pick(this, r, size);
-  return new Mission('r' + i, 'Receita n\xBA ' + n + ': ' + dish, this.n16_1.m(r.p(4)), 'A panela acendeu de novo! Agora \xE9 ' + dish + ', e o cheiro vem de ' + dName + '. Voc\xEA j\xE1 sabe o que fazer.', 'Mais uma receita riscada do caderno. A pr\xF3xima j\xE1 est\xE1 fervendo...', listOf_0([g(this, 'district', '' + d, 1, 'Chegue a: ' + dName), middle, g(this, 'boss', boss, 1, 'Derrote: ' + getValue(Catalog_getInstance().cx_1, boss).hs_1)]), 200 + imul(40, n) | 0, 700 + imul(120, n) | 0, mapOf([to(this.o16_1.m(r.p(this.o16_1.n())), 3 + (n / 5 | 0) | 0), to(this.o16_1.m(r.p(this.o16_1.n())), 3), to('retalho', 5 + (n / 4 | 0) | 0)]));
+  return new Mission('r' + i, 'Receita n\xBA ' + n + ': ' + dish, this.f17_1.m(r.p(4)), 'A panela acendeu de novo! Agora \xE9 ' + dish + ', e o cheiro vem de ' + dName + '. Voc\xEA j\xE1 sabe o que fazer.', 'Mais uma receita riscada do caderno. A pr\xF3xima j\xE1 est\xE1 fervendo...', listOf_0([g(this, 'district', '' + d, 1, 'Chegue a: ' + dName), middle, g(this, 'boss', boss, 1, 'Derrote: ' + getValue(Catalog_getInstance().fx_1, boss).is_1)]), 200 + imul(40, n) | 0, 700 + imul(120, n) | 0, mapOf([to(this.g17_1.m(r.p(this.g17_1.n())), 3 + (n / 5 | 0) | 0), to(this.g17_1.m(r.p(this.g17_1.n())), 3), to('retalho', 5 + (n / 4 | 0) | 0)]));
 };
-protoOf(Missions).x16 = function (p, slot) {
-  var serial = convertToInt(p.z14('job' + slot + ':i'));
-  var r = Random((imul(convertToInt(p.z14('seed')), 17) + imul(serial, 7919) | 0) + imul(slot, 104729) | 0);
-  var lvl = coerceAtLeast(convertToInt(p.z14('job' + slot + ':l')), 1);
+protoOf(Missions).p17 = function (p, slot) {
+  var serial = convertToInt(p.r15('job' + slot + ':i'));
+  var r = Random((imul(convertToInt(p.r15('seed')), 17) + imul(serial, 7919) | 0) + imul(slot, 104729) | 0);
+  var lvl = coerceAtLeast(convertToInt(p.r15('job' + slot + ':l')), 1);
   var size = 1 + (lvl / 8 | 0) | 0;
   var tmp;
   if (serial === 0) {
@@ -11884,38 +11927,38 @@ protoOf(Missions).x16 = function (p, slot) {
         break;
     }
   } else if (r.p(5) === 0) {
-    var tmp1_elvis_lhs = Catalog_getInstance().vw_1.i1(p.y16('job' + slot + ':w', 'vassoura'));
-    var w = tmp1_elvis_lhs == null ? Catalog_getInstance().tw_1.m(0) : tmp1_elvis_lhs;
+    var tmp1_elvis_lhs = Catalog_getInstance().yw_1.i1(p.q17('job' + slot + ':w', 'vassoura'));
+    var w = tmp1_elvis_lhs == null ? Catalog_getInstance().ww_1.m(0) : tmp1_elvis_lhs;
     // Inline function 'kotlin.comparisons.minOf' call
     var tmp$ret$0 = Math.min(size, 10);
     var n = 6 + imul(3, tmp$ret$0) | 0;
-    tmp = g(this, 'weaponkill', w.ru_1, n, 'Derrote ' + n + ' com ' + w.su_1);
+    tmp = g(this, 'weaponkill', w.su_1, n, 'Derrote ' + n + ' com ' + w.tu_1);
   } else {
     tmp = pick(this, r, size);
   }
   var goal = tmp;
-  var strict = serial > 0 && r.p(4) === 0 && listOf_0(['kill', 'head', 'enemy', 'weaponkill']).c1(goal.w15_1);
+  var strict = serial > 0 && r.p(4) === 0 && listOf_0(['kill', 'head', 'enemy', 'weaponkill']).c1(goal.o16_1);
   var base = 12 + imul(lvl, 2) | 0;
-  return new Mission('j' + slot + '.' + serial, strict ? 'Sem cair!' : goal.z15_1, this.n16_1.m((serial + slot | 0) % 4 | 0), '', '', listOf(goal), strict ? imul(base, 2) : base, 25 + imul(lvl, 9) | 0, mapOf_0(to(r.p(3) === 0 ? 'retalho' : this.o16_1.m(r.p(this.o16_1.n())), 1 + r.p(2) | 0)), strict);
+  return new Mission('j' + slot + '.' + serial, strict ? 'Sem cair!' : goal.r16_1, this.f17_1.m((serial + slot | 0) % 4 | 0), '', '', listOf(goal), strict ? imul(base, 2) : base, 25 + imul(lvl, 9) | 0, mapOf_0(to(r.p(3) === 0 ? 'retalho' : this.g17_1.m(r.p(this.g17_1.n())), 1 + r.p(2) | 0)), strict);
 };
-protoOf(Missions).z16 = function (p, slot) {
-  p.dp('job' + slot + ':i', new Long(1, 0));
-  p.a17('job' + slot + ':p', new Long(0, 0));
-  p.a17('job' + slot + ':l', fromInt(p.y14()));
-  p.c17('job' + slot + ':w', p.b17().ru_1);
+protoOf(Missions).r17 = function (p, slot) {
+  p.ep('job' + slot + ':i', new Long(1, 0));
+  p.s17('job' + slot + ':p', new Long(0, 0));
+  p.s17('job' + slot + ':l', fromInt(p.q15()));
+  p.u17('job' + slot + ':w', p.t17().su_1);
 };
-protoOf(Missions).d17 = function (p, kind, target, amount, friends) {
+protoOf(Missions).v17 = function (p, kind, target, amount, friends) {
   var done = null;
-  var m = this.u16(p);
-  var gi = convertToInt(p.z14('story:g'));
-  if (gi < m.f16_1.n() && matches(this, m.f16_1.m(gi), kind, target)) {
-    advance(this, p, 'story:p', m.f16_1.m(gi), amount);
-    if (compare(p.z14('story:p'), fromInt(m.f16_1.m(gi).y15_1)) >= 0) {
-      p.a17('story:p', new Long(0, 0));
-      p.a17('story:g', add(numberToLong(gi), new Long(1, 0)));
-      if ((gi + 1 | 0) >= m.f16_1.n()) {
-        p.a17('story:g', new Long(0, 0));
-        p.dp('story:i', new Long(1, 0));
+  var m = this.m17(p);
+  var gi = convertToInt(p.r15('story:g'));
+  if (gi < m.x16_1.n() && matches(this, m.x16_1.m(gi), kind, target)) {
+    advance(this, p, 'story:p', m.x16_1.m(gi), amount);
+    if (compare(p.r15('story:p'), fromInt(m.x16_1.m(gi).q16_1)) >= 0) {
+      p.s17('story:p', new Long(0, 0));
+      p.s17('story:g', add(numberToLong(gi), new Long(1, 0)));
+      if ((gi + 1 | 0) >= m.x16_1.n()) {
+        p.s17('story:g', new Long(0, 0));
+        p.ep('story:i', new Long(1, 0));
         done = ArrayList_init_$Create$_0();
         done.h(new Done(m, true, reward(this, p, m, friends)));
       }
@@ -11926,12 +11969,12 @@ protoOf(Missions).d17 = function (p, kind, target, amount, friends) {
     $l$loop: do {
       var s = inductionVariable;
       inductionVariable = inductionVariable + 1 | 0;
-      var j = this.x16(p, s);
-      if (!matches(this, j.f16_1.m(0), kind, target))
+      var j = this.p17(p, s);
+      if (!matches(this, j.x16_1.m(0), kind, target))
         continue $l$loop;
-      advance(this, p, 'job' + s + ':p', j.f16_1.m(0), amount);
-      if (compare(p.z14('job' + s + ':p'), fromInt(j.f16_1.m(0).y15_1)) >= 0) {
-        this.z16(p, s);
+      advance(this, p, 'job' + s + ':p', j.x16_1.m(0), amount);
+      if (compare(p.r15('job' + s + ':p'), fromInt(j.x16_1.m(0).q16_1)) >= 0) {
+        this.r17(p, s);
         if (done == null)
           done = ArrayList_init_$Create$_0();
         done.h(new Done(j, false, reward(this, p, j, friends)));
@@ -11941,30 +11984,30 @@ protoOf(Missions).d17 = function (p, kind, target, amount, friends) {
   var tmp0_elvis_lhs = done;
   return tmp0_elvis_lhs == null ? emptyList() : tmp0_elvis_lhs;
 };
-protoOf(Missions).e17 = function (p, kind, target, amount, friends, $super) {
+protoOf(Missions).w17 = function (p, kind, target, amount, friends, $super) {
   friends = friends === VOID ? false : friends;
-  return $super === VOID ? this.d17(p, kind, target, amount, friends) : $super.d17.call(this, p, kind, target, amount, friends);
+  return $super === VOID ? this.v17(p, kind, target, amount, friends) : $super.v17.call(this, p, kind, target, amount, friends);
 };
-protoOf(Missions).f17 = function (p) {
+protoOf(Missions).x17 = function (p) {
   var inductionVariable = 0;
   if (inductionVariable <= 2)
     do {
       var s = inductionVariable;
       inductionVariable = inductionVariable + 1 | 0;
-      if (this.x16(p, s).j16_1) {
-        p.a17('job' + s + ':p', new Long(0, 0));
+      if (this.p17(p, s).b17_1) {
+        p.s17('job' + s + ':p', new Long(0, 0));
       }
     }
      while (inductionVariable <= 2);
 };
-protoOf(Missions).g17 = function (w, pm) {
-  return w.cy(Missions$write$lambda(pm));
+protoOf(Missions).y17 = function (w, pm) {
+  return w.my(Missions$write$lambda(pm));
 };
-protoOf(Missions).h17 = function (p) {
-  return to(this.u16(p), new Triple(convertToInt(p.z14('story:g')), p.z14('story:p'), -1));
+protoOf(Missions).z17 = function (p) {
+  return to(this.m17(p), new Triple(convertToInt(p.r15('story:g')), p.r15('story:p'), -1));
 };
-protoOf(Missions).i17 = function (p, s) {
-  return to(this.x16(p, s), new Triple(0, p.z14('job' + s + ':p'), s));
+protoOf(Missions).a18 = function (p, s) {
+  return to(this.p17(p, s), new Triple(0, p.r15('job' + s + ':p'), s));
 };
 var Missions_instance;
 function Missions_getInstance() {
@@ -11977,16 +12020,16 @@ function City$map$delegate$lambda() {
 }
 function City$_get_map_$ref_z5rkfp() {
   return function (p0) {
-    return p0.w16();
+    return p0.o17();
   };
 }
 function City() {
   City_instance = this;
   var tmp = this;
-  tmp.v16_1 = lazy(City$map$delegate$lambda);
+  tmp.n17_1 = lazy(City$map$delegate$lambda);
 }
-protoOf(City).w16 = function () {
-  var tmp0 = this.v16_1;
+protoOf(City).o17 = function () {
+  var tmp0 = this.n17_1;
   var tmp = KProperty1;
   // Inline function 'kotlin.getValue' call
   getPropertyCallableRef('map', 1, tmp, City$_get_map_$ref_z5rkfp(), null);
@@ -11999,22 +12042,22 @@ function City_getInstance() {
   return City_instance;
 }
 function Casa(w, d, h, escada, teto) {
-  this.h10_1 = w;
-  this.i10_1 = d;
-  this.j10_1 = h;
-  this.k10_1 = escada;
-  this.l10_1 = teto;
+  this.z10_1 = w;
+  this.a11_1 = d;
+  this.b11_1 = h;
+  this.c11_1 = escada;
+  this.d11_1 = teto;
 }
 function Sala(w, d, vao1, vao2) {
-  this.s10_1 = w;
-  this.t10_1 = d;
-  this.u10_1 = vao1;
-  this.v10_1 = vao2;
+  this.k11_1 = w;
+  this.l11_1 = d;
+  this.m11_1 = vao1;
+  this.n11_1 = vao2;
 }
 function Moldes() {
   Moldes_instance = this;
-  this.e10_1 = mapOf([to('1c_kombi', new Casa(440.0, 270.0, 226.0, 176.0, new Teto(194.0, 111.0, 999.0, 999.0, true))), to('1c_pastel', new Casa(430.0, 300.0, 196.0, 150.0, new Teto(176.0, 112.0, 999.0, 999.0, true))), to('1c_melancia', new Casa(420.0, 330.0, 184.0, 140.0, new Teto(194.0, 155.0, 999.0, 999.0, false))), to('1c_caixotes', new Casa(410.0, 310.0, 236.0, 150.0, new Teto(166.0, 112.0, 999.0, 999.0, true))), to('1c_cesto', new Casa(410.0, 320.0, 204.0, 134.0, new Teto(194.0, 151.0, 999.0, 999.0, false))), to('1c_caldo', new Casa(340.0, 270.0, 264.0, 116.0, new Teto(158.0, 126.0, 999.0, 999.0, false))), to('1c_saco', new Casa(380.0, 310.0, 216.0, 128.0, new Teto(148.0, 118.0, 999.0, 999.0, false))), to('1c_tacho', new Casa(460.0, 350.0, 142.0, 156.0, new Teto(220.0, 167.0, 999.0, 999.0, false))), to('1c_banana', new Casa(380.0, 310.0, 230.0, 112.0, new Teto(128.0, 98.0, 999.0, 999.0, false))), to('1c_barril', new Casa(360.0, 280.0, 204.0, 120.0, new Teto(138.0, 110.0, 999.0, 999.0, false))), to('10c_pimenta', new Casa(320.0, 270.0, 212.0, 104.0, new Teto(92.0, 77.0, 24.0, 999.0, false))), to('10c_churrasqueira', new Casa(430.0, 300.0, 170.0, 158.0, new Teto(160.0, 96.0, 90.0, 999.0, true))), to('10c_fornolenha', new Casa(420.0, 330.0, 170.0, 134.0, new Teto(136.0, 100.0, 60.0, 999.0, false))), to('10c_molho', new Casa(220.0, 200.0, 262.0, 98.0, new Teto(96.0, 84.0, 40.0, 999.0, false))), to('10c_espeto', new Casa(460.0, 280.0, 174.0, 158.0, new Teto(166.0, 84.0, 60.0, 999.0, true))), to('10c_carvao', new Casa(390.0, 310.0, 176.0, 126.0, new Teto(130.0, 92.0, 40.0, 999.0, false))), to('10c_chapa', new Casa(440.0, 300.0, 130.0, 174.0, new Teto(176.0, 106.0, 40.0, 999.0, true))), to('10c_pimentao', new Casa(340.0, 290.0, 202.0, 126.0, new Teto(112.0, 94.0, 34.0, 999.0, false))), to('10c_defumador', new Casa(270.0, 230.0, 202.0, 112.0, new Teto(112.0, 94.0, 999.0, 999.0, false))), to('10c_braseiro', new Casa(400.0, 320.0, 140.0, -136.0, new Teto(146.0, 108.0, 110.0, 999.0, false))), to('11c_bule', new Casa(340.0, 290.0, 188.0, 118.0, new Teto(112.0, 94.0, 44.0, 999.0, false))), to('11c_xicara', new Casa(320.0, 270.0, 152.0, 120.0, new Teto(136.0, 114.0, 60.0, 999.0, false))), to('11c_cogumelo', new Casa(400.0, 310.0, 196.0, 124.0, new Teto(134.0, 96.0, 50.0, 999.0, false))), to('11c_alcachofra', new Casa(320.0, 270.0, 196.0, 112.0, new Teto(96.0, 81.0, 20.0, 999.0, false))), to('11c_abobora', new Casa(370.0, 310.0, 174.0, 122.0, new Teto(116.0, 97.0, 34.0, 999.0, false))), to('11c_beterraba', new Casa(320.0, 270.0, 190.0, 112.0, new Teto(104.0, 87.0, 30.0, 999.0, false))), to('11c_roma', new Casa(340.0, 290.0, 192.0, 116.0, new Teto(100.0, 84.0, 20.0, 999.0, false))), to('11c_berinjela', new Casa(460.0, 290.0, 170.0, 130.0, new Teto(150.0, 70.0, 40.0, 999.0, false))), to('11c_girassol', new Casa(220.0, 190.0, 206.0, 118.0, new Teto(124.0, 104.0, 90.0, 999.0, false))), to('11c_livro', new Casa(390.0, 280.0, 150.0, 152.0, new Teto(150.0, 96.0, 999.0, 999.0, true))), to('11c_noz', new Casa(350.0, 300.0, 174.0, 118.0, new Teto(108.0, 91.0, 30.0, 999.0, false))), to('11c_cebola', new Casa(370.0, 300.0, 190.0, 112.0, new Teto(116.0, 84.0, 90.0, 999.0, false))), to('12c_pilao', new Casa(330.0, 280.0, 186.0, 126.0, new Teto(144.0, 121.0, 60.0, 999.0, false))), to('12c_moedor', new Casa(250.0, 210.0, 180.0, 112.0, new Teto(98.0, 82.0, 90.0, 999.0, false))), to('12c_canela', new Casa(450.0, 290.0, 176.0, 160.0, new Teto(170.0, 88.0, 20.0, 999.0, true))), to('12c_caldo', new Casa(350.0, 290.0, 200.0, 134.0, new Teto(138.0, 100.0, 999.0, 999.0, true))), to('12c_alho', new Casa(340.0, 290.0, 172.0, 118.0, new Teto(98.0, 82.0, 80.0, 999.0, false))), to('12c_saleiro', new Casa(350.0, 300.0, 200.0, 122.0, new Teto(112.0, 90.0, 70.0, 999.0, false))), to('12c_paprica', new Casa(300.0, 240.0, 216.0, 114.0, new Teto(112.0, 78.0, 30.0, 999.0, true))), to('12c_louro', new Casa(430.0, 300.0, 166.0, 140.0, new Teto(152.0, 88.0, 30.0, 999.0, false))), to('12c_anis', new Casa(210.0, 180.0, 158.0, 112.0, new Teto(120.0, 103.0, 20.0, 999.0, false))), to('12c_caixao', new Casa(280.0, 300.0, 140.0, 118.0, new Teto(112.0, 112.0, 130.0, 999.0, true))), to('12c_cripta', new Casa(390.0, 310.0, 190.0, 152.0, new Teto(130.0, 80.0, 60.0, 999.0, true))), to('12c_acafrao', new Casa(380.0, 310.0, 182.0, 124.0, new Teto(112.0, 88.0, 90.0, 999.0, false))), to('12c_lata', new Casa(330.0, 260.0, 170.0, 132.0, new Teto(118.0, 78.0, 80.0, 999.0, true))), to('2c_batata', new Casa(380.0, 280.0, 262.0, 140.0, new Teto(140.0, 52.0, 16.0, 52.0, true))), to('2c_burger', new Casa(410.0, 330.0, 214.0, 150.0, new Teto(150.0, 120.0, 90.0, 96.0, false))), to('2c_refri', new Casa(360.0, 290.0, 282.0, 118.0, new Teto(160.0, 128.0, 70.0, 999.0, false))), to('2c_dog', new Casa(450.0, 280.0, 206.0, 164.0, new Teto(170.0, 52.0, 40.0, 44.0, true))), to('2c_pizza', new Casa(440.0, 320.0, 150.0, 164.0, new Teto(178.0, 108.0, 999.0, 999.0, true))), to('2c_shake', new Casa(350.0, 280.0, 246.0, 112.0, new Teto(140.0, 112.0, 20.0, 999.0, false))), to('2c_balde', new Casa(390.0, 310.0, 222.0, 130.0, new Teto(170.0, 136.0, 22.0, 999.0, false))), to('2c_cinema', new Casa(450.0, 300.0, 250.0, 180.0, new Teto(190.0, 104.0, 999.0, 999.0, true))), to('2c_lata', new Casa(290.0, 240.0, 294.0, 104.0, new Teto(116.0, 95.0, 60.0, 999.0, false))), to('2c_ketchup', new Casa(280.0, 240.0, 258.0, 96.0, new Teto(86.0, 72.0, 20.0, 999.0, false))), to('2c_mostarda', new Casa(350.0, 280.0, 180.0, 130.0, new Teto(138.0, 110.0, 999.0, 999.0, false))), to('2c_rosca', new Casa(430.0, 340.0, 128.0, 158.0, new Teto(176.0, 130.0, 112.0, 112.0, false))), to('2c_nuggets', new Casa(400.0, 300.0, 176.0, 150.0, new Teto(164.0, 70.0, 20.0, 999.0, true))), to('2c_sanduba', new Casa(380.0, 300.0, 338.0, 136.0, new Teto(120.0, 86.0, 999.0, 999.0, true))), to('3c_coco', new Casa(390.0, 310.0, 186.0, 132.0, new Teto(176.0, 141.0, 999.0, 999.0, false))), to('3c_cumbuca', new Casa(440.0, 340.0, 172.0, 146.0, new Teto(206.0, 161.0, 70.0, 999.0, false))), to('3c_barco', new Casa(470.0, 290.0, 150.0, 140.0, new Teto(170.0, 92.0, 999.0, 999.0, true))), to('3c_concha', new Casa(400.0, 300.0, 172.0, 126.0, new Teto(140.0, 96.0, 40.0, 999.0, false))), to('3c_caranguejo', new Casa(430.0, 300.0, 158.0, 132.0, new Teto(158.0, 100.0, 64.0, 999.0, false))), to('3c_castelo', new Casa(390.0, 310.0, 182.0, 126.0, new Teto(176.0, 141.0, 60.0, 999.0, false))), to('3c_garrafa', new Casa(480.0, 270.0, 176.0, -150.0, new Teto(176.0, 70.0, 999.0, 50.0, true))), to('3c_peixe', new Casa(470.0, 280.0, 164.0, 146.0, new Teto(176.0, 92.0, 60.0, 999.0, true))), to('3c_prancha', new Casa(420.0, 300.0, 170.0, 160.0, new Teto(170.0, 106.0, 999.0, 999.0, true))), to('4c_abacaxi', new Casa(350.0, 300.0, 262.0, 122.0, new Teto(112.0, 94.0, 26.0, 999.0, false))), to('4c_morango', new Casa(370.0, 300.0, 212.0, 126.0, new Teto(140.0, 115.0, 999.0, 999.0, false))), to('4c_laranja', new Casa(410.0, 320.0, 172.0, 132.0, new Teto(168.0, 124.0, 999.0, 999.0, false))), to('4c_banana', new Casa(480.0, 280.0, 150.0, 128.0, new Teto(158.0, 92.0, 60.0, 999.0, true))), to('4c_uva', new Casa(380.0, 310.0, 214.0, 118.0, new Teto(128.0, 96.0, 52.0, 999.0, false))), to('4c_maca', new Casa(390.0, 330.0, 222.0, 132.0, new Teto(128.0, 108.0, 80.0, 999.0, false))), to('4c_caju', new Casa(340.0, 280.0, 216.0, 110.0, new Teto(108.0, 89.0, 20.0, 999.0, false))), to('4c_kiwi', new Casa(400.0, 310.0, 142.0, 130.0, new Teto(166.0, 120.0, 999.0, 999.0, false))), to('4c_limao', new Casa(390.0, 310.0, 146.0, 136.0, new Teto(170.0, 136.0, 999.0, 999.0, false))), to('4c_maracuja', new Casa(400.0, 310.0, 168.0, -134.0, new Teto(160.0, 118.0, 40.0, 999.0, false))), to('5c_suico', new Casa(380.0, 300.0, 173.0, 130.0, new Teto(158.0, 126.0, 999.0, 999.0, false))), to('5c_minas', new Casa(340.0, 270.0, 133.0, 118.0, new Teto(146.0, 117.0, 999.0, 999.0, false))), to('5c_provolone', new Casa(320.0, 270.0, 244.0, 100.0, new Teto(88.0, 74.0, 18.0, 999.0, false))), to('5c_parmesao', new Casa(400.0, 320.0, 126.0, 140.0, new Teto(172.0, 138.0, 999.0, 999.0, false))), to('5c_requeijao', new Casa(310.0, 260.0, 242.0, 112.0, new Teto(138.0, 113.0, 999.0, 999.0, false))), to('5c_paodequeijo', new Casa(400.0, 330.0, 166.0, 128.0, new Teto(150.0, 116.0, 999.0, 999.0, false))), to('5c_romeu', new Casa(410.0, 300.0, 196.0, 146.0, new Teto(172.0, 106.0, 999.0, 999.0, true))), to('5c_coalho', new Casa(420.0, 280.0, 220.0, 150.0, new Teto(150.0, 92.0, 999.0, 999.0, true))), to('5c_brie', new Casa(430.0, 320.0, 136.0, 118.0, new Teto(150.0, 104.0, 999.0, 70.0, false))), to('5c_ratoeira', new Casa(420.0, 300.0, 150.0, 158.0, new Teto(176.0, 104.0, 70.0, 999.0, true))), to('6c_leite', new Casa(330.0, 290.0, 236.0, 112.0, new Teto(138.0, 104.0, 80.0, 999.0, true))), to('6c_iogurte', new Casa(330.0, 270.0, 195.0, 124.0, new Teto(140.0, 115.0, 999.0, 999.0, false))), to('6c_pote', new Casa(450.0, 320.0, 150.0, -160.0, new Teto(180.0, 112.0, 44.0, 999.0, true))), to('6c_geladeira', new Casa(340.0, 270.0, 330.0, 132.0, new Teto(126.0, 92.0, 60.0, 999.0, true))), to('6c_maquina', new Casa(350.0, 250.0, 290.0, 154.0, new Teto(142.0, 80.0, 999.0, 999.0, true))), to('6c_paomofado', new Casa(450.0, 310.0, 190.0, 140.0, new Teto(166.0, 110.0, 44.0, 999.0, false))), to('6c_marmitex', new Casa(440.0, 320.0, 134.0, 158.0, new Teto(176.0, 112.0, 120.0, 999.0, true))), to('6c_carrinho', new Casa(430.0, 300.0, 204.0, 146.0, new Teto(166.0, 100.0, 999.0, 60.0, true))), to('6c_caixa', new Casa(380.0, 290.0, 176.0, 166.0, new Teto(150.0, 84.0, 110.0, 999.0, true))), to('6c_sacola', new Casa(360.0, 280.0, 228.0, 128.0, new Teto(148.0, 92.0, 90.0, 999.0, true))), to('6c_sorvetefeijao', new Casa(370.0, 300.0, 158.0, 130.0, new Teto(154.0, 126.0, 999.0, 999.0, false))), to('6c_conserva', new Casa(280.0, 240.0, 252.0, 116.0, new Teto(108.0, 91.0, 18.0, 999.0, false))), to('6c_congelado', new Casa(420.0, 290.0, 150.0, 166.0, new Teto(160.0, 96.0, 60.0, 999.0, true))), to('7c_silo', new Casa(300.0, 250.0, 202.0, 120.0, new Teto(120.0, 101.0, 999.0, 999.0, false))), to('7c_forno', new Casa(400.0, 330.0, 184.0, -150.0, new Teto(140.0, 104.0, 50.0, 999.0, false))), to('7c_batedeira', new Casa(430.0, 320.0, 140.0, 128.0, new Teto(146.0, 104.0, 140.0, 999.0, false))), to('7c_liquidificador', new Casa(300.0, 250.0, 252.0, 118.0, new Teto(132.0, 111.0, 999.0, 999.0, false))), to('7c_moedor', new Casa(330.0, 280.0, 170.0, 124.0, new Teto(130.0, 92.0, 90.0, 999.0, true))), to('7c_caldeira', new Casa(340.0, 280.0, 218.0, 110.0, new Teto(104.0, 87.0, 20.0, 999.0, false))), to('7c_tonel', new Casa(440.0, 290.0, 206.0, -156.0, new Teto(160.0, 66.0, 42.0, 999.0, true))), to('7c_chamine', new Casa(260.0, 220.0, 162.0, 112.0, new Teto(104.0, 87.0, 999.0, 999.0, false))), to('7c_torre', new Casa(350.0, 290.0, 240.0, 104.0, new Teto(134.0, 96.0, 70.0, 999.0, true))), to('7c_enlatadora', new Casa(420.0, 300.0, 158.0, 158.0, new Teto(150.0, 98.0, 50.0, 999.0, true))), to('7c_funil', new Casa(360.0, 300.0, 215.0, 104.0, new Teto(158.0, 130.0, 999.0, 999.0, false))), to('7c_engrenagem', new Casa(390.0, 300.0, 176.0, 132.0, new Teto(134.0, 92.0, 40.0, 999.0, false))), to('7c_torradeira', new Casa(400.0, 270.0, 190.0, 148.0, new Teto(150.0, 80.0, 120.0, 999.0, true))), to('7c_escritorio', new Casa(360.0, 270.0, 220.0, 158.0, new Teto(142.0, 86.0, 70.0, 999.0, true))), to('8c_bolo', new Casa(340.0, 280.0, 133.0, 128.0, new Teto(150.0, 123.0, 86.0, 999.0, false))), to('8c_cupcake', new Casa(300.0, 250.0, 176.0, 122.0, new Teto(118.0, 99.0, 30.0, 999.0, false))), to('8c_chocolate', new Casa(430.0, 290.0, 170.0, 156.0, new Teto(160.0, 96.0, 999.0, 999.0, true))), to('8c_gengibre', new Casa(400.0, 310.0, 190.0, -150.0, new Teto(150.0, 70.0, 70.0, 999.0, true))), to('8c_macaron', new Casa(380.0, 310.0, 178.0, 128.0, new Teto(142.0, 106.0, 999.0, 999.0, false))), to('8c_pudim', new Casa(360.0, 300.0, 134.0, 130.0, new Teto(122.0, 100.0, 999.0, 999.0, false))), to('8c_torta', new Casa(370.0, 310.0, 126.0, 132.0, new Teto(150.0, 123.0, 999.0, 999.0, false))), to('8c_rocambole', new Casa(430.0, 300.0, 196.0, 150.0, new Teto(164.0, 60.0, 36.0, 999.0, true))), to('8c_wafer', new Casa(370.0, 270.0, 176.0, 140.0, new Teto(148.0, 94.0, 999.0, 999.0, true))), to('8c_quindim', new Casa(370.0, 310.0, 150.0, 124.0, new Teto(108.0, 89.0, 22.0, 999.0, false))), to('8c_bombom', new Casa(400.0, 300.0, 176.0, 108.0, new Teto(122.0, 92.0, 50.0, 999.0, false))), to('8c_sorvete', new Casa(330.0, 290.0, 236.0, 104.0, new Teto(104.0, 84.0, 40.0, 999.0, false))), to('8c_gelatina', new Casa(360.0, 280.0, 158.0, 150.0, new Teto(136.0, 92.0, 999.0, 999.0, true))), to('8c_cookie', new Casa(380.0, 270.0, 164.0, 150.0, new Teto(152.0, 94.0, 999.0, 999.0, true))), to('9c_iglu', new Casa(420.0, 330.0, 164.0, -128.0, new Teto(124.0, 92.0, 80.0, 999.0, false))), to('9c_picole', new Casa(280.0, 220.0, 300.0, 108.0, new Teto(92.0, 60.0, 150.0, 999.0, true))), to('9c_casquinha', new Casa(300.0, 260.0, 236.0, 112.0, new Teto(108.0, 91.0, 80.0, 999.0, false))), to('9c_sundae', new Casa(340.0, 290.0, 196.0, 126.0, new Teto(140.0, 118.0, 90.0, 999.0, false))), to('9c_freezer', new Casa(420.0, 290.0, 176.0, 158.0, new Teto(156.0, 96.0, 50.0, 999.0, true))), to('9c_isopor', new Casa(410.0, 290.0, 150.0, 160.0, new Teto(150.0, 94.0, 130.0, 999.0, true))), to('9c_raspadinha', new Casa(270.0, 230.0, 196.0, 106.0, new Teto(96.0, 81.0, 60.0, 999.0, false))), to('9c_forminha', new Casa(420.0, 290.0, 120.0, -172.0, new Teto(166.0, 100.0, 60.0, 999.0, true))), to('9c_potinho', new Casa(360.0, 300.0, 134.0, 130.0, new Teto(152.0, 125.0, 90.0, 999.0, false))), to('9c_tronco', new Casa(410.0, 310.0, 176.0, 158.0, new Teto(150.0, 72.0, 80.0, 999.0, true))), to('9c_abominavel', new Casa(300.0, 240.0, 250.0, 118.0, new Teto(92.0, 62.0, 90.0, 999.0, true))), to('9c_sacole', new Casa(390.0, 290.0, 172.0, 134.0, new Teto(140.0, 78.0, 64.0, 999.0, false))), to('9c_globo', new Casa(380.0, 320.0, 214.0, 126.0, new Teto(112.0, 90.0, 40.0, 999.0, false)))]);
-  this.f10_1 = mapOf([to('1r_carroceria', new Sala(650.0, 450.0, -75.0, 75.0)), to('1r_lona', new Sala(600.0, 450.0, -100.0, 100.0)), to('10r_grelha', new Sala(650.0, 450.0, -80.0, 80.0)), to('10r_termas', new Sala(600.0, 450.0, -75.0, 75.0)), to('11r_estufa', new Sala(650.0, 450.0, -80.0, 80.0)), to('11r_cha', new Sala(600.0, 450.0, -200.0, -50.0)), to('12r_cripta', new Sala(650.0, 450.0, -80.0, 80.0)), to('12r_jazigo', new Sala(600.0, 450.0, 50.0, 200.0)), to('2r_bandeja', new Sala(700.0, 450.0, -80.0, 80.0)), to('2r_ringue', new Sala(650.0, 450.0, -90.0, 90.0)), to('3r_piscina', new Sala(650.0, 450.0, -75.0, 75.0)), to('3r_forte', new Sala(600.0, 450.0, -100.0, 50.0)), to('4r_piscinabola', new Sala(600.0, 450.0, -75.0, 75.0)), to('4r_melancia', new Sala(650.0, 450.0, 50.0, 200.0)), to('5r_tabua', new Sala(700.0, 450.0, -80.0, 80.0)), to('5r_furo', new Sala(600.0, 450.0, -75.0, 75.0)), to('6r_eletronicos', new Sala(650.0, 450.0, -80.0, 80.0)), to('6r_praca', new Sala(700.0, 450.0, -250.0, -90.0)), to('7r_laboratorio', new Sala(650.0, 450.0, -80.0, 80.0)), to('7r_deposito', new Sala(700.0, 450.0, 80.0, 250.0)), to('8r_salao', new Sala(750.0, 500.0, -90.0, 90.0)), to('8r_cozinha', new Sala(600.0, 450.0, -75.0, 75.0)), to('9r_lagogelo', new Sala(750.0, 500.0, -100.0, 100.0)), to('9r_camara', new Sala(600.0, 450.0, -75.0, 75.0))]);
+  this.w10_1 = mapOf([to('1c_kombi', new Casa(440.0, 270.0, 226.0, 176.0, new Teto(194.0, 111.0, 999.0, 999.0, true))), to('1c_pastel', new Casa(430.0, 300.0, 196.0, 150.0, new Teto(176.0, 112.0, 999.0, 999.0, true))), to('1c_melancia', new Casa(420.0, 330.0, 184.0, 140.0, new Teto(194.0, 155.0, 999.0, 999.0, false))), to('1c_caixotes', new Casa(410.0, 310.0, 236.0, 150.0, new Teto(166.0, 112.0, 999.0, 999.0, true))), to('1c_cesto', new Casa(410.0, 320.0, 204.0, 134.0, new Teto(194.0, 151.0, 999.0, 999.0, false))), to('1c_caldo', new Casa(340.0, 270.0, 264.0, 116.0, new Teto(158.0, 126.0, 999.0, 999.0, false))), to('1c_saco', new Casa(380.0, 310.0, 216.0, 128.0, new Teto(148.0, 118.0, 999.0, 999.0, false))), to('1c_tacho', new Casa(460.0, 350.0, 142.0, 156.0, new Teto(220.0, 167.0, 999.0, 999.0, false))), to('1c_banana', new Casa(380.0, 310.0, 230.0, 112.0, new Teto(128.0, 98.0, 999.0, 999.0, false))), to('1c_barril', new Casa(360.0, 280.0, 204.0, 120.0, new Teto(138.0, 110.0, 999.0, 999.0, false))), to('10c_pimenta', new Casa(320.0, 270.0, 212.0, 104.0, new Teto(92.0, 77.0, 24.0, 999.0, false))), to('10c_churrasqueira', new Casa(430.0, 300.0, 170.0, 158.0, new Teto(160.0, 96.0, 90.0, 999.0, true))), to('10c_fornolenha', new Casa(420.0, 330.0, 170.0, 134.0, new Teto(136.0, 100.0, 60.0, 999.0, false))), to('10c_molho', new Casa(220.0, 200.0, 262.0, 98.0, new Teto(96.0, 84.0, 40.0, 999.0, false))), to('10c_espeto', new Casa(460.0, 280.0, 174.0, 158.0, new Teto(166.0, 84.0, 60.0, 999.0, true))), to('10c_carvao', new Casa(390.0, 310.0, 176.0, 126.0, new Teto(130.0, 92.0, 40.0, 999.0, false))), to('10c_chapa', new Casa(440.0, 300.0, 130.0, 174.0, new Teto(176.0, 106.0, 40.0, 999.0, true))), to('10c_pimentao', new Casa(340.0, 290.0, 202.0, 126.0, new Teto(112.0, 94.0, 34.0, 999.0, false))), to('10c_defumador', new Casa(270.0, 230.0, 202.0, 112.0, new Teto(112.0, 94.0, 999.0, 999.0, false))), to('10c_braseiro', new Casa(400.0, 320.0, 140.0, -136.0, new Teto(146.0, 108.0, 110.0, 999.0, false))), to('11c_bule', new Casa(340.0, 290.0, 188.0, 118.0, new Teto(112.0, 94.0, 44.0, 999.0, false))), to('11c_xicara', new Casa(320.0, 270.0, 152.0, 120.0, new Teto(136.0, 114.0, 60.0, 999.0, false))), to('11c_cogumelo', new Casa(400.0, 310.0, 196.0, 124.0, new Teto(134.0, 96.0, 50.0, 999.0, false))), to('11c_alcachofra', new Casa(320.0, 270.0, 196.0, 112.0, new Teto(96.0, 81.0, 20.0, 999.0, false))), to('11c_abobora', new Casa(370.0, 310.0, 174.0, 122.0, new Teto(116.0, 97.0, 34.0, 999.0, false))), to('11c_beterraba', new Casa(320.0, 270.0, 190.0, 112.0, new Teto(104.0, 87.0, 30.0, 999.0, false))), to('11c_roma', new Casa(340.0, 290.0, 192.0, 116.0, new Teto(100.0, 84.0, 20.0, 999.0, false))), to('11c_berinjela', new Casa(460.0, 290.0, 170.0, 130.0, new Teto(150.0, 70.0, 40.0, 999.0, false))), to('11c_girassol', new Casa(220.0, 190.0, 206.0, 118.0, new Teto(124.0, 104.0, 90.0, 999.0, false))), to('11c_livro', new Casa(390.0, 280.0, 150.0, 152.0, new Teto(150.0, 96.0, 999.0, 999.0, true))), to('11c_noz', new Casa(350.0, 300.0, 174.0, 118.0, new Teto(108.0, 91.0, 30.0, 999.0, false))), to('11c_cebola', new Casa(370.0, 300.0, 190.0, 112.0, new Teto(116.0, 84.0, 90.0, 999.0, false))), to('12c_pilao', new Casa(330.0, 280.0, 186.0, 126.0, new Teto(144.0, 121.0, 60.0, 999.0, false))), to('12c_moedor', new Casa(250.0, 210.0, 180.0, 112.0, new Teto(98.0, 82.0, 90.0, 999.0, false))), to('12c_canela', new Casa(450.0, 290.0, 176.0, 160.0, new Teto(170.0, 88.0, 20.0, 999.0, true))), to('12c_caldo', new Casa(350.0, 290.0, 200.0, 134.0, new Teto(138.0, 100.0, 999.0, 999.0, true))), to('12c_alho', new Casa(340.0, 290.0, 172.0, 118.0, new Teto(98.0, 82.0, 80.0, 999.0, false))), to('12c_saleiro', new Casa(350.0, 300.0, 200.0, 122.0, new Teto(112.0, 90.0, 70.0, 999.0, false))), to('12c_paprica', new Casa(300.0, 240.0, 216.0, 114.0, new Teto(112.0, 78.0, 30.0, 999.0, true))), to('12c_louro', new Casa(430.0, 300.0, 166.0, 140.0, new Teto(152.0, 88.0, 30.0, 999.0, false))), to('12c_anis', new Casa(210.0, 180.0, 158.0, 112.0, new Teto(120.0, 103.0, 20.0, 999.0, false))), to('12c_caixao', new Casa(280.0, 300.0, 140.0, 118.0, new Teto(112.0, 112.0, 130.0, 999.0, true))), to('12c_cripta', new Casa(390.0, 310.0, 190.0, 152.0, new Teto(130.0, 80.0, 60.0, 999.0, true))), to('12c_acafrao', new Casa(380.0, 310.0, 182.0, 124.0, new Teto(112.0, 88.0, 90.0, 999.0, false))), to('12c_lata', new Casa(330.0, 260.0, 170.0, 132.0, new Teto(118.0, 78.0, 80.0, 999.0, true))), to('2c_batata', new Casa(380.0, 280.0, 262.0, 140.0, new Teto(140.0, 52.0, 16.0, 52.0, true))), to('2c_burger', new Casa(410.0, 330.0, 214.0, 150.0, new Teto(150.0, 120.0, 90.0, 96.0, false))), to('2c_refri', new Casa(360.0, 290.0, 282.0, 118.0, new Teto(160.0, 128.0, 70.0, 999.0, false))), to('2c_dog', new Casa(450.0, 280.0, 206.0, 164.0, new Teto(170.0, 52.0, 40.0, 44.0, true))), to('2c_pizza', new Casa(440.0, 320.0, 150.0, 164.0, new Teto(178.0, 108.0, 999.0, 999.0, true))), to('2c_shake', new Casa(350.0, 280.0, 246.0, 112.0, new Teto(140.0, 112.0, 20.0, 999.0, false))), to('2c_balde', new Casa(390.0, 310.0, 222.0, 130.0, new Teto(170.0, 136.0, 22.0, 999.0, false))), to('2c_cinema', new Casa(450.0, 300.0, 250.0, 180.0, new Teto(190.0, 104.0, 999.0, 999.0, true))), to('2c_lata', new Casa(290.0, 240.0, 294.0, 104.0, new Teto(116.0, 95.0, 60.0, 999.0, false))), to('2c_ketchup', new Casa(280.0, 240.0, 258.0, 96.0, new Teto(86.0, 72.0, 20.0, 999.0, false))), to('2c_mostarda', new Casa(350.0, 280.0, 180.0, 130.0, new Teto(138.0, 110.0, 999.0, 999.0, false))), to('2c_rosca', new Casa(430.0, 340.0, 128.0, 158.0, new Teto(176.0, 130.0, 112.0, 112.0, false))), to('2c_nuggets', new Casa(400.0, 300.0, 176.0, 150.0, new Teto(164.0, 70.0, 20.0, 999.0, true))), to('2c_sanduba', new Casa(380.0, 300.0, 338.0, 136.0, new Teto(120.0, 86.0, 999.0, 999.0, true))), to('3c_coco', new Casa(390.0, 310.0, 186.0, 132.0, new Teto(176.0, 141.0, 999.0, 999.0, false))), to('3c_cumbuca', new Casa(440.0, 340.0, 172.0, 146.0, new Teto(206.0, 161.0, 70.0, 999.0, false))), to('3c_barco', new Casa(470.0, 290.0, 150.0, 140.0, new Teto(170.0, 92.0, 999.0, 999.0, true))), to('3c_concha', new Casa(400.0, 300.0, 172.0, 126.0, new Teto(140.0, 96.0, 40.0, 999.0, false))), to('3c_caranguejo', new Casa(430.0, 300.0, 158.0, 132.0, new Teto(158.0, 100.0, 64.0, 999.0, false))), to('3c_castelo', new Casa(390.0, 310.0, 182.0, 126.0, new Teto(176.0, 141.0, 60.0, 999.0, false))), to('3c_garrafa', new Casa(480.0, 270.0, 176.0, -150.0, new Teto(176.0, 70.0, 999.0, 50.0, true))), to('3c_peixe', new Casa(470.0, 280.0, 164.0, 146.0, new Teto(176.0, 92.0, 60.0, 999.0, true))), to('3c_prancha', new Casa(420.0, 300.0, 170.0, 160.0, new Teto(170.0, 106.0, 999.0, 999.0, true))), to('4c_abacaxi', new Casa(350.0, 300.0, 262.0, 122.0, new Teto(112.0, 94.0, 26.0, 999.0, false))), to('4c_morango', new Casa(370.0, 300.0, 212.0, 126.0, new Teto(140.0, 115.0, 999.0, 999.0, false))), to('4c_laranja', new Casa(410.0, 320.0, 172.0, 132.0, new Teto(168.0, 124.0, 999.0, 999.0, false))), to('4c_banana', new Casa(480.0, 280.0, 150.0, 128.0, new Teto(158.0, 92.0, 60.0, 999.0, true))), to('4c_uva', new Casa(380.0, 310.0, 214.0, 118.0, new Teto(128.0, 96.0, 52.0, 999.0, false))), to('4c_maca', new Casa(390.0, 330.0, 222.0, 132.0, new Teto(128.0, 108.0, 80.0, 999.0, false))), to('4c_caju', new Casa(340.0, 280.0, 216.0, 110.0, new Teto(108.0, 89.0, 20.0, 999.0, false))), to('4c_kiwi', new Casa(400.0, 310.0, 142.0, 130.0, new Teto(166.0, 120.0, 999.0, 999.0, false))), to('4c_limao', new Casa(390.0, 310.0, 146.0, 136.0, new Teto(170.0, 136.0, 999.0, 999.0, false))), to('4c_maracuja', new Casa(400.0, 310.0, 168.0, -134.0, new Teto(160.0, 118.0, 40.0, 999.0, false))), to('5c_suico', new Casa(380.0, 300.0, 173.0, 130.0, new Teto(158.0, 126.0, 999.0, 999.0, false))), to('5c_minas', new Casa(340.0, 270.0, 133.0, 118.0, new Teto(146.0, 117.0, 999.0, 999.0, false))), to('5c_provolone', new Casa(320.0, 270.0, 244.0, 100.0, new Teto(88.0, 74.0, 18.0, 999.0, false))), to('5c_parmesao', new Casa(400.0, 320.0, 126.0, 140.0, new Teto(172.0, 138.0, 999.0, 999.0, false))), to('5c_requeijao', new Casa(310.0, 260.0, 242.0, 112.0, new Teto(138.0, 113.0, 999.0, 999.0, false))), to('5c_paodequeijo', new Casa(400.0, 330.0, 166.0, 128.0, new Teto(150.0, 116.0, 999.0, 999.0, false))), to('5c_romeu', new Casa(410.0, 300.0, 196.0, 146.0, new Teto(172.0, 106.0, 999.0, 999.0, true))), to('5c_coalho', new Casa(420.0, 280.0, 220.0, 150.0, new Teto(150.0, 92.0, 999.0, 999.0, true))), to('5c_brie', new Casa(430.0, 320.0, 136.0, 118.0, new Teto(150.0, 104.0, 999.0, 70.0, false))), to('5c_ratoeira', new Casa(420.0, 300.0, 150.0, 158.0, new Teto(176.0, 104.0, 70.0, 999.0, true))), to('6c_leite', new Casa(330.0, 290.0, 236.0, 112.0, new Teto(138.0, 104.0, 80.0, 999.0, true))), to('6c_iogurte', new Casa(330.0, 270.0, 195.0, 124.0, new Teto(140.0, 115.0, 999.0, 999.0, false))), to('6c_pote', new Casa(450.0, 320.0, 150.0, -160.0, new Teto(180.0, 112.0, 44.0, 999.0, true))), to('6c_geladeira', new Casa(340.0, 270.0, 330.0, 132.0, new Teto(126.0, 92.0, 60.0, 999.0, true))), to('6c_maquina', new Casa(350.0, 250.0, 290.0, 154.0, new Teto(142.0, 80.0, 999.0, 999.0, true))), to('6c_paomofado', new Casa(450.0, 310.0, 190.0, 140.0, new Teto(166.0, 110.0, 44.0, 999.0, false))), to('6c_marmitex', new Casa(440.0, 320.0, 134.0, 158.0, new Teto(176.0, 112.0, 120.0, 999.0, true))), to('6c_carrinho', new Casa(430.0, 300.0, 204.0, 146.0, new Teto(166.0, 100.0, 999.0, 60.0, true))), to('6c_caixa', new Casa(380.0, 290.0, 176.0, 166.0, new Teto(150.0, 84.0, 110.0, 999.0, true))), to('6c_sacola', new Casa(360.0, 280.0, 228.0, 128.0, new Teto(148.0, 92.0, 90.0, 999.0, true))), to('6c_sorvetefeijao', new Casa(370.0, 300.0, 158.0, 130.0, new Teto(154.0, 126.0, 999.0, 999.0, false))), to('6c_conserva', new Casa(280.0, 240.0, 252.0, 116.0, new Teto(108.0, 91.0, 18.0, 999.0, false))), to('6c_congelado', new Casa(420.0, 290.0, 150.0, 166.0, new Teto(160.0, 96.0, 60.0, 999.0, true))), to('7c_silo', new Casa(300.0, 250.0, 202.0, 120.0, new Teto(120.0, 101.0, 999.0, 999.0, false))), to('7c_forno', new Casa(400.0, 330.0, 184.0, -150.0, new Teto(140.0, 104.0, 50.0, 999.0, false))), to('7c_batedeira', new Casa(430.0, 320.0, 140.0, 128.0, new Teto(146.0, 104.0, 140.0, 999.0, false))), to('7c_liquidificador', new Casa(300.0, 250.0, 252.0, 118.0, new Teto(132.0, 111.0, 999.0, 999.0, false))), to('7c_moedor', new Casa(330.0, 280.0, 170.0, 124.0, new Teto(130.0, 92.0, 90.0, 999.0, true))), to('7c_caldeira', new Casa(340.0, 280.0, 218.0, 110.0, new Teto(104.0, 87.0, 20.0, 999.0, false))), to('7c_tonel', new Casa(440.0, 290.0, 206.0, -156.0, new Teto(160.0, 66.0, 42.0, 999.0, true))), to('7c_chamine', new Casa(260.0, 220.0, 162.0, 112.0, new Teto(104.0, 87.0, 999.0, 999.0, false))), to('7c_torre', new Casa(350.0, 290.0, 240.0, 104.0, new Teto(134.0, 96.0, 70.0, 999.0, true))), to('7c_enlatadora', new Casa(420.0, 300.0, 158.0, 158.0, new Teto(150.0, 98.0, 50.0, 999.0, true))), to('7c_funil', new Casa(360.0, 300.0, 215.0, 104.0, new Teto(158.0, 130.0, 999.0, 999.0, false))), to('7c_engrenagem', new Casa(390.0, 300.0, 176.0, 132.0, new Teto(134.0, 92.0, 40.0, 999.0, false))), to('7c_torradeira', new Casa(400.0, 270.0, 190.0, 148.0, new Teto(150.0, 80.0, 120.0, 999.0, true))), to('7c_escritorio', new Casa(360.0, 270.0, 220.0, 158.0, new Teto(142.0, 86.0, 70.0, 999.0, true))), to('8c_bolo', new Casa(340.0, 280.0, 133.0, 128.0, new Teto(150.0, 123.0, 86.0, 999.0, false))), to('8c_cupcake', new Casa(300.0, 250.0, 176.0, 122.0, new Teto(118.0, 99.0, 30.0, 999.0, false))), to('8c_chocolate', new Casa(430.0, 290.0, 170.0, 156.0, new Teto(160.0, 96.0, 999.0, 999.0, true))), to('8c_gengibre', new Casa(400.0, 310.0, 190.0, -150.0, new Teto(150.0, 70.0, 70.0, 999.0, true))), to('8c_macaron', new Casa(380.0, 310.0, 178.0, 128.0, new Teto(142.0, 106.0, 999.0, 999.0, false))), to('8c_pudim', new Casa(360.0, 300.0, 134.0, 130.0, new Teto(122.0, 100.0, 999.0, 999.0, false))), to('8c_torta', new Casa(370.0, 310.0, 126.0, 132.0, new Teto(150.0, 123.0, 999.0, 999.0, false))), to('8c_rocambole', new Casa(430.0, 300.0, 196.0, 150.0, new Teto(164.0, 60.0, 36.0, 999.0, true))), to('8c_wafer', new Casa(370.0, 270.0, 176.0, 140.0, new Teto(148.0, 94.0, 999.0, 999.0, true))), to('8c_quindim', new Casa(370.0, 310.0, 150.0, 124.0, new Teto(108.0, 89.0, 22.0, 999.0, false))), to('8c_bombom', new Casa(400.0, 300.0, 176.0, 108.0, new Teto(122.0, 92.0, 50.0, 999.0, false))), to('8c_sorvete', new Casa(330.0, 290.0, 236.0, 104.0, new Teto(104.0, 84.0, 40.0, 999.0, false))), to('8c_gelatina', new Casa(360.0, 280.0, 158.0, 150.0, new Teto(136.0, 92.0, 999.0, 999.0, true))), to('8c_cookie', new Casa(380.0, 270.0, 164.0, 150.0, new Teto(152.0, 94.0, 999.0, 999.0, true))), to('9c_iglu', new Casa(420.0, 330.0, 164.0, -128.0, new Teto(124.0, 92.0, 80.0, 999.0, false))), to('9c_picole', new Casa(280.0, 220.0, 300.0, 108.0, new Teto(92.0, 60.0, 150.0, 999.0, true))), to('9c_casquinha', new Casa(300.0, 260.0, 236.0, 112.0, new Teto(108.0, 91.0, 80.0, 999.0, false))), to('9c_sundae', new Casa(340.0, 290.0, 196.0, 126.0, new Teto(140.0, 118.0, 90.0, 999.0, false))), to('9c_freezer', new Casa(420.0, 290.0, 176.0, 158.0, new Teto(156.0, 96.0, 50.0, 999.0, true))), to('9c_isopor', new Casa(410.0, 290.0, 150.0, 160.0, new Teto(150.0, 94.0, 130.0, 999.0, true))), to('9c_raspadinha', new Casa(270.0, 230.0, 196.0, 106.0, new Teto(96.0, 81.0, 60.0, 999.0, false))), to('9c_forminha', new Casa(420.0, 290.0, 120.0, -172.0, new Teto(166.0, 100.0, 60.0, 999.0, true))), to('9c_potinho', new Casa(360.0, 300.0, 134.0, 130.0, new Teto(152.0, 125.0, 90.0, 999.0, false))), to('9c_tronco', new Casa(410.0, 310.0, 176.0, 158.0, new Teto(150.0, 72.0, 80.0, 999.0, true))), to('9c_abominavel', new Casa(300.0, 240.0, 250.0, 118.0, new Teto(92.0, 62.0, 90.0, 999.0, true))), to('9c_sacole', new Casa(390.0, 290.0, 172.0, 134.0, new Teto(140.0, 78.0, 64.0, 999.0, false))), to('9c_globo', new Casa(380.0, 320.0, 214.0, 126.0, new Teto(112.0, 90.0, 40.0, 999.0, false)))]);
+  this.x10_1 = mapOf([to('1r_carroceria', new Sala(650.0, 450.0, -75.0, 75.0)), to('1r_lona', new Sala(600.0, 450.0, -100.0, 100.0)), to('10r_grelha', new Sala(650.0, 450.0, -80.0, 80.0)), to('10r_termas', new Sala(600.0, 450.0, -75.0, 75.0)), to('11r_estufa', new Sala(650.0, 450.0, -80.0, 80.0)), to('11r_cha', new Sala(600.0, 450.0, -200.0, -50.0)), to('12r_cripta', new Sala(650.0, 450.0, -80.0, 80.0)), to('12r_jazigo', new Sala(600.0, 450.0, 50.0, 200.0)), to('2r_bandeja', new Sala(700.0, 450.0, -80.0, 80.0)), to('2r_ringue', new Sala(650.0, 450.0, -90.0, 90.0)), to('3r_piscina', new Sala(650.0, 450.0, -75.0, 75.0)), to('3r_forte', new Sala(600.0, 450.0, -100.0, 50.0)), to('4r_piscinabola', new Sala(600.0, 450.0, -75.0, 75.0)), to('4r_melancia', new Sala(650.0, 450.0, 50.0, 200.0)), to('5r_tabua', new Sala(700.0, 450.0, -80.0, 80.0)), to('5r_furo', new Sala(600.0, 450.0, -75.0, 75.0)), to('6r_eletronicos', new Sala(650.0, 450.0, -80.0, 80.0)), to('6r_praca', new Sala(700.0, 450.0, -250.0, -90.0)), to('7r_laboratorio', new Sala(650.0, 450.0, -80.0, 80.0)), to('7r_deposito', new Sala(700.0, 450.0, 80.0, 250.0)), to('8r_salao', new Sala(750.0, 500.0, -90.0, 90.0)), to('8r_cozinha', new Sala(600.0, 450.0, -75.0, 75.0)), to('9r_lagogelo', new Sala(750.0, 500.0, -100.0, 100.0)), to('9r_camara', new Sala(600.0, 450.0, -75.0, 75.0))]);
   var tmp = this;
   // Inline function 'kotlin.intArrayOf' call
   var tmp$ret$0 = new Int32Array([47, 50]);
@@ -13041,7 +13084,7 @@ function Moldes() {
   var tmp_340 = to('13_buraco', tmp$ret$340);
   // Inline function 'kotlin.intArrayOf' call
   var tmp$ret$341 = new Int32Array([38, 42]);
-  tmp.g10_1 = mapOf([tmp_0, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25, tmp_26, tmp_27, tmp_28, tmp_29, tmp_30, tmp_31, tmp_32, tmp_33, tmp_34, tmp_35, tmp_36, tmp_37, tmp_38, tmp_39, tmp_40, tmp_41, tmp_42, tmp_43, tmp_44, tmp_45, tmp_46, tmp_47, tmp_48, tmp_49, tmp_50, tmp_51, tmp_52, tmp_53, tmp_54, tmp_55, tmp_56, tmp_57, tmp_58, tmp_59, tmp_60, tmp_61, tmp_62, tmp_63, tmp_64, tmp_65, tmp_66, tmp_67, tmp_68, tmp_69, tmp_70, tmp_71, tmp_72, tmp_73, tmp_74, tmp_75, tmp_76, tmp_77, tmp_78, tmp_79, tmp_80, tmp_81, tmp_82, tmp_83, tmp_84, tmp_85, tmp_86, tmp_87, tmp_88, tmp_89, tmp_90, tmp_91, tmp_92, tmp_93, tmp_94, tmp_95, tmp_96, tmp_97, tmp_98, tmp_99, tmp_100, tmp_101, tmp_102, tmp_103, tmp_104, tmp_105, tmp_106, tmp_107, tmp_108, tmp_109, tmp_110, tmp_111, tmp_112, tmp_113, tmp_114, tmp_115, tmp_116, tmp_117, tmp_118, tmp_119, tmp_120, tmp_121, tmp_122, tmp_123, tmp_124, tmp_125, tmp_126, tmp_127, tmp_128, tmp_129, tmp_130, tmp_131, tmp_132, tmp_133, tmp_134, tmp_135, tmp_136, tmp_137, tmp_138, tmp_139, tmp_140, tmp_141, tmp_142, tmp_143, tmp_144, tmp_145, tmp_146, tmp_147, tmp_148, tmp_149, tmp_150, tmp_151, tmp_152, tmp_153, tmp_154, tmp_155, tmp_156, tmp_157, tmp_158, tmp_159, tmp_160, tmp_161, tmp_162, tmp_163, tmp_164, tmp_165, tmp_166, tmp_167, tmp_168, tmp_169, tmp_170, tmp_171, tmp_172, tmp_173, tmp_174, tmp_175, tmp_176, tmp_177, tmp_178, tmp_179, tmp_180, tmp_181, tmp_182, tmp_183, tmp_184, tmp_185, tmp_186, tmp_187, tmp_188, tmp_189, tmp_190, tmp_191, tmp_192, tmp_193, tmp_194, tmp_195, tmp_196, tmp_197, tmp_198, tmp_199, tmp_200, tmp_201, tmp_202, tmp_203, tmp_204, tmp_205, tmp_206, tmp_207, tmp_208, tmp_209, tmp_210, tmp_211, tmp_212, tmp_213, tmp_214, tmp_215, tmp_216, tmp_217, tmp_218, tmp_219, tmp_220, tmp_221, tmp_222, tmp_223, tmp_224, tmp_225, tmp_226, tmp_227, tmp_228, tmp_229, tmp_230, tmp_231, tmp_232, tmp_233, tmp_234, tmp_235, tmp_236, tmp_237, tmp_238, tmp_239, tmp_240, tmp_241, tmp_242, tmp_243, tmp_244, tmp_245, tmp_246, tmp_247, tmp_248, tmp_249, tmp_250, tmp_251, tmp_252, tmp_253, tmp_254, tmp_255, tmp_256, tmp_257, tmp_258, tmp_259, tmp_260, tmp_261, tmp_262, tmp_263, tmp_264, tmp_265, tmp_266, tmp_267, tmp_268, tmp_269, tmp_270, tmp_271, tmp_272, tmp_273, tmp_274, tmp_275, tmp_276, tmp_277, tmp_278, tmp_279, tmp_280, tmp_281, tmp_282, tmp_283, tmp_284, tmp_285, tmp_286, tmp_287, tmp_288, tmp_289, tmp_290, tmp_291, tmp_292, tmp_293, tmp_294, tmp_295, tmp_296, tmp_297, tmp_298, tmp_299, tmp_300, tmp_301, tmp_302, tmp_303, tmp_304, tmp_305, tmp_306, tmp_307, tmp_308, tmp_309, tmp_310, tmp_311, tmp_312, tmp_313, tmp_314, tmp_315, tmp_316, tmp_317, tmp_318, tmp_319, tmp_320, tmp_321, tmp_322, tmp_323, tmp_324, tmp_325, tmp_326, tmp_327, tmp_328, tmp_329, tmp_330, tmp_331, tmp_332, tmp_333, tmp_334, tmp_335, tmp_336, tmp_337, tmp_338, tmp_339, tmp_340, to('13_xis', tmp$ret$341)]);
+  tmp.y10_1 = mapOf([tmp_0, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25, tmp_26, tmp_27, tmp_28, tmp_29, tmp_30, tmp_31, tmp_32, tmp_33, tmp_34, tmp_35, tmp_36, tmp_37, tmp_38, tmp_39, tmp_40, tmp_41, tmp_42, tmp_43, tmp_44, tmp_45, tmp_46, tmp_47, tmp_48, tmp_49, tmp_50, tmp_51, tmp_52, tmp_53, tmp_54, tmp_55, tmp_56, tmp_57, tmp_58, tmp_59, tmp_60, tmp_61, tmp_62, tmp_63, tmp_64, tmp_65, tmp_66, tmp_67, tmp_68, tmp_69, tmp_70, tmp_71, tmp_72, tmp_73, tmp_74, tmp_75, tmp_76, tmp_77, tmp_78, tmp_79, tmp_80, tmp_81, tmp_82, tmp_83, tmp_84, tmp_85, tmp_86, tmp_87, tmp_88, tmp_89, tmp_90, tmp_91, tmp_92, tmp_93, tmp_94, tmp_95, tmp_96, tmp_97, tmp_98, tmp_99, tmp_100, tmp_101, tmp_102, tmp_103, tmp_104, tmp_105, tmp_106, tmp_107, tmp_108, tmp_109, tmp_110, tmp_111, tmp_112, tmp_113, tmp_114, tmp_115, tmp_116, tmp_117, tmp_118, tmp_119, tmp_120, tmp_121, tmp_122, tmp_123, tmp_124, tmp_125, tmp_126, tmp_127, tmp_128, tmp_129, tmp_130, tmp_131, tmp_132, tmp_133, tmp_134, tmp_135, tmp_136, tmp_137, tmp_138, tmp_139, tmp_140, tmp_141, tmp_142, tmp_143, tmp_144, tmp_145, tmp_146, tmp_147, tmp_148, tmp_149, tmp_150, tmp_151, tmp_152, tmp_153, tmp_154, tmp_155, tmp_156, tmp_157, tmp_158, tmp_159, tmp_160, tmp_161, tmp_162, tmp_163, tmp_164, tmp_165, tmp_166, tmp_167, tmp_168, tmp_169, tmp_170, tmp_171, tmp_172, tmp_173, tmp_174, tmp_175, tmp_176, tmp_177, tmp_178, tmp_179, tmp_180, tmp_181, tmp_182, tmp_183, tmp_184, tmp_185, tmp_186, tmp_187, tmp_188, tmp_189, tmp_190, tmp_191, tmp_192, tmp_193, tmp_194, tmp_195, tmp_196, tmp_197, tmp_198, tmp_199, tmp_200, tmp_201, tmp_202, tmp_203, tmp_204, tmp_205, tmp_206, tmp_207, tmp_208, tmp_209, tmp_210, tmp_211, tmp_212, tmp_213, tmp_214, tmp_215, tmp_216, tmp_217, tmp_218, tmp_219, tmp_220, tmp_221, tmp_222, tmp_223, tmp_224, tmp_225, tmp_226, tmp_227, tmp_228, tmp_229, tmp_230, tmp_231, tmp_232, tmp_233, tmp_234, tmp_235, tmp_236, tmp_237, tmp_238, tmp_239, tmp_240, tmp_241, tmp_242, tmp_243, tmp_244, tmp_245, tmp_246, tmp_247, tmp_248, tmp_249, tmp_250, tmp_251, tmp_252, tmp_253, tmp_254, tmp_255, tmp_256, tmp_257, tmp_258, tmp_259, tmp_260, tmp_261, tmp_262, tmp_263, tmp_264, tmp_265, tmp_266, tmp_267, tmp_268, tmp_269, tmp_270, tmp_271, tmp_272, tmp_273, tmp_274, tmp_275, tmp_276, tmp_277, tmp_278, tmp_279, tmp_280, tmp_281, tmp_282, tmp_283, tmp_284, tmp_285, tmp_286, tmp_287, tmp_288, tmp_289, tmp_290, tmp_291, tmp_292, tmp_293, tmp_294, tmp_295, tmp_296, tmp_297, tmp_298, tmp_299, tmp_300, tmp_301, tmp_302, tmp_303, tmp_304, tmp_305, tmp_306, tmp_307, tmp_308, tmp_309, tmp_310, tmp_311, tmp_312, tmp_313, tmp_314, tmp_315, tmp_316, tmp_317, tmp_318, tmp_319, tmp_320, tmp_321, tmp_322, tmp_323, tmp_324, tmp_325, tmp_326, tmp_327, tmp_328, tmp_329, tmp_330, tmp_331, tmp_332, tmp_333, tmp_334, tmp_335, tmp_336, tmp_337, tmp_338, tmp_339, tmp_340, to('13_xis', tmp$ret$341)]);
 }
 var Moldes_instance;
 function Moldes_getInstance() {
@@ -13350,11 +13393,11 @@ function Mundo$cantinhos$lambda_15($this$Planta) {
 }
 function Mundo() {
   Mundo_instance = this;
-  this.q11_1 = 2;
-  this.r11_1 = pts(this, new Int32Array([12300, -300, 12150, 300, 11820, 1000, 11500, 1750, 11180, 2450, 10880, 3200, 10680, 4000, 10590, 4800, 10590, 5600, 10660, 6300, 10560, 7000, 10150, 7600, 9620, 8100, 9220, 8588, 9167, 8729, 9172, 8888, 9298, 9084, 9353, 9259, 9302, 9400, 9230, 9535, 9074, 9644, 8870, 9737, 8811, 9876, 8859, 10048, 8844, 10201, 8894, 10374, 8848, 10516, 8745, 10642, 8655, 10771, 8402, 10849, 8147, 10927, 8187, 11096, 8299, 11289, 8276, 11439, 8247, 11587, 8167, 11719, 7955, 11810, 7940, 11963, 8199, 12201, 8401, 12421, 8455, 12596, 8445, 12750, 8297, 12861, 8049, 12941, 7891, 13049, 7787, 13173, 7676, 13296, 7661, 13448, 7715, 13623, 7814, 13811, 7940, 13985, 8045, 14165, 8085, 14345, 8035, 14520, 7910, 14640, 7740, 14705, 7550, 14728, 7350, 14728, 7171, 14711, 6743, 14734, 6564, 14836, 6518, 14979, 6663, 15181, 6778, 15375, 6776, 15531, 6770, 15686, 6745, 15836, 6670, 15970, 6729, 16145, 6892, 16354, 7028, 16554, 7136, 16744, 7181, 16916, 7089, 17044, 7000, 17174, 7011, 17334, 7014, 17493, 6927, 17623, 6820, 17747, 6786, 17893, 6740, 18080, 6650, 18300, 6560, 18520, 6460, 18780, 6330, 19060]));
-  this.s11_1 = pts(this, new Int32Array([-300, 15900, 300, 15930, 900, 16040, 1700, 16150, 2600, 16200, 3400, 16260, 4200, 16500, 4800, 16950, 5250, 17500, 5650, 18050, 6100, 18450, 6600, 18700, 7050, 19150, 7300, 19900, 7250, 20700, 7000, 21500, 7100, 22400, 7250, 23300, 7050, 24300, 6900, 25300, 7150, 26300, 7050, 27400]));
-  this.t11_1 = listOf_0([pts(this, new Int32Array([9326, 11717, 9373, 11546, 9470, 11250, 9640, 10850, 9720, 10400, 9740, 9900, 9650, 9400, 9250, 8950, 8880, 8600, 8740, 8050])), pts(this, new Int32Array([11600, 14850, 11821, 14921, 12080, 14930, 12300, 14850])), pts(this, new Int32Array([9586, 17505, 9643, 17633, 9700, 18100, 9560, 18700, 9640, 19400, 9820, 20000, 9750, 20650])), pts(this, new Int32Array([6258, 14237, 6116, 14338, 5900, 14400, 5700, 14420]))]);
-  this.u11_1 = listOf_0([pts(this, new Int32Array([17700, 14500, 18000, 14600, 18300, 14700])), pts(this, new Int32Array([14800, 11750, 14700, 11200, 15050, 10600, 15350, 10000, 15100, 9300, 14900, 8700, 15000, 8050])), pts(this, new Int32Array([15300, 17450, 15600, 18100, 16400, 18700, 17500, 19000, 18700, 19300, 19600, 19900, 20000, 20650])), pts(this, new Int32Array([20900, 17450, 20750, 18100, 20300, 18800, 19750, 19400, 19600, 19900])), pts(this, new Int32Array([21100, 11750, 21300, 11100, 21000, 10400, 20700, 9700, 20900, 8900, 21000, 8050])), pts(this, new Int32Array([23700, 14800, 24300, 14900, 24900, 14400, 25300, 13850, 25700, 13600])), pts(this, new Int32Array([23700, 5300, 24300, 5450, 24800, 6000, 25200, 6450, 25650, 6600])), pts(this, new Int32Array([17700, 5350, 18000, 5250, 18300, 5300])), pts(this, new Int32Array([11700, 5620, 12000, 5520, 12300, 5350])), pts(this, new Int32Array([5700, 5200, 6000, 5400, 6300, 5620])), pts(this, new Int32Array([3000, 7850, 2800, 8500, 3100, 9200, 3350, 9900, 3050, 10700, 3000, 11450])), pts(this, new Int32Array([28400, 9450, 28520, 9900, 28350, 10300, 28400, 10650])), pts(this, new Int32Array([28500, 16350, 28620, 16800, 28380, 17200, 28400, 17600])), pts(this, new Int32Array([25900, 20700, 25300, 21000, 24700, 21700, 24000, 22600, 23300, 23200, 22700, 23450])), pts(this, new Int32Array([12600, 23600, 13500, 23800, 14400, 23400, 15400, 23500, 16400, 23850, 17300, 23600])), pts(this, new Int32Array([3350, 9900, 4300, 9750, 5300, 9600, 6050, 9720, 7000, 9100, 8000, 8600, 8880, 8600])), pts(this, new Int32Array([9720, 10400, 10600, 10100, 11500, 9950, 12300, 9950, 13300, 10100, 14300, 10650, 14700, 11200])), pts(this, new Int32Array([15350, 10000, 16400, 10250, 17300, 10150, 18000, 10150, 19000, 10300, 20000, 10600, 21000, 10400])), pts(this, new Int32Array([20900, 8900, 22000, 9500, 23300, 9900, 24700, 10050, 26000, 10100, 27200, 10000, 28520, 9900])), pts(this, new Int32Array([15600, 18100, 14900, 18900, 14200, 19700, 13800, 20250, 13300, 21200, 13050, 22400, 13500, 23800])), pts(this, new Int32Array([20750, 18100, 22000, 18350, 23300, 18300, 24700, 18250, 25500, 19200, 25450, 20200, 25300, 21000])), pts(this, new Int32Array([30540, 5800, 31400, 5300, 31900, 4200, 32200, 3200, 32300, 2550])), pts(this, new Int32Array([28520, 9900, 29700, 10050, 31000, 10250, 32400, 10250])), pts(this, new Int32Array([28500, 16350, 29700, 16700, 31200, 17200, 32500, 17150])), pts(this, new Int32Array([30500, 22550, 31300, 23400, 32000, 24500, 32500, 25550])), pts(this, new Int32Array([21700, 25820, 22800, 25950, 24000, 25700, 25200, 25850])), pts(this, new Int32Array([14400, 23400, 14500, 24300, 14900, 25100, 15000, 25950])), pts(this, new Int32Array([2000, 3100, 1500, 2500, 1100, 1900, 1000, 1350])), pts(this, new Int32Array([7100, 3240, 6500, 2600, 6100, 1900, 6000, 1550])), pts(this, new Int32Array([16500, 3220, 17200, 2500, 17700, 1900, 18000, 1550])), pts(this, new Int32Array([23400, 3700, 24000, 3100, 24500, 2500, 24700, 2050])), pts(this, new Int32Array([3100, 9200, 2200, 9500, 1400, 9900, 800, 9950]))]);
+  this.i12_1 = 2;
+  this.j12_1 = pts(this, new Int32Array([12300, -300, 12150, 300, 11820, 1000, 11500, 1750, 11180, 2450, 10880, 3200, 10680, 4000, 10590, 4800, 10590, 5600, 10660, 6300, 10560, 7000, 10150, 7600, 9620, 8100, 9220, 8588, 9167, 8729, 9172, 8888, 9298, 9084, 9353, 9259, 9302, 9400, 9230, 9535, 9074, 9644, 8870, 9737, 8811, 9876, 8859, 10048, 8844, 10201, 8894, 10374, 8848, 10516, 8745, 10642, 8655, 10771, 8402, 10849, 8147, 10927, 8187, 11096, 8299, 11289, 8276, 11439, 8247, 11587, 8167, 11719, 7955, 11810, 7940, 11963, 8199, 12201, 8401, 12421, 8455, 12596, 8445, 12750, 8297, 12861, 8049, 12941, 7891, 13049, 7787, 13173, 7676, 13296, 7661, 13448, 7715, 13623, 7814, 13811, 7940, 13985, 8045, 14165, 8085, 14345, 8035, 14520, 7910, 14640, 7740, 14705, 7550, 14728, 7350, 14728, 7171, 14711, 6743, 14734, 6564, 14836, 6518, 14979, 6663, 15181, 6778, 15375, 6776, 15531, 6770, 15686, 6745, 15836, 6670, 15970, 6729, 16145, 6892, 16354, 7028, 16554, 7136, 16744, 7181, 16916, 7089, 17044, 7000, 17174, 7011, 17334, 7014, 17493, 6927, 17623, 6820, 17747, 6786, 17893, 6740, 18080, 6650, 18300, 6560, 18520, 6460, 18780, 6330, 19060]));
+  this.k12_1 = pts(this, new Int32Array([-300, 15900, 300, 15930, 900, 16040, 1700, 16150, 2600, 16200, 3400, 16260, 4200, 16500, 4800, 16950, 5250, 17500, 5650, 18050, 6100, 18450, 6600, 18700, 7050, 19150, 7300, 19900, 7250, 20700, 7000, 21500, 7100, 22400, 7250, 23300, 7050, 24300, 6900, 25300, 7150, 26300, 7050, 27400]));
+  this.l12_1 = listOf_0([pts(this, new Int32Array([9326, 11717, 9373, 11546, 9470, 11250, 9640, 10850, 9720, 10400, 9740, 9900, 9650, 9400, 9250, 8950, 8880, 8600, 8740, 8050])), pts(this, new Int32Array([11600, 14850, 11821, 14921, 12080, 14930, 12300, 14850])), pts(this, new Int32Array([9586, 17505, 9643, 17633, 9700, 18100, 9560, 18700, 9640, 19400, 9820, 20000, 9750, 20650])), pts(this, new Int32Array([6258, 14237, 6116, 14338, 5900, 14400, 5700, 14420]))]);
+  this.m12_1 = listOf_0([pts(this, new Int32Array([17700, 14500, 18000, 14600, 18300, 14700])), pts(this, new Int32Array([14800, 11750, 14700, 11200, 15050, 10600, 15350, 10000, 15100, 9300, 14900, 8700, 15000, 8050])), pts(this, new Int32Array([15300, 17450, 15600, 18100, 16400, 18700, 17500, 19000, 18700, 19300, 19600, 19900, 20000, 20650])), pts(this, new Int32Array([20900, 17450, 20750, 18100, 20300, 18800, 19750, 19400, 19600, 19900])), pts(this, new Int32Array([21100, 11750, 21300, 11100, 21000, 10400, 20700, 9700, 20900, 8900, 21000, 8050])), pts(this, new Int32Array([23700, 14800, 24300, 14900, 24900, 14400, 25300, 13850, 25700, 13600])), pts(this, new Int32Array([23700, 5300, 24300, 5450, 24800, 6000, 25200, 6450, 25650, 6600])), pts(this, new Int32Array([17700, 5350, 18000, 5250, 18300, 5300])), pts(this, new Int32Array([11700, 5620, 12000, 5520, 12300, 5350])), pts(this, new Int32Array([5700, 5200, 6000, 5400, 6300, 5620])), pts(this, new Int32Array([3000, 7850, 2800, 8500, 3100, 9200, 3350, 9900, 3050, 10700, 3000, 11450])), pts(this, new Int32Array([28400, 9450, 28520, 9900, 28350, 10300, 28400, 10650])), pts(this, new Int32Array([28500, 16350, 28620, 16800, 28380, 17200, 28400, 17600])), pts(this, new Int32Array([25900, 20700, 25300, 21000, 24700, 21700, 24000, 22600, 23300, 23200, 22700, 23450])), pts(this, new Int32Array([12600, 23600, 13500, 23800, 14400, 23400, 15400, 23500, 16400, 23850, 17300, 23600])), pts(this, new Int32Array([3350, 9900, 4300, 9750, 5300, 9600, 6050, 9720, 7000, 9100, 8000, 8600, 8880, 8600])), pts(this, new Int32Array([9720, 10400, 10600, 10100, 11500, 9950, 12300, 9950, 13300, 10100, 14300, 10650, 14700, 11200])), pts(this, new Int32Array([15350, 10000, 16400, 10250, 17300, 10150, 18000, 10150, 19000, 10300, 20000, 10600, 21000, 10400])), pts(this, new Int32Array([20900, 8900, 22000, 9500, 23300, 9900, 24700, 10050, 26000, 10100, 27200, 10000, 28520, 9900])), pts(this, new Int32Array([15600, 18100, 14900, 18900, 14200, 19700, 13800, 20250, 13300, 21200, 13050, 22400, 13500, 23800])), pts(this, new Int32Array([20750, 18100, 22000, 18350, 23300, 18300, 24700, 18250, 25500, 19200, 25450, 20200, 25300, 21000])), pts(this, new Int32Array([30540, 5800, 31400, 5300, 31900, 4200, 32200, 3200, 32300, 2550])), pts(this, new Int32Array([28520, 9900, 29700, 10050, 31000, 10250, 32400, 10250])), pts(this, new Int32Array([28500, 16350, 29700, 16700, 31200, 17200, 32500, 17150])), pts(this, new Int32Array([30500, 22550, 31300, 23400, 32000, 24500, 32500, 25550])), pts(this, new Int32Array([21700, 25820, 22800, 25950, 24000, 25700, 25200, 25850])), pts(this, new Int32Array([14400, 23400, 14500, 24300, 14900, 25100, 15000, 25950])), pts(this, new Int32Array([2000, 3100, 1500, 2500, 1100, 1900, 1000, 1350])), pts(this, new Int32Array([7100, 3240, 6500, 2600, 6100, 1900, 6000, 1550])), pts(this, new Int32Array([16500, 3220, 17200, 2500, 17700, 1900, 18000, 1550])), pts(this, new Int32Array([23400, 3700, 24000, 3100, 24500, 2500, 24700, 2050])), pts(this, new Int32Array([3100, 9200, 2200, 9500, 1400, 9900, 800, 9950]))]);
   var tmp = this;
   var tmp_0 = new Planta(5, 6050.0, 9500.0, 560.0, 520.0, Mundo$cantinhos$lambda);
   var tmp_1 = new Planta(2, 12300.0, 9700.0, 620.0, 540.0, Mundo$cantinhos$lambda_0);
@@ -13372,8 +13415,8 @@ function Mundo() {
   var tmp_13 = new Planta(2, 6000.0, 1300.0, 620.0, 560.0, Mundo$cantinhos$lambda_12);
   var tmp_14 = new Planta(6, 18000.0, 1300.0, 620.0, 560.0, Mundo$cantinhos$lambda_13);
   var tmp_15 = new Planta(7, 24700.0, 1800.0, 640.0, 560.0, Mundo$cantinhos$lambda_14);
-  tmp.v11_1 = listOf_0([tmp_0, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, new Planta(3, 800.0, 9700.0, 600.0, 560.0, Mundo$cantinhos$lambda_15)]);
-  this.w11_1 = listOf('3_boia');
+  tmp.n12_1 = listOf_0([tmp_0, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, new Planta(3, 800.0, 9700.0, 600.0, 560.0, Mundo$cantinhos$lambda_15)]);
+  this.o12_1 = listOf('3_boia');
 }
 var Mundo_instance;
 function Mundo_getInstance() {
@@ -13443,57 +13486,57 @@ function Acao(faz, em, raio, dano, vezes, cada, onde, tempo, tonto, selo, empurr
   volta = volta === VOID ? false : volta;
   cura = cura === VOID ? 0.0 : cura;
   cresce = cresce === VOID ? false : cresce;
-  this.ny_1 = faz;
-  this.oy_1 = em;
-  this.py_1 = raio;
-  this.qy_1 = dano;
-  this.ry_1 = vezes;
-  this.sy_1 = cada;
-  this.ty_1 = onde;
-  this.uy_1 = tempo;
-  this.vy_1 = tonto;
-  this.wy_1 = selo;
-  this.xy_1 = empurra;
-  this.yy_1 = fogo;
-  this.zy_1 = largo;
-  this.az_1 = varre;
-  this.bz_1 = volta;
-  this.cz_1 = cura;
-  this.dz_1 = cresce;
+  this.xy_1 = faz;
+  this.yy_1 = em;
+  this.zy_1 = raio;
+  this.az_1 = dano;
+  this.bz_1 = vezes;
+  this.cz_1 = cada;
+  this.dz_1 = onde;
+  this.ez_1 = tempo;
+  this.fz_1 = tonto;
+  this.gz_1 = selo;
+  this.hz_1 = empurra;
+  this.iz_1 = fogo;
+  this.jz_1 = largo;
+  this.kz_1 = varre;
+  this.lz_1 = volta;
+  this.mz_1 = cura;
+  this.nz_1 = cresce;
 }
-protoOf(Acao).j17 = function (nivel) {
-  return this.ry_1 + (this.dz_1 ? Poderes_getInstance().k17(nivel) : 0) | 0;
+protoOf(Acao).b18 = function (nivel) {
+  return this.bz_1 + (this.nz_1 ? Poderes_getInstance().c18(nivel) : 0) | 0;
 };
-protoOf(Acao).l17 = function (nivel) {
-  return this.oy_1 + (this.j17(nivel) - 1 | 0) * this.sy_1 + this.my(nivel);
+protoOf(Acao).d18 = function (nivel) {
+  return this.yy_1 + (this.b18(nivel) - 1 | 0) * this.cz_1 + this.wy(nivel);
 };
-protoOf(Acao).my = function (nivel) {
-  return this.ny_1.equals(Faz_AVANCA_getInstance()) || this.ny_1.equals(Faz_ISCA_getInstance()) ? this.uy_1 : this.uy_1 * Poderes_getInstance().m17(nivel);
+protoOf(Acao).wy = function (nivel) {
+  return this.xy_1.equals(Faz_AVANCA_getInstance()) || this.xy_1.equals(Faz_ISCA_getInstance()) ? this.ez_1 : this.ez_1 * Poderes_getInstance().e18(nivel);
 };
 function Power(id, name, desc, dono, cooldown, acoes) {
-  this.gy_1 = id;
-  this.hy_1 = name;
-  this.iy_1 = desc;
-  this.jy_1 = dono;
-  this.ky_1 = cooldown;
-  this.ly_1 = acoes;
+  this.qy_1 = id;
+  this.ry_1 = name;
+  this.sy_1 = desc;
+  this.ty_1 = dono;
+  this.uy_1 = cooldown;
+  this.vy_1 = acoes;
 }
-protoOf(Power).my = function (nivel) {
+protoOf(Power).wy = function (nivel) {
   // Inline function 'kotlin.collections.maxOf' call
-  var iterator = this.ly_1.j();
+  var iterator = this.vy_1.j();
   if (!iterator.k())
     throw NoSuchElementException_init_$Create$_0();
-  var maxValue = iterator.l().l17(nivel);
+  var maxValue = iterator.l().d18(nivel);
   while (iterator.k()) {
-    var v = iterator.l().l17(nivel);
+    var v = iterator.l().d18(nivel);
     // Inline function 'kotlin.comparisons.maxOf' call
     var a = maxValue;
     maxValue = Math.max(a, v);
   }
   return maxValue + 0.8;
 };
-protoOf(Power).n17 = function (nivel) {
-  return this.ky_1 * Poderes_getInstance().n17(nivel);
+protoOf(Power).f18 = function (nivel) {
+  return this.uy_1 * Poderes_getInstance().f18(nivel);
 };
 function area($this, em, raio, dano, onde, vezes, cada, tonto, selo, empurra, fogo, cresce) {
   onde = onde === VOID ? Onde_COMIGO_getInstance() : onde;
@@ -13558,108 +13601,111 @@ function Poderes$ficha$lambda($bate, $mul) {
     while (_iterator__ex2g4s.k()) {
       var element = _iterator__ex2g4s.l();
       var tmp = sum;
-      sum = tmp + element.qy_1 * (element.az_1 ? 1 : element.j17(k));
+      sum = tmp + element.az_1 * (element.kz_1 ? 1 : element.b18(k));
     }
     var tmp$ret$0 = sum;
-    return '' + roundToInt(tmp$ret$0 * Poderes_getInstance().o17(k) * $mul);
+    return '' + roundToInt(tmp$ret$0 * Poderes_getInstance().g18(k) * $mul);
   };
 }
 function Poderes$ficha$lambda_0($a, $poder) {
   return function (k) {
-    return '' + roundToInt(Poderes_getInstance().p17($a, k, $poder) * 100) + '%';
+    return '' + roundToInt(Poderes_getInstance().h18($a, k, $poder) * 100) + '%';
   };
 }
 function Poderes$ficha$lambda_1($a) {
   return function (k) {
-    return ficha$um($a.my(k)) + ' s';
+    return ficha$um($a.wy(k)) + ' s';
   };
 }
 function Poderes$ficha$lambda_2($a) {
   return function (k) {
-    return ficha$um($a.vy_1 * Poderes_getInstance().m17(k)) + ' s';
+    return ficha$um($a.fz_1 * Poderes_getInstance().e18(k)) + ' s';
   };
 }
 function Poderes$ficha$lambda_3($a) {
   return function (k) {
-    return '' + $a.j17(k);
+    return '' + $a.b18(k);
   };
 }
 function Poderes$ficha$lambda_4($r) {
   return function (k) {
-    return ficha$um($r * Poderes_getInstance().q17(k) / 100) + ' m';
+    return ficha$um($r * Poderes_getInstance().i18(k) / 100) + ' m';
   };
 }
 function Poderes$ficha$lambda_5($p) {
   return function (k) {
-    return ficha$um($p.n17(k)) + ' s';
+    return ficha$um($p.f18(k)) + ' s';
   };
 }
 function Poderes() {
   Poderes_instance = this;
-  this.fz_1 = 10;
-  this.gz_1 = 0.55;
-  this.hz_1 = listOf_0([p(this, 'arroto', '', 'Arroto S\xF4nico', 'Empurra e machuca todo mundo em volta.', 9.0, [area(this, 0.25, 280.0, 34.0, VOID, VOID, VOID, 0.5, VOID, 620.0)]), p(this, 'turbo', '', 'Turbo Cafe\xEDna', 'Corre e bate muito mais r\xE1pido.', 18.0, [dom(this, Faz_TURBO_getInstance(), 0.25, 6.0)]), p(this, 'trivela', 'craque', 'Chute de Trivela', 'A bola pega fogo, faz curva e atropela a fila inteira.', 10.0, [corre(this, 0.35, 900.0, 110.0, 95.0, 6, 0.08, 420.0)]), p(this, 'golaco', 'craque', 'Gola\xE7o', 'Um gol gigante engole todo mundo e a bola estufa a rede.', 22.0, [puxa_0(this, 0.35, 360.0, 4, 0.15, Onde_ALVO_getInstance()), area(this, 0.9, 270.0, 0.0, Onde_ALVO_getInstance(), VOID, VOID, 1.2, 7), area(this, 1.35, 270.0, 190.0, Onde_ALVO_getInstance(), VOID, VOID, VOID, VOID, 520.0)]), p(this, 'pirueta', 'bailarina', 'Pirueta de Fita', 'Gira t\xE3o r\xE1pido que a fita vira um furac\xE3o.', 11.0, [area(this, 0.2, 220.0, 20.0, VOID, 6, 0.22, VOID, VOID, 120.0, VOID, true)]), p(this, 'cisnes', 'bailarina', 'Lago dos Cisnes', 'Nasce um lago, os cisnes dan\xE7am em volta e curam quem \xE9 amigo.', 24.0, [cura(this, 0.5, 380.0, 0.35), area(this, 0.6, 360.0, 45.0, Onde_AQUI_getInstance(), 4, 0.5, 0.45, VOID, VOID, VOID, true)]), p(this, 'laco', 'vaqueiro', 'La\xE7o Certeiro', 'Gira o la\xE7o, puxa todo mundo e deixa amarrado.', 11.0, [puxa_0(this, 0.45, 430.0, 4, 0.1, Onde_COMIGO_getInstance()), area(this, 0.9, 260.0, 75.0, VOID, VOID, VOID, 1.6, 4)]), p(this, 'boiada', 'vaqueiro', 'Estouro da Boiada', 'Abre a porteira: a boiada passa por cima de tudo.', 23.0, [corre(this, 0.5, 1050.0, 230.0, 185.0, 8, 0.13, 640.0)]), p(this, 'petalas', 'fada', 'Chuva de P\xE9talas', 'P\xE9talas que curam os amigos e fazem os monstros espirrar.', 14.0, [cura(this, 0.4, 420.0, 0.38), area(this, 0.5, 330.0, 28.0, VOID, 2, 0.4, VOID, VOID, VOID, VOID, true)]), p(this, 'jardim', 'fada', 'Jardim Encantado', 'Flores gigantes brotam do ch\xE3o e prendem quem pisar.', 23.0, [area(this, 0.5, 270.0, 38.0, Onde_ALVO_getInstance(), 6, 0.5, 0.55, 5, VOID, VOID, true)]), p(this, 'meialua', 'capoeira', 'Meia-Lua de Compasso', 'Dois chutes girat\xF3rios que varrem a roda.', 10.0, [area(this, 0.25, 250.0, 50.0, VOID, 2, 0.28, VOID, VOID, 480.0, VOID, true)]), p(this, 'axe', 'capoeira', 'Roda de Ax\xE9', 'O berimbau toca, a roda gira e voc\xEA luta no ritmo.', 24.0, [dom(this, Faz_TURBO_getInstance(), 0.3, 5.0), area(this, 0.5, 260.0, 30.0, VOID, 6, 0.75, VOID, VOID, 260.0, VOID, true)]), p(this, 'caldeirao', 'bruxinha', 'Caldeir\xE3o Borbulhante', 'O caldeir\xE3o vira e a po\xE7\xE3o ferve no p\xE9 de quem estiver perto.', 12.0, [area(this, 0.55, 230.0, 26.0, Onde_ALVO_getInstance(), 6, 0.4, VOID, VOID, VOID, VOID, true)]), p(this, 'sapo', 'bruxinha', 'Feiti\xE7o do Sapo', 'Abracadabra: todo mundo em volta vira sapo.', 24.0, [area(this, 0.6, 380.0, 70.0, VOID, VOID, VOID, 3.2, 1)]), p(this, 'soco', 'robo', 'Soco Foguete', 'O punho decola e explode na cara do alvo.', 11.0, [area(this, 0.55, 210.0, 115.0, Onde_ALVO_getInstance(), VOID, VOID, 0.6, VOID, 520.0)]), p(this, 'laser', 'robo', 'Laser do Visor', 'Um feixe vermelho corta a rua de ponta a ponta.', 22.0, [raio(this, 0.4, 950.0, 110.0, 42.0, 6, 0.18, VOID, VOID, VOID, true)]), p(this, 'canto', 'sereia', 'Canto da Sereia', 'A m\xFAsica prende os monstros em bolhas e cura um pouquinho.', 13.0, [cura(this, 0.5, 360.0, 0.15), area(this, 0.5, 360.0, 45.0, VOID, VOID, VOID, 2.4, 3)]), p(this, 'onda', 'sereia', 'Onda Gigante', 'O rio levanta e carrega a rua inteira.', 23.0, [corre(this, 0.4, 1000.0, 320.0, 200.0, 8, 0.13, 720.0)]), p(this, 'empinada', 'motoqueira', 'Empinada de Fogo', 'Acelera, atropela e deixa a rua pegando fogo atr\xE1s.', 11.0, [dom(this, Faz_AVANCA_getInstance(), 0.1, 0.65), area(this, 0.12, 130.0, 30.0, VOID, 5, 0.13, VOID, VOID, 300.0, true), raio(this, 0.85, 640.0, 120.0, 18.0, 4, 0.4, Onde_AQUI_getInstance(), VOID, true, true)]), p(this, 'zerinho', 'motoqueira', 'Zerinho', 'Gira a lambreta, queima pneu e ningu\xE9m chega perto.', 22.0, [dom(this, Faz_ESCUDO_getInstance(), 0.2, 1.8), area(this, 0.3, 270.0, 32.0, VOID, 7, 0.22, VOID, VOID, 200.0, true, true)]), p(this, 'espinhos', 'princesagelo', 'Espinhos de Gelo', 'Cristais rasgam o ch\xE3o e congelam quem estiver na frente.', 10.0, [corre(this, 0.3, 800.0, 160.0, 110.0, 7, 0.07, VOID, 1.7, 2)]), p(this, 'palacio', 'princesagelo', 'Pal\xE1cio de Neve', 'Um castelo nasce em volta de voc\xEA, congela tudo e depois estilha\xE7a.', 24.0, [dom(this, Faz_ESCUDO_getInstance(), 0.3, 3.0), area(this, 0.8, 420.0, 50.0, Onde_AQUI_getInstance(), VOID, VOID, 2.0, 2), area(this, 2.6, 420.0, 190.0, Onde_AQUI_getInstance(), VOID, VOID, VOID, VOID, 320.0)]), p(this, 'flambado', 'chef', 'Flambado', 'Vira a frigideira e o fogo sobe na frente.', 10.0, [raio(this, 0.3, 430.0, 240.0, 30.0, 5, 0.15, VOID, VOID, true, true)]), p(this, 'banquete', 'chef', 'Banquete da Casa', 'Mesa posta: cura a turma e todo mundo bate mais forte.', 25.0, [cura(this, 0.7, 460.0, 0.6), dom(this, Faz_FURIA_getInstance(), 0.7, 7.0, 460.0), area(this, 0.45, 240.0, 60.0, Onde_AQUI_getInstance(), VOID, VOID, VOID, VOID, 460.0)]), p(this, 'canhao', 'pirata', 'Fogo de Canh\xE3o', 'Balas de caveira caem em cima de quem estiver por perto.', 11.0, [caca(this, 0.6, 170.0, 62.0, 3, 0.28, VOID, VOID, 300.0)]), p(this, 'kraken', 'pirata', 'Abra\xE7o do Kraken', 'Tent\xE1culos saem do mangue e esmagam a volta toda.', 23.0, [area(this, 0.7, 370.0, 70.0, Onde_AQUI_getInstance(), 3, 0.5, 0.6, VOID, VOID, VOID, true)]), p(this, 'shuriken', 'ninja', 'Tempestade de Shuriken', 'Estrelas de a\xE7o para todos os lados.', 10.0, [area(this, 0.2, 400.0, 34.0, VOID, 4, 0.18, VOID, VOID, VOID, VOID, true)]), p(this, 'sombras', 'ninja', 'Mil Sombras', 'Some na fuma\xE7a enquanto as sombras cortam um por um.', 23.0, [dom(this, Faz_SUMIR_getInstance(), 0.15, 3.0), caca(this, 0.6, 130.0, 60.0, 7, 0.28)]), p(this, 'peixeira', 'cangaceiro', 'Peixeira Voadora', 'Duas l\xE2minas v\xE3o girando e voltam para a m\xE3o.', 10.0, [corre(this, 0.25, 720.0, 130.0, 70.0, 5, 0.08), corre(this, 0.75, 720.0, 130.0, 70.0, 5, 0.08, VOID, VOID, VOID, true)]), p(this, 'saojoao', 'cangaceiro', 'Noite de S\xE3o Jo\xE3o', 'Fogueira, bal\xE3o e muito roj\xE3o na cabe\xE7a deles.', 23.0, [caca(this, 0.8, 170.0, 62.0, 7, 0.3, VOID, VOID, VOID, true)]), p(this, 'torta', 'palhaco', 'Torta na Cara', 'Tortas gigantes voando. Quem leva n\xE3o enxerga nada.', 11.0, [caca(this, 0.6, 140.0, 52.0, 4, 0.2, 1.2, 6)]), p(this, 'surpresa', 'palhaco', 'Caixa Surpresa', 'Os monstros v\xE3o ver o que tem na caixa. P\xE9ssima ideia.', 24.0, [dom(this, Faz_ISCA_getInstance(), 0.2, 3.2, VOID, Onde_ALVO_getInstance()), area(this, 3.4, 330.0, 230.0, Onde_ALVO_getInstance(), VOID, VOID, VOID, VOID, 660.0)]), p(this, 'nota', 'popstar', 'Nota Perfeita', 'O agudo sai em ondas de estrela e cora\xE7\xE3o.', 11.0, [area(this, 0.35, 320.0, 34.0, VOID, 3, 0.3, VOID, VOID, 240.0, VOID, true)]), p(this, 'show', 'popstar', 'Show Particular', 'Palco, globo e holofote: os amigos aceleram, os monstros derretem.', 25.0, [dom(this, Faz_TURBO_getInstance(), 0.6, 6.0, 450.0), area(this, 0.8, 380.0, 36.0, Onde_AQUI_getInstance(), 8, 0.5, VOID, VOID, VOID, VOID, true)]), p(this, 'solo', 'punk', 'Solo El\xE9trico', 'Cada nota da guitarra \xE9 um raio na cabe\xE7a de algu\xE9m.', 10.0, [area(this, 0.3, 350.0, 38.0, VOID, 3, 0.22, 0.5, VOID, VOID, VOID, true)]), p(this, 'parede', 'punk', 'Parede de Som', 'Caixas gigantes empurram a rua no volume m\xE1ximo.', 23.0, [raio(this, 0.6, 850.0, 420.0, 75.0, 3, 0.4, Onde_AQUI_getInstance(), 560.0, VOID, true)]), p(this, 'torpedo', 'mergulhador', 'Torpedo Tubar\xE3o', 'Tubar\xF5es de lata saem do ch\xE3o atr\xE1s de cada um.', 11.0, [caca(this, 0.65, 160.0, 78.0, 3, 0.22, VOID, VOID, 260.0)]), p(this, 'abismo', 'mergulhador', 'Mordida do Abismo', 'O ch\xE3o vira mar e um bicho enorme sobe para morder.', 23.0, [puxa_0(this, 0.4, 340.0, 4, 0.12, Onde_ALVO_getInstance()), area(this, 1.1, 280.0, 250.0, Onde_ALVO_getInstance(), VOID, VOID, 0.8)]), p(this, 'meteoros', 'astronauta', 'Chuva de Meteoros', 'Pedras em chamas direto do espa\xE7o.', 12.0, [caca(this, 0.65, 170.0, 48.0, 5, 0.2, VOID, VOID, 200.0, true)]), p(this, 'buraco', 'astronauta', 'Buraco Negro', 'Suga tudo em volta, esmaga no meio e explode.', 24.0, [puxa_0(this, 0.4, 430.0, 10, 0.2, Onde_ALVO_getInstance()), area(this, 0.6, 230.0, 26.0, Onde_ALVO_getInstance(), 8, 0.22), area(this, 2.6, 320.0, 130.0, Onde_ALVO_getInstance(), VOID, VOID, VOID, VOID, 700.0)]), p(this, 'bafo', 'dragao', 'Bafo de Drag\xE3o', 'Um sopro de fogo que toma a rua.', 10.0, [raio(this, 0.3, 560.0, 250.0, 30.0, 6, 0.13, VOID, VOID, true, true)]), p(this, 'furia', 'dragao', 'F\xFAria do Drag\xE3o', 'O drag\xE3o de fogo d\xE1 voltas em voc\xEA e mergulha no alvo.', 24.0, [area(this, 0.4, 300.0, 42.0, VOID, 3, 0.35, VOID, VOID, VOID, true), area(this, 1.75, 340.0, 190.0, Onde_ALVO_getInstance(), VOID, VOID, VOID, VOID, 620.0, true)]), p(this, 'espada', 'monarca', 'Espada do Rei', 'Uma espada de ouro do tamanho de um poste cai do c\xE9u.', 10.0, [area(this, 0.6, 250.0, 155.0, Onde_ALVO_getInstance(), VOID, VOID, 0.8, VOID, 420.0)]), p(this, 'xeque', 'monarca', 'Xeque-Mate', 'Pe\xE7as de xadrez gigantes esmagam um por um. No fim, a coroa manda.', 25.0, [dom(this, Faz_ESCUDO_getInstance(), 0.2, 4.0), caca(this, 0.75, 200.0, 78.0, 5, 0.4, VOID, VOID, 300.0), area(this, 3.2, 420.0, 130.0, VOID, VOID, VOID, VOID, VOID, 620.0)])]);
+  this.wz_1 = 10;
+  this.xz_1 = 0.55;
   var tmp = this;
+  // Inline function 'kotlin.doubleArrayOf' call
+  tmp.yz_1 = new Float64Array([1.0, 1.18, 1.4, 1.8, 2.1, 2.45, 3.1, 3.6, 4.2, 5.2]);
+  this.zz_1 = listOf_0([p(this, 'arroto', '', 'Arroto S\xF4nico', 'Empurra e machuca todo mundo em volta.', 9.0, [area(this, 0.25, 280.0, 34.0, VOID, VOID, VOID, 0.5, VOID, 620.0)]), p(this, 'turbo', '', 'Turbo Cafe\xEDna', 'Corre e bate muito mais r\xE1pido.', 18.0, [dom(this, Faz_TURBO_getInstance(), 0.25, 6.0)]), p(this, 'trivela', 'craque', 'Chute de Trivela', 'A bola pega fogo, faz curva e atropela a fila inteira.', 10.0, [corre(this, 0.35, 900.0, 110.0, 95.0, 6, 0.08, 420.0)]), p(this, 'golaco', 'craque', 'Gola\xE7o', 'Um gol gigante engole todo mundo e a bola estufa a rede.', 22.0, [puxa_0(this, 0.35, 360.0, 4, 0.15, Onde_ALVO_getInstance()), area(this, 0.9, 270.0, 0.0, Onde_ALVO_getInstance(), VOID, VOID, 1.2, 7), area(this, 1.35, 270.0, 190.0, Onde_ALVO_getInstance(), VOID, VOID, VOID, VOID, 520.0)]), p(this, 'pirueta', 'bailarina', 'Pirueta de Fita', 'Gira t\xE3o r\xE1pido que a fita vira um furac\xE3o.', 11.0, [area(this, 0.2, 220.0, 20.0, VOID, 6, 0.22, VOID, VOID, 120.0, VOID, true)]), p(this, 'cisnes', 'bailarina', 'Lago dos Cisnes', 'Nasce um lago, os cisnes dan\xE7am em volta e curam quem \xE9 amigo.', 24.0, [cura(this, 0.5, 380.0, 0.35), area(this, 0.6, 360.0, 45.0, Onde_AQUI_getInstance(), 4, 0.5, 0.45, VOID, VOID, VOID, true)]), p(this, 'laco', 'vaqueiro', 'La\xE7o Certeiro', 'Gira o la\xE7o, puxa todo mundo e deixa amarrado.', 11.0, [puxa_0(this, 0.45, 430.0, 4, 0.1, Onde_COMIGO_getInstance()), area(this, 0.9, 260.0, 75.0, VOID, VOID, VOID, 1.6, 4)]), p(this, 'boiada', 'vaqueiro', 'Estouro da Boiada', 'Abre a porteira: a boiada passa por cima de tudo.', 23.0, [corre(this, 0.5, 1050.0, 230.0, 185.0, 8, 0.13, 640.0)]), p(this, 'petalas', 'fada', 'Chuva de P\xE9talas', 'P\xE9talas que curam os amigos e fazem os monstros espirrar.', 14.0, [cura(this, 0.4, 420.0, 0.38), area(this, 0.5, 330.0, 28.0, VOID, 2, 0.4, VOID, VOID, VOID, VOID, true)]), p(this, 'jardim', 'fada', 'Jardim Encantado', 'Flores gigantes brotam do ch\xE3o e prendem quem pisar.', 23.0, [area(this, 0.5, 270.0, 38.0, Onde_ALVO_getInstance(), 6, 0.5, 0.55, 5, VOID, VOID, true)]), p(this, 'meialua', 'capoeira', 'Meia-Lua de Compasso', 'Dois chutes girat\xF3rios que varrem a roda.', 10.0, [area(this, 0.25, 250.0, 50.0, VOID, 2, 0.28, VOID, VOID, 480.0, VOID, true)]), p(this, 'axe', 'capoeira', 'Roda de Ax\xE9', 'O berimbau toca, a roda gira e voc\xEA luta no ritmo.', 24.0, [dom(this, Faz_TURBO_getInstance(), 0.3, 5.0), area(this, 0.5, 260.0, 30.0, VOID, 6, 0.75, VOID, VOID, 260.0, VOID, true)]), p(this, 'caldeirao', 'bruxinha', 'Caldeir\xE3o Borbulhante', 'O caldeir\xE3o vira e a po\xE7\xE3o ferve no p\xE9 de quem estiver perto.', 12.0, [area(this, 0.55, 230.0, 26.0, Onde_ALVO_getInstance(), 6, 0.4, VOID, VOID, VOID, VOID, true)]), p(this, 'sapo', 'bruxinha', 'Feiti\xE7o do Sapo', 'Abracadabra: todo mundo em volta vira sapo.', 24.0, [area(this, 0.6, 380.0, 70.0, VOID, VOID, VOID, 3.2, 1)]), p(this, 'soco', 'robo', 'Soco Foguete', 'O punho decola e explode na cara do alvo.', 11.0, [area(this, 0.55, 210.0, 115.0, Onde_ALVO_getInstance(), VOID, VOID, 0.6, VOID, 520.0)]), p(this, 'laser', 'robo', 'Laser do Visor', 'Um feixe vermelho corta a rua de ponta a ponta.', 22.0, [raio(this, 0.4, 950.0, 110.0, 42.0, 6, 0.18, VOID, VOID, VOID, true)]), p(this, 'canto', 'sereia', 'Canto da Sereia', 'A m\xFAsica prende os monstros em bolhas e cura um pouquinho.', 13.0, [cura(this, 0.5, 360.0, 0.15), area(this, 0.5, 360.0, 45.0, VOID, VOID, VOID, 2.4, 3)]), p(this, 'onda', 'sereia', 'Onda Gigante', 'O rio levanta e carrega a rua inteira.', 23.0, [corre(this, 0.4, 1000.0, 320.0, 200.0, 8, 0.13, 720.0)]), p(this, 'empinada', 'motoqueira', 'Empinada de Fogo', 'Acelera, atropela e deixa a rua pegando fogo atr\xE1s.', 11.0, [dom(this, Faz_AVANCA_getInstance(), 0.1, 0.65), area(this, 0.12, 130.0, 30.0, VOID, 5, 0.13, VOID, VOID, 300.0, true), raio(this, 0.85, 640.0, 120.0, 18.0, 4, 0.4, Onde_AQUI_getInstance(), VOID, true, true)]), p(this, 'zerinho', 'motoqueira', 'Zerinho', 'Gira a lambreta, queima pneu e ningu\xE9m chega perto.', 22.0, [dom(this, Faz_ESCUDO_getInstance(), 0.2, 1.8), area(this, 0.3, 270.0, 32.0, VOID, 7, 0.22, VOID, VOID, 200.0, true, true)]), p(this, 'espinhos', 'princesagelo', 'Espinhos de Gelo', 'Cristais rasgam o ch\xE3o e congelam quem estiver na frente.', 10.0, [corre(this, 0.3, 800.0, 160.0, 110.0, 7, 0.07, VOID, 1.7, 2)]), p(this, 'palacio', 'princesagelo', 'Pal\xE1cio de Neve', 'Um castelo nasce em volta de voc\xEA, congela tudo e depois estilha\xE7a.', 24.0, [dom(this, Faz_ESCUDO_getInstance(), 0.3, 3.0), area(this, 0.8, 420.0, 50.0, Onde_AQUI_getInstance(), VOID, VOID, 2.0, 2), area(this, 2.6, 420.0, 190.0, Onde_AQUI_getInstance(), VOID, VOID, VOID, VOID, 320.0)]), p(this, 'flambado', 'chef', 'Flambado', 'Vira a frigideira e o fogo sobe na frente.', 10.0, [raio(this, 0.3, 430.0, 240.0, 30.0, 5, 0.15, VOID, VOID, true, true)]), p(this, 'banquete', 'chef', 'Banquete da Casa', 'Mesa posta: cura a turma e todo mundo bate mais forte.', 25.0, [cura(this, 0.7, 460.0, 0.6), dom(this, Faz_FURIA_getInstance(), 0.7, 7.0, 460.0), area(this, 0.45, 240.0, 60.0, Onde_AQUI_getInstance(), VOID, VOID, VOID, VOID, 460.0)]), p(this, 'canhao', 'pirata', 'Fogo de Canh\xE3o', 'Balas de caveira caem em cima de quem estiver por perto.', 11.0, [caca(this, 0.6, 170.0, 62.0, 3, 0.28, VOID, VOID, 300.0)]), p(this, 'kraken', 'pirata', 'Abra\xE7o do Kraken', 'Tent\xE1culos saem do mangue e esmagam a volta toda.', 23.0, [area(this, 0.7, 370.0, 70.0, Onde_AQUI_getInstance(), 3, 0.5, 0.6, VOID, VOID, VOID, true)]), p(this, 'shuriken', 'ninja', 'Tempestade de Shuriken', 'Estrelas de a\xE7o para todos os lados.', 10.0, [area(this, 0.2, 400.0, 34.0, VOID, 4, 0.18, VOID, VOID, VOID, VOID, true)]), p(this, 'sombras', 'ninja', 'Mil Sombras', 'Some na fuma\xE7a enquanto as sombras cortam um por um.', 23.0, [dom(this, Faz_SUMIR_getInstance(), 0.15, 3.0), caca(this, 0.6, 130.0, 60.0, 7, 0.28)]), p(this, 'peixeira', 'cangaceiro', 'Peixeira Voadora', 'Duas l\xE2minas v\xE3o girando e voltam para a m\xE3o.', 10.0, [corre(this, 0.25, 720.0, 130.0, 70.0, 5, 0.08), corre(this, 0.75, 720.0, 130.0, 70.0, 5, 0.08, VOID, VOID, VOID, true)]), p(this, 'saojoao', 'cangaceiro', 'Noite de S\xE3o Jo\xE3o', 'Fogueira, bal\xE3o e muito roj\xE3o na cabe\xE7a deles.', 23.0, [caca(this, 0.8, 170.0, 62.0, 7, 0.3, VOID, VOID, VOID, true)]), p(this, 'torta', 'palhaco', 'Torta na Cara', 'Tortas gigantes voando. Quem leva n\xE3o enxerga nada.', 11.0, [caca(this, 0.6, 140.0, 52.0, 4, 0.2, 1.2, 6)]), p(this, 'surpresa', 'palhaco', 'Caixa Surpresa', 'Os monstros v\xE3o ver o que tem na caixa. P\xE9ssima ideia.', 24.0, [dom(this, Faz_ISCA_getInstance(), 0.2, 3.2, VOID, Onde_ALVO_getInstance()), area(this, 3.4, 330.0, 230.0, Onde_ALVO_getInstance(), VOID, VOID, VOID, VOID, 660.0)]), p(this, 'nota', 'popstar', 'Nota Perfeita', 'O agudo sai em ondas de estrela e cora\xE7\xE3o.', 11.0, [area(this, 0.35, 320.0, 34.0, VOID, 3, 0.3, VOID, VOID, 240.0, VOID, true)]), p(this, 'show', 'popstar', 'Show Particular', 'Palco, globo e holofote: os amigos aceleram, os monstros derretem.', 25.0, [dom(this, Faz_TURBO_getInstance(), 0.6, 6.0, 450.0), area(this, 0.8, 380.0, 36.0, Onde_AQUI_getInstance(), 8, 0.5, VOID, VOID, VOID, VOID, true)]), p(this, 'solo', 'punk', 'Solo El\xE9trico', 'Cada nota da guitarra \xE9 um raio na cabe\xE7a de algu\xE9m.', 10.0, [area(this, 0.3, 350.0, 38.0, VOID, 3, 0.22, 0.5, VOID, VOID, VOID, true)]), p(this, 'parede', 'punk', 'Parede de Som', 'Caixas gigantes empurram a rua no volume m\xE1ximo.', 23.0, [raio(this, 0.6, 850.0, 420.0, 75.0, 3, 0.4, Onde_AQUI_getInstance(), 560.0, VOID, true)]), p(this, 'torpedo', 'mergulhador', 'Torpedo Tubar\xE3o', 'Tubar\xF5es de lata saem do ch\xE3o atr\xE1s de cada um.', 11.0, [caca(this, 0.65, 160.0, 78.0, 3, 0.22, VOID, VOID, 260.0)]), p(this, 'abismo', 'mergulhador', 'Mordida do Abismo', 'O ch\xE3o vira mar e um bicho enorme sobe para morder.', 23.0, [puxa_0(this, 0.4, 340.0, 4, 0.12, Onde_ALVO_getInstance()), area(this, 1.1, 280.0, 250.0, Onde_ALVO_getInstance(), VOID, VOID, 0.8)]), p(this, 'meteoros', 'astronauta', 'Chuva de Meteoros', 'Pedras em chamas direto do espa\xE7o.', 12.0, [caca(this, 0.65, 170.0, 48.0, 5, 0.2, VOID, VOID, 200.0, true)]), p(this, 'buraco', 'astronauta', 'Buraco Negro', 'Suga tudo em volta, esmaga no meio e explode.', 24.0, [puxa_0(this, 0.4, 430.0, 10, 0.2, Onde_ALVO_getInstance()), area(this, 0.6, 230.0, 26.0, Onde_ALVO_getInstance(), 8, 0.22), area(this, 2.6, 320.0, 130.0, Onde_ALVO_getInstance(), VOID, VOID, VOID, VOID, 700.0)]), p(this, 'bafo', 'dragao', 'Bafo de Drag\xE3o', 'Um sopro de fogo que toma a rua.', 10.0, [raio(this, 0.3, 560.0, 250.0, 30.0, 6, 0.13, VOID, VOID, true, true)]), p(this, 'furia', 'dragao', 'F\xFAria do Drag\xE3o', 'O drag\xE3o de fogo d\xE1 voltas em voc\xEA e mergulha no alvo.', 24.0, [area(this, 0.4, 300.0, 42.0, VOID, 3, 0.35, VOID, VOID, VOID, true), area(this, 1.75, 340.0, 190.0, Onde_ALVO_getInstance(), VOID, VOID, VOID, VOID, 620.0, true)]), p(this, 'espada', 'monarca', 'Espada do Rei', 'Uma espada de ouro do tamanho de um poste cai do c\xE9u.', 10.0, [area(this, 0.6, 250.0, 155.0, Onde_ALVO_getInstance(), VOID, VOID, 0.8, VOID, 420.0)]), p(this, 'xeque', 'monarca', 'Xeque-Mate', 'Pe\xE7as de xadrez gigantes esmagam um por um. No fim, a coroa manda.', 25.0, [dom(this, Faz_ESCUDO_getInstance(), 0.2, 4.0), caca(this, 0.75, 200.0, 78.0, 5, 0.4, VOID, VOID, 300.0), area(this, 3.2, 420.0, 130.0, VOID, VOID, VOID, VOID, VOID, 620.0)])]);
+  var tmp_0 = this;
   // Inline function 'kotlin.collections.associateBy' call
-  var this_0 = this.hz_1;
+  var this_0 = this.zz_1;
   var capacity = coerceAtLeast(mapCapacity(collectionSizeOrDefault(this_0, 10)), 16);
   // Inline function 'kotlin.collections.associateByTo' call
   var destination = LinkedHashMap_init_$Create$_0(capacity);
   var _iterator__ex2g4s = this_0.j();
   while (_iterator__ex2g4s.k()) {
     var element = _iterator__ex2g4s.l();
-    var tmp$ret$2 = element.gy_1;
-    destination.a3(tmp$ret$2, element);
+    var tmp$ret$3 = element.qy_1;
+    destination.a3(tmp$ret$3, element);
   }
-  tmp.iz_1 = destination;
-  var tmp_0 = this;
+  tmp_0.a10_1 = destination;
+  var tmp_1 = this;
   // Inline function 'kotlin.collections.groupBy' call
-  var tmp0 = this.hz_1;
+  var tmp0 = this.zz_1;
   // Inline function 'kotlin.collections.groupByTo' call
   var destination_0 = LinkedHashMap_init_$Create$();
   var _iterator__ex2g4s_0 = tmp0.j();
   while (_iterator__ex2g4s_0.k()) {
     var element_0 = _iterator__ex2g4s_0.l();
-    var key = element_0.jy_1;
+    var key = element_0.ty_1;
     // Inline function 'kotlin.collections.getOrPut' call
     var value = destination_0.i1(key);
-    var tmp_1;
+    var tmp_2;
     if (value == null) {
       var answer = ArrayList_init_$Create$_0();
       destination_0.a3(key, answer);
-      tmp_1 = answer;
+      tmp_2 = answer;
     } else {
-      tmp_1 = value;
+      tmp_2 = value;
     }
-    var list = tmp_1;
+    var list = tmp_2;
     list.h(element_0);
   }
-  tmp_0.jz_1 = destination_0;
+  tmp_1.b10_1 = destination_0;
 }
-protoOf(Poderes).k17 = function (nivel) {
+protoOf(Poderes).c18 = function (nivel) {
   return (coerceIn_0(nivel, 1, 10) - 1 | 0) / 3 | 0;
 };
-protoOf(Poderes).o17 = function (nivel) {
-  return (1 + 0.12 * (nivel - 1 | 0)) * (1 + 0.08 * this.k17(nivel));
+protoOf(Poderes).g18 = function (nivel) {
+  return this.yz_1[coerceIn_0(nivel, 1, 10) - 1 | 0];
 };
-protoOf(Poderes).q17 = function (nivel) {
-  return 1 + 0.06 * this.k17(nivel);
+protoOf(Poderes).i18 = function (nivel) {
+  return 1 + 0.035 * (coerceIn_0(nivel, 1, 10) - 1 | 0);
 };
-protoOf(Poderes).m17 = function (nivel) {
+protoOf(Poderes).e18 = function (nivel) {
   return 1 + 0.03 * (nivel - 1 | 0);
 };
-protoOf(Poderes).n17 = function (nivel) {
+protoOf(Poderes).f18 = function (nivel) {
   return 1 - 0.025 * (nivel - 1 | 0);
 };
-protoOf(Poderes).p17 = function (a, nivel, poder) {
-  return coerceAtMost(a.cz_1 * (1 + 0.05 * (nivel - 1 | 0)) + 0.01 * toNumber(poder), 1.0);
+protoOf(Poderes).h18 = function (a, nivel, poder) {
+  return coerceAtMost(a.mz_1 * (1 + 0.05 * (nivel - 1 | 0)) + 0.01 * toNumber(poder), 1.0);
 };
-protoOf(Poderes).r17 = function (p, nivel) {
+protoOf(Poderes).j18 = function (p, nivel) {
   var tmp;
   if (nivel >= 10) {
     tmp = new Long(-1, -1);
   } else {
-    var tmp_0 = p.jy_1 === '' ? 50 : 120;
+    var tmp_0 = p.ty_1 === '' ? 50 : 120;
     // Inline function 'kotlin.math.pow' call
     var n = nivel - 1 | 0;
     var tmp$ret$0 = Math.pow(1.55, n);
@@ -13667,20 +13713,20 @@ protoOf(Poderes).r17 = function (p, nivel) {
   }
   return tmp;
 };
-protoOf(Poderes).s17 = function (p, nivel, mul, poder) {
+protoOf(Poderes).k18 = function (p, nivel, mul, poder) {
   var out = ArrayList_init_$Create$_0();
   var n = coerceIn_0(nivel, 1, 10);
   // Inline function 'kotlin.comparisons.minOf' call
   var a = n + 1 | 0;
   var q = Math.min(a, 10);
   // Inline function 'kotlin.collections.filter' call
-  var tmp0 = p.ly_1;
+  var tmp0 = p.vy_1;
   // Inline function 'kotlin.collections.filterTo' call
   var destination = ArrayList_init_$Create$_0();
   var _iterator__ex2g4s = tmp0.j();
   while (_iterator__ex2g4s.k()) {
     var element = _iterator__ex2g4s.l();
-    if (element.qy_1 > 0) {
+    if (element.az_1 > 0) {
       destination.h(element);
     }
   }
@@ -13689,14 +13735,14 @@ protoOf(Poderes).s17 = function (p, nivel, mul, poder) {
   if (!bate.o()) {
     ficha$linha(out, n, q, 'Dano', Poderes$ficha$lambda(bate, mul));
   }
-  var tmp0_0 = p.ly_1;
+  var tmp0_0 = p.vy_1;
   var tmp$ret$5;
   $l$block: {
     // Inline function 'kotlin.collections.firstOrNull' call
     var _iterator__ex2g4s_0 = tmp0_0.j();
     while (_iterator__ex2g4s_0.k()) {
       var element_0 = _iterator__ex2g4s_0.l();
-      if (element_0.ny_1.equals(Faz_CURA_getInstance())) {
+      if (element_0.xy_1.equals(Faz_CURA_getInstance())) {
         tmp$ret$5 = element_0;
         break $l$block;
       }
@@ -13715,14 +13761,14 @@ protoOf(Poderes).s17 = function (p, nivel, mul, poder) {
     var _destruct__k2r9zo = _iterator__ex2g4s_1.l();
     var faz = _destruct__k2r9zo.y8();
     var nome = _destruct__k2r9zo.z8();
-    var tmp0_1 = p.ly_1;
+    var tmp0_1 = p.vy_1;
     var tmp$ret$9;
     $l$block_0: {
       // Inline function 'kotlin.collections.firstOrNull' call
       var _iterator__ex2g4s_2 = tmp0_1.j();
       while (_iterator__ex2g4s_2.k()) {
         var element_1 = _iterator__ex2g4s_2.l();
-        if (element_1.ny_1.equals(faz)) {
+        if (element_1.xy_1.equals(faz)) {
           tmp$ret$9 = element_1;
           break $l$block_0;
         }
@@ -13737,7 +13783,7 @@ protoOf(Poderes).s17 = function (p, nivel, mul, poder) {
       ficha$linha(out, n, q, nome, Poderes$ficha$lambda_1(tmp1_safe_receiver));
     }
   }
-  var tmp0_2 = p.ly_1;
+  var tmp0_2 = p.vy_1;
   var tmp$ret$13;
   $l$block_2: {
     // Inline function 'kotlin.collections.maxByOrNull' call
@@ -13751,10 +13797,10 @@ protoOf(Poderes).s17 = function (p, nivel, mul, poder) {
       tmp$ret$13 = maxElem;
       break $l$block_2;
     }
-    var maxValue = maxElem.vy_1;
+    var maxValue = maxElem.fz_1;
     do {
       var e = iterator.l();
-      var v = e.vy_1;
+      var v = e.fz_1;
       if (compareTo(maxValue, v) < 0) {
         maxElem = e;
         maxValue = v;
@@ -13770,7 +13816,7 @@ protoOf(Poderes).s17 = function (p, nivel, mul, poder) {
   } else {
     // Inline function 'kotlin.takeIf' call
     var tmp_0;
-    if (tmp2_safe_receiver.vy_1 >= 1) {
+    if (tmp2_safe_receiver.fz_1 >= 1) {
       tmp_0 = tmp2_safe_receiver;
     } else {
       tmp_0 = null;
@@ -13784,14 +13830,14 @@ protoOf(Poderes).s17 = function (p, nivel, mul, poder) {
     // Inline function 'kotlin.let' call
     ficha$linha(out, n, q, 'Prende', Poderes$ficha$lambda_2(tmp3_safe_receiver));
   }
-  var tmp0_3 = p.ly_1;
+  var tmp0_3 = p.vy_1;
   var tmp$ret$20;
   $l$block_3: {
     // Inline function 'kotlin.collections.firstOrNull' call
     var _iterator__ex2g4s_3 = tmp0_3.j();
     while (_iterator__ex2g4s_3.k()) {
       var element_2 = _iterator__ex2g4s_3.l();
-      if (element_2.dz_1) {
+      if (element_2.nz_1) {
         tmp$ret$20 = element_2;
         break $l$block_3;
       }
@@ -13806,12 +13852,12 @@ protoOf(Poderes).s17 = function (p, nivel, mul, poder) {
     ficha$linha(out, n, q, 'Golpes', Poderes$ficha$lambda_3(tmp4_safe_receiver));
   }
   // Inline function 'kotlin.collections.maxOf' call
-  var iterator_0 = p.ly_1.j();
+  var iterator_0 = p.vy_1.j();
   if (!iterator_0.k())
     throw NoSuchElementException_init_$Create$_0();
-  var maxValue_0 = iterator_0.l().py_1;
+  var maxValue_0 = iterator_0.l().zy_1;
   while (iterator_0.k()) {
-    var v_0 = iterator_0.l().py_1;
+    var v_0 = iterator_0.l().zy_1;
     // Inline function 'kotlin.comparisons.maxOf' call
     var a_0 = maxValue_0;
     maxValue_0 = Math.max(a_0, v_0);
@@ -13834,9 +13880,9 @@ protoOf(Poderes).s17 = function (p, nivel, mul, poder) {
   ficha$linha(out, n, q, 'Recarga', Poderes$ficha$lambda_5(p));
   return out;
 };
-protoOf(Poderes).kz = function (personagem) {
-  var tmp0_elvis_lhs = this.jz_1.i1(personagem);
-  return tmp0_elvis_lhs == null ? getValue(this.jz_1, '') : tmp0_elvis_lhs;
+protoOf(Poderes).c10 = function (personagem) {
+  var tmp0_elvis_lhs = this.b10_1.i1(personagem);
+  return tmp0_elvis_lhs == null ? getValue(this.b10_1, '') : tmp0_elvis_lhs;
 };
 var Poderes_instance;
 function Poderes_getInstance() {
@@ -13900,36 +13946,89 @@ function Onde_CACA_getInstance() {
   Onde_initEntries();
   return Onde_CACA_instance;
 }
+function Emblema(id, name, desc) {
+  this.pz_1 = id;
+  this.qz_1 = name;
+  this.rz_1 = desc;
+}
+function Rastro(id, name, desc, desde) {
+  this.sz_1 = id;
+  this.tz_1 = name;
+  this.uz_1 = desc;
+  this.vz_1 = desde;
+}
+function Prestigio() {
+  Prestigio_instance = this;
+  this.fy_1 = 49;
+  this.gy_1 = 10;
+  this.hy_1 = 11;
+  this.iy_1 = 1490;
+  this.jy_1 = listOf_0([new Emblema('pimenta', 'Pimenta Invocada', 'Pequena, ardida e j\xE1 respeitada na vila.'), new Emblema('coxinha', 'Coxinha de Ferro', 'Casca grossa. Aguentou a primeira fritura.'), new Emblema('caveira', 'Caveira do Chef', 'Quem comeu e n\xE3o gostou n\xE3o est\xE1 aqui para contar.'), new Emblema('boi', 'Boi da Brasa', 'Sai fuma\xE7a do nariz e ningu\xE9m segura.'), new Emblema('onca', 'On\xE7a da Feira', 'Chega sem barulho e leva tudo.'), new Emblema('boitata', 'Boitat\xE1 de Dend\xEA', 'A cobra de fogo que guarda o fog\xE3o.'), new Emblema('carcara', 'Carcar\xE1 de Prata', 'Pega, mata e come. De garfo e faca.'), new Emblema('polvo', 'Polvo da Moqueca', 'Oito bra\xE7os, oito colheres.'), new Emblema('dragao', 'Drag\xE3o do Forno', 'O forno nunca mais apagou.'), new Emblema('leao', 'Rei da Panela', 'Juba de talher e coroa de ouro.'), new Emblema('mestre', 'Mestre Gororoba', 'Daqui para cima s\xF3 existe a lenda.')]);
+  this.ky_1 = listOf_0([new Rastro('estrelas', 'Rastro de Estrelas', 'Cada passo solta uma estrela.', 1), new Rastro('fogo', 'Rastro de Pimenta', 'O ch\xE3o pega fogo atr\xE1s de voc\xEA.', 2), new Rastro('flores', 'Rastro de Flores', 'Nasce flor onde voc\xEA pisa.', 3), new Rastro('confete', 'Rastro de Festa', 'Confete e serpentina o tempo todo.', 5), new Rastro('raio', 'Rastro de Trov\xE3o', 'Fa\xEDscas correm pelo ch\xE3o.', 7), new Rastro('ouro', 'Rastro do Mestre', 'Moedas de luz e poeira de ouro.', 11)]);
+  var tmp = this;
+  // Inline function 'kotlin.collections.associateBy' call
+  var this_0 = this.ky_1;
+  var capacity = coerceAtLeast(mapCapacity(collectionSizeOrDefault(this_0, 10)), 16);
+  // Inline function 'kotlin.collections.associateByTo' call
+  var destination = LinkedHashMap_init_$Create$_0(capacity);
+  var _iterator__ex2g4s = this_0.j();
+  while (_iterator__ex2g4s.k()) {
+    var element = _iterator__ex2g4s.l();
+    var tmp$ret$2 = element.sz_1;
+    destination.a3(tmp$ret$2, element);
+  }
+  tmp.ly_1 = destination;
+}
+protoOf(Prestigio).l18 = function (total) {
+  return coerceIn_0((total - 1 | 0) / 49 | 0, 0, 11);
+};
+protoOf(Prestigio).m18 = function (total) {
+  return this.l18(total) === 11 ? (total - 539 | 0) + 49 | 0 : total - imul(this.l18(total), 49) | 0;
+};
+protoOf(Prestigio).n18 = function (total) {
+  var p = this.l18(total);
+  // Inline function 'kotlin.comparisons.minOf' call
+  return Math.min(p, 10) + (p === 11 ? 3 + (this.m18(total) / 100 | 0) | 0 : 0) | 0;
+};
+protoOf(Prestigio).o18 = function (p) {
+  return convertToInt(coerceAtLeast_1(subtract(numberToLong(this.n18(p.q15())), p.r15('prest:gasta')), new Long(0, 0)));
+};
+var Prestigio_instance;
+function Prestigio_getInstance() {
+  if (Prestigio_instance == null)
+    new Prestigio();
+  return Prestigio_instance;
+}
 function outfit($this) {
-  return Catalog_getInstance().xx_1.i1($this.t17('roupa'));
+  return Catalog_getInstance().ay_1.i1($this.p18('roupa'));
 }
 function Companion_1() {
 }
-protoOf(Companion_1).u17 = function (id, name) {
+protoOf(Companion_1).q18 = function (id, name) {
   // Inline function 'kotlin.apply' call
   var this_0 = new Profile(id, name);
   var seed = bitwiseAnd(fromInt(getStringHashCode(id)), new Long(2147483647, 0));
-  this_0.a17('level', new Long(1, 0));
-  this_0.a17('base:0', new Long(1, 0));
-  this_0.a17('part:cabo', new Long(1, 0));
-  this_0.a17('seed', seed);
+  this_0.s17('level', new Long(1, 0));
+  this_0.s17('base:0', new Long(1, 0));
+  this_0.s17('part:cabo', new Long(1, 0));
+  this_0.s17('seed', seed);
   var r = Random(convertToInt(seed));
   var _iterator__ex2g4s = listOf_0(['corpo', 'cor', 'olhos', 'boca', 'cabelo']).j();
   while (_iterator__ex2g4s.k()) {
     var slot = _iterator__ex2g4s.l();
     // Inline function 'kotlin.collections.filter' call
-    var tmp0 = Catalog_getInstance().fx_1;
+    var tmp0 = Catalog_getInstance().ix_1;
     // Inline function 'kotlin.collections.filterTo' call
     var destination = ArrayList_init_$Create$_0();
     var _iterator__ex2g4s_0 = tmp0.j();
     while (_iterator__ex2g4s_0.k()) {
       var element = _iterator__ex2g4s_0.l();
-      if (element.mv_1 === slot && element.ov_1 === 0 && element.pv_1 === 0) {
+      if (element.pv_1 === slot && element.rv_1 === 0 && element.sv_1 === 0) {
         destination.h(element);
       }
     }
     var free = destination;
-    this_0.c17('look:' + slot, free.m(r.p(free.n())).lv_1);
+    this_0.u17('look:' + slot, free.m(r.p(free.n())).ov_1);
   }
   return this_0;
 };
@@ -13939,17 +14038,17 @@ function Companion_getInstance_1() {
 }
 function Profile$lookString$lambda(this$0) {
   return function (it) {
-    return substringAfter(this$0.t17(it), _Char___init__impl__6a9atx(46));
+    return substringAfter(this$0.p18(it), _Char___init__impl__6a9atx(46));
   };
 }
 function Profile$toJson$lambda$lambda(this$0) {
   return function ($this$list) {
-    var tmp0_safe_receiver = this$0.v17(0);
-    var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.gy_1;
-    $this$list.lt(tmp1_elvis_lhs == null ? '' : tmp1_elvis_lhs);
-    var tmp2_safe_receiver = this$0.v17(1);
-    var tmp3_elvis_lhs = tmp2_safe_receiver == null ? null : tmp2_safe_receiver.gy_1;
-    $this$list.lt(tmp3_elvis_lhs == null ? '' : tmp3_elvis_lhs);
+    var tmp0_safe_receiver = this$0.r18(0);
+    var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.qy_1;
+    $this$list.mt(tmp1_elvis_lhs == null ? '' : tmp1_elvis_lhs);
+    var tmp2_safe_receiver = this$0.r18(1);
+    var tmp3_elvis_lhs = tmp2_safe_receiver == null ? null : tmp2_safe_receiver.qy_1;
+    $this$list.mt(tmp3_elvis_lhs == null ? '' : tmp3_elvis_lhs);
     return Unit_instance;
   };
 }
@@ -13957,53 +14056,53 @@ function Profile$toJson$lambda$lambda$lambda$lambda($this$arr, _destruct__k2r9zo
   var nome = _destruct__k2r9zo.y8();
   var agora = _destruct__k2r9zo.z8();
   var depois = _destruct__k2r9zo.ed();
-  $this$arr.y12(Profile$toJson$lambda$lambda$lambda$lambda$lambda(nome, agora, depois));
+  $this$arr.q13(Profile$toJson$lambda$lambda$lambda$lambda$lambda(nome, agora, depois));
   return Unit_instance;
 }
 function Profile$toJson$lambda$lambda$lambda$lambda$lambda($nome, $agora, $depois) {
   return function ($this$list) {
-    $this$list.lt($nome);
-    $this$list.lt($agora);
-    $this$list.lt($depois);
+    $this$list.mt($nome);
+    $this$list.mt($agora);
+    $this$list.mt($depois);
     return Unit_instance;
   };
 }
 function Profile$toJson$lambda$lambda$lambda($w, $l, this$0) {
   return function ($this$obj) {
-    $this$obj.dy('id', $w.gy_1);
-    $this$obj.ey('lvl', $l);
-    $this$obj.ey('max', 10);
-    $this$obj.ey('cost', Poderes_getInstance().r17($w, $l));
-    $this$obj.ey('cd', $w.n17($l));
-    var tmp = Poderes_getInstance().s17($w, $l, this$0.w17(), this$0.z14('upg:poder'));
-    $this$obj.by('ficha', tmp, Profile$toJson$lambda$lambda$lambda$lambda);
+    $this$obj.ny('id', $w.qy_1);
+    $this$obj.oy('lvl', $l);
+    $this$obj.oy('max', 10);
+    $this$obj.oy('cost', Poderes_getInstance().j18($w, $l));
+    $this$obj.oy('cd', $w.f18($l));
+    var tmp = Poderes_getInstance().k18($w, $l, this$0.s18(), this$0.r15('upg:poder'));
+    $this$obj.ey('ficha', tmp, Profile$toJson$lambda$lambda$lambda$lambda);
     return Unit_instance;
   };
 }
 function Profile$toJson$lambda$lambda_0(this$0) {
   return function ($this$arr, w) {
-    var l = this$0.x17(w.gy_1);
-    $this$arr.cy(Profile$toJson$lambda$lambda$lambda(w, l, this$0));
+    var l = this$0.t18(w.qy_1);
+    $this$arr.my(Profile$toJson$lambda$lambda$lambda(w, l, this$0));
     return Unit_instance;
   };
 }
 function Profile$toJson$lambda$lambda_1(this$0) {
   return function ($this$obj) {
-    $this$obj.ey('vida', this$0.cp());
-    $this$obj.ey('forca', this$0.y17(this$0.b17()));
-    $this$obj.ey('sorte', this$0.z17() * 100);
-    $this$obj.ey('pernas', this$0.a18());
-    $this$obj.ey('poder', this$0.w17() * 100);
+    $this$obj.oy('vida', this$0.dp());
+    $this$obj.oy('forca', this$0.u18(this$0.t17()));
+    $this$obj.oy('sorte', this$0.v18() * 100);
+    $this$obj.oy('pernas', this$0.w18());
+    $this$obj.oy('poder', this$0.s18() * 100);
     return Unit_instance;
   };
 }
 function Profile$toJson$lambda$lambda_2(this$0) {
   return function ($this$obj) {
     // Inline function 'kotlin.collections.forEach' call
-    var _iterator__ex2g4s = Catalog_getInstance().yw_1.j();
+    var _iterator__ex2g4s = Catalog_getInstance().bx_1.j();
     while (_iterator__ex2g4s.k()) {
       var element = _iterator__ex2g4s.l();
-      $this$obj.ey(element.gv_1, Rules_instance.b18(element, this$0.z14('upg:' + element.gv_1)));
+      $this$obj.oy(element.hv_1, Rules_instance.x18(element, this$0.r15('upg:' + element.hv_1)));
     }
     return Unit_instance;
   };
@@ -14011,8 +14110,19 @@ function Profile$toJson$lambda$lambda_2(this$0) {
 function Profile$toJson$lambda$lambda_3(this$0) {
   return function ($this$obj) {
     // Inline function 'kotlin.collections.forEach' call
+    var _iterator__ex2g4s = Catalog_getInstance().bx_1.j();
+    while (_iterator__ex2g4s.k()) {
+      var element = _iterator__ex2g4s.l();
+      $this$obj.oy(element.hv_1, Rules_instance.y18(element, this$0.r15('upg:' + element.hv_1)));
+    }
+    return Unit_instance;
+  };
+}
+function Profile$toJson$lambda$lambda_4(this$0) {
+  return function ($this$obj) {
+    // Inline function 'kotlin.collections.forEach' call
     // Inline function 'kotlin.collections.iterator' call
-    var _iterator__ex2g4s = this$0.wo_1.t().j();
+    var _iterator__ex2g4s = this$0.xo_1.t().j();
     while (_iterator__ex2g4s.k()) {
       var element = _iterator__ex2g4s.l();
       // Inline function 'kotlin.collections.component1' call
@@ -14020,161 +14130,166 @@ function Profile$toJson$lambda$lambda_3(this$0) {
       // Inline function 'kotlin.collections.component2' call
       var v = element.v();
       if (!equalsLong(v, new Long(0, 0)) && !startsWith(k, 'roof:')) {
-        $this$obj.ey(k, v);
+        $this$obj.oy(k, v);
       }
     }
     return Unit_instance;
   };
 }
-function Profile$toJson$lambda$lambda_4(this$0) {
+function Profile$toJson$lambda$lambda_5(this$0) {
   return function ($this$arr, it) {
-    Missions_getInstance().g17($this$arr, Missions_getInstance().i17(this$0, it));
+    Missions_getInstance().y17($this$arr, Missions_getInstance().a18(this$0, it));
     return Unit_instance;
   };
 }
 function Profile$toJson$lambda$lambda$lambda_0($a, $tier, this$0, $target) {
   return function ($this$list) {
-    $this$list.lt($a.aw_1);
-    $this$list.mt($tier);
-    $this$list.mt(this$0.z14($a.bw_1));
-    $this$list.mt(equalsLong($target, new Long(-1, 2147483647)) ? new Long(-1, -1) : $target);
-    $this$list.mt(Catalog_getInstance().mz($a, $tier));
+    $this$list.mt($a.dw_1);
+    $this$list.nt($tier);
+    $this$list.nt(this$0.r15($a.ew_1));
+    $this$list.nt(equalsLong($target, new Long(-1, 2147483647)) ? new Long(-1, -1) : $target);
+    $this$list.nt(Catalog_getInstance().e10($a, $tier));
     return Unit_instance;
   };
 }
-function Profile$toJson$lambda$lambda_5(this$0) {
+function Profile$toJson$lambda$lambda_6(this$0) {
   return function ($this$arr, a) {
-    var tier = convertToInt(this$0.z14('ach:' + a.aw_1));
-    var target = Catalog_getInstance().lz(a, tier);
-    $this$arr.y12(Profile$toJson$lambda$lambda$lambda_0(a, tier, this$0, target));
+    var tier = convertToInt(this$0.r15('ach:' + a.dw_1));
+    var target = Catalog_getInstance().d10(a, tier);
+    $this$arr.q13(Profile$toJson$lambda$lambda$lambda_0(a, tier, this$0, target));
     return Unit_instance;
   };
 }
 function Profile$toJson$lambda(this$0) {
   return function ($this$json) {
-    $this$json.dy('id', this$0.uo_1);
-    $this$json.dy('name', this$0.vo_1);
-    $this$json.ey('level', this$0.y14());
-    $this$json.ey('xp', this$0.z14('xp'));
-    $this$json.ey('xpNext', Rules_instance.c18(this$0.y14()));
-    $this$json.ey('coins', this$0.d18());
-    $this$json.dy('weapon', this$0.b17().ru_1);
-    $this$json.dy('look', this$0.e15());
-    $this$json.fy('powers');
-    $this$json.y12(Profile$toJson$lambda$lambda(this$0));
-    var tmp = Poderes_getInstance().kz(this$0.e18().uv_1);
-    $this$json.by('poderes', tmp, Profile$toJson$lambda$lambda_0(this$0));
-    $this$json.fy('stats');
-    $this$json.cy(Profile$toJson$lambda$lambda_1(this$0));
-    $this$json.fy('costs');
-    $this$json.cy(Profile$toJson$lambda$lambda_2(this$0));
-    $this$json.fy('nums');
-    $this$json.cy(Profile$toJson$lambda$lambda_3(this$0));
-    $this$json.fy('story');
-    Missions_getInstance().g17($this$json, Missions_getInstance().h17(this$0));
+    $this$json.ny('id', this$0.vo_1);
+    $this$json.ny('name', this$0.wo_1);
+    $this$json.oy('level', this$0.q15());
+    $this$json.oy('xp', this$0.r15('xp'));
+    $this$json.oy('xpNext', Rules_instance.z18(this$0.q15()));
+    $this$json.oy('coins', this$0.a19());
+    $this$json.oy('regra', 2);
+    $this$json.oy('fichas', Prestigio_getInstance().o18(this$0));
+    $this$json.ny('rastro', this$0.b19());
+    $this$json.ny('weapon', this$0.t17().su_1);
+    $this$json.ny('look', this$0.w15());
+    $this$json.py('powers');
+    $this$json.q13(Profile$toJson$lambda$lambda(this$0));
+    var tmp = Poderes_getInstance().c10(this$0.c19().xv_1);
+    $this$json.ey('poderes', tmp, Profile$toJson$lambda$lambda_0(this$0));
+    $this$json.py('stats');
+    $this$json.my(Profile$toJson$lambda$lambda_1(this$0));
+    $this$json.py('costs');
+    $this$json.my(Profile$toJson$lambda$lambda_2(this$0));
+    $this$json.py('passos');
+    $this$json.my(Profile$toJson$lambda$lambda_3(this$0));
+    $this$json.py('nums');
+    $this$json.my(Profile$toJson$lambda$lambda_4(this$0));
+    $this$json.py('story');
+    Missions_getInstance().y17($this$json, Missions_getInstance().z17(this$0));
     var tmp_0 = numberRangeToNumber(0, 2);
-    $this$json.by('jobs', tmp_0, Profile$toJson$lambda$lambda_4(this$0));
-    var tmp_1 = Catalog_getInstance().nx_1;
-    $this$json.by('ach', tmp_1, Profile$toJson$lambda$lambda_5(this$0));
+    $this$json.ey('jobs', tmp_0, Profile$toJson$lambda$lambda_5(this$0));
+    var tmp_1 = Catalog_getInstance().qx_1;
+    $this$json.ey('ach', tmp_1, Profile$toJson$lambda$lambda_6(this$0));
     return Unit_instance;
   };
 }
 function Profile(id, name, nums, texts) {
   nums = nums === VOID ? HashMap_init_$Create$() : nums;
   texts = texts === VOID ? HashMap_init_$Create$() : texts;
-  this.uo_1 = id;
-  this.vo_1 = name;
-  this.wo_1 = nums;
-  this.xo_1 = texts;
-  this.yo_1 = HashSet_init_$Create$();
+  this.vo_1 = id;
+  this.wo_1 = name;
+  this.xo_1 = nums;
+  this.yo_1 = texts;
   this.zo_1 = HashSet_init_$Create$();
-  this.ap_1 = HashMap_init_$Create$();
-  this.bp_1 = 0;
+  this.ap_1 = HashSet_init_$Create$();
+  this.bp_1 = HashMap_init_$Create$();
+  this.cp_1 = 0;
 }
-protoOf(Profile).z14 = function (k) {
-  var tmp0_elvis_lhs = this.wo_1.i1(k);
+protoOf(Profile).r15 = function (k) {
+  var tmp0_elvis_lhs = this.xo_1.i1(k);
   return tmp0_elvis_lhs == null ? new Long(0, 0) : tmp0_elvis_lhs;
 };
-protoOf(Profile).a17 = function (k, v) {
-  if (!equals(this.wo_1.i1(k), v)) {
-    // Inline function 'kotlin.collections.set' call
-    this.wo_1.a3(k, v);
-    // Inline function 'kotlin.collections.plusAssign' call
-    this.yo_1.h(k);
-    this.bp_1 = this.bp_1 + 1 | 0;
-  }
-};
-protoOf(Profile).dp = function (k, d) {
-  if (!equalsLong(d, new Long(0, 0))) {
-    this.a17(k, add(this.z14(k), d));
-  }
-};
-protoOf(Profile).s16 = function (k, v) {
-  if (compare(v, this.z14(k)) > 0) {
-    this.a17(k, v);
-  }
-};
-protoOf(Profile).y16 = function (k, default_0) {
-  var tmp0_elvis_lhs = this.xo_1.i1(k);
-  return tmp0_elvis_lhs == null ? default_0 : tmp0_elvis_lhs;
-};
-protoOf(Profile).c17 = function (k, v) {
-  if (!(this.xo_1.i1(k) === v)) {
+protoOf(Profile).s17 = function (k, v) {
+  if (!equals(this.xo_1.i1(k), v)) {
     // Inline function 'kotlin.collections.set' call
     this.xo_1.a3(k, v);
     // Inline function 'kotlin.collections.plusAssign' call
     this.zo_1.h(k);
-    this.bp_1 = this.bp_1 + 1 | 0;
+    this.cp_1 = this.cp_1 + 1 | 0;
   }
 };
-protoOf(Profile).y14 = function () {
-  return coerceAtLeast(convertToInt(this.z14('level')), 1);
+protoOf(Profile).ep = function (k, d) {
+  if (!equalsLong(d, new Long(0, 0))) {
+    this.s17(k, add(this.r15(k), d));
+  }
 };
-protoOf(Profile).d18 = function () {
-  return this.z14('coins');
+protoOf(Profile).k17 = function (k, v) {
+  if (compare(v, this.r15(k)) > 0) {
+    this.s17(k, v);
+  }
 };
-protoOf(Profile).ot = function (amount, reason) {
+protoOf(Profile).q17 = function (k, default_0) {
+  var tmp0_elvis_lhs = this.yo_1.i1(k);
+  return tmp0_elvis_lhs == null ? default_0 : tmp0_elvis_lhs;
+};
+protoOf(Profile).u17 = function (k, v) {
+  if (!(this.yo_1.i1(k) === v)) {
+    // Inline function 'kotlin.collections.set' call
+    this.yo_1.a3(k, v);
+    // Inline function 'kotlin.collections.plusAssign' call
+    this.ap_1.h(k);
+    this.cp_1 = this.cp_1 + 1 | 0;
+  }
+};
+protoOf(Profile).q15 = function () {
+  return coerceAtLeast(convertToInt(this.r15('level')), 1);
+};
+protoOf(Profile).a19 = function () {
+  return this.r15('coins');
+};
+protoOf(Profile).pt = function (amount, reason) {
   if (compare(amount, new Long(0, 0)) <= 0)
     return Unit_instance;
-  this.dp('coins', amount);
-  this.dp('stat:moedas', amount);
-  var tmp0 = this.ap_1;
-  var tmp0_elvis_lhs = this.ap_1.i1(reason);
+  this.ep('coins', amount);
+  this.ep('stat:moedas', amount);
+  var tmp0 = this.bp_1;
+  var tmp0_elvis_lhs = this.bp_1.i1(reason);
   // Inline function 'kotlin.collections.set' call
   var value = add(tmp0_elvis_lhs == null ? new Long(0, 0) : tmp0_elvis_lhs, amount);
   tmp0.a3(reason, value);
 };
-protoOf(Profile).f18 = function (amount, reason) {
-  if (compare(amount, new Long(0, 0)) < 0 || compare(this.d18(), amount) < 0)
+protoOf(Profile).d19 = function (amount, reason) {
+  if (compare(amount, new Long(0, 0)) < 0 || compare(this.a19(), amount) < 0)
     return false;
-  this.dp('coins', negate(amount));
-  var tmp0 = this.ap_1;
-  var tmp0_elvis_lhs = this.ap_1.i1(reason);
+  this.ep('coins', negate(amount));
+  var tmp0 = this.bp_1;
+  var tmp0_elvis_lhs = this.bp_1.i1(reason);
   // Inline function 'kotlin.collections.set' call
   var value = subtract(tmp0_elvis_lhs == null ? new Long(0, 0) : tmp0_elvis_lhs, amount);
   tmp0.a3(reason, value);
   return true;
 };
-protoOf(Profile).t16 = function (amount) {
-  var xp = add(this.z14('xp'), amount);
+protoOf(Profile).l17 = function (amount) {
+  var xp = add(this.r15('xp'), amount);
   var up = 0;
-  while (compare(xp, Rules_instance.c18(this.y14())) >= 0) {
-    xp = subtract(xp, Rules_instance.c18(this.y14()));
-    this.a17('level', add(numberToLong(this.y14()), new Long(1, 0)));
+  while (this.q15() < 1490 && compare(xp, Rules_instance.z18(this.q15())) >= 0) {
+    xp = subtract(xp, Rules_instance.z18(this.q15()));
+    this.s17('level', add(numberToLong(this.q15()), new Long(1, 0)));
     up = up + 1 | 0;
   }
-  this.a17('xp', xp);
+  this.s17('xp', this.q15() < 1490 ? xp : new Long(0, 0));
   return up;
 };
-protoOf(Profile).b17 = function () {
-  var tmp0_safe_receiver = Catalog_getInstance().ay_1.i1(this.y16('weapon', 'vassoura'));
+protoOf(Profile).t17 = function () {
+  var tmp0_safe_receiver = Catalog_getInstance().dy_1.i1(this.q17('weapon', 'vassoura'));
   var tmp;
   if (tmp0_safe_receiver == null) {
     tmp = null;
   } else {
     // Inline function 'kotlin.takeIf' call
     var tmp_0;
-    if (this.x14(tmp0_safe_receiver.ru_1)) {
+    if (this.p15(tmp0_safe_receiver.su_1)) {
       tmp_0 = tmp0_safe_receiver;
     } else {
       tmp_0 = null;
@@ -14182,44 +14297,44 @@ protoOf(Profile).b17 = function () {
     tmp = tmp_0;
   }
   var tmp1_elvis_lhs = tmp;
-  return tmp1_elvis_lhs == null ? Catalog_getInstance().tw_1.m(0) : tmp1_elvis_lhs;
+  return tmp1_elvis_lhs == null ? Catalog_getInstance().ww_1.m(0) : tmp1_elvis_lhs;
 };
-protoOf(Profile).x14 = function (id) {
-  return id === 'vassoura' || compare(this.z14('wpn:' + id), new Long(0, 0)) > 0;
+protoOf(Profile).p15 = function (id) {
+  return id === 'vassoura' || compare(this.r15('wpn:' + id), new Long(0, 0)) > 0;
 };
-protoOf(Profile).g18 = function (id) {
-  return coerceAtLeast(convertToInt(this.z14('wpn:' + id)), 1);
+protoOf(Profile).e19 = function (id) {
+  return coerceAtLeast(convertToInt(this.r15('wpn:' + id)), 1);
 };
-protoOf(Profile).h18 = function (c) {
-  return c.ov_1 === 0 && c.pv_1 === 0 || compare(this.z14('own:' + c.lv_1), new Long(0, 0)) > 0;
+protoOf(Profile).f19 = function (c) {
+  return c.rv_1 === 0 && c.sv_1 === 0 || compare(this.r15('own:' + c.ov_1), new Long(0, 0)) > 0;
 };
-protoOf(Profile).t17 = function (slot) {
-  return this.y16('look:' + slot, getValue(Catalog_getInstance().ix_1, slot));
+protoOf(Profile).p18 = function (slot) {
+  return this.q17('look:' + slot, getValue(Catalog_getInstance().lx_1, slot));
 };
-protoOf(Profile).e15 = function () {
-  var tmp = Catalog_getInstance().hx_1;
+protoOf(Profile).w15 = function () {
+  var tmp = Catalog_getInstance().kx_1;
   return joinToString(tmp, ',', VOID, VOID, VOID, VOID, Profile$lookString$lambda(this));
 };
-protoOf(Profile).e18 = function () {
+protoOf(Profile).c19 = function () {
   // Inline function 'kotlin.collections.map' call
-  var this_0 = Catalog_getInstance().hx_1;
+  var this_0 = Catalog_getInstance().kx_1;
   // Inline function 'kotlin.collections.mapTo' call
   var destination = ArrayList_init_$Create$(collectionSizeOrDefault(this_0, 10));
   var _iterator__ex2g4s = this_0.j();
   while (_iterator__ex2g4s.k()) {
     var item = _iterator__ex2g4s.l();
-    var tmp$ret$2 = this.t17(item);
+    var tmp$ret$2 = this.p18(item);
     destination.h(tmp$ret$2);
   }
   var mine = destination;
   // Inline function 'kotlin.collections.filter' call
-  var tmp0 = Catalog_getInstance().sx_1;
+  var tmp0 = Catalog_getInstance().vx_1;
   // Inline function 'kotlin.collections.filterTo' call
   var destination_0 = ArrayList_init_$Create$_0();
   var _iterator__ex2g4s_0 = tmp0.j();
   while (_iterator__ex2g4s_0.k()) {
     var element = _iterator__ex2g4s_0.l();
-    if (element.yv_1 > 0 && compare(this.z14('preset:' + element.uv_1), new Long(0, 0)) > 0) {
+    if (element.bw_1 > 0 && compare(this.r15('preset:' + element.xv_1), new Long(0, 0)) > 0) {
       destination_0.h(element);
     }
   }
@@ -14237,7 +14352,7 @@ protoOf(Profile).e18 = function () {
       break $l$block_0;
     }
     var p = maxElem;
-    var tmp0_0 = get_indices(p.xv_1);
+    var tmp0_0 = get_indices(p.aw_1);
     var tmp$ret$8;
     $l$block_1: {
       // Inline function 'kotlin.collections.count' call
@@ -14259,7 +14374,7 @@ protoOf(Profile).e18 = function () {
           var element_0 = inductionVariable;
           inductionVariable = inductionVariable + 1 | 0;
           var it = element_0;
-          if (p.xv_1.m(it) === mine.m(it)) {
+          if (p.aw_1.m(it) === mine.m(it)) {
             count = count + 1 | 0;
             checkCountOverflow(count);
           }
@@ -14270,7 +14385,7 @@ protoOf(Profile).e18 = function () {
     var maxValue = tmp$ret$8;
     do {
       var e = iterator.l();
-      var tmp0_1 = get_indices(e.xv_1);
+      var tmp0_1 = get_indices(e.aw_1);
       var tmp$ret$11;
       $l$block_2: {
         // Inline function 'kotlin.collections.count' call
@@ -14292,7 +14407,7 @@ protoOf(Profile).e18 = function () {
             var element_1 = inductionVariable_0;
             inductionVariable_0 = inductionVariable_0 + 1 | 0;
             var it_0 = element_1;
-            if (e.xv_1.m(it_0) === mine.m(it_0)) {
+            if (e.aw_1.m(it_0) === mine.m(it_0)) {
               count_0 = count_0 + 1 | 0;
               checkCountOverflow(count_0);
             }
@@ -14316,7 +14431,7 @@ protoOf(Profile).e18 = function () {
   } else {
     // Inline function 'kotlin.takeIf' call
     var tmp_2;
-    var tmp0_2 = get_indices(best.xv_1);
+    var tmp0_2 = get_indices(best.aw_1);
     var tmp$ret$15;
     $l$block_3: {
       // Inline function 'kotlin.collections.count' call
@@ -14338,7 +14453,7 @@ protoOf(Profile).e18 = function () {
           var element_2 = inductionVariable_1;
           inductionVariable_1 = inductionVariable_1 + 1 | 0;
           var it_1 = element_2;
-          if (best.xv_1.m(it_1) === mine.m(it_1)) {
+          if (best.aw_1.m(it_1) === mine.m(it_1)) {
             count_1 = count_1 + 1 | 0;
             checkCountOverflow(count_1);
           }
@@ -14354,44 +14469,75 @@ protoOf(Profile).e18 = function () {
     tmp_1 = tmp_2;
   }
   var tmp1_elvis_lhs = tmp_1;
-  return tmp1_elvis_lhs == null ? Catalog_getInstance().px_1.m(0) : tmp1_elvis_lhs;
+  return tmp1_elvis_lhs == null ? Catalog_getInstance().sx_1.m(0) : tmp1_elvis_lhs;
 };
-protoOf(Profile).v17 = function (slot) {
-  return getOrNull(Poderes_getInstance().kz(this.e18().uv_1), slot);
+protoOf(Profile).r18 = function (slot) {
+  return getOrNull(Poderes_getInstance().c10(this.c19().xv_1), slot);
 };
-protoOf(Profile).x17 = function (id) {
-  return convertToInt(coerceIn_1(add(numberToLong(1), this.z14('pwr:' + id)), new Long(1, 0), new Long(10, 0)));
+protoOf(Profile).t18 = function (id) {
+  return convertToInt(coerceIn_1(add(numberToLong(1), this.r15('pwr:' + id)), new Long(1, 0), new Long(10, 0)));
 };
-protoOf(Profile).cp = function () {
-  var tmp = 100.0 + imul(9, this.y14() - 1 | 0) + toNumber(multiply(numberToLong(14), this.z14('upg:vida')));
+protoOf(Profile).g19 = function (id) {
+  return equalsLong(this.r15('ouro:' + id), new Long(1, 0));
+};
+protoOf(Profile).b19 = function () {
+  // Inline function 'kotlin.takeIf' call
+  var this_0 = this.q17('rastro', '');
+  var tmp;
+  if (!(this_0 === '') && compare(this.r15('rastro:' + this_0), new Long(0, 0)) > 0) {
+    tmp = this_0;
+  } else {
+    tmp = null;
+  }
+  var tmp0_elvis_lhs = tmp;
+  return tmp0_elvis_lhs == null ? '' : tmp0_elvis_lhs;
+};
+protoOf(Profile).dp = function () {
+  var tmp = 100.0 + imul(9, this.q15() - 1 | 0) + toNumber(multiply(numberToLong(14), this.r15('upg:vida')));
   var tmp0_safe_receiver = outfit(this);
-  var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.tv_1;
+  var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.wv_1;
   return tmp + (tmp1_elvis_lhs == null ? 0 : tmp1_elvis_lhs);
 };
-protoOf(Profile).i18 = function () {
-  var tmp = (1 + 0.045 * (this.y14() - 1 | 0)) * (1 + 0.1 * toNumber(this.z14('upg:forca')));
+protoOf(Profile).h19 = function () {
+  var tmp = (1 + 0.045 * (this.q15() - 1 | 0)) * (1 + 0.1 * toNumber(this.r15('upg:forca')));
   var tmp0_safe_receiver = outfit(this);
-  var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.sv_1;
+  var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.vv_1;
   return tmp * (1 + (tmp1_elvis_lhs == null ? 0.0 : tmp1_elvis_lhs));
 };
-protoOf(Profile).y17 = function (w) {
-  return w.vu_1 * (1 + 0.14 * (this.g18(w.ru_1) - 1 | 0)) * this.i18();
+protoOf(Profile).u18 = function (w) {
+  return w.wu_1 * (1 + 0.14 * (this.e19(w.su_1) - 1 | 0)) * this.h19();
 };
-protoOf(Profile).a18 = function () {
-  return 300.0 * (1 + 0.02 * toNumber(this.z14('upg:pernas')));
+protoOf(Profile).w18 = function () {
+  return 300.0 * (1 + 0.02 * toNumber(this.r15('upg:pernas')));
 };
-protoOf(Profile).z17 = function () {
-  return 0.05 + 0.01 * toNumber(this.z14('upg:sorte'));
+protoOf(Profile).v18 = function () {
+  return 0.05 + 0.01 * toNumber(this.r15('upg:sorte'));
 };
-protoOf(Profile).w17 = function () {
-  return this.i18() * (1 + 0.1 * toNumber(this.z14('upg:poder')));
+protoOf(Profile).s18 = function () {
+  return this.h19() * (1 + 0.1 * toNumber(this.r15('upg:poder')));
 };
-protoOf(Profile).nz = function () {
+protoOf(Profile).f10 = function () {
   return json(Profile$toJson$lambda(this));
 };
+function redondo($this, v) {
+  var casa = new Long(1, 0);
+  while (v / toNumber(casa) >= 200) {
+    // Inline function 'kotlin.Long.times' call
+    var this_0 = casa;
+    casa = multiply(this_0, fromInt(10));
+  }
+  var tmp0 = new Long(1, 0);
+  var tmp0_0 = casa;
+  // Inline function 'kotlin.Long.times' call
+  var other = v / toNumber(casa) >= 50 ? 5 : 1;
+  // Inline function 'kotlin.comparisons.maxOf' call
+  var b = multiply(tmp0_0, fromInt(other));
+  var passo = compare(tmp0, b) >= 0 ? tmp0 : b;
+  return multiply(roundToLong(v / toNumber(passo)), passo);
+}
 function Result(ok, message) {
-  this.j18_1 = ok;
-  this.k18_1 = message;
+  this.i19_1 = ok;
+  this.j19_1 = message;
 }
 function no($this, m) {
   return new Result(false, m);
@@ -14412,7 +14558,7 @@ function hasParts($this, p, need) {
       var k = element.u();
       // Inline function 'kotlin.collections.component2' call
       var q = element.v();
-      if (!(compare(p.z14('part:' + k), fromInt(q)) >= 0)) {
+      if (!(compare(p.r15('part:' + k), fromInt(q)) >= 0)) {
         tmp$ret$0 = false;
         break $l$block_0;
       }
@@ -14431,46 +14577,108 @@ function takeParts($this, p, need) {
     var k = element.u();
     // Inline function 'kotlin.collections.component2' call
     var q = element.v();
-    p.dp('part:' + k, negate(fromInt(q)));
+    p.ep('part:' + k, negate(fromInt(q)));
   }
   return Unit_instance;
 }
 function Rules() {
 }
-protoOf(Rules).c18 = function (level) {
-  // Inline function 'kotlin.math.pow' call
-  var tmp$ret$0 = Math.pow(level, 1.45);
-  // Inline function 'kotlin.Long.plus' call
-  var this_0 = numberToLong(45 * tmp$ret$0);
-  return add(this_0, fromInt(15));
-};
-protoOf(Rules).b18 = function (u, lvl) {
+protoOf(Rules).z18 = function (level) {
   var tmp;
-  if (compare(lvl, fromInt(u.kv_1)) >= 0) {
-    tmp = new Long(-1, -1);
-  } else {
-    // Inline function 'kotlin.comparisons.minOf' call
-    var b = new Long(120, 0);
-    var tmp$ret$0 = compare(lvl, b) <= 0 ? lvl : b;
+  if (level <= 50) {
     // Inline function 'kotlin.math.pow' call
-    var x = toNumber(tmp$ret$0);
-    var tmp$ret$1 = Math.pow(1.17, x);
-    tmp = numberToLong(u.jv_1 * tmp$ret$1);
+    var tmp$ret$0 = Math.pow(level, 1.45);
+    // Inline function 'kotlin.Long.plus' call
+    var this_0 = numberToLong(45 * tmp$ret$0);
+    tmp = add(this_0, fromInt(15));
+  } else {
+    // Inline function 'kotlin.math.pow' call
+    var tmp$ret$2 = Math.pow(50.0, 1.45);
+    // Inline function 'kotlin.Long.plus' call
+    var this_1 = numberToLong(45 * tmp$ret$2 * level / 50);
+    tmp = add(this_1, fromInt(15));
   }
   return tmp;
 };
-protoOf(Rules).l18 = function (w, lvl) {
-  var tmp = 20 + w.cv_1 * 0.35;
-  // Inline function 'kotlin.comparisons.minOf' call
-  var a = lvl - 1 | 0;
-  // Inline function 'kotlin.math.pow' call
-  var x = Math.min(a, 100);
-  var tmp$ret$1 = Math.pow(1.22, x);
-  return numberToLong(tmp * tmp$ret$1);
+protoOf(Rules).y18 = function (u, lvl) {
+  var tmp;
+  if (compare(lvl, fromInt(u.lv_1)) >= 0) {
+    tmp = new Long(0, 0);
+  } else if (compare(lvl, new Long(30, 0)) < 0) {
+    tmp = new Long(1, 0);
+  } else {
+    // Inline function 'kotlin.Long.times' call
+    var other = u.nv_1;
+    var tmp$ret$0 = toNumber(lvl) * other;
+    tmp = coerceIn_1(numberToLong(tmp$ret$0), new Long(1, 0), subtract(numberToLong(u.lv_1), lvl));
+  }
+  return tmp;
 };
-protoOf(Rules).m18 = function (w, lvl) {
+protoOf(Rules).x18 = function (u, lvl) {
+  if (compare(lvl, fromInt(u.lv_1)) >= 0)
+    return new Long(-1, -1);
+  // Inline function 'kotlin.comparisons.minOf' call
+  var b = new Long(30, 0);
+  var tmp$ret$0 = compare(lvl, b) <= 0 ? lvl : b;
+  // Inline function 'kotlin.math.pow' call
+  var x = toNumber(tmp$ret$0);
+  var tmp$ret$1 = Math.pow(1.14, x);
+  var inicio = u.kv_1 * tmp$ret$1;
+  if (compare(lvl, new Long(30, 0)) <= 0)
+    return redondo(this, inicio);
+  var meio = u.mv_1 / 2.0;
+  // Inline function 'kotlin.math.pow' call
+  var this_0 = meio / 30;
+  var nomeio = inicio * Math.pow(this_0, 0.57);
+  var milhao = u.kv_1 * 50000.0;
+  var tmp;
+  if (toNumber(lvl) <= meio) {
+    // Inline function 'kotlin.Long.div' call
+    // Inline function 'kotlin.math.pow' call
+    var this_1 = toNumber(lvl) / 30.0;
+    tmp = inicio * Math.pow(this_1, 0.57);
+  } else if (compare(lvl, fromInt(u.mv_1)) <= 0) {
+    var tmp0 = milhao / nomeio;
+    // Inline function 'kotlin.Long.div' call
+    // Inline function 'kotlin.math.ln' call
+    var x_0 = toNumber(lvl) / meio;
+    var tmp_0 = Math.log(x_0);
+    // Inline function 'kotlin.math.ln' call
+    // Inline function 'kotlin.math.pow' call
+    var x_1 = tmp_0 / Math.log(2.0);
+    tmp = nomeio * Math.pow(tmp0, x_1);
+  } else {
+    // Inline function 'kotlin.math.pow' call
+    var this_2 = toNumber(lvl) / u.mv_1;
+    tmp = milhao * Math.pow(this_2, 1.5);
+  }
+  return redondo(this, tmp);
+};
+protoOf(Rules).k19 = function (w, lvl) {
+  var tmp = 20 + w.dv_1 * 0.2;
+  var tmp_0;
+  if (lvl <= 10) {
+    // Inline function 'kotlin.math.pow' call
+    var n = lvl - 1 | 0;
+    tmp_0 = Math.pow(1.18, n);
+  } else {
+    // Inline function 'kotlin.math.pow' call
+    var tmp_1 = Math.pow(1.18, 9);
+    var tmp_2;
+    if (lvl <= 100) {
+      tmp_2 = lvl / 10.0;
+    } else {
+      // Inline function 'kotlin.math.pow' call
+      var this_0 = lvl / 100.0;
+      tmp_2 = 10 * Math.pow(this_0, 3);
+    }
+    tmp_0 = tmp_1 * tmp_2;
+  }
+  return redondo(this, tmp * tmp_0);
+};
+protoOf(Rules).l19 = function (w, lvl) {
   // Inline function 'kotlin.collections.mapValues' call
-  var this_0 = w.dv_1.o() ? mapOf_0(to('cabo', 1)) : w.dv_1;
+  var this_0 = w.ev_1.o() ? mapOf_0(to('cabo', 1)) : w.ev_1;
   // Inline function 'kotlin.collections.mapValuesTo' call
   var destination = LinkedHashMap_init_$Create$_0(mapCapacity(this_0.n()));
   // Inline function 'kotlin.collections.associateByTo' call
@@ -14480,15 +14688,15 @@ protoOf(Rules).m18 = function (w, lvl) {
     var tmp = element.u();
     // Inline function 'kotlin.collections.component2' call
     var q = element.v();
-    var tmp$ret$4 = q + ((lvl - 1 | 0) / 2 | 0) | 0;
+    var tmp$ret$4 = q + ((lvl - 1 | 0) / 4 | 0) | 0;
     destination.a3(tmp, tmp$ret$4);
   }
   return destination;
 };
-protoOf(Rules).n18 = function (p, action, arg, arg2) {
+protoOf(Rules).m19 = function (p, action, arg, arg2) {
   switch (action) {
     case 'craft':
-      var tmp1_elvis_lhs = Catalog_getInstance().ay_1.i1(arg);
+      var tmp1_elvis_lhs = Catalog_getInstance().dy_1.i1(arg);
       var tmp;
       if (tmp1_elvis_lhs == null) {
         return no(this, 'Essa arma n\xE3o existe');
@@ -14497,22 +14705,22 @@ protoOf(Rules).n18 = function (p, action, arg, arg2) {
       }
 
       var w = tmp;
-      if (p.x14(w.ru_1))
+      if (p.p15(w.su_1))
         return no(this, 'Voc\xEA j\xE1 tem essa');
-      if (p.y14() < w.bv_1)
-        return no(this, 'Liberada no n\xEDvel ' + w.bv_1);
-      if (!hasParts(this, p, w.dv_1))
+      if (p.q15() < w.cv_1)
+        return no(this, 'Liberada no n\xEDvel ' + w.cv_1);
+      if (!hasParts(this, p, w.ev_1))
         return no(this, 'Faltam pe\xE7as');
-      if (!p.f18(fromInt(w.cv_1), 'arma:' + w.ru_1))
+      if (!p.d19(fromInt(w.dv_1), 'arma:' + w.su_1))
         return no(this, 'Faltam moedas');
-      takeParts(this, p, w.dv_1);
-      p.a17('wpn:' + w.ru_1, new Long(1, 0));
-      p.dp('stat:armas', new Long(1, 0));
-      p.c17('weapon', w.ru_1);
-      Missions_getInstance().e17(p, 'craft', w.ru_1, 1);
-      return new Result(true, w.su_1 + ' pronta!');
+      takeParts(this, p, w.ev_1);
+      p.s17('wpn:' + w.su_1, new Long(1, 0));
+      p.ep('stat:armas', new Long(1, 0));
+      p.u17('weapon', w.su_1);
+      Missions_getInstance().w17(p, 'craft', w.su_1, 1);
+      return new Result(true, w.tu_1 + ' pronta!');
     case 'boost':
-      var tmp2_elvis_lhs = Catalog_getInstance().ay_1.i1(arg);
+      var tmp2_elvis_lhs = Catalog_getInstance().dy_1.i1(arg);
       var tmp_0;
       if (tmp2_elvis_lhs == null) {
         return no(this, 'Essa arma n\xE3o existe');
@@ -14521,25 +14729,25 @@ protoOf(Rules).n18 = function (p, action, arg, arg2) {
       }
 
       var w_0 = tmp_0;
-      if (!p.x14(w_0.ru_1))
+      if (!p.p15(w_0.su_1))
         return no(this, 'Monte essa arma primeiro');
-      var lvl = p.g18(w_0.ru_1);
-      var parts = this.m18(w_0, lvl);
+      var lvl = p.e19(w_0.su_1);
+      var parts = this.l19(w_0, lvl);
       if (!hasParts(this, p, parts))
         return no(this, 'Faltam pe\xE7as');
-      if (!p.f18(this.l18(w_0, lvl), 'turbinar:' + w_0.ru_1))
+      if (!p.d19(this.k19(w_0, lvl), 'turbinar:' + w_0.su_1))
         return no(this, 'Faltam moedas');
       takeParts(this, p, parts);
-      p.a17('wpn:' + w_0.ru_1, add(numberToLong(lvl), new Long(1, 0)));
-      p.dp('stat:turbinadas', new Long(1, 0));
-      return new Result(true, w_0.su_1 + ' n\xEDvel ' + (lvl + 1 | 0) + '!');
+      p.s17('wpn:' + w_0.su_1, add(numberToLong(lvl), new Long(1, 0)));
+      p.ep('stat:turbinadas', new Long(1, 0));
+      return new Result(true, w_0.tu_1 + ' n\xEDvel ' + (lvl + 1 | 0) + '!');
     case 'weapon':
-      if (Catalog_getInstance().ay_1.i1(arg) == null || !p.x14(arg))
+      if (Catalog_getInstance().dy_1.i1(arg) == null || !p.p15(arg))
         return no(this, 'Voc\xEA n\xE3o tem essa arma');
-      p.c17('weapon', arg);
+      p.u17('weapon', arg);
       return new Result(true, '');
     case 'buy':
-      var tmp3_elvis_lhs = Catalog_getInstance().xx_1.i1(arg);
+      var tmp3_elvis_lhs = Catalog_getInstance().ay_1.i1(arg);
       var tmp_1;
       if (tmp3_elvis_lhs == null) {
         return no(this, 'Isso n\xE3o existe');
@@ -14548,21 +14756,21 @@ protoOf(Rules).n18 = function (p, action, arg, arg2) {
       }
 
       var c = tmp_1;
-      if (p.h18(c))
+      if (p.f19(c))
         return no(this, 'Voc\xEA j\xE1 tem');
-      if (p.y14() < c.qv_1)
-        return no(this, 'Liberado no n\xEDvel ' + c.qv_1);
-      if (compare(p.z14('part:retalho'), fromInt(c.pv_1)) < 0)
+      if (p.q15() < c.tv_1)
+        return no(this, 'Liberado no n\xEDvel ' + c.tv_1);
+      if (compare(p.r15('part:retalho'), fromInt(c.sv_1)) < 0)
         return no(this, 'Faltam retalhos');
-      if (!p.f18(fromInt(c.ov_1), 'visual:' + c.lv_1))
+      if (!p.d19(fromInt(c.rv_1), 'visual:' + c.ov_1))
         return no(this, 'Faltam moedas');
-      p.dp('part:retalho', negate(fromInt(c.pv_1)));
-      p.a17('own:' + c.lv_1, new Long(1, 0));
-      p.dp('stat:roupas', new Long(1, 0));
-      p.c17('look:' + c.mv_1, c.lv_1);
-      return new Result(true, c.nv_1 + ' \xE9 seu!');
+      p.ep('part:retalho', negate(fromInt(c.sv_1)));
+      p.s17('own:' + c.ov_1, new Long(1, 0));
+      p.ep('stat:roupas', new Long(1, 0));
+      p.u17('look:' + c.pv_1, c.ov_1);
+      return new Result(true, c.qv_1 + ' \xE9 seu!');
     case 'wear':
-      var tmp4_elvis_lhs = Catalog_getInstance().xx_1.i1(arg);
+      var tmp4_elvis_lhs = Catalog_getInstance().ay_1.i1(arg);
       var tmp_2;
       if (tmp4_elvis_lhs == null) {
         return no(this, 'Isso n\xE3o existe');
@@ -14571,12 +14779,12 @@ protoOf(Rules).n18 = function (p, action, arg, arg2) {
       }
 
       var c_0 = tmp_2;
-      if (!p.h18(c_0))
+      if (!p.f19(c_0))
         return no(this, 'Voc\xEA ainda n\xE3o tem');
-      p.c17('look:' + c_0.mv_1, c_0.lv_1);
+      p.u17('look:' + c_0.pv_1, c_0.ov_1);
       return new Result(true, '');
     case 'upgrade':
-      var tmp5_elvis_lhs = Catalog_getInstance().zw_1.i1(arg);
+      var tmp5_elvis_lhs = Catalog_getInstance().cx_1.i1(arg);
       var tmp_3;
       if (tmp5_elvis_lhs == null) {
         return no(this, 'Isso n\xE3o existe');
@@ -14585,129 +14793,215 @@ protoOf(Rules).n18 = function (p, action, arg, arg2) {
       }
 
       var u = tmp_3;
-      var cost = this.b18(u, p.z14('upg:' + arg));
+      var cost = this.x18(u, p.r15('upg:' + arg));
       if (compare(cost, new Long(0, 0)) < 0)
         return no(this, 'J\xE1 est\xE1 no m\xE1ximo');
-      if (!p.f18(cost, 'melhoria:' + arg))
+      if (!p.d19(cost, 'melhoria:' + arg))
         return no(this, 'Faltam moedas');
-      p.dp('upg:' + arg, new Long(1, 0));
-      return new Result(true, u.hv_1 + ' subiu!');
+      p.ep('upg:' + arg, this.y18(u, p.r15('upg:' + arg)));
+      return new Result(true, u.iv_1 + ' subiu!');
+    case 'prestigio':
+      if (Prestigio_getInstance().o18(p) < 1)
+        return no(this, 'Voc\xEA ainda n\xE3o tem ficha de prest\xEDgio');
+      switch (arg) {
+        case 'passe':
+          var tmp0 = Catalog_getInstance().ww_1;
+          var tmp$ret$0;
+          $l$block: {
+            // Inline function 'kotlin.collections.firstOrNull' call
+            var _iterator__ex2g4s = tmp0.j();
+            while (_iterator__ex2g4s.k()) {
+              var element = _iterator__ex2g4s.l();
+              if (element.su_1 === arg2) {
+                tmp$ret$0 = element;
+                break $l$block;
+              }
+            }
+            tmp$ret$0 = null;
+          }
+
+          var tmp7_elvis_lhs = tmp$ret$0;
+          var tmp_4;
+          if (tmp7_elvis_lhs == null) {
+            return no(this, 'Essa arma n\xE3o existe');
+          } else {
+            tmp_4 = tmp7_elvis_lhs;
+          }
+
+          var w_1 = tmp_4;
+          if (p.p15(w_1.su_1))
+            return no(this, 'Voc\xEA j\xE1 tem essa');
+          p.s17('wpn:' + w_1.su_1, new Long(1, 0));
+          p.ep('stat:armas', new Long(1, 0));
+          p.u17('weapon', w_1.su_1);
+          p.ep('prest:gasta', new Long(1, 0));
+          Missions_getInstance().w17(p, 'craft', w_1.su_1, 1);
+          return new Result(true, w_1.tu_1 + ' \xE9 sua para sempre!');
+        case 'ouro':
+          var tmp8_elvis_lhs = Catalog_getInstance().dy_1.i1(arg2);
+          var tmp_5;
+          if (tmp8_elvis_lhs == null) {
+            return no(this, 'Essa arma n\xE3o existe');
+          } else {
+            tmp_5 = tmp8_elvis_lhs;
+          }
+
+          var w_2 = tmp_5;
+          if (!p.p15(w_2.su_1))
+            return no(this, 'Voc\xEA n\xE3o tem essa arma');
+          if (compare(p.r15('ouro:' + w_2.su_1), new Long(0, 0)) > 0)
+            return no(this, 'Essa j\xE1 \xE9 de ouro');
+          p.s17('ouro:' + w_2.su_1, new Long(1, 0));
+          p.ep('prest:gasta', new Long(1, 0));
+          return new Result(true, w_2.tu_1 + ' virou ouro!');
+        case 'rastro':
+          var tmp9_elvis_lhs = Prestigio_getInstance().ly_1.i1(arg2);
+          var tmp_6;
+          if (tmp9_elvis_lhs == null) {
+            return no(this, 'Isso n\xE3o existe');
+          } else {
+            tmp_6 = tmp9_elvis_lhs;
+          }
+
+          var q = tmp_6;
+          if (compare(p.r15('rastro:' + q.sz_1), new Long(0, 0)) > 0)
+            return no(this, 'Voc\xEA j\xE1 tem');
+          if (Prestigio_getInstance().l18(p.q15()) < q.vz_1)
+            return no(this, q.vz_1 === 11 ? 'S\xF3 para Mestre Gororoba' : 'Liberado no prest\xEDgio ' + q.vz_1);
+          p.s17('rastro:' + q.sz_1, new Long(1, 0));
+          p.u17('rastro', q.sz_1);
+          p.ep('prest:gasta', new Long(1, 0));
+          return new Result(true, q.tz_1 + ' \xE9 seu!');
+      }
+
+      return no(this, 'Isso n\xE3o existe');
+    case 'rastro':
+      if (!(arg === '') && compare(p.r15('rastro:' + arg), new Long(0, 0)) <= 0)
+        return no(this, 'Voc\xEA ainda n\xE3o tem');
+      p.u17('rastro', arg);
+      return new Result(true, '');
+    case 'pintura':
+      var tem = p.r15('ouro:' + arg);
+      if (compare(tem, new Long(0, 0)) <= 0)
+        return no(this, 'Essa arma n\xE3o \xE9 de ouro');
+      p.s17('ouro:' + arg, equalsLong(tem, new Long(1, 0)) ? new Long(2, 0) : new Long(1, 0));
+      return new Result(true, '');
     case 'claim':
-      var tmp6_elvis_lhs = Catalog_getInstance().ox_1.i1(arg);
-      var tmp_4;
-      if (tmp6_elvis_lhs == null) {
+      var tmp10_elvis_lhs = Catalog_getInstance().rx_1.i1(arg);
+      var tmp_7;
+      if (tmp10_elvis_lhs == null) {
         return no(this, 'Isso n\xE3o existe');
       } else {
-        tmp_4 = tmp6_elvis_lhs;
+        tmp_7 = tmp10_elvis_lhs;
       }
 
-      var a = tmp_4;
-      var tier = convertToInt(p.z14('ach:' + arg));
-      if (compare(p.z14(a.bw_1), Catalog_getInstance().lz(a, tier)) < 0)
+      var a = tmp_7;
+      var tier = convertToInt(p.r15('ach:' + arg));
+      if (compare(p.r15(a.ew_1), Catalog_getInstance().d10(a, tier)) < 0)
         return no(this, 'Ainda n\xE3o terminou');
-      p.a17('ach:' + arg, add(numberToLong(tier), new Long(1, 0)));
-      p.ot(Catalog_getInstance().mz(a, tier), 'conquista:' + arg);
-      return new Result(true, '+' + Catalog_getInstance().mz(a, tier).toString() + ' moedas');
+      p.s17('ach:' + arg, add(numberToLong(tier), new Long(1, 0)));
+      p.pt(Catalog_getInstance().e10(a, tier), 'conquista:' + arg);
+      return new Result(true, '+' + Catalog_getInstance().e10(a, tier).toString() + ' moedas');
     case 'powerup':
-      var tmp7_elvis_lhs = Catalog_getInstance().xw_1.i1(arg);
-      var tmp_5;
-      if (tmp7_elvis_lhs == null) {
+      var tmp11_elvis_lhs = Catalog_getInstance().ax_1.i1(arg);
+      var tmp_8;
+      if (tmp11_elvis_lhs == null) {
         return no(this, 'Esse poder n\xE3o existe');
       } else {
-        tmp_5 = tmp7_elvis_lhs;
+        tmp_8 = tmp11_elvis_lhs;
       }
 
-      var pw = tmp_5;
-      if (!(pw.jy_1 === '') && compare(p.z14('preset:' + pw.jy_1), new Long(0, 0)) <= 0)
-        return no(this, 'Esse poder \xE9 de ' + getValue(Catalog_getInstance().tx_1, pw.jy_1).vv_1);
-      var lvl_0 = p.x17(pw.gy_1);
-      var cost_0 = Poderes_getInstance().r17(pw, lvl_0);
+      var pw = tmp_8;
+      if (!(pw.ty_1 === '') && compare(p.r15('preset:' + pw.ty_1), new Long(0, 0)) <= 0)
+        return no(this, 'Esse poder \xE9 de ' + getValue(Catalog_getInstance().wx_1, pw.ty_1).yv_1);
+      var lvl_0 = p.t18(pw.qy_1);
+      var cost_0 = Poderes_getInstance().j18(pw, lvl_0);
       if (compare(cost_0, new Long(0, 0)) < 0)
         return no(this, 'J\xE1 est\xE1 no m\xE1ximo');
-      if (!p.f18(cost_0, 'poder:' + pw.gy_1))
+      if (!p.d19(cost_0, 'poder:' + pw.qy_1))
         return no(this, 'Faltam moedas');
-      p.a17('pwr:' + pw.gy_1, fromInt(lvl_0));
-      return new Result(true, Poderes_getInstance().k17(lvl_0 + 1 | 0) > Poderes_getInstance().k17(lvl_0) ? pw.hy_1 + ' evoluiu!' : pw.hy_1 + ' n\xEDvel ' + (lvl_0 + 1 | 0) + '!');
+      p.s17('pwr:' + pw.qy_1, fromInt(lvl_0));
+      return new Result(true, Poderes_getInstance().c18(lvl_0 + 1 | 0) > Poderes_getInstance().c18(lvl_0) ? pw.ry_1 + ' evoluiu!' : pw.ry_1 + ' n\xEDvel ' + (lvl_0 + 1 | 0) + '!');
     case 'swapjob':
-      var tmp8_safe_receiver = toIntOrNull(arg);
-      var tmp_6;
-      if (tmp8_safe_receiver == null) {
-        tmp_6 = null;
+      var tmp12_safe_receiver = toIntOrNull(arg);
+      var tmp_9;
+      if (tmp12_safe_receiver == null) {
+        tmp_9 = null;
       } else {
         // Inline function 'kotlin.takeIf' call
-        var tmp_7;
-        if (0 <= tmp8_safe_receiver ? tmp8_safe_receiver <= 2 : false) {
-          tmp_7 = tmp8_safe_receiver;
+        var tmp_10;
+        if (0 <= tmp12_safe_receiver ? tmp12_safe_receiver <= 2 : false) {
+          tmp_10 = tmp12_safe_receiver;
         } else {
-          tmp_7 = null;
+          tmp_10 = null;
         }
-        tmp_6 = tmp_7;
+        tmp_9 = tmp_10;
       }
 
-      var tmp9_elvis_lhs = tmp_6;
-      var tmp_8;
-      if (tmp9_elvis_lhs == null) {
+      var tmp13_elvis_lhs = tmp_9;
+      var tmp_11;
+      if (tmp13_elvis_lhs == null) {
         return no(this, 'Miss\xE3o inv\xE1lida');
       } else {
-        tmp_8 = tmp9_elvis_lhs;
+        tmp_11 = tmp13_elvis_lhs;
       }
 
-      var s = tmp_8;
-      if (!p.f18(new Long(5, 0), 'troca_bico'))
+      var s = tmp_11;
+      if (!p.d19(new Long(5, 0), 'troca_bico'))
         return no(this, 'Faltam moedas');
-      Missions_getInstance().z16(p, s);
+      Missions_getInstance().r17(p, s);
       return new Result(true, 'Miss\xE3o trocada');
     case 'buypreset':
-      var tmp10_elvis_lhs = Catalog_getInstance().tx_1.i1(arg);
-      var tmp_9;
-      if (tmp10_elvis_lhs == null) {
+      var tmp14_elvis_lhs = Catalog_getInstance().wx_1.i1(arg);
+      var tmp_12;
+      if (tmp14_elvis_lhs == null) {
         return no(this, 'Personagem n\xE3o existe');
       } else {
-        tmp_9 = tmp10_elvis_lhs;
+        tmp_12 = tmp14_elvis_lhs;
       }
 
-      var pr = tmp_9;
-      if (p.y14() < pr.zv_1)
-        return no(this, 'Liberado no n\xEDvel ' + pr.zv_1);
-      var alreadyOwned = pr.yv_1 > 0 && compare(p.z14('preset:' + pr.uv_1), new Long(0, 0)) > 0;
-      if (!alreadyOwned && pr.yv_1 > 0) {
-        if (!p.f18(fromInt(pr.yv_1), 'preset:' + pr.uv_1))
+      var pr = tmp_12;
+      if (p.q15() < pr.cw_1)
+        return no(this, 'Liberado no n\xEDvel ' + pr.cw_1);
+      var alreadyOwned = pr.bw_1 > 0 && compare(p.r15('preset:' + pr.xv_1), new Long(0, 0)) > 0;
+      if (!alreadyOwned && pr.bw_1 > 0) {
+        if (!p.d19(fromInt(pr.bw_1), 'preset:' + pr.xv_1))
           return no(this, 'Faltam moedas');
-        p.a17('preset:' + pr.uv_1, new Long(1, 0));
+        p.s17('preset:' + pr.xv_1, new Long(1, 0));
       }
 
       var unlocked = 0;
-      var iterator = pr.xv_1.j();
+      var iterator = pr.aw_1.j();
       var index = 0;
       while (iterator.k()) {
         var i = index;
         index = index + 1 | 0;
         var cosId = iterator.l();
-        var slot = Catalog_getInstance().hx_1.m(i);
-        var cos = Catalog_getInstance().xx_1.i1(cosId);
-        if (!(cos == null) && !p.h18(cos)) {
-          p.a17('own:' + cosId, new Long(1, 0));
+        var slot = Catalog_getInstance().kx_1.m(i);
+        var cos = Catalog_getInstance().ay_1.i1(cosId);
+        if (!(cos == null) && !p.f19(cos)) {
+          p.s17('own:' + cosId, new Long(1, 0));
           unlocked = unlocked + 1 | 0;
         }
-        p.c17('look:' + slot, cosId);
+        p.u17('look:' + slot, cosId);
       }
 
       if (unlocked > 0) {
-        p.dp('stat:roupas', fromInt(unlocked));
+        p.ep('stat:roupas', fromInt(unlocked));
       }
 
-      return new Result(true, !alreadyOwned && pr.yv_1 > 0 ? pr.vv_1 + ' \xE9 seu!' : '');
+      return new Result(true, !alreadyOwned && pr.bw_1 > 0 ? pr.yv_1 + ' \xE9 seu!' : '');
     case 'tutorial':
-      var tmp11_elvis_lhs = toLongOrNull(arg);
-      var tmp_10;
-      if (tmp11_elvis_lhs == null) {
+      var tmp15_elvis_lhs = toLongOrNull(arg);
+      var tmp_13;
+      if (tmp15_elvis_lhs == null) {
         return no(this, 'Passo inv\xE1lido');
       } else {
-        tmp_10 = tmp11_elvis_lhs;
+        tmp_13 = tmp15_elvis_lhs;
       }
 
-      var step = tmp_10;
-      p.s16('tut', coerceIn_1(step, new Long(0, 0), new Long(99, 0)));
+      var step = tmp_13;
+      p.k17('tut', coerceIn_1(step, new Long(0, 0), new Long(99, 0)));
       return new Result(true, '');
   }
   return no(this, 'A\xE7\xE3o desconhecida');
@@ -14720,20 +15014,20 @@ function Teto(rx, ry, cima, baixo, reto) {
   cima = cima === VOID ? 999.0 : cima;
   baixo = baixo === VOID ? 999.0 : baixo;
   reto = reto === VOID ? false : reto;
-  this.m10_1 = rx;
-  this.n10_1 = ry;
-  this.o10_1 = cima;
-  this.p10_1 = baixo;
-  this.q10_1 = reto;
+  this.e11_1 = rx;
+  this.f11_1 = ry;
+  this.g11_1 = cima;
+  this.h11_1 = baixo;
+  this.i11_1 = reto;
 }
 function Casa_0(estilo, x, y, w, d, h, escada) {
-  this.d12_1 = estilo;
-  this.e12_1 = x;
-  this.f12_1 = y;
-  this.g12_1 = w;
-  this.h12_1 = d;
-  this.i12_1 = h;
-  this.j12_1 = escada;
+  this.v12_1 = estilo;
+  this.w12_1 = x;
+  this.x12_1 = y;
+  this.y12_1 = w;
+  this.z12_1 = d;
+  this.a13_1 = h;
+  this.b13_1 = escada;
 }
 function rua($this, p) {
   // Inline function 'kotlin.collections.map' call
@@ -14751,38 +15045,38 @@ function rua($this, p) {
 }
 function Piso_0(tipo, x, y, w, h) {
   h = h === VOID ? 0.0 : h;
-  this.wp_1 = tipo;
-  this.xp_1 = x;
-  this.yp_1 = y;
-  this.zp_1 = w;
-  this.aq_1 = h;
+  this.xp_1 = tipo;
+  this.yp_1 = x;
+  this.zp_1 = y;
+  this.aq_1 = w;
+  this.bq_1 = h;
 }
 function Ponte(tipo, x, y, w, h) {
-  this.y11_1 = tipo;
-  this.z11_1 = x;
-  this.a12_1 = y;
-  this.b12_1 = w;
-  this.c12_1 = h;
+  this.q12_1 = tipo;
+  this.r12_1 = x;
+  this.s12_1 = y;
+  this.t12_1 = w;
+  this.u12_1 = h;
 }
 function Sala_0(tipo, x, y, w, d, vaos, baus) {
-  this.k12_1 = tipo;
-  this.l12_1 = x;
-  this.m12_1 = y;
-  this.n12_1 = w;
-  this.o12_1 = d;
-  this.p12_1 = vaos;
-  this.q12_1 = baus;
+  this.c13_1 = tipo;
+  this.d13_1 = x;
+  this.e13_1 = y;
+  this.f13_1 = w;
+  this.g13_1 = d;
+  this.h13_1 = vaos;
+  this.i13_1 = baus;
 }
 function Peca(tipo, x, y, r, s, v) {
   r = r === VOID ? 0.0 : r;
   s = s === VOID ? 1.0 : s;
   v = v === VOID ? 0 : v;
-  this.s12_1 = tipo;
-  this.t12_1 = x;
-  this.u12_1 = y;
-  this.v12_1 = r;
-  this.w12_1 = s;
-  this.x12_1 = v;
+  this.k13_1 = tipo;
+  this.l13_1 = x;
+  this.m13_1 = y;
+  this.n13_1 = r;
+  this.o13_1 = s;
+  this.p13_1 = v;
 }
 function pecas$p($this_buildList, t, x, y, r, s) {
   r = r === VOID ? 0 : r;
@@ -14796,14 +15090,14 @@ function pecas$pote(potes, n, $this_buildList, x, y) {
 }
 function VilaPanela() {
   VilaPanela_instance = this;
-  this.w10_1 = 9000.0;
-  this.x10_1 = 14600.0;
-  this.y10_1 = mapOf([to('c_pressao', new Teto(160.0, 124.0, 62.0)), to('c_chaleira', new Teto(112.0, 88.0, 40.0)), to('c_cacarola', new Teto(172.0, 130.0, 80.0)), to('c_barro', new Teto(170.0, 128.0)), to('c_cuscuz', new Teto(152.0, 118.0)), to('c_moka', new Teto(158.0, 116.0, 64.0)), to('c_sopeira', new Teto(166.0, 126.0)), to('c_torradeira', new Teto(188.0, 132.0, VOID, VOID, true)), to('c_pao', new Teto(160.0, 122.0, VOID, VOID, true)), to('c_fogao', new Teto(170.0, 130.0, 14.0, VOID, true)), to('c_lata', new Teto(156.0, 124.0, 88.0)), to('c_micro', new Teto(180.0, 122.0, 84.0, VOID, true)), to('c_biscoito', new Teto(122.0, 104.0, 12.0)), to('c_caneca', new Teto(144.0, 108.0)), to('c_leiteira', new Teto(136.0, 106.0)), to('c_queijeira', new Teto(146.0, 112.0, 44.0, 66.0)), to('c_fondue', new Teto(162.0, 128.0, 38.0)), to('c_ralador', new Teto(92.0, 76.0, 44.0, VOID, true))]);
-  this.z10_1 = listOf_0([new Casa_0('c_pressao', 9560.0, 14000.0, 380.0, 300.0, 226.0, 100.0), new Casa_0('c_cuscuz', 8760.0, 13350.0, 380.0, 300.0, 258.0, 118.0), new Casa_0('c_cacarola', 9520.0, 13400.0, 420.0, 320.0, 219.0, 150.0), new Casa_0('c_chaleira', 8790.0, 12500.0, 370.0, 300.0, 204.0, 118.0), new Casa_0('c_moka', 9500.0, 12450.0, 400.0, 300.0, 290.0, 134.0), new Casa_0('c_torradeira', 10150.0, 13480.0, 440.0, 330.0, 199.0, 196.0), new Casa_0('c_sopeira', 10120.0, 14180.0, 410.0, 310.0, 230.0, 146.0), new Casa_0('c_biscoito', 10600.0, 14250.0, 350.0, 300.0, 241.0, 96.0), new Casa_0('c_fogao', 11320.0, 13600.0, 380.0, 300.0, 268.0, 144.0), new Casa_0('c_pao', 11330.0, 14350.0, 390.0, 300.0, 200.0, 152.0), new Casa_0('c_ralador', 11060.0, 12750.0, 250.0, 210.0, 443.0, 72.0), new Casa_0('c_micro', 9600.0, 15280.0, 420.0, 310.0, 226.0, 176.0), new Casa_0('c_lata', 10650.0, 15320.0, 384.0, 308.0, 232.0, 150.0), new Casa_0('c_barro', 8350.0, 15700.0, 420.0, 320.0, 213.0, 152.0), new Casa_0('c_caneca', 7560.0, 15800.0, 360.0, 274.0, 200.0, 118.0), new Casa_0('c_leiteira', 9560.0, 16650.0, 356.0, 282.0, 234.0, 118.0), new Casa_0('c_queijeira', 6780.0, 14480.0, 372.0, 294.0, 188.0, 132.0), new Casa_0('c_fondue', 6350.0, 13550.0, 400.0, 320.0, 219.0, 140.0)]);
-  this.a11_1 = listOf_0([rua(this, new Int32Array([9230, 14330, 9420, 14050, 9400, 13700, 9300, 13250, 9250, 12900, 9330, 12450, 9260, 12050])), rua(this, new Int32Array([9480, 14600, 9950, 14560, 10500, 14640, 11100, 14740, 11600, 14850])), rua(this, new Int32Array([9040, 15120, 9080, 15500, 8990, 16000, 9080, 16500, 9330, 16950])), rua(this, new Int32Array([7430, 13480, 7150, 13640, 6800, 13900, 6400, 14140]))]);
-  this.b11_1 = listOf_0([rua(this, new Int32Array([8690, 14320, 8420, 13950, 8200, 13620, 7960, 13480])), rua(this, new Int32Array([7220, 13600, 7330, 13900, 7350, 14200, 7350, 14490])), rua(this, new Int32Array([7350, 14960, 7480, 15160, 7850, 15300, 8250, 15250, 8620, 14960])), rua(this, new Int32Array([7400, 15120, 7250, 15400, 7030, 15580])), rua(this, new Int32Array([6510, 15580, 6330, 15720, 6280, 15980])), rua(this, new Int32Array([9260, 12900, 9700, 12760, 10250, 12830, 10700, 13060, 11020, 13420, 11110, 13850, 11080, 14300, 11100, 14740])), rua(this, new Int32Array([11100, 14740, 11290, 15150, 11480, 15600, 11500, 15980])), rua(this, new Int32Array([10150, 14580, 10260, 15000, 10450, 15300, 10500, 15470])), rua(this, new Int32Array([9990, 16000, 9700, 15980, 9400, 15850, 9090, 15600])), rua(this, new Int32Array([10500, 16530, 10760, 16720, 10850, 16950, 10730, 17120])), rua(this, new Int32Array([9400, 17050, 9700, 17130, 9970, 17125])), rua(this, new Int32Array([10850, 16950, 10840, 17120, 10960, 17230, 11200, 17220, 11240, 17110])), rua(this, new Int32Array([8990, 16000, 8700, 16040, 8400, 16040, 8100, 16040, 7700, 16050])), rua(this, new Int32Array([7160, 13620, 7110, 13420, 7090, 13300])), rua(this, new Int32Array([7100, 12850, 7170, 12640, 7350, 12520, 7500, 12450])), rua(this, new Int32Array([7050, 12870, 6860, 12930, 6630, 12880]))]);
-  this.c11_1 = listOf_0([new Piso_0('ladrilho', 9000.0, 14600.0, 560.0), new Piso_0('toalha', 9000.0, 14010.0, 350.0), new Piso_0('azulejo', 9720.0, 14330.0, 210.0), new Piso_0('tostado', 10500.0, 16000.0, 575.0), new Piso_0('terra', 7090.0, 13080.0, 330.0), new Piso_0('ladrilho', 10740.0, 13660.0, 185.0), new Piso_0('prateleira', 9975.0, 11930.0, 1100.0, 690.0), new Piso_0('terra', 6280.0, 16160.0, 230.0), new Piso_0('milho', 7560.0, 16150.0, 500.0, 420.0), new Piso_0('abobora', 8180.0, 16150.0, 450.0, 420.0), new Piso_0('cenoura', 7560.0, 16700.0, 500.0, 380.0), new Piso_0('repolho', 8180.0, 16700.0, 450.0, 380.0), new Piso_0('migalha', 10350.0, 17125.0, 460.0), new Piso_0('migalha', 11200.0, 16825.0, 390.0), new Piso_0('migalha', 7325.0, 12175.0, 410.0), new Piso_0('gelo', 6625.0, 12625.0, 410.0)]);
-  this.d11_1 = listOf_0([new Ponte('ponte_tabua', 7690.0, 13480.0, 480.0, 170.0), new Ponte('ponte_rolo', 7350.0, 14725.0, 200.0, 480.0), new Ponte('ponte_picole', 6770.0, 15580.0, 480.0, 180.0)]);
+  this.o11_1 = 9000.0;
+  this.p11_1 = 14600.0;
+  this.q11_1 = mapOf([to('c_pressao', new Teto(160.0, 124.0, 62.0)), to('c_chaleira', new Teto(112.0, 88.0, 40.0)), to('c_cacarola', new Teto(172.0, 130.0, 80.0)), to('c_barro', new Teto(170.0, 128.0)), to('c_cuscuz', new Teto(152.0, 118.0)), to('c_moka', new Teto(158.0, 116.0, 64.0)), to('c_sopeira', new Teto(166.0, 126.0)), to('c_torradeira', new Teto(188.0, 132.0, VOID, VOID, true)), to('c_pao', new Teto(160.0, 122.0, VOID, VOID, true)), to('c_fogao', new Teto(170.0, 130.0, 14.0, VOID, true)), to('c_lata', new Teto(156.0, 124.0, 88.0)), to('c_micro', new Teto(180.0, 122.0, 84.0, VOID, true)), to('c_biscoito', new Teto(122.0, 104.0, 12.0)), to('c_caneca', new Teto(144.0, 108.0)), to('c_leiteira', new Teto(136.0, 106.0)), to('c_queijeira', new Teto(146.0, 112.0, 44.0, 66.0)), to('c_fondue', new Teto(162.0, 128.0, 38.0)), to('c_ralador', new Teto(92.0, 76.0, 44.0, VOID, true))]);
+  this.r11_1 = listOf_0([new Casa_0('c_pressao', 9560.0, 14000.0, 380.0, 300.0, 226.0, 100.0), new Casa_0('c_cuscuz', 8760.0, 13350.0, 380.0, 300.0, 258.0, 118.0), new Casa_0('c_cacarola', 9520.0, 13400.0, 420.0, 320.0, 219.0, 150.0), new Casa_0('c_chaleira', 8790.0, 12500.0, 370.0, 300.0, 204.0, 118.0), new Casa_0('c_moka', 9500.0, 12450.0, 400.0, 300.0, 290.0, 134.0), new Casa_0('c_torradeira', 10150.0, 13480.0, 440.0, 330.0, 199.0, 196.0), new Casa_0('c_sopeira', 10120.0, 14180.0, 410.0, 310.0, 230.0, 146.0), new Casa_0('c_biscoito', 10600.0, 14250.0, 350.0, 300.0, 241.0, 96.0), new Casa_0('c_fogao', 11320.0, 13600.0, 380.0, 300.0, 268.0, 144.0), new Casa_0('c_pao', 11330.0, 14350.0, 390.0, 300.0, 200.0, 152.0), new Casa_0('c_ralador', 11060.0, 12750.0, 250.0, 210.0, 443.0, 72.0), new Casa_0('c_micro', 9600.0, 15280.0, 420.0, 310.0, 226.0, 176.0), new Casa_0('c_lata', 10650.0, 15320.0, 384.0, 308.0, 232.0, 150.0), new Casa_0('c_barro', 8350.0, 15700.0, 420.0, 320.0, 213.0, 152.0), new Casa_0('c_caneca', 7560.0, 15800.0, 360.0, 274.0, 200.0, 118.0), new Casa_0('c_leiteira', 9560.0, 16650.0, 356.0, 282.0, 234.0, 118.0), new Casa_0('c_queijeira', 6780.0, 14480.0, 372.0, 294.0, 188.0, 132.0), new Casa_0('c_fondue', 6350.0, 13550.0, 400.0, 320.0, 219.0, 140.0)]);
+  this.s11_1 = listOf_0([rua(this, new Int32Array([9230, 14330, 9420, 14050, 9400, 13700, 9300, 13250, 9250, 12900, 9330, 12450, 9260, 12050])), rua(this, new Int32Array([9480, 14600, 9950, 14560, 10500, 14640, 11100, 14740, 11600, 14850])), rua(this, new Int32Array([9040, 15120, 9080, 15500, 8990, 16000, 9080, 16500, 9330, 16950])), rua(this, new Int32Array([7430, 13480, 7150, 13640, 6800, 13900, 6400, 14140]))]);
+  this.t11_1 = listOf_0([rua(this, new Int32Array([8690, 14320, 8420, 13950, 8200, 13620, 7960, 13480])), rua(this, new Int32Array([7220, 13600, 7330, 13900, 7350, 14200, 7350, 14490])), rua(this, new Int32Array([7350, 14960, 7480, 15160, 7850, 15300, 8250, 15250, 8620, 14960])), rua(this, new Int32Array([7400, 15120, 7250, 15400, 7030, 15580])), rua(this, new Int32Array([6510, 15580, 6330, 15720, 6280, 15980])), rua(this, new Int32Array([9260, 12900, 9700, 12760, 10250, 12830, 10700, 13060, 11020, 13420, 11110, 13850, 11080, 14300, 11100, 14740])), rua(this, new Int32Array([11100, 14740, 11290, 15150, 11480, 15600, 11500, 15980])), rua(this, new Int32Array([10150, 14580, 10260, 15000, 10450, 15300, 10500, 15470])), rua(this, new Int32Array([9990, 16000, 9700, 15980, 9400, 15850, 9090, 15600])), rua(this, new Int32Array([10500, 16530, 10760, 16720, 10850, 16950, 10730, 17120])), rua(this, new Int32Array([9400, 17050, 9700, 17130, 9970, 17125])), rua(this, new Int32Array([10850, 16950, 10840, 17120, 10960, 17230, 11200, 17220, 11240, 17110])), rua(this, new Int32Array([8990, 16000, 8700, 16040, 8400, 16040, 8100, 16040, 7700, 16050])), rua(this, new Int32Array([7160, 13620, 7110, 13420, 7090, 13300])), rua(this, new Int32Array([7100, 12850, 7170, 12640, 7350, 12520, 7500, 12450])), rua(this, new Int32Array([7050, 12870, 6860, 12930, 6630, 12880]))]);
+  this.u11_1 = listOf_0([new Piso_0('ladrilho', 9000.0, 14600.0, 560.0), new Piso_0('toalha', 9000.0, 14010.0, 350.0), new Piso_0('azulejo', 9720.0, 14330.0, 210.0), new Piso_0('tostado', 10500.0, 16000.0, 575.0), new Piso_0('terra', 7090.0, 13080.0, 330.0), new Piso_0('ladrilho', 10740.0, 13660.0, 185.0), new Piso_0('prateleira', 9975.0, 11930.0, 1100.0, 690.0), new Piso_0('terra', 6280.0, 16160.0, 230.0), new Piso_0('milho', 7560.0, 16150.0, 500.0, 420.0), new Piso_0('abobora', 8180.0, 16150.0, 450.0, 420.0), new Piso_0('cenoura', 7560.0, 16700.0, 500.0, 380.0), new Piso_0('repolho', 8180.0, 16700.0, 450.0, 380.0), new Piso_0('migalha', 10350.0, 17125.0, 460.0), new Piso_0('migalha', 11200.0, 16825.0, 390.0), new Piso_0('migalha', 7325.0, 12175.0, 410.0), new Piso_0('gelo', 6625.0, 12625.0, 410.0)]);
+  this.v11_1 = listOf_0([new Ponte('ponte_tabua', 7690.0, 13480.0, 480.0, 170.0), new Ponte('ponte_rolo', 7350.0, 14725.0, 200.0, 480.0), new Ponte('ponte_picole', 6770.0, 15580.0, 480.0, 180.0)]);
   var tmp = this;
   // Inline function 'kotlin.doubleArrayOf' call
   var tmp$ret$0 = new Float64Array([100.0, 175.0, 250.0, 225.0]);
@@ -14838,10 +15132,10 @@ function VilaPanela() {
   var tmp_11 = new Float64Array([-190.0, -100.0]);
   // Inline function 'kotlin.doubleArrayOf' call
   var tmp$ret$12 = new Float64Array([200.0, 90.0]);
-  tmp.e11_1 = listOf_0([tmp_2, tmp_5, tmp_9, new Sala_0('r_ovos', 11200.0, 16825.0, 600.0, 450.0, tmp_10, listOf_0([tmp_11, tmp$ret$12]))]);
-  this.f11_1 = 10500.0;
-  this.g11_1 = 16000.0;
-  this.h11_1 = 498.0;
+  tmp.w11_1 = listOf_0([tmp_2, tmp_5, tmp_9, new Sala_0('r_ovos', 11200.0, 16825.0, 600.0, 450.0, tmp_10, listOf_0([tmp_11, tmp$ret$12]))]);
+  this.x11_1 = 10500.0;
+  this.y11_1 = 16000.0;
+  this.z11_1 = 498.0;
   var tmp_12 = this;
   // Inline function 'kotlin.collections.buildList' call
   // Inline function 'kotlin.collections.buildListInternal' call
@@ -15001,7 +15295,7 @@ function VilaPanela() {
   pecas$p(this_0, 'facona', 11760, 15080, 40);
   pecas$p(this_0, 'garfao', 6240, 14060, 40);
   pecas$p(this_0, 'facona', 6240, 14420, 40);
-  tmp_12.i11_1 = this_0.i3();
+  tmp_12.a12_1 = this_0.i3();
   var tmp_13 = this;
   // Inline function 'kotlin.intArrayOf' call
   var tmp_14 = new Int32Array([7540, 17120, 5, 0]);
@@ -15013,7 +15307,7 @@ function VilaPanela() {
   var tmp_17 = new Int32Array([7530, 17120, 4, 1]);
   // Inline function 'kotlin.intArrayOf' call
   var tmp$ret$21 = new Int32Array([8680, 17120, 4, 1]);
-  tmp_13.j11_1 = listOf_0([tmp_14, tmp_15, tmp_16, tmp_17, tmp$ret$21]);
+  tmp_13.b12_1 = listOf_0([tmp_14, tmp_15, tmp_16, tmp_17, tmp$ret$21]);
   var tmp_18 = this;
   // Inline function 'kotlin.collections.map' call
   var this_1 = until(0, 16);
@@ -15031,10 +15325,10 @@ function VilaPanela() {
       destination.h(tmp$ret$24);
     }
      while (!(item === last));
-  tmp_18.k11_1 = destination;
-  this.l11_1 = listOf_0(['brocolis1', 'brocolis2', 'brocolis3', 'brocolis1', 'brocolis2', 'aspargo1', 'aspargo2', 'couveflor1', 'brocolis3', 'couveflor2', 'mandioca', 'cogu2']);
-  this.m11_1 = listOf_0(['salsa1', 'salsa2', 'salsa3', 'pimenteira', 'salsa2', 'tomateiro']);
-  this.n11_1 = listOf_0(['batata1', 'alho', 'batata2', 'cebola', 'limao', 'batata1']);
+  tmp_18.c12_1 = destination;
+  this.d12_1 = listOf_0(['brocolis1', 'brocolis2', 'brocolis3', 'brocolis1', 'brocolis2', 'aspargo1', 'aspargo2', 'couveflor1', 'brocolis3', 'couveflor2', 'mandioca', 'cogu2']);
+  this.e12_1 = listOf_0(['salsa1', 'salsa2', 'salsa3', 'pimenteira', 'salsa2', 'tomateiro']);
+  this.f12_1 = listOf_0(['batata1', 'alho', 'batata2', 'cebola', 'limao', 'batata1']);
 }
 protoOf(VilaPanela).te = function (x, y, folga) {
   // Inline function 'kotlin.math.abs' call
@@ -15045,16 +15339,16 @@ protoOf(VilaPanela).te = function (x, y, folga) {
   var b = Math.abs(x_1) / 3050 / folga;
   return a * a * a * a + b * b * b * b < 1;
 };
-protoOf(VilaPanela).o11 = function (x, y, folga, $super) {
+protoOf(VilaPanela).g12 = function (x, y, folga, $super) {
   folga = folga === VOID ? 1.0 : folga;
   return $super === VOID ? this.te(x, y, folga) : $super.te.call(this, x, y, folga);
 };
-protoOf(VilaPanela).r12 = function (i) {
+protoOf(VilaPanela).j13 = function (i) {
   // Inline function 'kotlin.math.sin' call
-  var x = this.k11_1.m(i);
+  var x = this.c12_1.m(i);
   var tmp = 10500.0 + Math.sin(x) * 498.0;
   // Inline function 'kotlin.math.cos' call
-  var x_0 = this.k11_1.m(i);
+  var x_0 = this.c12_1.m(i);
   var tmp$ret$1 = Math.cos(x_0);
   // Inline function 'kotlin.doubleArrayOf' call
   return new Float64Array([tmp, 16000.0 + tmp$ret$1 * 498.0]);
@@ -15083,14 +15377,14 @@ function read($this, s) {
 }
 function WeaponNames() {
   WeaponNames_instance = this;
-  this.gw_1 = "\nRolo de Massa|Abre pastel e abre cabe\xE7a.\nLata de Busca-P\xE9|Sardinha saiu, roj\xE3o entrou.\nCabide Gelado|Esqueceram no freezer. Ele n\xE3o perdoou.\nControle Remoto|Muda o zumbi de canal.\nBisnaga de Ketchup|A mancha n\xE3o sai. O zumbi, sim.\nEsfreg\xE3o Girat\xF3rio|Passa pano em ningu\xE9m.\nLanterna de Camel\xF4|Tr\xEAs pilhas e muita f\xE9.\nPeixe Congelado|Pescado ontem, duro para sempre.\nAbajur Bombardeiro|Uma ideia brilhante atr\xE1s da outra.\nPizza de Ontem|Borda recheada de vingan\xE7a.\nZarabatana de PVC|Sobrou cano da obra.\nMa\xE7arico de Cozinha|Carameliza pudim e monstro.\nVentilador de Mesa|S\xF3 tem uma velocidade: polar.\nAntena de TV|Com palha de a\xE7o pega at\xE9 choque.\nDesentupidor|J\xE1 viu coisas piores que zumbi.\nColher Catapulta|Brigadeiro servido a dist\xE2ncia.\nFerro de Passar|Deixa todo mundo lisinho.\nPistolinha d'\xC1gua|\xC1gua de geladeira, mira de recreio.\nSecador de Cabelo|Penteado arrepiado garantido.\nBatedeira de Bolo|Bate massa, bate monstro.\nEspelho de M\xE3o|O reflexo d\xF3i mais em quem \xE9 feio.\nTocha de Jornal|Not\xEDcia quente, extra, extra.\nForminha de Gelo|Oito cubos, oito galos na testa.\nDisco de CD|O melhor do ax\xE9, agora cortante.\nTubo de Cola|Gruda at\xE9 pensamento.\nSaleiro Nervoso|Uma pitada j\xE1 \xE9 demais.\nChurrasqueirinha|Domingo port\xE1til.\nL\xE2mpada Fria|Fluorescente, fr\xE1gil e furiosa.\nExtens\xE3o El\xE9trica|Cabe mais um na tomada.\nBalde de Slime|Fui eu que fiz, vi na internet.\nTampa de Panela|Sempre volta para a sua panela.\nGrampeador em Brasa|Documento quente, assine aqui.\nExtintor de Bolso|Apaga inc\xEAndio e m\xE1 inten\xE7\xE3o.\nPi\xE3o El\xE9trico|Roda, pi\xE3o. Roda e d\xE1 choque.\nMilk-Shake de Uva|Puxa pelo canudo e segura.\nSkate Velho|Manobra radical na testa.\n";
-  this.hw_1 = '\nCalota Flamejante|Caiu de um Opala em alta velocidade.\nFarol de Neblina|Ilumina o caminho e congela o resto.\nMachado Disjuntor|Quando cai, cai o bairro inteiro.\nMorteiro de A\xE7a\xED|Completo: granola, banana e explos\xE3o.\nDisco de Serra|Vai reto, volta reto, corta tudo.\nBesta de Garfos|Jantar servido a cem metros.\nAr de Ombro|Dezesseis graus e contando.\nMangual de Bateria|Chupeta no carro, choque no zumbi.\nMangueira de Catupiry|Original, cremosa e perigosa.\nChave de Grifo|Aperta parafuso e aperta o cerco.\nCatapulta de Acaraj\xE9|Quente ou frio? Quent\xEDssimo.\nFoice de Gelo|Colhe picol\xE9 e colhe monstro.\nArp\xE3o El\xE9trico|Peixe grande pede tomada grande.\nSanfona de Geleia|Toca xote e solta uva.\nEnceradeira|A da sua av\xF3. Ningu\xE9m para ela.\nLupa do Meio-Dia|Sol a pino e mira de formiga.\nPicareta Polar|Abre at\xE9 o freezer que travou.\nR\xE1dio Porrada|Volume no talo, grave no peito.\nFerradura Grudenta|D\xE1 sorte para quem joga.\nPistola de Pregos|Quadro torto nunca mais.\nEscapamento de Fusca|Barulho de rei, fogo de drag\xE3o.\nH\xE9lice de Lancha|Tirada da \xE1gua, ainda gelada.\nGuitarra do Trio|Solo de sete mil volts.\nMarreta de Goiabada|Falta s\xF3 o queijo.\nCanh\xE3o de Coco|\xC1gua fresca e pancada seca.\nGrelha Voadora|Picanha ao ponto de impacto.\nEspingarda de Sacol\xE9|Quatro sabores no pente.\nMegafone da Feira|Mo\xE7a bonita n\xE3o paga, zumbi apanha.\nBetoneira de M\xE3o|Mistura, gira e despeja.\nLuneta do Pirata|V\xEA longe e acerta mais longe.\nFac\xE3o em Brasa|Abre trilha onde n\xE3o tinha.\nCanh\xE3o de Raspadinha|Tr\xEAs sabores e um estouro.\nVolante de Choque|Curva fechada, trov\xE3o aberto.\nPistola de Doce de Leite|Mineira, quieta e certeira.\nBacamarte de Feij\xE3o|Meio quilo por disparo.\nCata-Vento de Fogo|Quanto mais venta, mais queima.\nCajado de Estalactite|Pingou por mil anos at\xE9 virar isto.\nTridente Para-Raios|O c\xE9u mira, voc\xEA aponta.\nLan\xE7a-Jaca|Cai madura e cai pesada.\nEsquadro de A\xE7o|Noventa graus de dor.\nGarrucha Malagueta|Um tiro e a boca arde.\nSopro de Pinguim|Pequeno no tamanho, polar no bafo.\nPandeiro Trov\xE3o|Na palma da m\xE3o, o temporal.\nRegador Radioativo|As plantas cresceram. Muito.\n\xC2ncora Enferrujada|Afundou tr\xEAs navios e um valent\xE3o.\n';
-  this.iw_1 = '\nArco da Geada|A flecha chega antes do inverno.\nArraia El\xE9trica|Nada no ar e morde em volts.\nPolvo Girador|Oito bra\xE7os, nenhum abra\xE7o.\nOlho que Tudo V\xEA|Piscou, perdeu.\nEspada Vulc\xE2nica|Forjada em lava, ainda n\xE3o esfriou.\nBaleia Morteiro|Esguicha icebergs com carinho.\nEstrela do Trov\xE3o|Quatro pontas, um s\xF3 raio.\nSapo Cuspidor|A l\xEDngua alcan\xE7a. O cuspe tamb\xE9m.\nCarranca do Rio|Espantava mau esp\xEDrito. Agora ataca.\nMandala do Sol|Gira sorrindo, queima sorrindo.\nChifre de Narval|O unic\xF3rnio do mar n\xE3o brinca.\nMachado Tesla|Dois gumes e uma usina no meio.\nCaldeir\xE3o da Cuca|Cuidado, que ela vem pegar.\nLeque de Arara|Cinco penas e um voo certeiro.\nDrag\xE3ozinho de Bolso|Cabe na m\xE3o, n\xE3o cabe na jaula.\nLeque de Cristal|Abre bonito e fecha o tempo.\nGaiola do Raio|Prenderam um rel\xE2mpago. Ele quer sair.\nPlanta Carn\xEDvora|N\xE3o aceita adubo, aceita zumbi.\nGarra da On\xE7a|Hora de a on\xE7a beber \xE1gua.\nVulc\xE3o Port\xE1til|Leve a erup\xE7\xE3o para onde quiser.\nFloco Cortante|Nenhum \xE9 igual ao outro. Este \xE9 pior.\nEnguia El\xE9trica|Seiscentos volts de mau humor.\nColmeia Furiosa|Mel para voc\xEA, ferr\xE3o para eles.\nCiclone de L\xE2minas|Quinze folhas de a\xE7o e um vendaval.\nCetro de Rubi|A luz entra branca e sai fervendo.\nMartelo Iceberg|O pinguim veio junto.\nGlobo de Plasma|N\xE3o encoste. Eles encostam.\nCauda de Escorpi\xE3o|Vai em curva e chega em veneno.\nCaveira Coroada|O rei morreu atirando.\nBoca de Jacar\xE9|Sorriso largo, bafo de fogo.\nLustre Congelado|Caiu do teto do pal\xE1cio de gelo.\nSat\xE9lite Ca\xEDdo|Ainda pega sinal. E manda raio.\nL\xE2mina de Slime|Mole na m\xE3o, dura no monstro.\nMeteoro Engaiolado|Est\xE1 calmo. Por enquanto.\nF\xEAnix Bumerangue|Vai em chamas e renasce na volta.\nGarra do Caranguejo|Anda de lado, belisca de frente.\nLira do Trov\xE3o|Uma corda para cada raio.\nSerpente Espiral|Enrola, enrola e d\xE1 o bote.\nAmpulheta Solar|O tempo deles acabou.\nMotosserra de Lava|Corta, sela e assa.\nGlobo de Neve|Sacudiu, virou nevasca.\nCoroa El\xE9trica|Pesa na cabe\xE7a de quem leva.\nCogumelo Bazuca|Esporos em alta press\xE3o.\nLeque do Pav\xE3o|Todos os olhos em voc\xEA.\nTurbina de Magma|Decola parada e derrete tudo.\nBorboleta Boreal|Bateu as asas e o mundo congelou.\n';
-  this.jw_1 = '\nNuvem Encarcerada|Uma tempestade inteira, de mau humor.\nOuroboros|A serpente que morde o pr\xF3prio destino.\nLe\xE3o Dourado|O rugido sai pelo cano.\nDrag\xE3o de Duas Cabe\xE7as|Uma discute, a outra cospe fogo.\nGal\xE1xia Congelada|Cem bilh\xF5es de estrelas na sua m\xE3o.\nOlho de Tup\xE3|Quando ele abre, o c\xE9u responde.\nFoice do P\xE2ntano|Tudo o que ela colhe vira brejo.\nPlaneta de Bolso|Com an\xE9is e gravidade pr\xF3pria.\nSol Cortante|Nasce na sua m\xE3o, se p\xF5e neles.\nUnic\xF3rnio de Gelo|Dizem que n\xE3o existe. Diga isso ao alvo.\nMedusa El\xE9trica|Dan\xE7a devagar, fulmina depressa.\nHidra Venenosa|Corte uma cabe\xE7a. Sobram cinco.\nFarol do Infinito|Guia os seus e apaga os outros.\nEspada do Sol Nascente|A primeira luz do \xFAltimo dia deles.\nMamute Glacial|Dormiu dez mil anos. Acordou bravo.\nFalc\xE3o Rel\xE2mpago|Voc\xEA ouve o trov\xE3o depois.\nBesouro Imperial|Joia de fara\xF3, canh\xE3o de guerra.\n\xD3rg\xE3o Celestial|Um acorde e o c\xE9u desaba.\nCarrossel Infernal|A volta mais quente do parque.\nCisne Boreal|Elegante at\xE9 o \xFAltimo suspiro deles.\nL\xE2mina Rel\xE2mpago|Um raio que aceitou ter cabo.\nC\xE1lice Venenoso|Um brinde ao fim deles.\nLua Crescente|Mansa na ida, cheia na volta.\nFuzil F\xEAnix|Cada tiro renasce mais forte.\nTrombeta do Inverno|Uma nota s\xF3 e tudo vira neve.\n\xC1tomo Vivo|O menor de todos e o que mais explode.\n\xC1rvore M\xE3e|Ela viu a floresta nascer. Defende at\xE9 hoje.\nMachado do Tit\xE3|S\xF3 levanta para quem merece.\nMeteoro do Ju\xEDzo|Ele olha para baixo e decide.\nEstrela do Norte|Sempre acha o caminho at\xE9 o alvo.\nCanh\xE3o Tesla Supremo|A cidade apaga. Ele acende.\nBoca do Abismo|Olhe para ela e ela olha de volta.\nRel\xF3gio do Destino|Marca a hora certa: a deles.\nPortal de Fogo|Do outro lado s\xF3 tem chama.\nTridente de Netuno|O mar inteiro cabe em tr\xEAs pontas.\nCasco do Trov\xE3o|Devagar, sempre e com raio.\nMorcego T\xF3xico|A noite ganhou asas e veneno.\nLocomotiva do Fim|Pr\xF3xima esta\xE7\xE3o: nenhuma.\nM\xE1scara Flamejante|Quem a veste fala a l\xEDngua do fogo.\nCoroa do Inverno|Reina onde tudo congela.\nPir\xE2mide Perdida|O olho acordou depois de cinco mil anos.\nRosa Assassina|Linda. N\xE3o cheire.\nCastelo Voador|Cerco completo, vindo de cima.\nCometa de Fogo|Passa uma vez. Basta.\nNavio Fantasma|Navega na neblina e atira do al\xE9m.\nGuitarra dos Deuses|O \xFAltimo solo que eles v\xE3o ouvir.\nBuraco Negro|Nem a luz escapa. Zumbi, ent\xE3o...\nOlho do Universo|Viu o come\xE7o. Est\xE1 vendo o fim deles.\nEspada do Apocalipse|Quando ela sai da bainha, a hist\xF3ria acaba.\n';
-  this.kw_1 = mapOf([to(Rarity_COMMON_getInstance(), read(this, "\nRolo de Massa|Abre pastel e abre cabe\xE7a.\nLata de Busca-P\xE9|Sardinha saiu, roj\xE3o entrou.\nCabide Gelado|Esqueceram no freezer. Ele n\xE3o perdoou.\nControle Remoto|Muda o zumbi de canal.\nBisnaga de Ketchup|A mancha n\xE3o sai. O zumbi, sim.\nEsfreg\xE3o Girat\xF3rio|Passa pano em ningu\xE9m.\nLanterna de Camel\xF4|Tr\xEAs pilhas e muita f\xE9.\nPeixe Congelado|Pescado ontem, duro para sempre.\nAbajur Bombardeiro|Uma ideia brilhante atr\xE1s da outra.\nPizza de Ontem|Borda recheada de vingan\xE7a.\nZarabatana de PVC|Sobrou cano da obra.\nMa\xE7arico de Cozinha|Carameliza pudim e monstro.\nVentilador de Mesa|S\xF3 tem uma velocidade: polar.\nAntena de TV|Com palha de a\xE7o pega at\xE9 choque.\nDesentupidor|J\xE1 viu coisas piores que zumbi.\nColher Catapulta|Brigadeiro servido a dist\xE2ncia.\nFerro de Passar|Deixa todo mundo lisinho.\nPistolinha d'\xC1gua|\xC1gua de geladeira, mira de recreio.\nSecador de Cabelo|Penteado arrepiado garantido.\nBatedeira de Bolo|Bate massa, bate monstro.\nEspelho de M\xE3o|O reflexo d\xF3i mais em quem \xE9 feio.\nTocha de Jornal|Not\xEDcia quente, extra, extra.\nForminha de Gelo|Oito cubos, oito galos na testa.\nDisco de CD|O melhor do ax\xE9, agora cortante.\nTubo de Cola|Gruda at\xE9 pensamento.\nSaleiro Nervoso|Uma pitada j\xE1 \xE9 demais.\nChurrasqueirinha|Domingo port\xE1til.\nL\xE2mpada Fria|Fluorescente, fr\xE1gil e furiosa.\nExtens\xE3o El\xE9trica|Cabe mais um na tomada.\nBalde de Slime|Fui eu que fiz, vi na internet.\nTampa de Panela|Sempre volta para a sua panela.\nGrampeador em Brasa|Documento quente, assine aqui.\nExtintor de Bolso|Apaga inc\xEAndio e m\xE1 inten\xE7\xE3o.\nPi\xE3o El\xE9trico|Roda, pi\xE3o. Roda e d\xE1 choque.\nMilk-Shake de Uva|Puxa pelo canudo e segura.\nSkate Velho|Manobra radical na testa.\n")), to(Rarity_RARE_getInstance(), read(this, '\nCalota Flamejante|Caiu de um Opala em alta velocidade.\nFarol de Neblina|Ilumina o caminho e congela o resto.\nMachado Disjuntor|Quando cai, cai o bairro inteiro.\nMorteiro de A\xE7a\xED|Completo: granola, banana e explos\xE3o.\nDisco de Serra|Vai reto, volta reto, corta tudo.\nBesta de Garfos|Jantar servido a cem metros.\nAr de Ombro|Dezesseis graus e contando.\nMangual de Bateria|Chupeta no carro, choque no zumbi.\nMangueira de Catupiry|Original, cremosa e perigosa.\nChave de Grifo|Aperta parafuso e aperta o cerco.\nCatapulta de Acaraj\xE9|Quente ou frio? Quent\xEDssimo.\nFoice de Gelo|Colhe picol\xE9 e colhe monstro.\nArp\xE3o El\xE9trico|Peixe grande pede tomada grande.\nSanfona de Geleia|Toca xote e solta uva.\nEnceradeira|A da sua av\xF3. Ningu\xE9m para ela.\nLupa do Meio-Dia|Sol a pino e mira de formiga.\nPicareta Polar|Abre at\xE9 o freezer que travou.\nR\xE1dio Porrada|Volume no talo, grave no peito.\nFerradura Grudenta|D\xE1 sorte para quem joga.\nPistola de Pregos|Quadro torto nunca mais.\nEscapamento de Fusca|Barulho de rei, fogo de drag\xE3o.\nH\xE9lice de Lancha|Tirada da \xE1gua, ainda gelada.\nGuitarra do Trio|Solo de sete mil volts.\nMarreta de Goiabada|Falta s\xF3 o queijo.\nCanh\xE3o de Coco|\xC1gua fresca e pancada seca.\nGrelha Voadora|Picanha ao ponto de impacto.\nEspingarda de Sacol\xE9|Quatro sabores no pente.\nMegafone da Feira|Mo\xE7a bonita n\xE3o paga, zumbi apanha.\nBetoneira de M\xE3o|Mistura, gira e despeja.\nLuneta do Pirata|V\xEA longe e acerta mais longe.\nFac\xE3o em Brasa|Abre trilha onde n\xE3o tinha.\nCanh\xE3o de Raspadinha|Tr\xEAs sabores e um estouro.\nVolante de Choque|Curva fechada, trov\xE3o aberto.\nPistola de Doce de Leite|Mineira, quieta e certeira.\nBacamarte de Feij\xE3o|Meio quilo por disparo.\nCata-Vento de Fogo|Quanto mais venta, mais queima.\nCajado de Estalactite|Pingou por mil anos at\xE9 virar isto.\nTridente Para-Raios|O c\xE9u mira, voc\xEA aponta.\nLan\xE7a-Jaca|Cai madura e cai pesada.\nEsquadro de A\xE7o|Noventa graus de dor.\nGarrucha Malagueta|Um tiro e a boca arde.\nSopro de Pinguim|Pequeno no tamanho, polar no bafo.\nPandeiro Trov\xE3o|Na palma da m\xE3o, o temporal.\nRegador Radioativo|As plantas cresceram. Muito.\n\xC2ncora Enferrujada|Afundou tr\xEAs navios e um valent\xE3o.\n')), to(Rarity_EPIC_getInstance(), read(this, '\nArco da Geada|A flecha chega antes do inverno.\nArraia El\xE9trica|Nada no ar e morde em volts.\nPolvo Girador|Oito bra\xE7os, nenhum abra\xE7o.\nOlho que Tudo V\xEA|Piscou, perdeu.\nEspada Vulc\xE2nica|Forjada em lava, ainda n\xE3o esfriou.\nBaleia Morteiro|Esguicha icebergs com carinho.\nEstrela do Trov\xE3o|Quatro pontas, um s\xF3 raio.\nSapo Cuspidor|A l\xEDngua alcan\xE7a. O cuspe tamb\xE9m.\nCarranca do Rio|Espantava mau esp\xEDrito. Agora ataca.\nMandala do Sol|Gira sorrindo, queima sorrindo.\nChifre de Narval|O unic\xF3rnio do mar n\xE3o brinca.\nMachado Tesla|Dois gumes e uma usina no meio.\nCaldeir\xE3o da Cuca|Cuidado, que ela vem pegar.\nLeque de Arara|Cinco penas e um voo certeiro.\nDrag\xE3ozinho de Bolso|Cabe na m\xE3o, n\xE3o cabe na jaula.\nLeque de Cristal|Abre bonito e fecha o tempo.\nGaiola do Raio|Prenderam um rel\xE2mpago. Ele quer sair.\nPlanta Carn\xEDvora|N\xE3o aceita adubo, aceita zumbi.\nGarra da On\xE7a|Hora de a on\xE7a beber \xE1gua.\nVulc\xE3o Port\xE1til|Leve a erup\xE7\xE3o para onde quiser.\nFloco Cortante|Nenhum \xE9 igual ao outro. Este \xE9 pior.\nEnguia El\xE9trica|Seiscentos volts de mau humor.\nColmeia Furiosa|Mel para voc\xEA, ferr\xE3o para eles.\nCiclone de L\xE2minas|Quinze folhas de a\xE7o e um vendaval.\nCetro de Rubi|A luz entra branca e sai fervendo.\nMartelo Iceberg|O pinguim veio junto.\nGlobo de Plasma|N\xE3o encoste. Eles encostam.\nCauda de Escorpi\xE3o|Vai em curva e chega em veneno.\nCaveira Coroada|O rei morreu atirando.\nBoca de Jacar\xE9|Sorriso largo, bafo de fogo.\nLustre Congelado|Caiu do teto do pal\xE1cio de gelo.\nSat\xE9lite Ca\xEDdo|Ainda pega sinal. E manda raio.\nL\xE2mina de Slime|Mole na m\xE3o, dura no monstro.\nMeteoro Engaiolado|Est\xE1 calmo. Por enquanto.\nF\xEAnix Bumerangue|Vai em chamas e renasce na volta.\nGarra do Caranguejo|Anda de lado, belisca de frente.\nLira do Trov\xE3o|Uma corda para cada raio.\nSerpente Espiral|Enrola, enrola e d\xE1 o bote.\nAmpulheta Solar|O tempo deles acabou.\nMotosserra de Lava|Corta, sela e assa.\nGlobo de Neve|Sacudiu, virou nevasca.\nCoroa El\xE9trica|Pesa na cabe\xE7a de quem leva.\nCogumelo Bazuca|Esporos em alta press\xE3o.\nLeque do Pav\xE3o|Todos os olhos em voc\xEA.\nTurbina de Magma|Decola parada e derrete tudo.\nBorboleta Boreal|Bateu as asas e o mundo congelou.\n')), to(Rarity_LEGENDARY_getInstance(), read(this, '\nNuvem Encarcerada|Uma tempestade inteira, de mau humor.\nOuroboros|A serpente que morde o pr\xF3prio destino.\nLe\xE3o Dourado|O rugido sai pelo cano.\nDrag\xE3o de Duas Cabe\xE7as|Uma discute, a outra cospe fogo.\nGal\xE1xia Congelada|Cem bilh\xF5es de estrelas na sua m\xE3o.\nOlho de Tup\xE3|Quando ele abre, o c\xE9u responde.\nFoice do P\xE2ntano|Tudo o que ela colhe vira brejo.\nPlaneta de Bolso|Com an\xE9is e gravidade pr\xF3pria.\nSol Cortante|Nasce na sua m\xE3o, se p\xF5e neles.\nUnic\xF3rnio de Gelo|Dizem que n\xE3o existe. Diga isso ao alvo.\nMedusa El\xE9trica|Dan\xE7a devagar, fulmina depressa.\nHidra Venenosa|Corte uma cabe\xE7a. Sobram cinco.\nFarol do Infinito|Guia os seus e apaga os outros.\nEspada do Sol Nascente|A primeira luz do \xFAltimo dia deles.\nMamute Glacial|Dormiu dez mil anos. Acordou bravo.\nFalc\xE3o Rel\xE2mpago|Voc\xEA ouve o trov\xE3o depois.\nBesouro Imperial|Joia de fara\xF3, canh\xE3o de guerra.\n\xD3rg\xE3o Celestial|Um acorde e o c\xE9u desaba.\nCarrossel Infernal|A volta mais quente do parque.\nCisne Boreal|Elegante at\xE9 o \xFAltimo suspiro deles.\nL\xE2mina Rel\xE2mpago|Um raio que aceitou ter cabo.\nC\xE1lice Venenoso|Um brinde ao fim deles.\nLua Crescente|Mansa na ida, cheia na volta.\nFuzil F\xEAnix|Cada tiro renasce mais forte.\nTrombeta do Inverno|Uma nota s\xF3 e tudo vira neve.\n\xC1tomo Vivo|O menor de todos e o que mais explode.\n\xC1rvore M\xE3e|Ela viu a floresta nascer. Defende at\xE9 hoje.\nMachado do Tit\xE3|S\xF3 levanta para quem merece.\nMeteoro do Ju\xEDzo|Ele olha para baixo e decide.\nEstrela do Norte|Sempre acha o caminho at\xE9 o alvo.\nCanh\xE3o Tesla Supremo|A cidade apaga. Ele acende.\nBoca do Abismo|Olhe para ela e ela olha de volta.\nRel\xF3gio do Destino|Marca a hora certa: a deles.\nPortal de Fogo|Do outro lado s\xF3 tem chama.\nTridente de Netuno|O mar inteiro cabe em tr\xEAs pontas.\nCasco do Trov\xE3o|Devagar, sempre e com raio.\nMorcego T\xF3xico|A noite ganhou asas e veneno.\nLocomotiva do Fim|Pr\xF3xima esta\xE7\xE3o: nenhuma.\nM\xE1scara Flamejante|Quem a veste fala a l\xEDngua do fogo.\nCoroa do Inverno|Reina onde tudo congela.\nPir\xE2mide Perdida|O olho acordou depois de cinco mil anos.\nRosa Assassina|Linda. N\xE3o cheire.\nCastelo Voador|Cerco completo, vindo de cima.\nCometa de Fogo|Passa uma vez. Basta.\nNavio Fantasma|Navega na neblina e atira do al\xE9m.\nGuitarra dos Deuses|O \xFAltimo solo que eles v\xE3o ouvir.\nBuraco Negro|Nem a luz escapa. Zumbi, ent\xE3o...\nOlho do Universo|Viu o come\xE7o. Est\xE1 vendo o fim deles.\nEspada do Apocalipse|Quando ela sai da bainha, a hist\xF3ria acaba.\n'))]);
+  this.jw_1 = "\nRolo de Massa|Abre pastel e abre cabe\xE7a.\nLata de Busca-P\xE9|Sardinha saiu, roj\xE3o entrou.\nCabide Gelado|Esqueceram no freezer. Ele n\xE3o perdoou.\nControle Remoto|Muda o zumbi de canal.\nBisnaga de Ketchup|A mancha n\xE3o sai. O zumbi, sim.\nEsfreg\xE3o Girat\xF3rio|Passa pano em ningu\xE9m.\nLanterna de Camel\xF4|Tr\xEAs pilhas e muita f\xE9.\nPeixe Congelado|Pescado ontem, duro para sempre.\nAbajur Bombardeiro|Uma ideia brilhante atr\xE1s da outra.\nPizza de Ontem|Borda recheada de vingan\xE7a.\nZarabatana de PVC|Sobrou cano da obra.\nMa\xE7arico de Cozinha|Carameliza pudim e monstro.\nVentilador de Mesa|S\xF3 tem uma velocidade: polar.\nAntena de TV|Com palha de a\xE7o pega at\xE9 choque.\nDesentupidor|J\xE1 viu coisas piores que zumbi.\nColher Catapulta|Brigadeiro servido a dist\xE2ncia.\nFerro de Passar|Deixa todo mundo lisinho.\nPistolinha d'\xC1gua|\xC1gua de geladeira, mira de recreio.\nSecador de Cabelo|Penteado arrepiado garantido.\nBatedeira de Bolo|Bate massa, bate monstro.\nEspelho de M\xE3o|O reflexo d\xF3i mais em quem \xE9 feio.\nTocha de Jornal|Not\xEDcia quente, extra, extra.\nForminha de Gelo|Oito cubos, oito galos na testa.\nDisco de CD|O melhor do ax\xE9, agora cortante.\nTubo de Cola|Gruda at\xE9 pensamento.\nSaleiro Nervoso|Uma pitada j\xE1 \xE9 demais.\nChurrasqueirinha|Domingo port\xE1til.\nL\xE2mpada Fria|Fluorescente, fr\xE1gil e furiosa.\nExtens\xE3o El\xE9trica|Cabe mais um na tomada.\nBalde de Slime|Fui eu que fiz, vi na internet.\nTampa de Panela|Sempre volta para a sua panela.\nGrampeador em Brasa|Documento quente, assine aqui.\nExtintor de Bolso|Apaga inc\xEAndio e m\xE1 inten\xE7\xE3o.\nPi\xE3o El\xE9trico|Roda, pi\xE3o. Roda e d\xE1 choque.\nMilk-Shake de Uva|Puxa pelo canudo e segura.\nSkate Velho|Manobra radical na testa.\n";
+  this.kw_1 = '\nCalota Flamejante|Caiu de um Opala em alta velocidade.\nFarol de Neblina|Ilumina o caminho e congela o resto.\nMachado Disjuntor|Quando cai, cai o bairro inteiro.\nMorteiro de A\xE7a\xED|Completo: granola, banana e explos\xE3o.\nDisco de Serra|Vai reto, volta reto, corta tudo.\nBesta de Garfos|Jantar servido a cem metros.\nAr de Ombro|Dezesseis graus e contando.\nMangual de Bateria|Chupeta no carro, choque no zumbi.\nMangueira de Catupiry|Original, cremosa e perigosa.\nChave de Grifo|Aperta parafuso e aperta o cerco.\nCatapulta de Acaraj\xE9|Quente ou frio? Quent\xEDssimo.\nFoice de Gelo|Colhe picol\xE9 e colhe monstro.\nArp\xE3o El\xE9trico|Peixe grande pede tomada grande.\nSanfona de Geleia|Toca xote e solta uva.\nEnceradeira|A da sua av\xF3. Ningu\xE9m para ela.\nLupa do Meio-Dia|Sol a pino e mira de formiga.\nPicareta Polar|Abre at\xE9 o freezer que travou.\nR\xE1dio Porrada|Volume no talo, grave no peito.\nFerradura Grudenta|D\xE1 sorte para quem joga.\nPistola de Pregos|Quadro torto nunca mais.\nEscapamento de Fusca|Barulho de rei, fogo de drag\xE3o.\nH\xE9lice de Lancha|Tirada da \xE1gua, ainda gelada.\nGuitarra do Trio|Solo de sete mil volts.\nMarreta de Goiabada|Falta s\xF3 o queijo.\nCanh\xE3o de Coco|\xC1gua fresca e pancada seca.\nGrelha Voadora|Picanha ao ponto de impacto.\nEspingarda de Sacol\xE9|Quatro sabores no pente.\nMegafone da Feira|Mo\xE7a bonita n\xE3o paga, zumbi apanha.\nBetoneira de M\xE3o|Mistura, gira e despeja.\nLuneta do Pirata|V\xEA longe e acerta mais longe.\nFac\xE3o em Brasa|Abre trilha onde n\xE3o tinha.\nCanh\xE3o de Raspadinha|Tr\xEAs sabores e um estouro.\nVolante de Choque|Curva fechada, trov\xE3o aberto.\nPistola de Doce de Leite|Mineira, quieta e certeira.\nBacamarte de Feij\xE3o|Meio quilo por disparo.\nCata-Vento de Fogo|Quanto mais venta, mais queima.\nCajado de Estalactite|Pingou por mil anos at\xE9 virar isto.\nTridente Para-Raios|O c\xE9u mira, voc\xEA aponta.\nLan\xE7a-Jaca|Cai madura e cai pesada.\nEsquadro de A\xE7o|Noventa graus de dor.\nGarrucha Malagueta|Um tiro e a boca arde.\nSopro de Pinguim|Pequeno no tamanho, polar no bafo.\nPandeiro Trov\xE3o|Na palma da m\xE3o, o temporal.\nRegador Radioativo|As plantas cresceram. Muito.\n\xC2ncora Enferrujada|Afundou tr\xEAs navios e um valent\xE3o.\n';
+  this.lw_1 = '\nArco da Geada|A flecha chega antes do inverno.\nArraia El\xE9trica|Nada no ar e morde em volts.\nPolvo Girador|Oito bra\xE7os, nenhum abra\xE7o.\nOlho que Tudo V\xEA|Piscou, perdeu.\nEspada Vulc\xE2nica|Forjada em lava, ainda n\xE3o esfriou.\nBaleia Morteiro|Esguicha icebergs com carinho.\nEstrela do Trov\xE3o|Quatro pontas, um s\xF3 raio.\nSapo Cuspidor|A l\xEDngua alcan\xE7a. O cuspe tamb\xE9m.\nCarranca do Rio|Espantava mau esp\xEDrito. Agora ataca.\nMandala do Sol|Gira sorrindo, queima sorrindo.\nChifre de Narval|O unic\xF3rnio do mar n\xE3o brinca.\nMachado Tesla|Dois gumes e uma usina no meio.\nCaldeir\xE3o da Cuca|Cuidado, que ela vem pegar.\nLeque de Arara|Cinco penas e um voo certeiro.\nDrag\xE3ozinho de Bolso|Cabe na m\xE3o, n\xE3o cabe na jaula.\nLeque de Cristal|Abre bonito e fecha o tempo.\nGaiola do Raio|Prenderam um rel\xE2mpago. Ele quer sair.\nPlanta Carn\xEDvora|N\xE3o aceita adubo, aceita zumbi.\nGarra da On\xE7a|Hora de a on\xE7a beber \xE1gua.\nVulc\xE3o Port\xE1til|Leve a erup\xE7\xE3o para onde quiser.\nFloco Cortante|Nenhum \xE9 igual ao outro. Este \xE9 pior.\nEnguia El\xE9trica|Seiscentos volts de mau humor.\nColmeia Furiosa|Mel para voc\xEA, ferr\xE3o para eles.\nCiclone de L\xE2minas|Quinze folhas de a\xE7o e um vendaval.\nCetro de Rubi|A luz entra branca e sai fervendo.\nMartelo Iceberg|O pinguim veio junto.\nGlobo de Plasma|N\xE3o encoste. Eles encostam.\nCauda de Escorpi\xE3o|Vai em curva e chega em veneno.\nCaveira Coroada|O rei morreu atirando.\nBoca de Jacar\xE9|Sorriso largo, bafo de fogo.\nLustre Congelado|Caiu do teto do pal\xE1cio de gelo.\nSat\xE9lite Ca\xEDdo|Ainda pega sinal. E manda raio.\nL\xE2mina de Slime|Mole na m\xE3o, dura no monstro.\nMeteoro Engaiolado|Est\xE1 calmo. Por enquanto.\nF\xEAnix Bumerangue|Vai em chamas e renasce na volta.\nGarra do Caranguejo|Anda de lado, belisca de frente.\nLira do Trov\xE3o|Uma corda para cada raio.\nSerpente Espiral|Enrola, enrola e d\xE1 o bote.\nAmpulheta Solar|O tempo deles acabou.\nMotosserra de Lava|Corta, sela e assa.\nGlobo de Neve|Sacudiu, virou nevasca.\nCoroa El\xE9trica|Pesa na cabe\xE7a de quem leva.\nCogumelo Bazuca|Esporos em alta press\xE3o.\nLeque do Pav\xE3o|Todos os olhos em voc\xEA.\nTurbina de Magma|Decola parada e derrete tudo.\nBorboleta Boreal|Bateu as asas e o mundo congelou.\n';
+  this.mw_1 = '\nNuvem Encarcerada|Uma tempestade inteira, de mau humor.\nOuroboros|A serpente que morde o pr\xF3prio destino.\nLe\xE3o Dourado|O rugido sai pelo cano.\nDrag\xE3o de Duas Cabe\xE7as|Uma discute, a outra cospe fogo.\nGal\xE1xia Congelada|Cem bilh\xF5es de estrelas na sua m\xE3o.\nOlho de Tup\xE3|Quando ele abre, o c\xE9u responde.\nFoice do P\xE2ntano|Tudo o que ela colhe vira brejo.\nPlaneta de Bolso|Com an\xE9is e gravidade pr\xF3pria.\nSol Cortante|Nasce na sua m\xE3o, se p\xF5e neles.\nUnic\xF3rnio de Gelo|Dizem que n\xE3o existe. Diga isso ao alvo.\nMedusa El\xE9trica|Dan\xE7a devagar, fulmina depressa.\nHidra Venenosa|Corte uma cabe\xE7a. Sobram cinco.\nFarol do Infinito|Guia os seus e apaga os outros.\nEspada do Sol Nascente|A primeira luz do \xFAltimo dia deles.\nMamute Glacial|Dormiu dez mil anos. Acordou bravo.\nFalc\xE3o Rel\xE2mpago|Voc\xEA ouve o trov\xE3o depois.\nBesouro Imperial|Joia de fara\xF3, canh\xE3o de guerra.\n\xD3rg\xE3o Celestial|Um acorde e o c\xE9u desaba.\nCarrossel Infernal|A volta mais quente do parque.\nCisne Boreal|Elegante at\xE9 o \xFAltimo suspiro deles.\nL\xE2mina Rel\xE2mpago|Um raio que aceitou ter cabo.\nC\xE1lice Venenoso|Um brinde ao fim deles.\nLua Crescente|Mansa na ida, cheia na volta.\nFuzil F\xEAnix|Cada tiro renasce mais forte.\nTrombeta do Inverno|Uma nota s\xF3 e tudo vira neve.\n\xC1tomo Vivo|O menor de todos e o que mais explode.\n\xC1rvore M\xE3e|Ela viu a floresta nascer. Defende at\xE9 hoje.\nMachado do Tit\xE3|S\xF3 levanta para quem merece.\nMeteoro do Ju\xEDzo|Ele olha para baixo e decide.\nEstrela do Norte|Sempre acha o caminho at\xE9 o alvo.\nCanh\xE3o Tesla Supremo|A cidade apaga. Ele acende.\nBoca do Abismo|Olhe para ela e ela olha de volta.\nRel\xF3gio do Destino|Marca a hora certa: a deles.\nPortal de Fogo|Do outro lado s\xF3 tem chama.\nTridente de Netuno|O mar inteiro cabe em tr\xEAs pontas.\nCasco do Trov\xE3o|Devagar, sempre e com raio.\nMorcego T\xF3xico|A noite ganhou asas e veneno.\nLocomotiva do Fim|Pr\xF3xima esta\xE7\xE3o: nenhuma.\nM\xE1scara Flamejante|Quem a veste fala a l\xEDngua do fogo.\nCoroa do Inverno|Reina onde tudo congela.\nPir\xE2mide Perdida|O olho acordou depois de cinco mil anos.\nRosa Assassina|Linda. N\xE3o cheire.\nCastelo Voador|Cerco completo, vindo de cima.\nCometa de Fogo|Passa uma vez. Basta.\nNavio Fantasma|Navega na neblina e atira do al\xE9m.\nGuitarra dos Deuses|O \xFAltimo solo que eles v\xE3o ouvir.\nBuraco Negro|Nem a luz escapa. Zumbi, ent\xE3o...\nOlho do Universo|Viu o come\xE7o. Est\xE1 vendo o fim deles.\nEspada do Apocalipse|Quando ela sai da bainha, a hist\xF3ria acaba.\n';
+  this.nw_1 = mapOf([to(Rarity_COMMON_getInstance(), read(this, "\nRolo de Massa|Abre pastel e abre cabe\xE7a.\nLata de Busca-P\xE9|Sardinha saiu, roj\xE3o entrou.\nCabide Gelado|Esqueceram no freezer. Ele n\xE3o perdoou.\nControle Remoto|Muda o zumbi de canal.\nBisnaga de Ketchup|A mancha n\xE3o sai. O zumbi, sim.\nEsfreg\xE3o Girat\xF3rio|Passa pano em ningu\xE9m.\nLanterna de Camel\xF4|Tr\xEAs pilhas e muita f\xE9.\nPeixe Congelado|Pescado ontem, duro para sempre.\nAbajur Bombardeiro|Uma ideia brilhante atr\xE1s da outra.\nPizza de Ontem|Borda recheada de vingan\xE7a.\nZarabatana de PVC|Sobrou cano da obra.\nMa\xE7arico de Cozinha|Carameliza pudim e monstro.\nVentilador de Mesa|S\xF3 tem uma velocidade: polar.\nAntena de TV|Com palha de a\xE7o pega at\xE9 choque.\nDesentupidor|J\xE1 viu coisas piores que zumbi.\nColher Catapulta|Brigadeiro servido a dist\xE2ncia.\nFerro de Passar|Deixa todo mundo lisinho.\nPistolinha d'\xC1gua|\xC1gua de geladeira, mira de recreio.\nSecador de Cabelo|Penteado arrepiado garantido.\nBatedeira de Bolo|Bate massa, bate monstro.\nEspelho de M\xE3o|O reflexo d\xF3i mais em quem \xE9 feio.\nTocha de Jornal|Not\xEDcia quente, extra, extra.\nForminha de Gelo|Oito cubos, oito galos na testa.\nDisco de CD|O melhor do ax\xE9, agora cortante.\nTubo de Cola|Gruda at\xE9 pensamento.\nSaleiro Nervoso|Uma pitada j\xE1 \xE9 demais.\nChurrasqueirinha|Domingo port\xE1til.\nL\xE2mpada Fria|Fluorescente, fr\xE1gil e furiosa.\nExtens\xE3o El\xE9trica|Cabe mais um na tomada.\nBalde de Slime|Fui eu que fiz, vi na internet.\nTampa de Panela|Sempre volta para a sua panela.\nGrampeador em Brasa|Documento quente, assine aqui.\nExtintor de Bolso|Apaga inc\xEAndio e m\xE1 inten\xE7\xE3o.\nPi\xE3o El\xE9trico|Roda, pi\xE3o. Roda e d\xE1 choque.\nMilk-Shake de Uva|Puxa pelo canudo e segura.\nSkate Velho|Manobra radical na testa.\n")), to(Rarity_RARE_getInstance(), read(this, '\nCalota Flamejante|Caiu de um Opala em alta velocidade.\nFarol de Neblina|Ilumina o caminho e congela o resto.\nMachado Disjuntor|Quando cai, cai o bairro inteiro.\nMorteiro de A\xE7a\xED|Completo: granola, banana e explos\xE3o.\nDisco de Serra|Vai reto, volta reto, corta tudo.\nBesta de Garfos|Jantar servido a cem metros.\nAr de Ombro|Dezesseis graus e contando.\nMangual de Bateria|Chupeta no carro, choque no zumbi.\nMangueira de Catupiry|Original, cremosa e perigosa.\nChave de Grifo|Aperta parafuso e aperta o cerco.\nCatapulta de Acaraj\xE9|Quente ou frio? Quent\xEDssimo.\nFoice de Gelo|Colhe picol\xE9 e colhe monstro.\nArp\xE3o El\xE9trico|Peixe grande pede tomada grande.\nSanfona de Geleia|Toca xote e solta uva.\nEnceradeira|A da sua av\xF3. Ningu\xE9m para ela.\nLupa do Meio-Dia|Sol a pino e mira de formiga.\nPicareta Polar|Abre at\xE9 o freezer que travou.\nR\xE1dio Porrada|Volume no talo, grave no peito.\nFerradura Grudenta|D\xE1 sorte para quem joga.\nPistola de Pregos|Quadro torto nunca mais.\nEscapamento de Fusca|Barulho de rei, fogo de drag\xE3o.\nH\xE9lice de Lancha|Tirada da \xE1gua, ainda gelada.\nGuitarra do Trio|Solo de sete mil volts.\nMarreta de Goiabada|Falta s\xF3 o queijo.\nCanh\xE3o de Coco|\xC1gua fresca e pancada seca.\nGrelha Voadora|Picanha ao ponto de impacto.\nEspingarda de Sacol\xE9|Quatro sabores no pente.\nMegafone da Feira|Mo\xE7a bonita n\xE3o paga, zumbi apanha.\nBetoneira de M\xE3o|Mistura, gira e despeja.\nLuneta do Pirata|V\xEA longe e acerta mais longe.\nFac\xE3o em Brasa|Abre trilha onde n\xE3o tinha.\nCanh\xE3o de Raspadinha|Tr\xEAs sabores e um estouro.\nVolante de Choque|Curva fechada, trov\xE3o aberto.\nPistola de Doce de Leite|Mineira, quieta e certeira.\nBacamarte de Feij\xE3o|Meio quilo por disparo.\nCata-Vento de Fogo|Quanto mais venta, mais queima.\nCajado de Estalactite|Pingou por mil anos at\xE9 virar isto.\nTridente Para-Raios|O c\xE9u mira, voc\xEA aponta.\nLan\xE7a-Jaca|Cai madura e cai pesada.\nEsquadro de A\xE7o|Noventa graus de dor.\nGarrucha Malagueta|Um tiro e a boca arde.\nSopro de Pinguim|Pequeno no tamanho, polar no bafo.\nPandeiro Trov\xE3o|Na palma da m\xE3o, o temporal.\nRegador Radioativo|As plantas cresceram. Muito.\n\xC2ncora Enferrujada|Afundou tr\xEAs navios e um valent\xE3o.\n')), to(Rarity_EPIC_getInstance(), read(this, '\nArco da Geada|A flecha chega antes do inverno.\nArraia El\xE9trica|Nada no ar e morde em volts.\nPolvo Girador|Oito bra\xE7os, nenhum abra\xE7o.\nOlho que Tudo V\xEA|Piscou, perdeu.\nEspada Vulc\xE2nica|Forjada em lava, ainda n\xE3o esfriou.\nBaleia Morteiro|Esguicha icebergs com carinho.\nEstrela do Trov\xE3o|Quatro pontas, um s\xF3 raio.\nSapo Cuspidor|A l\xEDngua alcan\xE7a. O cuspe tamb\xE9m.\nCarranca do Rio|Espantava mau esp\xEDrito. Agora ataca.\nMandala do Sol|Gira sorrindo, queima sorrindo.\nChifre de Narval|O unic\xF3rnio do mar n\xE3o brinca.\nMachado Tesla|Dois gumes e uma usina no meio.\nCaldeir\xE3o da Cuca|Cuidado, que ela vem pegar.\nLeque de Arara|Cinco penas e um voo certeiro.\nDrag\xE3ozinho de Bolso|Cabe na m\xE3o, n\xE3o cabe na jaula.\nLeque de Cristal|Abre bonito e fecha o tempo.\nGaiola do Raio|Prenderam um rel\xE2mpago. Ele quer sair.\nPlanta Carn\xEDvora|N\xE3o aceita adubo, aceita zumbi.\nGarra da On\xE7a|Hora de a on\xE7a beber \xE1gua.\nVulc\xE3o Port\xE1til|Leve a erup\xE7\xE3o para onde quiser.\nFloco Cortante|Nenhum \xE9 igual ao outro. Este \xE9 pior.\nEnguia El\xE9trica|Seiscentos volts de mau humor.\nColmeia Furiosa|Mel para voc\xEA, ferr\xE3o para eles.\nCiclone de L\xE2minas|Quinze folhas de a\xE7o e um vendaval.\nCetro de Rubi|A luz entra branca e sai fervendo.\nMartelo Iceberg|O pinguim veio junto.\nGlobo de Plasma|N\xE3o encoste. Eles encostam.\nCauda de Escorpi\xE3o|Vai em curva e chega em veneno.\nCaveira Coroada|O rei morreu atirando.\nBoca de Jacar\xE9|Sorriso largo, bafo de fogo.\nLustre Congelado|Caiu do teto do pal\xE1cio de gelo.\nSat\xE9lite Ca\xEDdo|Ainda pega sinal. E manda raio.\nL\xE2mina de Slime|Mole na m\xE3o, dura no monstro.\nMeteoro Engaiolado|Est\xE1 calmo. Por enquanto.\nF\xEAnix Bumerangue|Vai em chamas e renasce na volta.\nGarra do Caranguejo|Anda de lado, belisca de frente.\nLira do Trov\xE3o|Uma corda para cada raio.\nSerpente Espiral|Enrola, enrola e d\xE1 o bote.\nAmpulheta Solar|O tempo deles acabou.\nMotosserra de Lava|Corta, sela e assa.\nGlobo de Neve|Sacudiu, virou nevasca.\nCoroa El\xE9trica|Pesa na cabe\xE7a de quem leva.\nCogumelo Bazuca|Esporos em alta press\xE3o.\nLeque do Pav\xE3o|Todos os olhos em voc\xEA.\nTurbina de Magma|Decola parada e derrete tudo.\nBorboleta Boreal|Bateu as asas e o mundo congelou.\n')), to(Rarity_LEGENDARY_getInstance(), read(this, '\nNuvem Encarcerada|Uma tempestade inteira, de mau humor.\nOuroboros|A serpente que morde o pr\xF3prio destino.\nLe\xE3o Dourado|O rugido sai pelo cano.\nDrag\xE3o de Duas Cabe\xE7as|Uma discute, a outra cospe fogo.\nGal\xE1xia Congelada|Cem bilh\xF5es de estrelas na sua m\xE3o.\nOlho de Tup\xE3|Quando ele abre, o c\xE9u responde.\nFoice do P\xE2ntano|Tudo o que ela colhe vira brejo.\nPlaneta de Bolso|Com an\xE9is e gravidade pr\xF3pria.\nSol Cortante|Nasce na sua m\xE3o, se p\xF5e neles.\nUnic\xF3rnio de Gelo|Dizem que n\xE3o existe. Diga isso ao alvo.\nMedusa El\xE9trica|Dan\xE7a devagar, fulmina depressa.\nHidra Venenosa|Corte uma cabe\xE7a. Sobram cinco.\nFarol do Infinito|Guia os seus e apaga os outros.\nEspada do Sol Nascente|A primeira luz do \xFAltimo dia deles.\nMamute Glacial|Dormiu dez mil anos. Acordou bravo.\nFalc\xE3o Rel\xE2mpago|Voc\xEA ouve o trov\xE3o depois.\nBesouro Imperial|Joia de fara\xF3, canh\xE3o de guerra.\n\xD3rg\xE3o Celestial|Um acorde e o c\xE9u desaba.\nCarrossel Infernal|A volta mais quente do parque.\nCisne Boreal|Elegante at\xE9 o \xFAltimo suspiro deles.\nL\xE2mina Rel\xE2mpago|Um raio que aceitou ter cabo.\nC\xE1lice Venenoso|Um brinde ao fim deles.\nLua Crescente|Mansa na ida, cheia na volta.\nFuzil F\xEAnix|Cada tiro renasce mais forte.\nTrombeta do Inverno|Uma nota s\xF3 e tudo vira neve.\n\xC1tomo Vivo|O menor de todos e o que mais explode.\n\xC1rvore M\xE3e|Ela viu a floresta nascer. Defende at\xE9 hoje.\nMachado do Tit\xE3|S\xF3 levanta para quem merece.\nMeteoro do Ju\xEDzo|Ele olha para baixo e decide.\nEstrela do Norte|Sempre acha o caminho at\xE9 o alvo.\nCanh\xE3o Tesla Supremo|A cidade apaga. Ele acende.\nBoca do Abismo|Olhe para ela e ela olha de volta.\nRel\xF3gio do Destino|Marca a hora certa: a deles.\nPortal de Fogo|Do outro lado s\xF3 tem chama.\nTridente de Netuno|O mar inteiro cabe em tr\xEAs pontas.\nCasco do Trov\xE3o|Devagar, sempre e com raio.\nMorcego T\xF3xico|A noite ganhou asas e veneno.\nLocomotiva do Fim|Pr\xF3xima esta\xE7\xE3o: nenhuma.\nM\xE1scara Flamejante|Quem a veste fala a l\xEDngua do fogo.\nCoroa do Inverno|Reina onde tudo congela.\nPir\xE2mide Perdida|O olho acordou depois de cinco mil anos.\nRosa Assassina|Linda. N\xE3o cheire.\nCastelo Voador|Cerco completo, vindo de cima.\nCometa de Fogo|Passa uma vez. Basta.\nNavio Fantasma|Navega na neblina e atira do al\xE9m.\nGuitarra dos Deuses|O \xFAltimo solo que eles v\xE3o ouvir.\nBuraco Negro|Nem a luz escapa. Zumbi, ent\xE3o...\nOlho do Universo|Viu o come\xE7o. Est\xE1 vendo o fim deles.\nEspada do Apocalipse|Quando ela sai da bainha, a hist\xF3ria acaba.\n'))]);
 }
-protoOf(WeaponNames).lw = function (rarity) {
-  return getValue(this.kw_1, rarity);
+protoOf(WeaponNames).ow = function (rarity) {
+  return getValue(this.nw_1, rarity);
 };
 var WeaponNames_instance;
 function WeaponNames_getInstance() {
@@ -15110,100 +15404,100 @@ function Player(p, x, y) {
   this.tk_1 = y;
   this.uk_1 = 0.0;
   this.vk_1 = 0;
-  this.wk_1 = 0.6;
-  this.xk_1 = this.rk_1.cp();
-  this.yk_1 = emptyList();
-  this.zk_1 = 0;
-  this.al_1 = false;
+  this.wk_1 = Prestigio_getInstance().l18(this.rk_1.q15());
+  this.xk_1 = 0.6;
+  this.yk_1 = this.rk_1.dp();
+  this.zk_1 = emptyList();
+  this.al_1 = 0;
   this.bl_1 = false;
   this.cl_1 = false;
-  this.dl_1 = 0;
-  this.el_1 = false;
-  this.fl_1 = 0.0;
+  this.dl_1 = false;
+  this.el_1 = 0;
+  this.fl_1 = false;
   this.gl_1 = 0.0;
-  this.hl_1 = 0;
-  this.il_1 = 0.0;
+  this.hl_1 = 0.0;
+  this.il_1 = 0;
   this.jl_1 = 0.0;
   this.kl_1 = 0.0;
   this.ll_1 = 0.0;
-  this.ml_1 = false;
-  this.nl_1 = -1.0;
-  this.ol_1 = 0.0;
+  this.ml_1 = 0.0;
+  this.nl_1 = false;
+  this.ol_1 = -1.0;
+  this.pl_1 = 0.0;
   var tmp = this;
   // Inline function 'kotlin.doubleArrayOf' call
-  tmp.pl_1 = new Float64Array([0.0, 0.0]);
-  this.ql_1 = 0.0;
+  tmp.ql_1 = new Float64Array([0.0, 0.0]);
   this.rl_1 = 0.0;
   this.sl_1 = 0.0;
   this.tl_1 = 0.0;
-  this.ul_1 = 0;
-  this.vl_1 = 0.0;
-  this.wl_1 = '';
-  this.xl_1 = false;
-  this.yl_1 = 0.0;
-  this.zl_1 = 0;
-  this.am_1 = 0.0;
-  this.bm_1 = -1;
-  this.cm_1 = 0;
-  this.dm_1 = 0.0;
+  this.ul_1 = 0.0;
+  this.vl_1 = 0;
+  this.wl_1 = 0.0;
+  this.xl_1 = '';
+  this.yl_1 = false;
+  this.zl_1 = 0.0;
+  this.am_1 = 0;
+  this.bm_1 = 0.0;
+  this.cm_1 = -1;
+  this.dm_1 = 0;
   this.em_1 = 0.0;
-  this.fm_1 = -1;
-  this.gm_1 = 0.0;
+  this.fm_1 = 0.0;
+  this.gm_1 = -1;
   this.hm_1 = 0.0;
-  this.im_1 = false;
-  this.jm_1 = 0.0;
-  this.km_1 = ArrayList_init_$Create$_0();
-  this.lm_1 = -1;
-  this.mm_1 = 0.0;
-  this.nm_1 = true;
-  this.om_1 = '';
-  this.pm_1 = null;
-  this.qm_1 = '';
-  this.rm_1 = null;
+  this.im_1 = 0.0;
+  this.jm_1 = false;
+  this.km_1 = 0.0;
+  this.lm_1 = ArrayList_init_$Create$_0();
+  this.mm_1 = -1;
+  this.nm_1 = 0.0;
+  this.om_1 = true;
+  this.pm_1 = '';
+  this.qm_1 = null;
+  this.rm_1 = '';
   this.sm_1 = null;
-  this.tm_1 = new Float64Array(2);
-  this.um_1 = 0.0;
+  this.tm_1 = null;
+  this.um_1 = new Float64Array(2);
   this.vm_1 = 0.0;
   this.wm_1 = 0.0;
   this.xm_1 = 0.0;
   this.ym_1 = 0.0;
   this.zm_1 = 0.0;
-  this.an_1 = 90.0;
-  this.bn_1 = HashSet_init_$Create$();
-  this.cn_1 = 0;
-  this.dn_1 = 8.0;
-  this.en_1 = 0.0;
+  this.an_1 = 0.0;
+  this.bn_1 = 90.0;
+  this.cn_1 = HashSet_init_$Create$();
+  this.dn_1 = 0;
+  this.en_1 = 8.0;
+  this.fn_1 = 0.0;
 }
-protoOf(Player).hn = function () {
-  return this.rk_1.uo_1;
+protoOf(Player).in = function () {
+  return this.rk_1.vo_1;
 };
-protoOf(Player).fn = function () {
-  return this.nl_1 < 0;
+protoOf(Player).gn = function () {
+  return this.ol_1 < 0;
 };
 function Enemy(id, k, lvl, x, y, level, skin, mod) {
   mod = mod === VOID ? 0 : mod;
-  this.bq_1 = id;
-  this.cq_1 = k;
-  this.dq_1 = lvl;
-  this.eq_1 = x;
-  this.fq_1 = y;
-  this.gq_1 = level;
-  this.hq_1 = skin;
-  this.iq_1 = mod;
-  this.jq_1 = this.iq_1 === 3 ? 1.35 : this.cq_1.js_1.equals(Brain_MINIBOSS_getInstance()) ? 1.18 : 1.0;
-  this.kq_1 = this.cq_1.ks_1 * Balance_instance.o18(this.dq_1) * (this.iq_1 === 3 ? 2.3 : this.iq_1 === 2 ? 0.85 : 1.0);
-  this.lq_1 = this.kq_1;
-  this.mq_1 = this.cq_1.ls_1 * Balance_instance.p18(this.dq_1) * (this.iq_1 === 3 ? 1.35 : 1.0);
-  this.nq_1 = this.cq_1.ms_1 * Balance_instance.q18(this.dq_1) * (this.iq_1 === 2 ? 1.55 : this.iq_1 === 3 ? 0.85 : 1.0);
-  this.oq_1 = this.iq_1 === 1 ? 2 : 0;
-  this.pq_1 = 0.0;
-  this.qq_1 = 1.5;
-  this.rq_1 = 0;
-  this.sq_1 = 0.0;
-  this.tq_1 = 0.6;
-  this.uq_1 = 0.0;
-  this.vq_1 = 0;
-  this.wq_1 = 0.0;
+  this.cq_1 = id;
+  this.dq_1 = k;
+  this.eq_1 = lvl;
+  this.fq_1 = x;
+  this.gq_1 = y;
+  this.hq_1 = level;
+  this.iq_1 = skin;
+  this.jq_1 = mod;
+  this.kq_1 = this.jq_1 === 3 ? 1.35 : this.dq_1.ks_1.equals(Brain_MINIBOSS_getInstance()) ? 1.18 : 1.0;
+  this.lq_1 = this.dq_1.ls_1 * Balance_instance.n19(this.eq_1) * (this.jq_1 === 3 ? 2.3 : this.jq_1 === 2 ? 0.85 : 1.0);
+  this.mq_1 = this.lq_1;
+  this.nq_1 = this.dq_1.ms_1 * Balance_instance.o19(this.eq_1) * (this.jq_1 === 3 ? 1.35 : 1.0);
+  this.oq_1 = this.dq_1.ns_1 * Balance_instance.p19(this.eq_1) * (this.jq_1 === 2 ? 1.55 : this.jq_1 === 3 ? 0.85 : 1.0);
+  this.pq_1 = this.jq_1 === 1 ? 2 : 0;
+  this.qq_1 = 0.0;
+  this.rq_1 = 1.5;
+  this.sq_1 = 0;
+  this.tq_1 = 0.0;
+  this.uq_1 = 0.6;
+  this.vq_1 = 0.0;
+  this.wq_1 = 0;
   this.xq_1 = 0.0;
   this.yq_1 = 0.0;
   this.zq_1 = 0.0;
@@ -15212,162 +15506,163 @@ function Enemy(id, k, lvl, x, y, level, skin, mod) {
   this.cr_1 = 0.0;
   this.dr_1 = 0.0;
   this.er_1 = 0.0;
-  this.fr_1 = false;
-  this.gr_1 = emptyList();
-  this.hr_1 = 0;
-  this.ir_1 = 0.0;
-  this.jr_1 = '';
+  this.fr_1 = 0.0;
+  this.gr_1 = false;
+  this.hr_1 = emptyList();
+  this.ir_1 = 0;
+  this.jr_1 = 0.0;
   this.kr_1 = '';
-  this.lr_1 = 0.0;
+  this.lr_1 = '';
   this.mr_1 = 0.0;
-  this.nr_1 = 0;
+  this.nr_1 = 0.0;
   this.or_1 = 0;
-  this.pr_1 = false;
-  this.qr_1 = 0;
+  this.pr_1 = 0;
+  this.qr_1 = false;
   this.rr_1 = 0;
-  this.sr_1 = 0.0;
-  this.tr_1 = '';
-  this.ur_1 = 6.0;
-  this.vr_1 = 0;
-  this.wr_1 = null;
-  this.xr_1 = 0.0;
+  this.sr_1 = 0;
+  this.tr_1 = 0.0;
+  this.ur_1 = '';
+  this.vr_1 = 6.0;
+  this.wr_1 = 0;
+  this.xr_1 = null;
   this.yr_1 = 0.0;
   this.zr_1 = 0.0;
   this.as_1 = 0.0;
   this.bs_1 = 0.0;
-  this.cs_1 = false;
-  this.ds_1 = 9.0;
-  this.es_1 = 1;
+  this.cs_1 = 0.0;
+  this.ds_1 = false;
+  this.es_1 = 9.0;
+  this.fs_1 = 1;
 }
-protoOf(Enemy).d15 = function () {
-  return this.cq_1.os_1 * this.jq_1;
+protoOf(Enemy).v15 = function () {
+  return this.dq_1.ps_1 * this.kq_1;
 };
-protoOf(Enemy).r18 = function () {
-  return this.cq_1.ps_1 * this.jq_1;
+protoOf(Enemy).q19 = function () {
+  return this.dq_1.qs_1 * this.kq_1;
 };
-protoOf(Enemy).fs = function () {
-  return this.lq_1 <= 0;
+protoOf(Enemy).gs = function () {
+  return this.mq_1 <= 0;
 };
 function Shot(id, kind, owner, weapon, x, y, z, vx, vy, vz, life, dmg, aoe, fx, head, target, bite) {
   bite = bite === VOID ? 0.0 : bite;
-  this.s18_1 = id;
-  this.t18_1 = kind;
-  this.u18_1 = owner;
-  this.v18_1 = weapon;
-  this.w18_1 = x;
-  this.x18_1 = y;
-  this.y18_1 = z;
-  this.z18_1 = vx;
-  this.a19_1 = vy;
-  this.b19_1 = vz;
-  this.c19_1 = life;
-  this.d19_1 = dmg;
-  this.e19_1 = aoe;
-  this.f19_1 = fx;
-  this.g19_1 = head;
-  this.h19_1 = target;
-  this.i19_1 = bite;
-  this.j19_1 = HashSet_init_$Create$();
-  this.k19_1 = false;
+  this.r19_1 = id;
+  this.s19_1 = kind;
+  this.t19_1 = owner;
+  this.u19_1 = weapon;
+  this.v19_1 = x;
+  this.w19_1 = y;
+  this.x19_1 = z;
+  this.y19_1 = vx;
+  this.z19_1 = vy;
+  this.a1a_1 = vz;
+  this.b1a_1 = life;
+  this.c1a_1 = dmg;
+  this.d1a_1 = aoe;
+  this.e1a_1 = fx;
+  this.f1a_1 = head;
+  this.g1a_1 = target;
+  this.h1a_1 = bite;
+  this.i1a_1 = HashSet_init_$Create$();
+  this.j1a_1 = false;
 }
-protoOf(Shot).l19 = function () {
-  return this.t18_1 === 'lob' || this.t18_1 === 'elob';
+protoOf(Shot).k1a = function () {
+  return this.s19_1 === 'lob' || this.s19_1 === 'elob';
 };
 function Pickup(id, kind, x, y, z, floor, vx, vy, vz, life) {
-  this.m19_1 = id;
-  this.n19_1 = kind;
-  this.o19_1 = x;
-  this.p19_1 = y;
-  this.q19_1 = z;
-  this.r19_1 = floor;
-  this.s19_1 = vx;
-  this.t19_1 = vy;
-  this.u19_1 = vz;
-  this.v19_1 = life;
-}
-function Survivor(id, skin, x, y, z, leader) {
-  this.j15_1 = id;
-  this.k15_1 = skin;
-  this.l15_1 = x;
-  this.m15_1 = y;
-  this.n15_1 = z;
-  this.o15_1 = leader;
-}
-function Decoy(owner, x, y, z, life) {
-  this.w19_1 = owner;
-  this.x19_1 = x;
-  this.y19_1 = y;
-  this.z19_1 = z;
-  this.a1a_1 = life;
-}
-function Cloud(kind, x, y, z, r, life, bite, tick) {
-  tick = tick === VOID ? 0.5 : tick;
-  this.b1a_1 = kind;
-  this.c1a_1 = x;
-  this.d1a_1 = y;
-  this.e1a_1 = z;
-  this.f1a_1 = r;
-  this.g1a_1 = life;
-  this.h1a_1 = bite;
-  this.i1a_1 = tick;
-}
-function Magia(pl, pw, nivel, mul, x, y, z, ang, tx, ty) {
-  this.j1a_1 = pl;
-  this.k1a_1 = pw;
-  this.l1a_1 = nivel;
-  this.m1a_1 = mul;
+  this.l1a_1 = id;
+  this.m1a_1 = kind;
   this.n1a_1 = x;
   this.o1a_1 = y;
   this.p1a_1 = z;
-  this.q1a_1 = ang;
-  this.r1a_1 = tx;
-  this.s1a_1 = ty;
-  this.t1a_1 = 0.0;
-  this.u1a_1 = new Int32Array(this.k1a_1.ly_1.n());
-  this.v1a_1 = new Int32Array(this.k1a_1.ly_1.n());
-  this.w1a_1 = HashMap_init_$Create$();
-  this.x1a_1 = HashSet_init_$Create$();
+  this.q1a_1 = floor;
+  this.r1a_1 = vx;
+  this.s1a_1 = vy;
+  this.t1a_1 = vz;
+  this.u1a_1 = life;
+}
+function Survivor(id, skin, x, y, z, leader) {
+  this.b16_1 = id;
+  this.c16_1 = skin;
+  this.d16_1 = x;
+  this.e16_1 = y;
+  this.f16_1 = z;
+  this.g16_1 = leader;
+}
+function Decoy(owner, x, y, z, life) {
+  this.v1a_1 = owner;
+  this.w1a_1 = x;
+  this.x1a_1 = y;
+  this.y1a_1 = z;
+  this.z1a_1 = life;
+}
+function Cloud(kind, x, y, z, r, life, bite, tick) {
+  tick = tick === VOID ? 0.5 : tick;
+  this.a1b_1 = kind;
+  this.b1b_1 = x;
+  this.c1b_1 = y;
+  this.d1b_1 = z;
+  this.e1b_1 = r;
+  this.f1b_1 = life;
+  this.g1b_1 = bite;
+  this.h1b_1 = tick;
+}
+function Magia(pl, pw, nivel, mul, x, y, z, ang, tx, ty) {
+  this.i1b_1 = pl;
+  this.j1b_1 = pw;
+  this.k1b_1 = nivel;
+  this.l1b_1 = mul;
+  this.m1b_1 = x;
+  this.n1b_1 = y;
+  this.o1b_1 = z;
+  this.p1b_1 = ang;
+  this.q1b_1 = tx;
+  this.r1b_1 = ty;
+  this.s1b_1 = 0.0;
+  this.t1b_1 = new Int32Array(this.j1b_1.vy_1.n());
+  this.u1b_1 = new Int32Array(this.j1b_1.vy_1.n());
+  this.v1b_1 = HashMap_init_$Create$();
+  this.w1b_1 = HashSet_init_$Create$();
 }
 function Balance() {
 }
-protoOf(Balance).o18 = function (l) {
+protoOf(Balance).n19 = function (l) {
   var tmp = 1 + 0.2 * (l - 1 | 0);
   // Inline function 'kotlin.math.pow' call
   var x = coerceAtMost_1(l - 1 | 0, 100);
   return tmp * Math.pow(1.018, x);
 };
-protoOf(Balance).p18 = function (l) {
+protoOf(Balance).o19 = function (l) {
   return 1.1 + 0.12 * (l - 1 | 0);
 };
-protoOf(Balance).q18 = function (l) {
+protoOf(Balance).p19 = function (l) {
   // Inline function 'kotlin.math.min' call
   var b = 1.05 + 0.012 * (l - 1 | 0);
   return Math.min(1.4, b);
 };
-protoOf(Balance).y1a = function (l) {
+protoOf(Balance).x1b = function (l) {
   return coerceIn((l - 3 | 0) * 0.024, 0.0, 0.4);
 };
-protoOf(Balance).z1a = function (l, tide, night) {
+protoOf(Balance).y1b = function (l, tide, night) {
   var tmp = 5.0 + 4.0 * tide;
   // Inline function 'kotlin.math.min' call
   var b = l * 0.18;
   var tmp$ret$0 = Math.min(5.0, b);
   return numberToInt((tmp + tmp$ret$0) * (night ? 1.25 : 1.0));
 };
-protoOf(Balance).a1b = function (players) {
+protoOf(Balance).z1b = function (players) {
   return players <= 1 ? 1 : 1 + ((players + 2 | 0) / 3 | 0) | 0;
 };
-protoOf(Balance).b1b = function (wave) {
+protoOf(Balance).a1c = function (wave) {
   // Inline function 'kotlin.math.pow' call
   var n = coerceIn_0(wave - 1 | 0, 0, 13);
   return 32.0 * Math.pow(1.22, n);
 };
-protoOf(Balance).c1b = function (wave) {
+protoOf(Balance).b1c = function (wave) {
   // Inline function 'kotlin.math.min' call
   var b = 0.12 + 0.025 * (wave - 1 | 0);
   return Math.min(0.42, b);
 };
-protoOf(Balance).d1b = function (wave, level) {
+protoOf(Balance).c1c = function (wave, level) {
   return coerceIn_0(wave + (level / 60 | 0) | 0, 1, 10);
 };
 var Balance_instance;
@@ -15376,18 +15671,18 @@ function Balance_getInstance() {
 }
 function Horde(id, x, y, wave, left, here) {
   here = here === VOID ? HashSet_init_$Create$() : here;
-  this.e1b_1 = id;
-  this.f1b_1 = x;
-  this.g1b_1 = y;
-  this.h1b_1 = wave;
-  this.i1b_1 = left;
-  this.j1b_1 = here;
+  this.d1c_1 = id;
+  this.e1c_1 = x;
+  this.f1c_1 = y;
+  this.g1c_1 = wave;
+  this.h1c_1 = left;
+  this.i1c_1 = here;
 }
 function Ev(x, y, to, write) {
-  this.k1b_1 = x;
-  this.l1b_1 = y;
-  this.m1b_1 = to;
-  this.n1b_1 = write;
+  this.j1c_1 = x;
+  this.k1c_1 = y;
+  this.l1c_1 = to;
+  this.m1c_1 = write;
 }
 function dist($this, ax, ay, bx, by) {
   var tmp0 = ax - bx;
@@ -15404,17 +15699,17 @@ function away($this, from, to) {
   return d;
 }
 function teleport($this, pl, b) {
-  pl.sk_1 = b.a10_1 + 20;
-  pl.tk_1 = b.b10_1 + 110;
+  pl.sk_1 = b.s10_1 + 20;
+  pl.tk_1 = b.t10_1 + 110;
   pl.uk_1 = 0.0;
   pl.vk_1 = 0;
-  pl.yk_1 = emptyList();
-  pl.al_1 = false;
+  pl.zk_1 = emptyList();
   pl.bl_1 = false;
   pl.cl_1 = false;
-  pl.pm_1 = null;
-  pl.sm_1 = null;
-  pl.km_1.j3();
+  pl.dl_1 = false;
+  pl.qm_1 = null;
+  pl.tm_1 = null;
+  pl.lm_1.j3();
 }
 function num($this, a, i) {
   var tmp0_safe_receiver = getOrNull(a, i);
@@ -15436,45 +15731,45 @@ function num($this, a, i) {
 }
 function stepPlayer($this, pl, dt) {
   var p = pl.rk_1;
-  pl.fl_1 = pl.fl_1 - dt;
   pl.gl_1 = pl.gl_1 - dt;
-  pl.jl_1 = pl.jl_1 - dt;
-  pl.ll_1 = pl.ll_1 - dt;
-  pl.ql_1 = pl.ql_1 - dt;
+  pl.hl_1 = pl.hl_1 - dt;
+  pl.kl_1 = pl.kl_1 - dt;
+  pl.ml_1 = pl.ml_1 - dt;
   pl.rl_1 = pl.rl_1 - dt;
   pl.sl_1 = pl.sl_1 - dt;
   pl.tl_1 = pl.tl_1 - dt;
-  pl.dm_1 = pl.dm_1 - dt;
-  pl.gm_1 = pl.gm_1 + dt;
-  pl.yl_1 = pl.yl_1 - dt;
-  pl.hm_1 = pl.hm_1 - dt;
-  pl.jm_1 = pl.jm_1 - dt;
+  pl.ul_1 = pl.ul_1 - dt;
+  pl.em_1 = pl.em_1 - dt;
+  pl.hm_1 = pl.hm_1 + dt;
+  pl.zl_1 = pl.zl_1 - dt;
+  pl.im_1 = pl.im_1 - dt;
+  pl.km_1 = pl.km_1 - dt;
   var inductionVariable = 0;
   if (inductionVariable <= 1)
     do {
       var i = inductionVariable;
       inductionVariable = inductionVariable + 1 | 0;
       // Inline function 'kotlin.math.max' call
-      var b = pl.pl_1[i] - dt;
+      var b = pl.ql_1[i] - dt;
       var tmp$ret$0 = Math.max(0.0, b);
-      pl.pl_1[i] = tmp$ret$0;
+      pl.ql_1[i] = tmp$ret$0;
     }
      while (inductionVariable <= 1);
-  $this.hi_1.mu(pl, dt);
-  if ($this.hh_1 && pl.cn_1 < 2) {
-    pl.dn_1 = pl.dn_1 - dt;
-    if (pl.dn_1 <= 0) {
-      pl.dn_1 = 40.0;
-      $this.o1b(p.uo_1, 'no', 'O mapa mudou! Recarregue a p\xE1gina para ver tudo no lugar');
+  $this.hi_1.nu(pl, dt);
+  if ($this.hh_1 && pl.dn_1 < 2) {
+    pl.en_1 = pl.en_1 - dt;
+    if (pl.en_1 <= 0) {
+      pl.en_1 = 40.0;
+      $this.n1c(p.vo_1, 'no', 'O mapa mudou! Recarregue a p\xE1gina para ver tudo no lugar');
     }
   }
-  if (pl.ul_1 > 0) {
-    pl.vl_1 = pl.vl_1 - dt;
-    if (pl.vl_1 <= 0)
-      pl.ul_1 = 0;
+  if (pl.vl_1 > 0) {
+    pl.wl_1 = pl.wl_1 - dt;
+    if (pl.wl_1 <= 0)
+      pl.vl_1 = 0;
   }
-  if (!pl.fn()) {
-    pl.nl_1 = pl.nl_1 + dt;
+  if (!pl.gn()) {
+    pl.ol_1 = pl.ol_1 + dt;
     var tmp0 = $this.kh_1.z2();
     var tmp$ret$1;
     $l$block: {
@@ -15483,7 +15778,7 @@ function stepPlayer($this, pl, dt) {
       while (_iterator__ex2g4s.k()) {
         var element = _iterator__ex2g4s.l();
         var tmp;
-        if (!(element === pl) && element.fn() && !(element.hn() === pl.om_1) && dist($this, element.sk_1, element.tk_1, pl.sk_1, pl.tk_1) < 105) {
+        if (!(element === pl) && element.gn() && !(element.in() === pl.pm_1) && dist($this, element.sk_1, element.tk_1, pl.sk_1, pl.tk_1) < 105) {
           // Inline function 'kotlin.math.abs' call
           var x = element.uk_1 - pl.uk_1;
           tmp = Math.abs(x) < 40;
@@ -15499,33 +15794,33 @@ function stepPlayer($this, pl, dt) {
     }
     var helper = tmp$ret$1;
     if (!(helper == null)) {
-      pl.ol_1 = pl.ol_1 + dt;
-      if (pl.ol_1 >= 1.6) {
-        pl.nl_1 = -1.0;
-        pl.xk_1 = p.cp() * 0.6;
-        pl.rl_1 = 1.5;
-        helper.rk_1.dp('stat:levantadas', new Long(1, 0));
-        helper.rk_1.ot(new Long(3, 0), 'ajuda');
+      pl.pl_1 = pl.pl_1 + dt;
+      if (pl.pl_1 >= 1.6) {
+        pl.ol_1 = -1.0;
+        pl.yk_1 = p.dp() * 0.6;
+        pl.sl_1 = 1.5;
+        helper.rk_1.ep('stat:levantadas', new Long(1, 0));
+        helper.rk_1.pt(new Long(3, 0), 'ajuda');
         var tmp_0 = pl.sk_1;
         var tmp_1 = pl.tk_1;
-        $this.gn(tmp_0, tmp_1, VOID, World$stepPlayer$lambda(pl, helper));
+        $this.hn(tmp_0, tmp_1, VOID, World$stepPlayer$lambda(pl, helper));
         return Unit_instance;
       }
     } else {
       var tmp_2 = pl;
       // Inline function 'kotlin.math.max' call
-      var b_0 = pl.ol_1 - dt;
-      tmp_2.ol_1 = Math.max(0.0, b_0);
+      var b_0 = pl.pl_1 - dt;
+      tmp_2.pl_1 = Math.max(0.0, b_0);
     }
-    if (pl.nl_1 > 6 && helper == null) {
+    if (pl.ol_1 > 6 && helper == null) {
       // Inline function 'kotlin.collections.filter' call
-      var tmp0_0 = $this.ih_1.yn_1;
+      var tmp0_0 = $this.ih_1.zn_1;
       // Inline function 'kotlin.collections.filterTo' call
       var destination = ArrayList_init_$Create$_0();
       var _iterator__ex2g4s_0 = tmp0_0.j();
       while (_iterator__ex2g4s_0.k()) {
         var element_0 = _iterator__ex2g4s_0.l();
-        if (compare(p.z14('base:' + element_0.zz_1), new Long(0, 0)) > 0) {
+        if (compare(p.r15('base:' + element_0.r10_1), new Long(0, 0)) > 0) {
           destination.h(element_0);
         }
       }
@@ -15543,10 +15838,10 @@ function stepPlayer($this, pl, dt) {
           break $l$block_1;
         }
         var it = minElem;
-        var minValue = dist($this, it.a10_1, it.b10_1, pl.sk_1, pl.tk_1);
+        var minValue = dist($this, it.s10_1, it.t10_1, pl.sk_1, pl.tk_1);
         do {
           var e = iterator.l();
-          var v = dist($this, e.a10_1, e.b10_1, pl.sk_1, pl.tk_1);
+          var v = dist($this, e.s10_1, e.t10_1, pl.sk_1, pl.tk_1);
           if (compareTo(minValue, v) > 0) {
             minElem = e;
             minValue = v;
@@ -15556,112 +15851,112 @@ function stepPlayer($this, pl, dt) {
         tmp$ret$8 = minElem;
       }
       var tmp0_elvis_lhs = tmp$ret$8;
-      var b_1 = tmp0_elvis_lhs == null ? $this.ih_1.yn_1.m(0) : tmp0_elvis_lhs;
+      var b_1 = tmp0_elvis_lhs == null ? $this.ih_1.zn_1.m(0) : tmp0_elvis_lhs;
       teleport($this, pl, b_1);
-      pl.nl_1 = -1.0;
-      pl.xk_1 = p.cp();
-      pl.rl_1 = 2.0;
-      pl.hm_1 = 0.0;
+      pl.ol_1 = -1.0;
+      pl.yk_1 = p.dp();
+      pl.sl_1 = 2.0;
+      pl.im_1 = 0.0;
       var tmp_3 = pl.sk_1;
       var tmp_4 = pl.tk_1;
-      $this.gn(tmp_3, tmp_4, VOID, World$stepPlayer$lambda_0(pl));
+      $this.hn(tmp_3, tmp_4, VOID, World$stepPlayer$lambda_0(pl));
     }
     return Unit_instance;
   }
   var bx = pl.sk_1;
   var by = pl.tk_1;
-  var speed = p.a18() * (pl.ql_1 > 0 ? 1.55 : 1.0);
-  if (!$this.hi_1.pt(pl, dt)) {
-    if (pl.il_1 > 0) {
-      pl.il_1 = pl.il_1 - dt;
+  var speed = p.w18() * (pl.rl_1 > 0 ? 1.55 : 1.0);
+  if (!$this.hi_1.qt(pl, dt)) {
+    if (pl.jl_1 > 0) {
+      pl.jl_1 = pl.jl_1 - dt;
       // Inline function 'kotlin.math.cos' call
-      var x_0 = pl.kl_1;
+      var x_0 = pl.ll_1;
       var tmp_5 = Math.cos(x_0) * 980 * dt;
       // Inline function 'kotlin.math.sin' call
-      var x_1 = pl.kl_1;
+      var x_1 = pl.ll_1;
       var tmp$ret$12 = Math.sin(x_1);
-      $this.rt(pl, tmp_5, tmp$ret$12 * 980 * dt);
+      $this.st(pl, tmp_5, tmp$ret$12 * 980 * dt);
     } else {
       follow($this, pl, speed, dt);
     }
-    $this.hi_1.qt(pl, bx, by, dt);
+    $this.hi_1.rt(pl, bx, by, dt);
     fight($this, pl);
     fightPvp($this, pl);
   }
-  pl.em_1 = pl.em_1 + dist($this, pl.sk_1, pl.tk_1, bx, by);
-  if (pl.em_1 > 100) {
-    p.dp('stat:metros', numberToLong(pl.em_1 / 100));
-    pl.em_1 = pl.em_1 % 100.0;
+  pl.fm_1 = pl.fm_1 + dist($this, pl.sk_1, pl.tk_1, bx, by);
+  if (pl.fm_1 > 100) {
+    p.ep('stat:metros', numberToLong(pl.fm_1 / 100));
+    pl.fm_1 = pl.fm_1 % 100.0;
   }
   var tmp_6;
-  if (pl.km_1.o()) {
+  if (pl.lm_1.o()) {
     tmp_6 = true;
   } else {
-    var tmp_7 = dist($this, last(pl.km_1)[0], last(pl.km_1)[1], pl.sk_1, pl.tk_1);
+    var tmp_7 = dist($this, last(pl.lm_1)[0], last(pl.lm_1)[1], pl.sk_1, pl.tk_1);
     // Inline function 'kotlin.math.abs' call
-    var x_2 = last(pl.km_1)[2] - pl.uk_1;
+    var x_2 = last(pl.lm_1)[2] - pl.uk_1;
     tmp_6 = tmp_7 + Math.abs(x_2) > 18;
   }
   if (tmp_6) {
     // Inline function 'kotlin.doubleArrayOf' call
     var tmp$ret$14 = new Float64Array([pl.sk_1, pl.tk_1, pl.uk_1]);
-    pl.km_1.h(tmp$ret$14);
-    if (pl.km_1.n() > 60) {
-      pl.km_1.f2(0);
+    pl.lm_1.h(tmp$ret$14);
+    if (pl.lm_1.n() > 60) {
+      pl.lm_1.f2(0);
     }
   }
-  var d = $this.ih_1.p11(pl.sk_1, pl.tk_1);
-  if (equalsLong(p.z14('dist:' + d), new Long(0, 0))) {
-    p.a17('dist:' + d, new Long(1, 0));
-    p.dp('stat:bairros', new Long(1, 0));
-    p.ot(new Long(5, 0), 'bairro');
-    $this.o1b(p.uo_1, 'place', $this.ih_1.sn_1.m(d).pz_1);
+  var d = $this.ih_1.h12(pl.sk_1, pl.tk_1);
+  if (equalsLong(p.r15('dist:' + d), new Long(0, 0))) {
+    p.s17('dist:' + d, new Long(1, 0));
+    p.ep('stat:bairros', new Long(1, 0));
+    p.pt(new Long(5, 0), 'bairro');
+    $this.n1c(p.vo_1, 'place', $this.ih_1.tn_1.m(d).h10_1);
   }
   story($this, pl, 'district', '' + d, 1);
-  var base = $this.ih_1.z12(pl.sk_1, pl.tk_1);
-  if (pl.vk_1 === 0 && dist($this, base.a10_1, base.b10_1, pl.sk_1, pl.tk_1) < 330.0) {
-    if (equalsLong(p.z14('base:' + base.zz_1), new Long(0, 0))) {
-      p.a17('base:' + base.zz_1, new Long(1, 0));
-      $this.o1b(p.uo_1, 'base', base.c10_1);
+  var base = $this.ih_1.r13(pl.sk_1, pl.tk_1);
+  if (pl.vk_1 === 0 && dist($this, base.s10_1, base.t10_1, pl.sk_1, pl.tk_1) < 330.0) {
+    if (equalsLong(p.r15('base:' + base.r10_1), new Long(0, 0))) {
+      p.s17('base:' + base.r10_1, new Long(1, 0));
+      $this.n1c(p.vo_1, 'base', base.u10_1);
     }
-    p.a17('lastBase', fromInt(base.zz_1));
-    if (pl.xk_1 < p.cp() && pl.hm_1 <= 0) {
+    p.s17('lastBase', fromInt(base.r10_1));
+    if (pl.yk_1 < p.dp() && pl.im_1 <= 0) {
       var tmp_8 = pl;
-      var tmp0_1 = p.cp();
+      var tmp0_1 = p.dp();
       // Inline function 'kotlin.math.min' call
-      var b_2 = pl.xk_1 + p.cp() * 0.16 * dt;
-      tmp_8.xk_1 = Math.min(tmp0_1, b_2);
+      var b_2 = pl.yk_1 + p.dp() * 0.16 * dt;
+      tmp_8.yk_1 = Math.min(tmp0_1, b_2);
     }
-  } else if (pl.gm_1 > 7 && pl.xk_1 < p.cp() * 0.6) {
-    pl.xk_1 = pl.xk_1 + p.cp() * 0.025 * dt;
+  } else if (pl.hm_1 > 7 && pl.yk_1 < p.dp() * 0.6) {
+    pl.yk_1 = pl.yk_1 + p.dp() * 0.025 * dt;
   }
-  if (pl.vk_1 > 0 && !pl.bl_1 && !pl.cl_1 && !(pl.fm_1 === pl.vk_1)) {
-    pl.fm_1 = pl.vk_1;
-    if (equalsLong(p.z14('roof:' + pl.vk_1), new Long(0, 0))) {
-      p.a17('roof:' + pl.vk_1, new Long(1, 0));
-      p.dp('stat:telhados', new Long(1, 0));
-      p.ot(new Long(2, 0), 'telhado');
+  if (pl.vk_1 > 0 && !pl.cl_1 && !pl.dl_1 && !(pl.gm_1 === pl.vk_1)) {
+    pl.gm_1 = pl.vk_1;
+    if (equalsLong(p.r15('roof:' + pl.vk_1), new Long(0, 0))) {
+      p.s17('roof:' + pl.vk_1, new Long(1, 0));
+      p.ep('stat:telhados', new Long(1, 0));
+      p.pt(new Long(2, 0), 'telhado');
       var tmp_9 = pl.sk_1;
       var tmp_10 = pl.tk_1;
-      $this.ip(tmp_9, tmp_10, p.uo_1, World$stepPlayer$lambda_1(pl));
+      $this.jp(tmp_9, tmp_10, p.vo_1, World$stepPlayer$lambda_1(pl));
     }
     fire($this, pl, 'roof', '', 1);
   }
   chests($this, pl, dt);
 }
 function follow($this, pl, speed, dt) {
-  if (!pl.al_1)
+  if (!pl.bl_1)
     return Unit_instance;
   var left = dt;
-  while (left > 1.0E-6 && pl.zk_1 < pl.yk_1.n()) {
-    var w = pl.yk_1.m(pl.zk_1);
-    var dx = w.st_1 - pl.sk_1;
-    var dy = w.tt_1 - pl.tk_1;
-    var dz = w.ut_1 - pl.uk_1;
-    pl.bl_1 = w.vt_1.equals(Move_LADDER_getInstance());
-    pl.cl_1 = w.vt_1.equals(Move_DROP_getInstance());
+  while (left > 1.0E-6 && pl.al_1 < pl.zk_1.n()) {
+    var w = pl.zk_1.m(pl.al_1);
+    var dx = w.tt_1 - pl.sk_1;
+    var dy = w.ut_1 - pl.tk_1;
+    var dz = w.vt_1 - pl.uk_1;
+    pl.cl_1 = w.wt_1.equals(Move_LADDER_getInstance());
+    pl.dl_1 = w.wt_1.equals(Move_DROP_getInstance());
     var v;
-    switch (w.vt_1.l1_1) {
+    switch (w.wt_1.l1_1) {
       case 1:
         v = speed * 1.1;
         break;
@@ -15677,7 +15972,7 @@ function follow($this, pl, speed, dt) {
     var len = Math.sqrt(x);
     var s = v * left;
     var tmp;
-    if (w.vt_1.equals(Move_WALK_getInstance())) {
+    if (w.wt_1.equals(Move_WALK_getInstance())) {
       // Inline function 'kotlin.math.hypot' call
       tmp = hypot(dx, dy) > 3;
     } else {
@@ -15686,20 +15981,20 @@ function follow($this, pl, speed, dt) {
     if (tmp) {
       var tmp_0 = pl;
       // Inline function 'kotlin.math.atan2' call
-      tmp_0.wk_1 = Math.atan2(dy, dx);
+      tmp_0.xk_1 = Math.atan2(dy, dx);
     } else {
-      if (w.vt_1.equals(Move_LADDER_getInstance()))
-        pl.wk_1 = -3.141592653589793 / 2;
+      if (w.wt_1.equals(Move_LADDER_getInstance()))
+        pl.xk_1 = -3.141592653589793 / 2;
     }
     if (s >= len) {
       left = left - len / v;
-      pl.sk_1 = w.st_1;
-      pl.tk_1 = w.tt_1;
-      pl.uk_1 = w.ut_1;
-      pl.vk_1 = w.wt_1;
-      pl.bl_1 = false;
+      pl.sk_1 = w.tt_1;
+      pl.tk_1 = w.ut_1;
+      pl.uk_1 = w.vt_1;
+      pl.vk_1 = w.xt_1;
       pl.cl_1 = false;
-      pl.zk_1 = pl.zk_1 + 1 | 0;
+      pl.dl_1 = false;
+      pl.al_1 = pl.al_1 + 1 | 0;
     } else {
       pl.sk_1 = pl.sk_1 + dx / len * s;
       pl.tk_1 = pl.tk_1 + dy / len * s;
@@ -15707,17 +16002,17 @@ function follow($this, pl, speed, dt) {
       left = 0.0;
     }
   }
-  if (pl.zk_1 >= pl.yk_1.n()) {
-    pl.al_1 = false;
+  if (pl.al_1 >= pl.zk_1.n()) {
     pl.bl_1 = false;
     pl.cl_1 = false;
+    pl.dl_1 = false;
   }
 }
 function reach($this, w, e) {
-  return w.xu_1 + (w.uu_1.equals(WeaponKind_MELEE_getInstance()) ? e.r18() * 0.4 : 0.0);
+  return w.yu_1 + (w.vu_1.equals(WeaponKind_MELEE_getInstance()) ? e.q19() * 0.4 : 0.0);
 }
 function tall($this, w) {
-  switch (w.uu_1.l1_1) {
+  switch (w.vu_1.l1_1) {
     case 0:
     case 1:
       return 95.0;
@@ -15730,9 +16025,9 @@ function tall($this, w) {
 }
 function inRange($this, pl, e, w) {
   var tmp;
-  if (dist($this, e.eq_1, e.fq_1, pl.sk_1, pl.tk_1) <= reach($this, w, e)) {
+  if (dist($this, e.fq_1, e.gq_1, pl.sk_1, pl.tk_1) <= reach($this, w, e)) {
     // Inline function 'kotlin.math.abs' call
-    var x = e.pq_1 - pl.uk_1;
+    var x = e.qq_1 - pl.uk_1;
     tmp = Math.abs(x) <= tall($this, w);
   } else {
     tmp = false;
@@ -15741,28 +16036,28 @@ function inRange($this, pl, e, w) {
 }
 function facing($this, pl, e, half) {
   var tmp;
-  var tmp_0 = pl.wk_1;
-  var tmp0 = e.fq_1 - pl.tk_1;
+  var tmp_0 = pl.xk_1;
+  var tmp0 = e.gq_1 - pl.tk_1;
   // Inline function 'kotlin.math.atan2' call
-  var x = e.eq_1 - pl.sk_1;
+  var x = e.fq_1 - pl.sk_1;
   var tmp$ret$0 = Math.atan2(tmp0, x);
   // Inline function 'kotlin.math.abs' call
   var x_0 = away($this, tmp_0, tmp$ret$0);
   if (Math.abs(x_0) < half) {
     tmp = true;
   } else {
-    tmp = dist($this, e.eq_1, e.fq_1, pl.sk_1, pl.tk_1) < 60;
+    tmp = dist($this, e.fq_1, e.gq_1, pl.sk_1, pl.tk_1) < 60;
   }
   return tmp;
 }
 function offLine($this, pl, e) {
-  var dx = e.eq_1 - pl.sk_1;
-  var dy = e.fq_1 - pl.tk_1;
+  var dx = e.fq_1 - pl.sk_1;
+  var dy = e.gq_1 - pl.tk_1;
   // Inline function 'kotlin.math.cos' call
-  var x = pl.wk_1;
+  var x = pl.xk_1;
   var tmp = dx * Math.cos(x);
   // Inline function 'kotlin.math.sin' call
-  var x_0 = pl.wk_1;
+  var x_0 = pl.xk_1;
   var along = tmp + dy * Math.sin(x_0);
   var tmp_0;
   if (along < -30) {
@@ -15770,10 +16065,10 @@ function offLine($this, pl, e) {
   } else {
     var tmp_1 = -dx;
     // Inline function 'kotlin.math.sin' call
-    var x_1 = pl.wk_1;
+    var x_1 = pl.xk_1;
     var tmp_2 = tmp_1 * Math.sin(x_1);
     // Inline function 'kotlin.math.cos' call
-    var x_2 = pl.wk_1;
+    var x_2 = pl.xk_1;
     // Inline function 'kotlin.math.abs' call
     var x_3 = tmp_2 + dy * Math.cos(x_2);
     tmp_0 = Math.abs(x_3);
@@ -15781,9 +16076,9 @@ function offLine($this, pl, e) {
   return tmp_0;
 }
 function fight($this, pl) {
-  var w = pl.rk_1.b17();
+  var w = pl.rk_1.t17();
   var tmp;
-  if (!(pl.dl_1 === 0)) {
+  if (!(pl.el_1 === 0)) {
     var tmp0 = $this.lh_1;
     var tmp$ret$0;
     $l$block: {
@@ -15791,7 +16086,7 @@ function fight($this, pl) {
       var _iterator__ex2g4s = tmp0.j();
       while (_iterator__ex2g4s.k()) {
         var element = _iterator__ex2g4s.l();
-        if (element.bq_1 === pl.dl_1 && !element.fs()) {
+        if (element.cq_1 === pl.el_1 && !element.gs()) {
           tmp$ret$0 = element;
           break $l$block;
         }
@@ -15803,36 +16098,36 @@ function fight($this, pl) {
     tmp = null;
   }
   var t = {_v: tmp};
-  if (t._v == null && !(pl.dl_1 === 0)) {
-    pl.dl_1 = 0;
-    pl.el_1 = false;
+  if (t._v == null && !(pl.el_1 === 0)) {
+    pl.el_1 = 0;
+    pl.fl_1 = false;
   }
   if (!(t._v == null) && !inRange($this, pl, t._v, w)) {
-    if (!pl.bl_1 && !pl.cl_1 && pl.il_1 <= 0) {
-      if (t._v.gq_1 === pl.vk_1 && (pl.vk_1 > 0 || $this.ih_1.yt(pl.sk_1, pl.tk_1, t._v.eq_1, t._v.fq_1))) {
-        var tmp0_0 = pl.tk_1 - t._v.fq_1;
+    if (!pl.cl_1 && !pl.dl_1 && pl.jl_1 <= 0) {
+      if (t._v.hq_1 === pl.vk_1 && (pl.vk_1 > 0 || $this.ih_1.zt(pl.sk_1, pl.tk_1, t._v.fq_1, t._v.gq_1))) {
+        var tmp0_0 = pl.tk_1 - t._v.gq_1;
         // Inline function 'kotlin.math.atan2' call
-        var x = pl.sk_1 - t._v.eq_1;
+        var x = pl.sk_1 - t._v.fq_1;
         var a = Math.atan2(tmp0_0, x);
         var s = reach($this, w, t._v) * 0.8;
         var tmp_0 = pl;
-        var tmp_1 = t._v.eq_1;
+        var tmp_1 = t._v.fq_1;
         // Inline function 'kotlin.math.cos' call
         var tmp_2 = tmp_1 + Math.cos(a) * s;
-        var tmp_3 = t._v.fq_1;
+        var tmp_3 = t._v.gq_1;
         // Inline function 'kotlin.math.sin' call
         var tmp$ret$4 = Math.sin(a);
-        tmp_0.yk_1 = listOf(new Waypoint(tmp_2, tmp_3 + tmp$ret$4 * s, pl.uk_1, Move_WALK_getInstance(), pl.vk_1));
-        pl.zk_1 = 0;
-        pl.al_1 = true;
-      } else if (!pl.al_1) {
-        $this.xt(pl, t._v.eq_1, t._v.fq_1, $this.ih_1.b13(t._v.gq_1));
+        tmp_0.zk_1 = listOf(new Waypoint(tmp_2, tmp_3 + tmp$ret$4 * s, pl.uk_1, Move_WALK_getInstance(), pl.vk_1));
+        pl.al_1 = 0;
+        pl.bl_1 = true;
+      } else if (!pl.bl_1) {
+        $this.yt(pl, t._v.fq_1, t._v.gq_1, $this.ih_1.t13(t._v.hq_1));
       }
     }
     t._v = null;
-  } else if (!(t._v == null) && pl.al_1 && !w.uu_1.equals(WeaponKind_SPIN_getInstance()) && !pl.bl_1 && !pl.cl_1)
-    pl.al_1 = false;
-  if (t._v == null && !$this.hi_1.nu(pl)) {
+  } else if (!(t._v == null) && pl.bl_1 && !w.vu_1.equals(WeaponKind_SPIN_getInstance()) && !pl.cl_1 && !pl.dl_1)
+    pl.bl_1 = false;
+  if (t._v == null && !$this.hi_1.ou(pl)) {
     // Inline function 'kotlin.collections.filter' call
     var tmp0_1 = $this.lh_1;
     // Inline function 'kotlin.collections.filterTo' call
@@ -15840,7 +16135,7 @@ function fight($this, pl) {
     var _iterator__ex2g4s_0 = tmp0_1.j();
     while (_iterator__ex2g4s_0.k()) {
       var element_0 = _iterator__ex2g4s_0.l();
-      if (!element_0.fs() && inRange($this, pl, element_0, w)) {
+      if (!element_0.gs() && inRange($this, pl, element_0, w)) {
         destination.h(element_0);
       }
     }
@@ -15858,10 +16153,10 @@ function fight($this, pl) {
         break $l$block_1;
       }
       var it = minElem;
-      var minValue = dist($this, it.eq_1, it.fq_1, pl.sk_1, pl.tk_1);
+      var minValue = dist($this, it.fq_1, it.gq_1, pl.sk_1, pl.tk_1);
       do {
         var e = iterator.l();
-        var v = dist($this, e.eq_1, e.fq_1, pl.sk_1, pl.tk_1);
+        var v = dist($this, e.fq_1, e.gq_1, pl.sk_1, pl.tk_1);
         if (compareTo(minValue, v) > 0) {
           minElem = e;
           minValue = v;
@@ -15872,41 +16167,41 @@ function fight($this, pl) {
     }
     t._v = tmp$ret$8;
   }
-  if (t._v == null || pl.fl_1 > 0 || pl.bl_1 || pl.cl_1 || pl.il_1 > 0)
+  if (t._v == null || pl.gl_1 > 0 || pl.cl_1 || pl.dl_1 || pl.jl_1 > 0)
     return Unit_instance;
-  var head = pl.el_1 && t._v.bq_1 === pl.dl_1;
+  var head = pl.fl_1 && t._v.cq_1 === pl.el_1;
   var tmp_4 = pl;
-  var tmp0_2 = t._v.fq_1 - pl.tk_1;
+  var tmp0_2 = t._v.gq_1 - pl.tk_1;
   // Inline function 'kotlin.math.atan2' call
-  var x_0 = t._v.eq_1 - pl.sk_1;
-  tmp_4.wk_1 = Math.atan2(tmp0_2, x_0);
-  pl.fl_1 = w.wu_1 / (pl.ql_1 > 0 ? 1.7 : 1.0);
+  var x_0 = t._v.fq_1 - pl.sk_1;
+  tmp_4.xk_1 = Math.atan2(tmp0_2, x_0);
+  pl.gl_1 = w.xu_1 / (pl.rl_1 > 0 ? 1.7 : 1.0);
   var tmp_5 = pl;
   // Inline function 'kotlin.math.min' call
-  var b = w.wu_1;
-  tmp_5.gl_1 = Math.min(0.28, b);
-  pl.hl_1 = pl.hl_1 + 1 | 0;
-  var dmg = pl.rk_1.y17(w) * (pl.sl_1 > 0 ? 1.5 : 1.0);
-  var aimZ = t._v.pq_1 + t._v.d15() * (head ? 0.85 : 0.5);
+  var b = w.xu_1;
+  tmp_5.hl_1 = Math.min(0.28, b);
+  pl.il_1 = pl.il_1 + 1 | 0;
+  var dmg = pl.rk_1.u18(w) * (pl.tl_1 > 0 ? 1.5 : 1.0);
+  var aimZ = t._v.qq_1 + t._v.v15() * (head ? 0.85 : 0.5);
   var tmp_6 = pl.sk_1;
   var tmp_7 = pl.tk_1;
-  $this.gn(tmp_6, tmp_7, VOID, World$fight$lambda(pl, w, t, aimZ));
+  $this.hn(tmp_6, tmp_7, VOID, World$fight$lambda(pl, w, t, aimZ));
   var tmp_8 = pl.sk_1;
   // Inline function 'kotlin.math.cos' call
-  var x_1 = pl.wk_1;
+  var x_1 = pl.xk_1;
   var hx = tmp_8 + Math.cos(x_1) * 40;
   var tmp_9 = pl.tk_1;
   // Inline function 'kotlin.math.sin' call
-  var x_2 = pl.wk_1;
+  var x_2 = pl.xk_1;
   var hy = tmp_9 + Math.sin(x_2) * 40;
   var hz = pl.uk_1 + 58;
-  switch (w.uu_1.l1_1) {
+  switch (w.vu_1.l1_1) {
     case 0:
       strike($this, pl, t._v, dmg, head, w);
-      var extra = w.yu_1 > 0 ? w.yu_1 : 62.0;
+      var extra = w.zu_1 > 0 ? w.zu_1 : 62.0;
       // Inline function 'kotlin.collections.filter' call
 
-      var tmp0_3 = near($this, t._v.eq_1, t._v.fq_1, t._v.pq_1, extra);
+      var tmp0_3 = near($this, t._v.fq_1, t._v.gq_1, t._v.qq_1, extra);
       // Inline function 'kotlin.collections.filterTo' call
 
       var destination_0 = ArrayList_init_$Create$_0();
@@ -15920,17 +16215,17 @@ function fight($this, pl) {
 
       // Inline function 'kotlin.collections.forEach' call
 
-      var _iterator__ex2g4s_2 = take(destination_0, w.yu_1 > 0 ? 12 : 2).j();
+      var _iterator__ex2g4s_2 = take(destination_0, w.zu_1 > 0 ? 12 : 2).j();
       while (_iterator__ex2g4s_2.k()) {
         var element_2 = _iterator__ex2g4s_2.l();
-        strike($this, pl, element_2, dmg * (w.yu_1 > 0 ? 0.7 : 0.45), false, w);
+        strike($this, pl, element_2, dmg * (w.zu_1 > 0 ? 0.7 : 0.45), false, w);
       }
 
       break;
     case 1:
       // Inline function 'kotlin.collections.forEach' call
 
-      var _iterator__ex2g4s_3 = near($this, pl.sk_1, pl.tk_1, pl.uk_1, w.yu_1).j();
+      var _iterator__ex2g4s_3 = near($this, pl.sk_1, pl.tk_1, pl.uk_1, w.zu_1).j();
       while (_iterator__ex2g4s_3.k()) {
         var element_3 = _iterator__ex2g4s_3.l();
         strike($this, pl, element_3, dmg, head && element_3 === t._v, w);
@@ -15947,7 +16242,7 @@ function fight($this, pl) {
       var _iterator__ex2g4s_4 = tmp0_4.j();
       while (_iterator__ex2g4s_4.k()) {
         var element_4 = _iterator__ex2g4s_4.l();
-        if (!element_4.fs() && inRange($this, pl, element_4, w) && facing($this, pl, element_4, 0.62)) {
+        if (!element_4.gs() && inRange($this, pl, element_4, w) && facing($this, pl, element_4, 0.62)) {
           destination_1.h(element_4);
         }
       }
@@ -15957,7 +16252,7 @@ function fight($this, pl) {
       var _iterator__ex2g4s_5 = take(destination_1, 8).j();
       while (_iterator__ex2g4s_5.k()) {
         var element_5 = _iterator__ex2g4s_5.l();
-        strike($this, pl, element_5, dmg * (1.15 - 0.5 * dist($this, element_5.eq_1, element_5.fq_1, pl.sk_1, pl.tk_1) / w.xu_1), head && element_5 === t._v, w);
+        strike($this, pl, element_5, dmg * (1.15 - 0.5 * dist($this, element_5.fq_1, element_5.gq_1, pl.sk_1, pl.tk_1) / w.yu_1), head && element_5 === t._v, w);
       }
 
       break;
@@ -15971,7 +16266,7 @@ function fight($this, pl) {
       var _iterator__ex2g4s_6 = tmp0_5.j();
       while (_iterator__ex2g4s_6.k()) {
         var element_6 = _iterator__ex2g4s_6.l();
-        if (!element_6.fs() && inRange($this, pl, element_6, w) && offLine($this, pl, element_6) < 46 + element_6.r18() * 0.4) {
+        if (!element_6.gs() && inRange($this, pl, element_6, w) && offLine($this, pl, element_6) < 46 + element_6.q19() * 0.4) {
           destination_2.h(element_6);
         }
       }
@@ -15989,13 +16284,13 @@ function fight($this, pl) {
     case 6:
       // Inline function 'kotlin.math.max' call
 
-      var b_0 = dist($this, t._v.eq_1, t._v.fq_1, hx, hy);
+      var b_0 = dist($this, t._v.fq_1, t._v.gq_1, hx, hy);
       var d = Math.max(1.0, b_0);
-      var v_0 = w.uu_1.equals(WeaponKind_SHOT_getInstance()) ? 1150.0 : 820.0;
+      var v_0 = w.vu_1.equals(WeaponKind_SHOT_getInstance()) ? 1150.0 : 820.0;
       var tmp0_6 = $this.mh_1;
       // Inline function 'kotlin.collections.plusAssign' call
 
-      var element_8 = new Shot($this.so(), w.uu_1.equals(WeaponKind_SHOT_getInstance()) ? 'shot' : 'boom', pl.hn(), w.ru_1, hx, hy, hz, (t._v.eq_1 - hx) / d * v_0, (t._v.fq_1 - hy) / d * v_0, (aimZ - hz) / d * v_0, w.uu_1.equals(WeaponKind_SHOT_getInstance()) ? 0.7 : w.xu_1 / v_0 + 0.08, dmg, 0.0, w.zu_1, head, t._v.bq_1);
+      var element_8 = new Shot($this.to(), w.vu_1.equals(WeaponKind_SHOT_getInstance()) ? 'shot' : 'boom', pl.in(), w.su_1, hx, hy, hz, (t._v.fq_1 - hx) / d * v_0, (t._v.gq_1 - hy) / d * v_0, (aimZ - hz) / d * v_0, w.vu_1.equals(WeaponKind_SHOT_getInstance()) ? 0.7 : w.yu_1 / v_0 + 0.08, dmg, 0.0, w.av_1, head, t._v.cq_1);
       tmp0_6.h(element_8);
       break;
     case 3:
@@ -16004,7 +16299,7 @@ function fight($this, pl) {
       var tmp0_7 = $this.mh_1;
       // Inline function 'kotlin.collections.plusAssign' call
 
-      var element_9 = new Shot($this.so(), 'lob', pl.hn(), w.ru_1, hx, hy, hz, (t._v.eq_1 - hx) / time, (t._v.fq_1 - hy) / time, (t._v.pq_1 + 20 - hz) / time + g * time / 2, time, dmg, w.yu_1, w.zu_1, head, t._v.bq_1);
+      var element_9 = new Shot($this.to(), 'lob', pl.in(), w.su_1, hx, hy, hz, (t._v.fq_1 - hx) / time, (t._v.gq_1 - hy) / time, (t._v.qq_1 + 20 - hz) / time + g * time / 2, time, dmg, w.zu_1, w.av_1, head, t._v.cq_1);
       tmp0_7.h(element_9);
       break;
     default:
@@ -16013,20 +16308,20 @@ function fight($this, pl) {
   }
 }
 function fightPvp($this, pl) {
-  var tid = pl.wl_1;
+  var tid = pl.xl_1;
   // Inline function 'kotlin.text.isEmpty' call
   if (charSequenceLength(tid) === 0)
     return Unit_instance;
   var target = $this.kh_1.i1(tid);
-  if (target == null || target === pl || !target.fn() || pl.jm_1 <= 0) {
-    pl.wl_1 = '';
+  if (target == null || target === pl || !target.gn() || pl.km_1 <= 0) {
+    pl.xl_1 = '';
     return Unit_instance;
   }
-  var w = pl.rk_1.b17();
+  var w = pl.rk_1.t17();
   var d2 = dist($this, pl.sk_1, pl.tk_1, target.sk_1, target.tk_1);
-  var free = !pl.bl_1 && !pl.cl_1 && pl.il_1 <= 0;
+  var free = !pl.cl_1 && !pl.dl_1 && pl.jl_1 <= 0;
   var tmp;
-  if (d2 > w.xu_1 + 60) {
+  if (d2 > w.yu_1 + 60) {
     tmp = true;
   } else {
     // Inline function 'kotlin.math.abs' call
@@ -16034,14 +16329,14 @@ function fightPvp($this, pl) {
     tmp = Math.abs(x) > 130;
   }
   if (tmp) {
-    if (!pl.im_1 || !free)
+    if (!pl.jm_1 || !free)
       return Unit_instance;
-    if (target.vk_1 === pl.vk_1 && (pl.vk_1 > 0 || $this.ih_1.yt(pl.sk_1, pl.tk_1, target.sk_1, target.tk_1))) {
+    if (target.vk_1 === pl.vk_1 && (pl.vk_1 > 0 || $this.ih_1.zt(pl.sk_1, pl.tk_1, target.sk_1, target.tk_1))) {
       var tmp0 = pl.tk_1 - target.tk_1;
       // Inline function 'kotlin.math.atan2' call
       var x_0 = pl.sk_1 - target.sk_1;
       var a = Math.atan2(tmp0, x_0);
-      var s = (w.xu_1 + 60) * 0.8;
+      var s = (w.yu_1 + 60) * 0.8;
       var tmp_0 = pl;
       var tmp_1 = target.sk_1;
       // Inline function 'kotlin.math.cos' call
@@ -16049,32 +16344,32 @@ function fightPvp($this, pl) {
       var tmp_3 = target.tk_1;
       // Inline function 'kotlin.math.sin' call
       var tmp$ret$4 = Math.sin(a);
-      tmp_0.yk_1 = listOf(new Waypoint(tmp_2, tmp_3 + tmp$ret$4 * s, pl.uk_1, Move_WALK_getInstance(), pl.vk_1));
-      pl.zk_1 = 0;
-      pl.al_1 = true;
-    } else if (!pl.al_1) {
-      $this.xt(pl, target.sk_1, target.tk_1, $this.ih_1.b13(target.vk_1));
+      tmp_0.zk_1 = listOf(new Waypoint(tmp_2, tmp_3 + tmp$ret$4 * s, pl.uk_1, Move_WALK_getInstance(), pl.vk_1));
+      pl.al_1 = 0;
+      pl.bl_1 = true;
+    } else if (!pl.bl_1) {
+      $this.yt(pl, target.sk_1, target.tk_1, $this.ih_1.t13(target.vk_1));
     }
     return Unit_instance;
   }
-  if (pl.im_1 && pl.al_1 && free)
-    pl.al_1 = false;
-  if (pl.yl_1 > 0)
+  if (pl.jm_1 && pl.bl_1 && free)
+    pl.bl_1 = false;
+  if (pl.zl_1 > 0)
     return Unit_instance;
-  pl.yl_1 = w.wu_1 * 1.4;
+  pl.zl_1 = w.xu_1 * 1.4;
   var tmp_4 = pl;
   var tmp0_0 = target.tk_1 - pl.tk_1;
   // Inline function 'kotlin.math.atan2' call
   var x_1 = target.sk_1 - pl.sk_1;
-  tmp_4.wk_1 = Math.atan2(tmp0_0, x_1);
+  tmp_4.xk_1 = Math.atan2(tmp0_0, x_1);
   var tmp_5 = pl;
   // Inline function 'kotlin.math.min' call
-  var b = w.wu_1;
-  tmp_5.gl_1 = Math.min(0.28, b);
-  pl.hl_1 = pl.hl_1 + 1 | 0;
-  var head = pl.xl_1 && d2 < 150;
-  var base = pl.rk_1.y17(w) * 0.35;
-  var crit = $this.jh_1.mb() < pl.rk_1.z17();
+  var b = w.xu_1;
+  tmp_5.hl_1 = Math.min(0.28, b);
+  pl.il_1 = pl.il_1 + 1 | 0;
+  var head = pl.yl_1 && d2 < 150;
+  var base = pl.rk_1.u18(w) * 0.35;
+  var crit = $this.jh_1.mb() < pl.rk_1.v18();
   var dmg = {_v: base * (0.92 + $this.jh_1.mb() * 0.16)};
   if (head) {
     dmg._v = dmg._v * 1.5;
@@ -16082,24 +16377,24 @@ function fightPvp($this, pl) {
   if (crit) {
     dmg._v = dmg._v * 1.5;
   }
-  if (target.il_1 > 0) {
-    target.ml_1 = true;
+  if (target.jl_1 > 0) {
+    target.nl_1 = true;
     var tmp_6 = target.sk_1;
     var tmp_7 = target.tk_1;
-    $this.gn(tmp_6, tmp_7, VOID, World$fightPvp$lambda(target));
+    $this.hn(tmp_6, tmp_7, VOID, World$fightPvp$lambda(target));
     return Unit_instance;
   }
-  if (target.rl_1 > 0 || target.tl_1 > 0 || !(target.pm_1 == null)) {
+  if (target.sl_1 > 0 || target.ul_1 > 0 || !(target.qm_1 == null)) {
     var tmp_8 = pl.sk_1;
     var tmp_9 = pl.tk_1;
-    $this.gn(tmp_8, tmp_9, VOID, World$fightPvp$lambda_0(pl, w, target));
+    $this.hn(tmp_8, tmp_9, VOID, World$fightPvp$lambda_0(pl, w, target));
     return Unit_instance;
   }
-  $this.hi_1.bu(pl, target);
-  target.xk_1 = target.xk_1 - dmg._v;
-  target.ll_1 = 0.18;
-  target.gm_1 = 0.0;
-  target.hm_1 = 6.0;
+  $this.hi_1.cu(pl, target);
+  target.yk_1 = target.yk_1 - dmg._v;
+  target.ml_1 = 0.18;
+  target.hm_1 = 0.0;
+  target.im_1 = 6.0;
   var push = 160.0;
   var tmp0_1 = target.tk_1 - pl.tk_1;
   // Inline function 'kotlin.math.atan2' call
@@ -16109,32 +16404,32 @@ function fightPvp($this, pl) {
   var pushX = Math.cos(a_0) * push;
   // Inline function 'kotlin.math.sin' call
   var pushY = Math.sin(a_0) * push;
-  if (target.vk_1 === 0 && !target.bl_1 && !target.cl_1) {
-    if (!$this.ih_1.vs(target.sk_1 + pushX * 0.02, target.tk_1 + pushY * 0.02)) {
+  if (target.vk_1 === 0 && !target.cl_1 && !target.dl_1) {
+    if (!$this.ih_1.ws(target.sk_1 + pushX * 0.02, target.tk_1 + pushY * 0.02)) {
       target.sk_1 = target.sk_1 + pushX * 0.02;
       target.tk_1 = target.tk_1 + pushY * 0.02;
     }
   }
   var tmp_10 = target.sk_1;
   var tmp_11 = target.tk_1;
-  $this.gn(tmp_10, tmp_11, VOID, World$fightPvp$lambda_1(target, dmg));
+  $this.hn(tmp_10, tmp_11, VOID, World$fightPvp$lambda_1(target, dmg));
   var tmp_12 = pl.sk_1;
   var tmp_13 = pl.tk_1;
-  $this.gn(tmp_12, tmp_13, VOID, World$fightPvp$lambda_2(pl, w, target));
-  if (target.xk_1 <= 0) {
-    pl.zl_1 = pl.zl_1 + 1 | 0;
-    pl.wl_1 = '';
-    breakTerritory($this, target.sk_1, target.tk_1, target.hn());
+  $this.hn(tmp_12, tmp_13, VOID, World$fightPvp$lambda_2(pl, w, target));
+  if (target.yk_1 <= 0) {
+    pl.am_1 = pl.am_1 + 1 | 0;
+    pl.xl_1 = '';
+    breakTerritory($this, target.sk_1, target.tk_1, target.in());
     var tmp_14 = pl.sk_1;
     var tmp_15 = pl.tk_1;
-    $this.gn(tmp_14, tmp_15, VOID, World$fightPvp$lambda_3(pl, target));
+    $this.hn(tmp_14, tmp_15, VOID, World$fightPvp$lambda_3(pl, target));
     fall($this, target);
-    target.om_1 = pl.hn();
+    target.pm_1 = pl.in();
     var _iterator__ex2g4s = $this.kh_1.z2().j();
     while (_iterator__ex2g4s.k()) {
       var o = _iterator__ex2g4s.l();
-      var tmp_16 = o.hn();
-      $this.o1b(tmp_16, 'duel', equals(o, pl) ? 'Voc\xEA derrubou ' + target.rk_1.vo_1 + '!' : equals(o, target) ? pl.rk_1.vo_1 + ' derrubou voc\xEA!' : pl.rk_1.vo_1 + ' derrubou ' + target.rk_1.vo_1);
+      var tmp_16 = o.in();
+      $this.n1c(tmp_16, 'duel', equals(o, pl) ? 'Voc\xEA derrubou ' + target.rk_1.wo_1 + '!' : equals(o, target) ? pl.rk_1.wo_1 + ' derrubou voc\xEA!' : pl.rk_1.wo_1 + ' derrubou ' + target.rk_1.wo_1);
     }
   }
 }
@@ -16147,7 +16442,7 @@ function claimTerritory($this, x, y, id) {
     tmp = tmp0_elvis_lhs;
   }
   var pl = tmp;
-  if (pl.zl_1 < 1)
+  if (pl.am_1 < 1)
     return Unit_instance;
   var cx = numberToInt(x / 400);
   var cy = numberToInt(y / 400);
@@ -16211,9 +16506,9 @@ function near($this, x, y, z, rad) {
   while (_iterator__ex2g4s.k()) {
     var element = _iterator__ex2g4s.l();
     var tmp;
-    if (!element.fs() && dist($this, element.eq_1, element.fq_1, x, y) < rad + element.r18() * 0.4) {
+    if (!element.gs() && dist($this, element.fq_1, element.gq_1, x, y) < rad + element.q19() * 0.4) {
       // Inline function 'kotlin.math.abs' call
-      var x_0 = element.pq_1 - z;
+      var x_0 = element.qq_1 - z;
       tmp = Math.abs(x_0) < 130;
     } else {
       tmp = false;
@@ -16225,19 +16520,19 @@ function near($this, x, y, z, rad) {
   return destination;
 }
 function strike($this, pl, e, base, head, w) {
-  if (e.fs() || $this.ii_1.q15(pl, e))
+  if (e.gs() || $this.ii_1.i16(pl, e))
     return Unit_instance;
-  pl.wm_1 = 4.0;
-  var crit = $this.jh_1.mb() < pl.rk_1.z17();
+  pl.xm_1 = 4.0;
+  var crit = $this.jh_1.mb() < pl.rk_1.v18();
   var d = {_v: base * (0.92 + $this.jh_1.mb() * 0.16)};
   var block = {_v: false};
-  if (e.oq_1 > 0) {
+  if (e.pq_1 > 0) {
     if (head) {
-      e.oq_1 = e.oq_1 - 1 | 0;
-      if (e.oq_1 === 0) {
-        var tmp = e.eq_1;
-        var tmp_0 = e.fq_1;
-        $this.gn(tmp, tmp_0, VOID, World$strike$lambda(e));
+      e.pq_1 = e.pq_1 - 1 | 0;
+      if (e.pq_1 === 0) {
+        var tmp = e.fq_1;
+        var tmp_0 = e.gq_1;
+        $this.hn(tmp, tmp_0, VOID, World$strike$lambda(e));
       }
     } else {
       d._v = d._v * 0.42;
@@ -16250,34 +16545,34 @@ function strike($this, pl, e, base, head, w) {
   if (crit) {
     d._v = d._v * 2.0;
   }
-  if (e.xr_1 > 0) {
+  if (e.yr_1 > 0) {
     d._v = d._v * (head ? 0.5 : 0.2);
     if (head) {
-      e.xr_1 = e.xr_1 - 0.35;
+      e.yr_1 = e.yr_1 - 0.35;
     }
     block._v = true;
   }
-  if (!(e.cq_1.ts_1 == null)) {
-    e.zr_1 = e.zr_1 + d._v;
-    e.ds_1 = 0.0;
+  if (!(e.dq_1.us_1 == null)) {
+    e.as_1 = e.as_1 + d._v;
+    e.es_1 = 0.0;
   }
-  e.lq_1 = e.lq_1 - d._v;
-  e.uq_1 = 0.16;
-  e.jr_1 = pl.hn();
+  e.mq_1 = e.mq_1 - d._v;
+  e.vq_1 = 0.16;
+  e.kr_1 = pl.in();
   var tmp_1 = e;
-  var tmp1_elvis_lhs = w == null ? null : w.ru_1;
-  tmp_1.kr_1 = tmp1_elvis_lhs == null ? '' : tmp1_elvis_lhs;
-  pl.gm_1 = 0.0;
-  var big = e.cq_1.js_1.equals(Brain_BOSS_getInstance()) || e.cq_1.js_1.equals(Brain_MINIBOSS_getInstance()) || e.cq_1.js_1.equals(Brain_TANK_getInstance()) || e.iq_1 === 3;
-  var tmp0 = e.fq_1 - pl.tk_1;
+  var tmp1_elvis_lhs = w == null ? null : w.su_1;
+  tmp_1.lr_1 = tmp1_elvis_lhs == null ? '' : tmp1_elvis_lhs;
+  pl.hm_1 = 0.0;
+  var big = e.dq_1.ks_1.equals(Brain_BOSS_getInstance()) || e.dq_1.ks_1.equals(Brain_MINIBOSS_getInstance()) || e.dq_1.ks_1.equals(Brain_TANK_getInstance()) || e.jq_1 === 3;
+  var tmp0 = e.gq_1 - pl.tk_1;
   // Inline function 'kotlin.math.atan2' call
-  var x = e.eq_1 - pl.sk_1;
+  var x = e.fq_1 - pl.sk_1;
   var a = Math.atan2(tmp0, x);
   var tmp_2;
   if (big) {
     tmp_2 = 40.0;
   } else {
-    if ((w == null ? null : w.ru_1) === 'bumbo') {
+    if ((w == null ? null : w.su_1) === 'bumbo') {
       tmp_2 = 520.0;
     } else {
       tmp_2 = 190.0;
@@ -16286,19 +16581,19 @@ function strike($this, pl, e, base, head, w) {
   var push = tmp_2;
   var tmp_3 = e;
   // Inline function 'kotlin.math.cos' call
-  tmp_3.br_1 = Math.cos(a) * push;
+  tmp_3.cr_1 = Math.cos(a) * push;
   var tmp_4 = e;
   // Inline function 'kotlin.math.sin' call
-  tmp_4.cr_1 = Math.sin(a) * push;
-  if (!big && e.rq_1 === 1 && $this.jh_1.p(3) === 0) {
-    e.rq_1 = 0;
-    e.tq_1 = 0.5;
+  tmp_4.dr_1 = Math.sin(a) * push;
+  if (!big && e.sq_1 === 1 && $this.jh_1.p(3) === 0) {
+    e.sq_1 = 0;
+    e.uq_1 = 0.5;
   }
-  var tmp4_subject = w == null ? null : w.zu_1;
+  var tmp4_subject = w == null ? null : w.av_1;
   switch (tmp4_subject == null ? -1 : tmp4_subject.l1_1) {
     case 1:
-      e.zq_1 = 2.4;
-      e.ar_1 = base * 0.22;
+      e.ar_1 = 2.4;
+      e.br_1 = base * 0.22;
       break;
     case 2:
       stun($this, e, big ? 0.4 : 1.3);
@@ -16307,14 +16602,14 @@ function strike($this, pl, e, base, head, w) {
       stun($this, e, big ? 0.25 : 0.6);
       break;
     case 3:
-      var tmp0_0 = near($this, e.eq_1, e.fq_1, e.pq_1, 170.0);
+      var tmp0_0 = near($this, e.fq_1, e.gq_1, e.qq_1, 170.0);
       var tmp$ret$3;
       $l$block: {
         // Inline function 'kotlin.collections.firstOrNull' call
         var _iterator__ex2g4s = tmp0_0.j();
         while (_iterator__ex2g4s.k()) {
           var element = _iterator__ex2g4s.l();
-          if (!(element === e) && !element.cq_1.js_1.equals(Brain_FUJAO_getInstance())) {
+          if (!(element === e) && !element.dq_1.ks_1.equals(Brain_FUJAO_getInstance())) {
             tmp$ret$3 = element;
             break $l$block;
           }
@@ -16327,14 +16622,14 @@ function strike($this, pl, e, base, head, w) {
         null;
       else {
         // Inline function 'kotlin.let' call
-        tmp5_safe_receiver.lq_1 = tmp5_safe_receiver.lq_1 - d._v * 0.4;
-        tmp5_safe_receiver.uq_1 = 0.16;
-        tmp5_safe_receiver.jr_1 = pl.hn();
-        tmp5_safe_receiver.kr_1 = w.ru_1;
-        var tmp_5 = e.eq_1;
-        var tmp_6 = e.fq_1;
-        $this.gn(tmp_5, tmp_6, VOID, World$strike$lambda_0(e, tmp5_safe_receiver));
-        if (tmp5_safe_receiver.fs()) {
+        tmp5_safe_receiver.mq_1 = tmp5_safe_receiver.mq_1 - d._v * 0.4;
+        tmp5_safe_receiver.vq_1 = 0.16;
+        tmp5_safe_receiver.kr_1 = pl.in();
+        tmp5_safe_receiver.lr_1 = w.su_1;
+        var tmp_5 = e.fq_1;
+        var tmp_6 = e.gq_1;
+        $this.hn(tmp_5, tmp_6, VOID, World$strike$lambda_0(e, tmp5_safe_receiver));
+        if (tmp5_safe_receiver.gs()) {
           kill($this, pl, tmp5_safe_receiver);
         }
       }
@@ -16344,84 +16639,84 @@ function strike($this, pl, e, base, head, w) {
       break;
   }
   if (head) {
-    pl.rk_1.dp('stat:cabeca', new Long(1, 0));
+    pl.rk_1.ep('stat:cabeca', new Long(1, 0));
     fire($this, pl, 'head', '', 1);
   }
-  var tmp_7 = e.eq_1;
-  var tmp_8 = e.fq_1;
-  $this.gn(tmp_7, tmp_8, VOID, World$strike$lambda_1(e, d, head, crit, block));
-  if (e.fs()) {
+  var tmp_7 = e.fq_1;
+  var tmp_8 = e.gq_1;
+  $this.hn(tmp_7, tmp_8, VOID, World$strike$lambda_1(e, d, head, crit, block));
+  if (e.gs()) {
     kill($this, pl, e);
   }
 }
 function stun($this, e, t) {
-  if (e.yq_1 <= 0) {
-    var q = t * (1 - 0.08 * e.rr_1);
+  if (e.zq_1 <= 0) {
+    var q = t * (1 - 0.08 * e.sr_1);
     var tmp = e;
     // Inline function 'kotlin.math.max' call
-    var a = e.xq_1;
-    tmp.xq_1 = Math.max(a, q);
-    e.yq_1 = q + 1.6 + 0.4 * e.rr_1;
+    var a = e.yq_1;
+    tmp.yq_1 = Math.max(a, q);
+    e.zq_1 = q + 1.6 + 0.4 * e.sr_1;
   }
 }
 function kill($this, pl, e) {
-  e.lq_1 = 0.0;
-  $this.ii_1.p15(pl, e);
-  var tmp = e.eq_1;
-  var tmp_0 = e.fq_1;
-  $this.gn(tmp, tmp_0, VOID, World$kill$lambda(e, pl));
-  pl.ul_1 = pl.ul_1 + 1 | 0;
-  pl.vl_1 = 4.5;
-  pl.rk_1.s16('max:combo', fromInt(pl.ul_1));
-  fire($this, pl, 'combo', '', pl.ul_1);
-  if ((pl.ul_1 % 10 | 0) === 0) {
-    pl.rk_1.ot(coerceAtMost_0(fromInt(pl.ul_1 / 10 | 0), new Long(20, 0)), 'combo');
-    $this.o1b(pl.hn(), 'combo', 'Combo ' + pl.ul_1 + '!');
+  e.mq_1 = 0.0;
+  $this.ii_1.h16(pl, e);
+  var tmp = e.fq_1;
+  var tmp_0 = e.gq_1;
+  $this.hn(tmp, tmp_0, VOID, World$kill$lambda(e, pl));
+  pl.vl_1 = pl.vl_1 + 1 | 0;
+  pl.wl_1 = 4.5;
+  pl.rk_1.k17('max:combo', fromInt(pl.vl_1));
+  fire($this, pl, 'combo', '', pl.vl_1);
+  if ((pl.vl_1 % 10 | 0) === 0) {
+    pl.rk_1.pt(coerceAtMost_0(fromInt(pl.vl_1 / 10 | 0), new Long(20, 0)), 'combo');
+    $this.n1c(pl.in(), 'combo', 'Combo ' + pl.vl_1 + '!');
   }
-  var boss = e.cq_1.js_1.equals(Brain_BOSS_getInstance());
-  var miniboss = e.cq_1.js_1.equals(Brain_MINIBOSS_getInstance());
-  if (e.cq_1.js_1.equals(Brain_SPLITTER_getInstance())) {
+  var boss = e.dq_1.ks_1.equals(Brain_BOSS_getInstance());
+  var miniboss = e.dq_1.ks_1.equals(Brain_MINIBOSS_getInstance());
+  if (e.dq_1.ks_1.equals(Brain_SPLITTER_getInstance())) {
     // Inline function 'kotlin.repeat' call
     var inductionVariable = 0;
     if (inductionVariable < 2)
       do {
         var index = inductionVariable;
         inductionVariable = inductionVariable + 1 | 0;
-        $this.g14('gelatininha', e.dq_1, e.eq_1 + imul(imul(index, 2) - 1 | 0, 34), e.fq_1, e.gq_1);
+        $this.y14('gelatininha', e.eq_1, e.fq_1 + imul(imul(index, 2) - 1 | 0, 34), e.gq_1, e.hq_1);
       }
        while (inductionVariable < 2);
   }
-  if (!(e.kr_1 === '')) {
-    pl.rk_1.dp('kill:' + e.kr_1, new Long(1, 0));
-    fire($this, pl, 'weaponkill', e.kr_1, 1);
+  if (!(e.lr_1 === '')) {
+    pl.rk_1.ep('kill:' + e.lr_1, new Long(1, 0));
+    fire($this, pl, 'weaponkill', e.lr_1, 1);
   }
-  var special = !(e.cq_1.ts_1 == null) ? 1 + 0.25 * coerceAtMost_1(e.qr_1 - 1 | 0, 13) : e.iq_1 === 0 ? 1.0 : 1.7;
+  var special = !(e.dq_1.us_1 == null) ? 1 + 0.25 * coerceAtMost_1(e.rr_1 - 1 | 0, 13) : e.jq_1 === 0 ? 1.0 : 1.7;
   var _iterator__ex2g4s = $this.kh_1.z2().j();
   $l$loop: while (_iterator__ex2g4s.k()) {
     var o = _iterator__ex2g4s.l();
-    if (!o.fn() || dist($this, o.sk_1, o.tk_1, e.eq_1, e.fq_1) > (boss || miniboss ? 2600.0 : 1100.0))
+    if (!o.gn() || dist($this, o.sk_1, o.tk_1, e.fq_1, e.gq_1) > (boss || miniboss ? 2600.0 : 1100.0))
       continue $l$loop;
-    o.rk_1.dp(e.cq_1.is_1 ? 'stat:zumbis' : 'stat:monstros', new Long(1, 0));
+    o.rk_1.ep(e.dq_1.js_1 ? 'stat:zumbis' : 'stat:monstros', new Long(1, 0));
     if (isNight($this.gh_1)) {
-      o.rk_1.dp('stat:noite', new Long(1, 0));
+      o.rk_1.ep('stat:noite', new Long(1, 0));
     }
     if (boss) {
-      o.rk_1.dp('stat:chefes', new Long(1, 0));
-      fire($this, o, 'boss', e.cq_1.gs_1, 1);
+      o.rk_1.ep('stat:chefes', new Long(1, 0));
+      fire($this, o, 'boss', e.dq_1.hs_1, 1);
     }
     if (miniboss) {
-      o.rk_1.dp('stat:minibosses', new Long(1, 0));
-      fire($this, o, 'miniboss', e.cq_1.gs_1, 1);
+      o.rk_1.ep('stat:minibosses', new Long(1, 0));
+      fire($this, o, 'miniboss', e.dq_1.hs_1, 1);
     }
     fire($this, o, 'kill', '', 1);
-    fire($this, o, e.cq_1.is_1 ? 'zombie' : 'monster', '', 1);
-    fire($this, o, 'enemy', e.cq_1.gs_1, 1);
-    var up = o.rk_1.t16(coerceAtLeast_1(numberToLong(e.cq_1.rs_1 * (1 + 0.09 * (e.dq_1 - 1 | 0)) * special * (o === pl ? 1.0 : 0.7)), new Long(1, 0)));
+    fire($this, o, e.dq_1.js_1 ? 'zombie' : 'monster', '', 1);
+    fire($this, o, 'enemy', e.dq_1.hs_1, 1);
+    var up = o.rk_1.l17(coerceAtLeast_1(numberToLong(e.dq_1.ss_1 * (1 + 0.09 * (e.eq_1 - 1 | 0)) * special * (o === pl ? 1.0 : 0.7)), new Long(1, 0)));
     if (up > 0) {
       levelUp($this, o);
     }
   }
-  if (!(e.or_1 === 0)) {
+  if (!(e.pr_1 === 0)) {
     var tmp0_safe_receiver = $this.ci_1;
     var tmp_1;
     if (tmp0_safe_receiver == null) {
@@ -16429,7 +16724,7 @@ function kill($this, pl, e) {
     } else {
       // Inline function 'kotlin.takeIf' call
       var tmp_2;
-      if (tmp0_safe_receiver.e1b_1 === e.or_1) {
+      if (tmp0_safe_receiver.d1c_1 === e.pr_1) {
         tmp_2 = tmp0_safe_receiver;
       } else {
         tmp_2 = null;
@@ -16441,26 +16736,26 @@ function kill($this, pl, e) {
       null;
     else {
       // Inline function 'kotlin.let' call
-      tmp1_safe_receiver.i1b_1 = tmp1_safe_receiver.i1b_1 - 1 | 0;
+      tmp1_safe_receiver.h1c_1 = tmp1_safe_receiver.h1c_1 - 1 | 0;
     }
   }
   // Inline function 'kotlin.Long.times' call
-  var this_0 = pl.rk_1.z14('upg:sorte');
+  var this_0 = pl.rk_1.r15('upg:sorte');
   var luck = toNumber(this_0) * 0.004 + (isNight($this.gh_1) ? 0.05 : 0.0);
-  var fl = $this.ih_1.b13(e.gq_1);
-  var coins = coerceAtLeast(numberToInt(e.cq_1.qs_1 * (1 + 0.06 * (e.dq_1 - 1 | 0)) * special), 1);
+  var fl = $this.ih_1.t13(e.hq_1);
+  var coins = coerceAtLeast(numberToInt(e.dq_1.rs_1 * (1 + 0.06 * (e.eq_1 - 1 | 0)) * special), 1);
   if (boss || miniboss || $this.jh_1.mb() < 0.62 + luck) {
-    dropCoins($this, e.eq_1, e.fq_1, fl, coins);
+    dropCoins($this, e.fq_1, e.gq_1, fl, coins);
   }
   if (boss) {
     // Inline function 'kotlin.repeat' call
-    var times = 6 + (e.qr_1 / 3 | 0) | 0;
+    var times = 6 + (e.rr_1 / 3 | 0) | 0;
     var inductionVariable_0 = 0;
     if (inductionVariable_0 < times)
       do {
         var index_0 = inductionVariable_0;
         inductionVariable_0 = inductionVariable_0 + 1 | 0;
-        drop_0($this, (index_0 % 6 | 0) < 4 ? 'part:' + Catalog_getInstance().nw_1.m($this.jh_1.p(13)) : 'part:retalho', e.eq_1, e.fq_1, fl);
+        drop_0($this, (index_0 % 6 | 0) < 4 ? 'part:' + Catalog_getInstance().qw_1.m($this.jh_1.p(13)) : 'part:retalho', e.fq_1, e.gq_1, fl);
       }
        while (inductionVariable_0 < times);
   } else if (miniboss) {
@@ -16470,39 +16765,46 @@ function kill($this, pl, e) {
       do {
         var index_1 = inductionVariable_1;
         inductionVariable_1 = inductionVariable_1 + 1 | 0;
-        drop_0($this, 'part:' + Catalog_getInstance().nw_1.m($this.jh_1.p(13)), e.eq_1, e.fq_1, fl);
+        drop_0($this, 'part:' + Catalog_getInstance().qw_1.m($this.jh_1.p(13)), e.fq_1, e.gq_1, fl);
       }
        while (inductionVariable_1 < 3);
-    dropAreaPart($this, e.eq_1, e.fq_1, fl);
-    drop_0($this, 'part:retalho', e.eq_1, e.fq_1, fl);
+    dropAreaPart($this, e.fq_1, e.gq_1, fl);
+    drop_0($this, 'part:retalho', e.fq_1, e.gq_1, fl);
   } else {
     if ($this.jh_1.mb() < 0.16 * special + luck) {
-      drop_0($this, 'part:' + Catalog_getInstance().nw_1.m($this.jh_1.p(13)), e.eq_1, e.fq_1, fl);
+      drop_0($this, 'part:' + Catalog_getInstance().qw_1.m($this.jh_1.p(13)), e.fq_1, e.gq_1, fl);
     }
     if ($this.jh_1.mb() < 0.35) {
-      dropAreaPart($this, e.eq_1, e.fq_1, fl);
+      dropAreaPart($this, e.fq_1, e.gq_1, fl);
     }
     if ($this.jh_1.mb() < 0.09) {
-      drop_0($this, 'part:retalho', e.eq_1, e.fq_1, fl);
+      drop_0($this, 'part:retalho', e.fq_1, e.gq_1, fl);
     }
     if ($this.jh_1.mb() < 0.06) {
-      drop_0($this, 'food', e.eq_1, e.fq_1, fl);
+      drop_0($this, 'food', e.fq_1, e.gq_1, fl);
     }
   }
-  claimTerritory($this, e.eq_1, e.fq_1, pl.hn());
+  claimTerritory($this, e.fq_1, e.gq_1, pl.in());
 }
 function levelUp($this, o) {
-  o.xk_1 = o.rk_1.cp();
+  o.yk_1 = o.rk_1.dp();
   var tmp = o.sk_1;
   var tmp_0 = o.tk_1;
-  $this.gn(tmp, tmp_0, VOID, World$levelUp$lambda(o));
+  $this.hn(tmp, tmp_0, VOID, World$levelUp$lambda(o));
   var tmp0 = $this.di_1;
   // Inline function 'kotlin.collections.plusAssign' call
-  var element = new Triple('level_up', o.hn(), '' + o.rk_1.y14());
+  var element = new Triple('level_up', o.in(), '' + o.rk_1.q15());
   tmp0.h(element);
+  var n = Prestigio_getInstance().l18(o.rk_1.q15());
+  if (n > o.wk_1) {
+    o.wk_1 = n;
+    var tmp_1 = o.sk_1;
+    var tmp_2 = o.tk_1;
+    $this.hn(tmp_1, tmp_2, VOID, World$levelUp$lambda_0(o, n));
+  }
 }
 function dropAreaPart($this, x, y, floor) {
-  var district = $this.ih_1.p11(x, y);
+  var district = $this.ih_1.h12(x, y);
   var tmp1_elvis_lhs;
   switch (district) {
     case 8:
@@ -16538,7 +16840,7 @@ function drop_0($this, kind, x, y, floor) {
   if ($this.nh_1.n() < 160) {
     var tmp0 = $this.nh_1;
     // Inline function 'kotlin.collections.plusAssign' call
-    var element = new Pickup($this.so(), kind, x, y, floor + 40, floor, $this.jh_1.kb(-150, 150), $this.jh_1.kb(-110, 130), $this.jh_1.kb(260, 480), 45.0);
+    var element = new Pickup($this.to(), kind, x, y, floor + 40, floor, $this.jh_1.kb(-150, 150), $this.jh_1.kb(-110, 130), $this.jh_1.kb(260, 480), 45.0);
     tmp0.h(element);
   }
 }
@@ -16570,8 +16872,8 @@ function friends($this, pl) {
   return tmp$ret$0;
 }
 function story($this, pl, kind, target, n) {
-  var m = Missions_getInstance().u16(pl.rk_1);
-  var tmp0_elvis_lhs = getOrNull(m.f16_1, convertToInt(pl.rk_1.z14('story:g')));
+  var m = Missions_getInstance().m17(pl.rk_1);
+  var tmp0_elvis_lhs = getOrNull(m.x16_1, convertToInt(pl.rk_1.r15('story:g')));
   var tmp;
   if (tmp0_elvis_lhs == null) {
     return Unit_instance;
@@ -16579,88 +16881,88 @@ function story($this, pl, kind, target, n) {
     tmp = tmp0_elvis_lhs;
   }
   var g = tmp;
-  if (g.w15_1 === kind && g.x15_1 === target) {
+  if (g.o16_1 === kind && g.p16_1 === target) {
     fire($this, pl, kind, target, n);
   }
 }
 function fire($this, pl, kind, target, n) {
-  var before = pl.rk_1.y14();
-  var _iterator__ex2g4s = Missions_getInstance().d17(pl.rk_1, kind, target, n, friends($this, pl)).j();
+  var before = pl.rk_1.q15();
+  var _iterator__ex2g4s = Missions_getInstance().v17(pl.rk_1, kind, target, n, friends($this, pl)).j();
   while (_iterator__ex2g4s.k()) {
     var d = _iterator__ex2g4s.l();
-    var tmp = pl.hn();
-    $this.ip(0.0, 0.0, tmp, World$fire$lambda(d));
+    var tmp = pl.in();
+    $this.jp(0.0, 0.0, tmp, World$fire$lambda(d));
     var tmp0 = $this.di_1;
     // Inline function 'kotlin.collections.plusAssign' call
-    var element = new Triple('mission_done', pl.hn(), d.p16_1.a16_1);
+    var element = new Triple('mission_done', pl.in(), d.h17_1.s16_1);
     tmp0.h(element);
   }
-  if (pl.rk_1.y14() > before) {
+  if (pl.rk_1.q15() > before) {
     levelUp($this, pl);
   }
 }
 function chests($this, pl, dt) {
-  if (pl.bl_1 || pl.cl_1) {
-    pl.bm_1 = -1;
+  if (pl.cl_1 || pl.dl_1) {
+    pl.cm_1 = -1;
     return Unit_instance;
   }
   var c = {_v: -1};
-  var _iterator__ex2g4s = $this.ih_1.xn_1.j();
+  var _iterator__ex2g4s = $this.ih_1.yn_1.j();
   $l$loop: while (_iterator__ex2g4s.k()) {
     var ch = _iterator__ex2g4s.l();
     var tmp;
     var tmp_0;
     var tmp_1;
     var tmp_2;
-    if (ch.yz_1 === pl.vk_1) {
+    if (ch.q10_1 === pl.vk_1) {
       // Inline function 'kotlin.math.abs' call
-      var x = ch.uz_1 - pl.sk_1;
+      var x = ch.m10_1 - pl.sk_1;
       tmp_2 = Math.abs(x) < 76;
     } else {
       tmp_2 = false;
     }
     if (tmp_2) {
       // Inline function 'kotlin.math.abs' call
-      var x_0 = ch.vz_1 - pl.tk_1;
+      var x_0 = ch.n10_1 - pl.tk_1;
       tmp_1 = Math.abs(x_0) < 76;
     } else {
       tmp_1 = false;
     }
     if (tmp_1) {
-      tmp_0 = dist($this, ch.uz_1, ch.vz_1, pl.sk_1, pl.tk_1) < 76;
+      tmp_0 = dist($this, ch.m10_1, ch.n10_1, pl.sk_1, pl.tk_1) < 76;
     } else {
       tmp_0 = false;
     }
     if (tmp_0) {
-      tmp = $this.sh_1[ch.tz_1] <= $this.uh_1;
+      tmp = $this.sh_1[ch.l10_1] <= $this.uh_1;
     } else {
       tmp = false;
     }
     if (tmp) {
-      c._v = ch.tz_1;
+      c._v = ch.l10_1;
       break $l$loop;
     }
   }
   if (c._v < 0) {
-    pl.bm_1 = -1;
-    pl.am_1 = 0.0;
+    pl.cm_1 = -1;
+    pl.bm_1 = 0.0;
     return Unit_instance;
   }
-  if (!(pl.bm_1 === c._v)) {
-    pl.bm_1 = c._v;
-    pl.am_1 = 0.0;
+  if (!(pl.cm_1 === c._v)) {
+    pl.cm_1 = c._v;
+    pl.bm_1 = 0.0;
   }
-  pl.am_1 = pl.am_1 + dt * (pl.al_1 ? 0.45 : 1.0);
-  if (pl.am_1 < 0.55)
+  pl.bm_1 = pl.bm_1 + dt * (pl.bl_1 ? 0.45 : 1.0);
+  if (pl.bm_1 < 0.55)
     return Unit_instance;
-  var ch_0 = $this.ih_1.xn_1.m(c._v);
+  var ch_0 = $this.ih_1.yn_1.m(c._v);
   $this.sh_1[c._v] = $this.uh_1 + 240;
-  pl.rk_1.dp('stat:baus', new Long(1, 0));
+  pl.rk_1.ep('stat:baus', new Long(1, 0));
   fire($this, pl, 'chest', '', 1);
-  var good = ch_0.xz_1 === 'bau';
-  var district = $this.ih_1.p11(ch_0.uz_1, ch_0.vz_1);
-  var lvl = pl.rk_1.y14() + $this.ih_1.sn_1.m(district).sz_1 | 0;
-  dropCoins($this, ch_0.uz_1, ch_0.vz_1 + 10, ch_0.wz_1, (good ? 8 : 2) + $this.jh_1.kb(0, 3 + (lvl / 3 | 0) | 0) | 0);
+  var good = ch_0.p10_1 === 'bau';
+  var district = $this.ih_1.h12(ch_0.m10_1, ch_0.n10_1);
+  var lvl = pl.rk_1.q15() + $this.ih_1.tn_1.m(district).k10_1 | 0;
+  dropCoins($this, ch_0.m10_1, ch_0.n10_1 + 10, ch_0.o10_1, (good ? 8 : 2) + $this.jh_1.kb(0, 3 + (lvl / 3 | 0) | 0) | 0);
   // Inline function 'kotlin.repeat' call
   var times = good ? 3 : 1 + $this.jh_1.kb(0, 2) | 0;
   var inductionVariable = 0;
@@ -16668,19 +16970,19 @@ function chests($this, pl, dt) {
     do {
       var index = inductionVariable;
       inductionVariable = inductionVariable + 1 | 0;
-      drop_0($this, 'part:' + Catalog_getInstance().nw_1.m($this.jh_1.p(13)), ch_0.uz_1, ch_0.vz_1 + 10, ch_0.wz_1);
+      drop_0($this, 'part:' + Catalog_getInstance().qw_1.m($this.jh_1.p(13)), ch_0.m10_1, ch_0.n10_1 + 10, ch_0.o10_1);
     }
      while (inductionVariable < times);
   if (good || $this.jh_1.p(3) === 0) {
-    drop_0($this, 'part:retalho', ch_0.uz_1, ch_0.vz_1 + 10, ch_0.wz_1);
+    drop_0($this, 'part:retalho', ch_0.m10_1, ch_0.n10_1 + 10, ch_0.o10_1);
   }
   if (good) {
-    dropAreaPart($this, ch_0.uz_1, ch_0.vz_1, ch_0.wz_1);
+    dropAreaPart($this, ch_0.m10_1, ch_0.n10_1, ch_0.o10_1);
   }
-  if (ch_0.xz_1 === 'geladeira') {
-    drop_0($this, 'food', ch_0.uz_1, ch_0.vz_1 + 10, ch_0.wz_1);
+  if (ch_0.p10_1 === 'geladeira') {
+    drop_0($this, 'food', ch_0.m10_1, ch_0.n10_1 + 10, ch_0.o10_1);
   }
-  $this.gn(ch_0.uz_1, ch_0.vz_1, VOID, World$chests$lambda(c, ch_0));
+  $this.hn(ch_0.m10_1, ch_0.n10_1, VOID, World$chests$lambda(c, ch_0));
 }
 function alvos($this, x, y, z, alcance) {
   // Inline function 'kotlin.collections.filter' call
@@ -16692,15 +16994,15 @@ function alvos($this, x, y, z, alcance) {
     var element = _iterator__ex2g4s.l();
     var tmp;
     var tmp_0;
-    if (!element.fs()) {
+    if (!element.gs()) {
       // Inline function 'kotlin.math.abs' call
-      var x_0 = element.pq_1 - z;
+      var x_0 = element.qq_1 - z;
       tmp_0 = Math.abs(x_0) < 130;
     } else {
       tmp_0 = false;
     }
     if (tmp_0) {
-      tmp = dist($this, element.eq_1, element.fq_1, x, y) < alcance;
+      tmp = dist($this, element.fq_1, element.gq_1, x, y) < alcance;
     } else {
       tmp = false;
     }
@@ -16715,7 +17017,7 @@ function alvos($this, x, y, z, alcance) {
   return sortedWith(destination, tmp$ret$5);
 }
 function usePower($this, pl, slot) {
-  var tmp0_elvis_lhs = pl.rk_1.v17(slot);
+  var tmp0_elvis_lhs = pl.rk_1.r18(slot);
   var tmp;
   if (tmp0_elvis_lhs == null) {
     return Unit_instance;
@@ -16723,69 +17025,69 @@ function usePower($this, pl, slot) {
     tmp = tmp0_elvis_lhs;
   }
   var pw = tmp;
-  if (pl.pl_1[slot] > 0 || pl.bl_1 || pl.cl_1)
+  if (pl.ql_1[slot] > 0 || pl.cl_1 || pl.dl_1)
     return Unit_instance;
-  var nivel = pl.rk_1.x17(pw.gy_1);
-  pl.pl_1[slot] = pw.n17(nivel);
-  pl.rk_1.dp('stat:poderes', new Long(1, 0));
+  var nivel = pl.rk_1.t18(pw.qy_1);
+  pl.ql_1[slot] = pw.f18(nivel);
+  pl.rk_1.ep('stat:poderes', new Long(1, 0));
   var alvo = firstOrNull_0(alvos($this, pl.sk_1, pl.tk_1, pl.uk_1, 760.0));
   if (!(alvo == null)) {
     var tmp_0 = pl;
-    var tmp0 = alvo.fq_1 - pl.tk_1;
+    var tmp0 = alvo.gq_1 - pl.tk_1;
     // Inline function 'kotlin.math.atan2' call
-    var x = alvo.eq_1 - pl.sk_1;
-    tmp_0.wk_1 = Math.atan2(tmp0, x);
+    var x = alvo.fq_1 - pl.sk_1;
+    tmp_0.xk_1 = Math.atan2(tmp0, x);
   }
   var tmp_1;
   if (!(alvo == null)) {
     // Inline function 'kotlin.math.min' call
-    var a = dist($this, alvo.eq_1, alvo.fq_1, pl.sk_1, pl.tk_1);
+    var a = dist($this, alvo.fq_1, alvo.gq_1, pl.sk_1, pl.tk_1);
     tmp_1 = Math.min(a, 620.0);
   } else {
     tmp_1 = 240.0;
   }
   var longe = tmp_1;
-  var tmp_2 = pl.rk_1.w17() * Poderes_getInstance().o17(nivel);
+  var tmp_2 = pl.rk_1.s18() * Poderes_getInstance().g18(nivel);
   var tmp_3 = pl.sk_1;
   var tmp_4 = pl.tk_1;
   var tmp_5 = pl.uk_1;
-  var tmp_6 = pl.wk_1;
+  var tmp_6 = pl.xk_1;
   var tmp_7 = pl.sk_1;
   // Inline function 'kotlin.math.cos' call
-  var x_0 = pl.wk_1;
+  var x_0 = pl.xk_1;
   var tmp_8 = tmp_7 + Math.cos(x_0) * longe;
   var tmp_9 = pl.tk_1;
   // Inline function 'kotlin.math.sin' call
-  var x_1 = pl.wk_1;
+  var x_1 = pl.xk_1;
   var tmp$ret$3 = Math.sin(x_1);
   var g = new Magia(pl, pw, nivel, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_8, tmp_9 + tmp$ret$3 * longe);
   // Inline function 'kotlin.collections.plusAssign' call
   $this.qh_1.h(g);
   var tmp_10 = pl.sk_1;
   var tmp_11 = pl.tk_1;
-  $this.gn(tmp_10, tmp_11, VOID, World$usePower$lambda(pl, pw, g, nivel));
+  $this.hn(tmp_10, tmp_11, VOID, World$usePower$lambda(pl, pw, g, nivel));
 }
 function stepMagias($this, dt) {
   var _iterator__ex2g4s = $this.qh_1.j();
   while (_iterator__ex2g4s.k()) {
     var g = _iterator__ex2g4s.l();
-    g.t1a_1 = g.t1a_1 + dt;
-    var iterator = g.k1a_1.ly_1.j();
+    g.s1b_1 = g.s1b_1 + dt;
+    var iterator = g.j1b_1.vy_1.j();
     var index = 0;
     while (iterator.k()) {
       var i = index;
       index = index + 1 | 0;
       var a = iterator.l();
-      var n = a.j17(g.l1a_1);
-      if (a.ty_1.equals(Onde_CACA_getInstance()))
-        while (g.v1a_1[i] < n && g.t1a_1 >= a.oy_1 + g.v1a_1[i] * a.sy_1 - 0.55) {
-          var _array__4zh2yp = g.v1a_1;
+      var n = a.b18(g.k1b_1);
+      if (a.dz_1.equals(Onde_CACA_getInstance()))
+        while (g.u1b_1[i] < n && g.s1b_1 >= a.yy_1 + g.u1b_1[i] * a.cz_1 - 0.55) {
+          var _array__4zh2yp = g.u1b_1;
           var _unary__edvuaz = _array__4zh2yp[i];
           _array__4zh2yp[i] = _unary__edvuaz + 1 | 0;
           avisa($this, g, i, _unary__edvuaz);
         }
-      while (g.u1a_1[i] < n && g.t1a_1 >= a.oy_1 + g.u1a_1[i] * a.sy_1 - 1.0E-6) {
-        var _array__4zh2yp_0 = g.u1a_1;
+      while (g.t1b_1[i] < n && g.s1b_1 >= a.yy_1 + g.t1b_1[i] * a.cz_1 - 1.0E-6) {
+        var _array__4zh2yp_0 = g.t1b_1;
         var _unary__edvuaz_0 = _array__4zh2yp_0[i];
         _array__4zh2yp_0[i] = _unary__edvuaz_0 + 1 | 0;
         age($this, g, a, i, _unary__edvuaz_0);
@@ -16795,7 +17097,7 @@ function stepMagias($this, dt) {
   removeAll($this.qh_1, World$stepMagias$lambda($this));
 }
 function avisa($this, g, i, k) {
-  var perto = alvos($this, g.j1a_1.sk_1, g.j1a_1.tk_1, g.j1a_1.uk_1, 620.0);
+  var perto = alvos($this, g.i1b_1.sk_1, g.i1b_1.tk_1, g.i1b_1.uk_1, 620.0);
   var tmp;
   if (perto.o()) {
     tmp = 0;
@@ -16805,49 +17107,49 @@ function avisa($this, g, i, k) {
     tmp = k % Math.min(a, 5) | 0;
   }
   var e = getOrNull(perto, tmp);
-  var a_0 = k * 2.4 + g.n1a_1;
+  var a_0 = k * 2.4 + g.m1b_1;
   var s = 60.0 + imul(40, k % 4 | 0);
   var tmp_0;
   if (!(e == null)) {
     // Inline function 'kotlin.doubleArrayOf' call
-    tmp_0 = new Float64Array([e.eq_1, e.fq_1]);
+    tmp_0 = new Float64Array([e.fq_1, e.gq_1]);
   } else {
     // Inline function 'kotlin.math.cos' call
     var tmp$ret$2 = Math.cos(a_0);
-    var tmp_1 = g.r1a_1 + tmp$ret$2 * s;
+    var tmp_1 = g.q1b_1 + tmp$ret$2 * s;
     // Inline function 'kotlin.math.sin' call
     var tmp$ret$3 = Math.sin(a_0);
     // Inline function 'kotlin.doubleArrayOf' call
-    tmp_0 = new Float64Array([tmp_1, g.s1a_1 + tmp$ret$3 * s]);
+    tmp_0 = new Float64Array([tmp_1, g.r1b_1 + tmp$ret$3 * s]);
   }
   var q = tmp_0;
-  var tmp0 = g.w1a_1;
+  var tmp0 = g.v1b_1;
   // Inline function 'kotlin.collections.set' call
   var key = imul(i, 100) + k | 0;
   tmp0.a3(key, q);
   var tmp_2 = q[0];
   var tmp_3 = q[1];
-  $this.gn(tmp_2, tmp_3, VOID, World$avisa$lambda(g, k, q));
+  $this.hn(tmp_2, tmp_3, VOID, World$avisa$lambda(g, k, q));
 }
 function age($this, g, a, i, k) {
-  var pl = g.j1a_1;
-  if (a.ty_1.equals(Onde_COMIGO_getInstance()) && !pl.fn())
+  var pl = g.i1b_1;
+  if (a.dz_1.equals(Onde_COMIGO_getInstance()) && !pl.gn())
     return Unit_instance;
-  var q = g.w1a_1.b3(imul(i, 100) + k | 0);
+  var q = g.v1b_1.b3(imul(i, 100) + k | 0);
   var tmp;
-  switch (a.ty_1.l1_1) {
+  switch (a.dz_1.l1_1) {
     case 1:
       tmp = pl.sk_1;
       break;
     case 0:
-      tmp = g.n1a_1;
+      tmp = g.m1b_1;
       break;
     case 2:
-      tmp = g.r1a_1;
+      tmp = g.q1b_1;
       break;
     case 3:
       var tmp2_elvis_lhs = q == null ? null : q[0];
-      tmp = tmp2_elvis_lhs == null ? g.r1a_1 : tmp2_elvis_lhs;
+      tmp = tmp2_elvis_lhs == null ? g.q1b_1 : tmp2_elvis_lhs;
       break;
     default:
       noWhenBranchMatchedException();
@@ -16855,29 +17157,29 @@ function age($this, g, a, i, k) {
   }
   var cx = tmp;
   var tmp_0;
-  switch (a.ty_1.l1_1) {
+  switch (a.dz_1.l1_1) {
     case 1:
       tmp_0 = pl.tk_1;
       break;
     case 0:
-      tmp_0 = g.o1a_1;
+      tmp_0 = g.n1b_1;
       break;
     case 2:
-      tmp_0 = g.s1a_1;
+      tmp_0 = g.r1b_1;
       break;
     case 3:
       var tmp5_elvis_lhs = q == null ? null : q[1];
-      tmp_0 = tmp5_elvis_lhs == null ? g.s1a_1 : tmp5_elvis_lhs;
+      tmp_0 = tmp5_elvis_lhs == null ? g.r1b_1 : tmp5_elvis_lhs;
       break;
     default:
       noWhenBranchMatchedException();
       break;
   }
   var cy = tmp_0;
-  var cz = a.ty_1.equals(Onde_COMIGO_getInstance()) ? pl.uk_1 : g.p1a_1;
-  var raio = a.py_1 * Poderes_getInstance().q17(g.l1a_1);
-  var tempo = a.my(g.l1a_1);
-  switch (a.ny_1.l1_1) {
+  var cz = a.dz_1.equals(Onde_COMIGO_getInstance()) ? pl.uk_1 : g.o1b_1;
+  var raio = a.zy_1 * Poderes_getInstance().i18(g.k1b_1);
+  var tempo = a.wy(g.k1b_1);
+  switch (a.xy_1.l1_1) {
     case 0:
       // Inline function 'kotlin.collections.forEach' call
 
@@ -16891,31 +17193,31 @@ function age($this, g, a, i, k) {
     case 1:
       // Inline function 'kotlin.math.cos' call
 
-      var x = g.q1a_1;
+      var x = g.p1b_1;
       var ux = Math.cos(x);
       // Inline function 'kotlin.math.sin' call
 
-      var x_0 = g.q1a_1;
+      var x_0 = g.p1b_1;
       var uy = Math.sin(x_0);
-      var n = a.j17(g.l1a_1);
-      var largo = a.zy_1 * Poderes_getInstance().q17(g.l1a_1) / 2;
-      var de = !a.az_1 ? -40.0 : raio * (a.bz_1 ? (n - 1 | 0) - k | 0 : k) / n - 50;
-      var ate = !a.az_1 ? raio : de + raio / n + 100;
+      var n = a.b18(g.k1b_1);
+      var largo = a.jz_1 * Poderes_getInstance().i18(g.k1b_1) / 2;
+      var de = !a.kz_1 ? -40.0 : raio * (a.lz_1 ? (n - 1 | 0) - k | 0 : k) / n - 50;
+      var ate = !a.kz_1 ? raio : de + raio / n + 100;
       var _iterator__ex2g4s_0 = toList_1($this.lh_1).j();
       $l$loop_1: while (_iterator__ex2g4s_0.k()) {
         var e = _iterator__ex2g4s_0.l();
         var tmp_1;
-        if (e.fs()) {
+        if (e.gs()) {
           tmp_1 = true;
         } else {
           // Inline function 'kotlin.math.abs' call
-          var x_1 = e.pq_1 - cz;
+          var x_1 = e.qq_1 - cz;
           tmp_1 = Math.abs(x_1) > 130;
         }
         if (tmp_1)
           continue $l$loop_1;
-        var dx = e.eq_1 - cx;
-        var dy = e.fq_1 - cy;
+        var dx = e.fq_1 - cx;
+        var dy = e.gq_1 - cy;
         var ao = dx * ux + dy * uy;
         var tmp_2;
         if (ao < de || ao > ate) {
@@ -16923,13 +17225,13 @@ function age($this, g, a, i, k) {
         } else {
           // Inline function 'kotlin.math.abs' call
           var x_2 = dy * ux - dx * uy;
-          tmp_2 = Math.abs(x_2) > largo + e.r18() * 0.4;
+          tmp_2 = Math.abs(x_2) > largo + e.q19() * 0.4;
         }
         if (tmp_2)
           continue $l$loop_1;
-        if (a.az_1 && !g.x1a_1.h(imul(i, 1000000) + e.bq_1 | 0))
+        if (a.kz_1 && !g.w1b_1.h(imul(i, 1000000) + e.cq_1 | 0))
           continue $l$loop_1;
-        acerta($this, g, a, e, e.eq_1 - ux, e.fq_1 - uy);
+        acerta($this, g, a, e, e.fq_1 - ux, e.gq_1 - uy);
       }
 
       break;
@@ -16940,19 +17242,19 @@ function age($this, g, a, i, k) {
       while (_iterator__ex2g4s_1.k()) {
         var element_0 = _iterator__ex2g4s_1.l();
         $l$block: {
-          if (!(element_0.cq_1.ts_1 == null)) {
+          if (!(element_0.dq_1.us_1 == null)) {
             break $l$block;
           }
-          var f = element_0.cq_1.js_1.equals(Brain_BOSS_getInstance()) || element_0.cq_1.js_1.equals(Brain_MINIBOSS_getInstance()) ? 0.8 : 4.2;
-          element_0.br_1 = (cx - element_0.eq_1) * f;
-          element_0.cr_1 = (cy - element_0.fq_1) * f;
-          element_0.uq_1 = 0.1;
+          var f = element_0.dq_1.ks_1.equals(Brain_BOSS_getInstance()) || element_0.dq_1.ks_1.equals(Brain_MINIBOSS_getInstance()) ? 0.8 : 4.2;
+          element_0.cr_1 = (cx - element_0.fq_1) * f;
+          element_0.dr_1 = (cy - element_0.gq_1) * f;
+          element_0.vq_1 = 0.1;
           if (f > 1) {
             var tmp_3 = element_0;
-            var tmp0 = element_0.xq_1;
+            var tmp0 = element_0.yq_1;
             // Inline function 'kotlin.math.max' call
-            var b = a.sy_1 + 0.25;
-            tmp_3.xq_1 = Math.max(tmp0, b);
+            var b = a.cz_1 + 0.25;
+            tmp_3.yq_1 = Math.max(tmp0, b);
           }
         }
       }
@@ -16964,19 +17266,19 @@ function age($this, g, a, i, k) {
       var _iterator__ex2g4s_2 = age$turma(a, $this, cx, cy, raio, cz, pl).j();
       while (_iterator__ex2g4s_2.k()) {
         var element_1 = _iterator__ex2g4s_2.l();
-        if (element_1.fn()) {
+        if (element_1.gn()) {
           var tmp_4 = element_1;
-          var tmp0_0 = element_1.rk_1.cp();
+          var tmp0_0 = element_1.rk_1.dp();
           // Inline function 'kotlin.math.min' call
-          var b_0 = element_1.xk_1 + element_1.rk_1.cp() * Poderes_getInstance().p17(a, g.l1a_1, pl.rk_1.z14('upg:poder'));
-          tmp_4.xk_1 = Math.min(tmp0_0, b_0);
+          var b_0 = element_1.yk_1 + element_1.rk_1.dp() * Poderes_getInstance().h18(a, g.k1b_1, pl.rk_1.r15('upg:poder'));
+          tmp_4.yk_1 = Math.min(tmp0_0, b_0);
         } else {
-          element_1.nl_1 = -1.0;
-          element_1.xk_1 = element_1.rk_1.cp() * 0.5;
-          pl.rk_1.dp('stat:levantadas', new Long(1, 0));
+          element_1.ol_1 = -1.0;
+          element_1.yk_1 = element_1.rk_1.dp() * 0.5;
+          pl.rk_1.ep('stat:levantadas', new Long(1, 0));
           var tmp_5 = element_1.sk_1;
           var tmp_6 = element_1.tk_1;
-          $this.gn(tmp_5, tmp_6, VOID, World$age$lambda(element_1, pl));
+          $this.hn(tmp_5, tmp_6, VOID, World$age$lambda(element_1, pl));
         }
       }
 
@@ -16989,8 +17291,8 @@ function age($this, g, a, i, k) {
         var element_2 = _iterator__ex2g4s_3.l();
         var tmp_7 = element_2;
         // Inline function 'kotlin.math.max' call
-        var a_0 = element_2.rl_1;
-        tmp_7.rl_1 = Math.max(a_0, tempo);
+        var a_0 = element_2.sl_1;
+        tmp_7.sl_1 = Math.max(a_0, tempo);
       }
 
       break;
@@ -17002,8 +17304,8 @@ function age($this, g, a, i, k) {
         var element_3 = _iterator__ex2g4s_4.l();
         var tmp_8 = element_3;
         // Inline function 'kotlin.math.max' call
-        var a_1 = element_3.ql_1;
-        tmp_8.ql_1 = Math.max(a_1, tempo);
+        var a_1 = element_3.rl_1;
+        tmp_8.rl_1 = Math.max(a_1, tempo);
       }
 
       break;
@@ -17015,18 +17317,18 @@ function age($this, g, a, i, k) {
         var element_4 = _iterator__ex2g4s_5.l();
         var tmp_9 = element_4;
         // Inline function 'kotlin.math.max' call
-        var a_2 = element_4.sl_1;
-        tmp_9.sl_1 = Math.max(a_2, tempo);
+        var a_2 = element_4.tl_1;
+        tmp_9.tl_1 = Math.max(a_2, tempo);
       }
 
       break;
     case 7:
-      pl.tl_1 = tempo;
+      pl.ul_1 = tempo;
       var _iterator__ex2g4s_6 = $this.lh_1.j();
       while (_iterator__ex2g4s_6.k()) {
         var e_0 = _iterator__ex2g4s_6.l();
-        if (e_0.tr_1 === pl.hn())
-          e_0.tr_1 = '';
+        if (e_0.ur_1 === pl.in())
+          e_0.ur_1 = '';
       }
 
       break;
@@ -17034,17 +17336,17 @@ function age($this, g, a, i, k) {
       var tmp0_1 = $this.ph_1;
       // Inline function 'kotlin.collections.plusAssign' call
 
-      var element_5 = new Decoy(pl.hn(), cx, cy, cz, tempo);
+      var element_5 = new Decoy(pl.in(), cx, cy, cz, tempo);
       tmp0_1.h(element_5);
       break;
     case 9:
-      if (!pl.bl_1 && !pl.cl_1) {
-        pl.kl_1 = g.q1a_1;
-        pl.wk_1 = g.q1a_1;
-        pl.il_1 = tempo;
-        pl.ml_1 = false;
-        pl.yk_1 = emptyList();
-        pl.al_1 = false;
+      if (!pl.cl_1 && !pl.dl_1) {
+        pl.ll_1 = g.p1b_1;
+        pl.xk_1 = g.p1b_1;
+        pl.jl_1 = tempo;
+        pl.nl_1 = false;
+        pl.zk_1 = emptyList();
+        pl.bl_1 = false;
       }
 
       break;
@@ -17054,103 +17356,103 @@ function age($this, g, a, i, k) {
   }
 }
 function acerta($this, g, a, e, cx, cy) {
-  var raid = !(e.cq_1.ts_1 == null);
-  var forte = e.cq_1.js_1.equals(Brain_BOSS_getInstance()) || e.cq_1.js_1.equals(Brain_MINIBOSS_getInstance());
-  if (a.qy_1 > 0) {
-    strike($this, g.j1a_1, e, a.qy_1 * g.m1a_1, false, null);
+  var raid = !(e.dq_1.us_1 == null);
+  var forte = e.dq_1.ks_1.equals(Brain_BOSS_getInstance()) || e.dq_1.ks_1.equals(Brain_MINIBOSS_getInstance());
+  if (a.az_1 > 0) {
+    strike($this, g.i1b_1, e, a.az_1 * g.l1b_1, false, null);
   }
-  if (e.fs())
+  if (e.gs())
     return Unit_instance;
-  var tmp0 = e.fq_1 - cy;
+  var tmp0 = e.gq_1 - cy;
   // Inline function 'kotlin.math.atan2' call
-  var x = e.eq_1 - cx;
+  var x = e.fq_1 - cx;
   var ang = Math.atan2(tmp0, x);
-  var f = a.xy_1 * (raid ? 0.25 : forte ? 0.35 : 1.0);
+  var f = a.hz_1 * (raid ? 0.25 : forte ? 0.35 : 1.0);
   var tmp = e;
   // Inline function 'kotlin.math.cos' call
-  tmp.br_1 = Math.cos(ang) * f;
+  tmp.cr_1 = Math.cos(ang) * f;
   var tmp_0 = e;
   // Inline function 'kotlin.math.sin' call
-  tmp_0.cr_1 = Math.sin(ang) * f;
-  if (a.yy_1) {
+  tmp_0.dr_1 = Math.sin(ang) * f;
+  if (a.iz_1) {
     var tmp_1 = e;
-    var tmp0_0 = e.zq_1 > 0 ? e.ar_1 : 0.0;
+    var tmp0_0 = e.ar_1 > 0 ? e.br_1 : 0.0;
     // Inline function 'kotlin.math.max' call
-    var b = a.qy_1 * g.m1a_1 * 0.2;
-    tmp_1.ar_1 = Math.max(tmp0_0, b);
-    e.zq_1 = 1.5;
+    var b = a.az_1 * g.l1b_1 * 0.2;
+    tmp_1.br_1 = Math.max(tmp0_0, b);
+    e.ar_1 = 1.5;
   }
-  if (a.vy_1 <= 0)
+  if (a.fz_1 <= 0)
     return Unit_instance;
-  var t = a.vy_1 * Poderes_getInstance().m17(g.l1a_1);
+  var t = a.fz_1 * Poderes_getInstance().e18(g.k1b_1);
   if (raid) {
-    var antes = e.xq_1;
+    var antes = e.yq_1;
     stun($this, e, t * 0.35);
-    if (e.xq_1 <= antes)
+    if (e.yq_1 <= antes)
       return Unit_instance;
   } else {
     var tmp_2 = e;
-    var tmp0_1 = e.xq_1;
+    var tmp0_1 = e.yq_1;
     // Inline function 'kotlin.math.max' call
     var b_0 = forte ? t * 0.5 : t;
-    tmp_2.xq_1 = Math.max(tmp0_1, b_0);
+    tmp_2.yq_1 = Math.max(tmp0_1, b_0);
   }
-  if (!(a.wy_1 === 0)) {
-    e.vq_1 = a.wy_1;
-    e.wq_1 = e.xq_1;
+  if (!(a.gz_1 === 0)) {
+    e.wq_1 = a.gz_1;
+    e.xq_1 = e.yq_1;
   }
 }
 function fall($this, pl) {
-  $this.hi_1.cu(pl);
-  pl.xk_1 = 0.0;
-  pl.nl_1 = 0.0;
+  $this.hi_1.du(pl);
+  pl.yk_1 = 0.0;
   pl.ol_1 = 0.0;
-  pl.om_1 = '';
-  pl.al_1 = false;
-  pl.yk_1 = emptyList();
-  pl.ul_1 = 0;
-  pl.dl_1 = 0;
-  pl.wl_1 = '';
-  if (pl.bl_1 || pl.cl_1) {
-    pl.bl_1 = false;
+  pl.pl_1 = 0.0;
+  pl.pm_1 = '';
+  pl.bl_1 = false;
+  pl.zk_1 = emptyList();
+  pl.vl_1 = 0;
+  pl.el_1 = 0;
+  pl.xl_1 = '';
+  if (pl.cl_1 || pl.dl_1) {
     pl.cl_1 = false;
-    pl.uk_1 = $this.ih_1.b13(pl.vk_1);
+    pl.dl_1 = false;
+    pl.uk_1 = $this.ih_1.t13(pl.vk_1);
   }
-  pl.rk_1.dp('stat:quedas', new Long(1, 0));
+  pl.rk_1.ep('stat:quedas', new Long(1, 0));
   var tmp = pl.sk_1;
   var tmp_0 = pl.tk_1;
-  $this.gn(tmp, tmp_0, VOID, World$fall$lambda(pl));
+  $this.hn(tmp, tmp_0, VOID, World$fall$lambda(pl));
 }
 function mod($this, lvl, kind) {
-  var k = getValue(Catalog_getInstance().cx_1, kind);
-  if (k.js_1.equals(Brain_BOSS_getInstance()) || k.js_1.equals(Brain_MINIBOSS_getInstance()) || k.js_1.equals(Brain_BOMBER_getInstance()) || $this.jh_1.mb() > Balance_instance.y1a(lvl))
+  var k = getValue(Catalog_getInstance().fx_1, kind);
+  if (k.ks_1.equals(Brain_BOSS_getInstance()) || k.ks_1.equals(Brain_MINIBOSS_getInstance()) || k.ks_1.equals(Brain_BOMBER_getInstance()) || $this.jh_1.mb() > Balance_instance.x1b(lvl))
     return 0;
-  return lvl >= 12 && $this.jh_1.p(100) < 22 ? 3 : k.is_1 && $this.jh_1.p(100) < 55 ? 1 : 2;
+  return lvl >= 12 && $this.jh_1.p(100) < 22 ? 3 : k.js_1 && $this.jh_1.p(100) < 55 ? 1 : 2;
 }
 function stepEnemy($this, e, dt) {
-  if (e.fs())
+  if (e.gs())
     return Unit_instance;
-  if (e.wq_1 > 0) {
-    e.wq_1 = e.wq_1 - dt;
-    if (e.wq_1 <= 0)
-      e.vq_1 = 0;
+  if (e.xq_1 > 0) {
+    e.xq_1 = e.xq_1 - dt;
+    if (e.xq_1 <= 0)
+      e.wq_1 = 0;
   }
+  e.vq_1 = e.vq_1 - dt;
   e.uq_1 = e.uq_1 - dt;
-  e.tq_1 = e.tq_1 - dt;
-  e.ir_1 = e.ir_1 - dt;
-  e.yq_1 = e.yq_1 - dt;
-  e.fr_1 = false;
-  if (e.zq_1 > 0) {
-    var b = e.zq_1;
-    e.zq_1 = e.zq_1 - dt;
-    e.lq_1 = e.lq_1 - e.ar_1 * dt;
-    if (!(numberToInt(b * 2) === numberToInt(e.zq_1 * 2))) {
-      var tmp = e.eq_1;
-      var tmp_0 = e.fq_1;
-      $this.gn(tmp, tmp_0, VOID, World$stepEnemy$lambda(e));
+  e.jr_1 = e.jr_1 - dt;
+  e.zq_1 = e.zq_1 - dt;
+  e.gr_1 = false;
+  if (e.ar_1 > 0) {
+    var b = e.ar_1;
+    e.ar_1 = e.ar_1 - dt;
+    e.mq_1 = e.mq_1 - e.br_1 * dt;
+    if (!(numberToInt(b * 2) === numberToInt(e.ar_1 * 2))) {
+      var tmp = e.fq_1;
+      var tmp_0 = e.gq_1;
+      $this.hn(tmp, tmp_0, VOID, World$stepEnemy$lambda(e));
     }
-    if (e.fs()) {
-      var o = $this.kh_1.i1(e.jr_1);
+    if (e.gs()) {
+      var o = $this.kh_1.i1(e.kr_1);
       if (!(o == null)) {
         kill($this, o, e);
       }
@@ -17158,33 +17460,33 @@ function stepEnemy($this, e, dt) {
     }
   }
   // Inline function 'kotlin.math.abs' call
-  var x = e.br_1;
+  var x = e.cr_1;
   var tmp_1 = Math.abs(x);
   // Inline function 'kotlin.math.abs' call
-  var x_0 = e.cr_1;
+  var x_0 = e.dr_1;
   if (tmp_1 + Math.abs(x_0) > 5) {
-    if (!e.pr_1) {
-      $this.ws(e, e.br_1 * dt, e.cr_1 * dt);
+    if (!e.qr_1) {
+      $this.xs(e, e.cr_1 * dt, e.dr_1 * dt);
     }
     // Inline function 'kotlin.math.min' call
     var b_0 = 7 * dt;
     var q = 1 - Math.min(1.0, b_0);
-    e.br_1 = e.br_1 * q;
     e.cr_1 = e.cr_1 * q;
+    e.dr_1 = e.dr_1 * q;
   }
-  if (e.cq_1.js_1.equals(Brain_FUJAO_getInstance())) {
-    if (e.xq_1 > 0) {
-      e.xq_1 = e.xq_1 - dt * 2;
+  if (e.dq_1.ks_1.equals(Brain_FUJAO_getInstance())) {
+    if (e.yq_1 > 0) {
+      e.yq_1 = e.yq_1 - dt * 2;
       return Unit_instance;
     }
-    return $this.ii_1.s15(e, dt);
+    return $this.ii_1.k16(e, dt);
   }
-  if (e.xq_1 > 0) {
-    e.xq_1 = e.xq_1 - dt;
-    if (!(e.rq_1 === 2))
+  if (e.yq_1 > 0) {
+    e.yq_1 = e.yq_1 - dt;
+    if (!(e.sq_1 === 2))
       return Unit_instance;
   }
-  if (!(e.cq_1.ts_1 == null))
+  if (!(e.dq_1.us_1 == null))
     return stepRaid($this, e, dt);
   var tmp0 = $this.ph_1;
   var tmp$ret$3;
@@ -17194,9 +17496,9 @@ function stepEnemy($this, e, dt) {
     while (_iterator__ex2g4s.k()) {
       var element = _iterator__ex2g4s.l();
       var tmp_2;
-      if (dist($this, element.x19_1, element.y19_1, e.eq_1, e.fq_1) < 620) {
+      if (dist($this, element.w1a_1, element.x1a_1, e.fq_1, e.gq_1) < 620) {
         // Inline function 'kotlin.math.abs' call
-        var x_1 = element.z19_1 - e.pq_1;
+        var x_1 = element.y1a_1 - e.qq_1;
         tmp_2 = Math.abs(x_1) < 40;
       } else {
         tmp_2 = false;
@@ -17220,7 +17522,7 @@ function stepEnemy($this, e, dt) {
     var _iterator__ex2g4s_0 = tmp0_0.j();
     while (_iterator__ex2g4s_0.k()) {
       var element_0 = _iterator__ex2g4s_0.l();
-      if (element_0.fn() && element_0.tl_1 <= 0 && !$this.hi_1.nu(element_0) && dist($this, element_0.sk_1, element_0.tk_1, e.eq_1, e.fq_1) < 850) {
+      if (element_0.gn() && element_0.ul_1 <= 0 && !$this.hi_1.ou(element_0) && dist($this, element_0.sk_1, element_0.tk_1, e.fq_1, e.gq_1) < 850) {
         destination.h(element_0);
       }
     }
@@ -17238,15 +17540,15 @@ function stepEnemy($this, e, dt) {
         break $l$block_1;
       }
       var it = minElem;
-      var tmp_4 = dist($this, it.sk_1, it.tk_1, e.eq_1, e.fq_1);
+      var tmp_4 = dist($this, it.sk_1, it.tk_1, e.fq_1, e.gq_1);
       // Inline function 'kotlin.math.abs' call
-      var x_2 = it.uk_1 - e.pq_1;
+      var x_2 = it.uk_1 - e.qq_1;
       var minValue = tmp_4 + Math.abs(x_2);
       do {
         var e_0 = iterator.l();
-        var tmp_5 = dist($this, e_0.sk_1, e_0.tk_1, e.eq_1, e.fq_1);
+        var tmp_5 = dist($this, e_0.sk_1, e_0.tk_1, e.fq_1, e.gq_1);
         // Inline function 'kotlin.math.abs' call
-        var x_3 = e_0.uk_1 - e.pq_1;
+        var x_3 = e_0.uk_1 - e.qq_1;
         var v = tmp_5 + Math.abs(x_3);
         if (compareTo(minValue, v) > 0) {
           minElem = e_0;
@@ -17259,7 +17561,7 @@ function stepEnemy($this, e, dt) {
     tmp_3 = tmp$ret$9;
   }
   var foe = tmp_3;
-  var tmp1_elvis_lhs = decoy == null ? null : decoy.x19_1;
+  var tmp1_elvis_lhs = decoy == null ? null : decoy.w1a_1;
   var tmp_6;
   if (tmp1_elvis_lhs == null) {
     tmp_6 = foe == null ? null : foe.sk_1;
@@ -17267,7 +17569,7 @@ function stepEnemy($this, e, dt) {
     tmp_6 = tmp1_elvis_lhs;
   }
   var tx = tmp_6;
-  var tmp4_elvis_lhs = decoy == null ? null : decoy.y19_1;
+  var tmp4_elvis_lhs = decoy == null ? null : decoy.x1a_1;
   var tmp_7;
   if (tmp4_elvis_lhs == null) {
     tmp_7 = foe == null ? null : foe.tk_1;
@@ -17275,7 +17577,7 @@ function stepEnemy($this, e, dt) {
     tmp_7 = tmp4_elvis_lhs;
   }
   var ty = tmp_7;
-  var tmp7_elvis_lhs = decoy == null ? null : decoy.z19_1;
+  var tmp7_elvis_lhs = decoy == null ? null : decoy.y1a_1;
   var tmp_8;
   if (tmp7_elvis_lhs == null) {
     tmp_8 = foe == null ? null : foe.uk_1;
@@ -17285,76 +17587,76 @@ function stepEnemy($this, e, dt) {
   var tz = tmp_8;
   if (tx == null || ty == null || tz == null)
     return wander($this, e, dt);
-  var boss = e.cq_1.js_1.equals(Brain_BOSS_getInstance());
-  var miniboss = e.cq_1.js_1.equals(Brain_MINIBOSS_getInstance());
-  var fly = e.cq_1.js_1.equals(Brain_FLYER_getInstance());
-  var d = dist($this, tx, ty, e.eq_1, e.fq_1);
-  var tmp0_1 = ty - e.fq_1;
+  var boss = e.dq_1.ks_1.equals(Brain_BOSS_getInstance());
+  var miniboss = e.dq_1.ks_1.equals(Brain_MINIBOSS_getInstance());
+  var fly = e.dq_1.ks_1.equals(Brain_FLYER_getInstance());
+  var d = dist($this, tx, ty, e.fq_1, e.gq_1);
+  var tmp0_1 = ty - e.gq_1;
   // Inline function 'kotlin.math.atan2' call
-  var x_4 = tx - e.eq_1;
+  var x_4 = tx - e.fq_1;
   var a = Math.atan2(tmp0_1, x_4);
-  var tmp9_subject = e.rq_1;
+  var tmp9_subject = e.sq_1;
   if (tmp9_subject === 1) {
-    e.sq_1 = e.sq_1 - dt;
-    if (e.sq_1 <= 0) {
+    e.tq_1 = e.tq_1 - dt;
+    if (e.tq_1 <= 0) {
       unleash($this, e, tx, ty, tz);
     }
     return Unit_instance;
   } else if (tmp9_subject === 2) {
-    e.sq_1 = e.sq_1 - dt;
+    e.tq_1 = e.tq_1 - dt;
     var v_0 = boss || miniboss ? 430 : 520;
     // Inline function 'kotlin.math.cos' call
-    var x_5 = e.qq_1;
+    var x_5 = e.rq_1;
     var tmp_9 = Math.cos(x_5) * v_0 * dt;
     // Inline function 'kotlin.math.sin' call
-    var x_6 = e.qq_1;
+    var x_6 = e.rq_1;
     var tmp$ret$16 = Math.sin(x_6);
-    $this.ws(e, tmp_9, tmp$ret$16 * v_0 * dt);
-    e.fr_1 = true;
+    $this.xs(e, tmp_9, tmp$ret$16 * v_0 * dt);
+    e.gr_1 = true;
     var _iterator__ex2g4s_1 = $this.kh_1.z2().j();
     while (_iterator__ex2g4s_1.k()) {
       var pl = _iterator__ex2g4s_1.l();
       var tmp_10;
-      if (dist($this, pl.sk_1, pl.tk_1, e.eq_1, e.fq_1) < e.r18() * 0.5 + 30) {
+      if (dist($this, pl.sk_1, pl.tk_1, e.fq_1, e.gq_1) < e.q19() * 0.5 + 30) {
         // Inline function 'kotlin.math.abs' call
-        var x_7 = pl.uk_1 - e.pq_1;
+        var x_7 = pl.uk_1 - e.qq_1;
         tmp_10 = Math.abs(x_7) < 60;
       } else {
         tmp_10 = false;
       }
       if (tmp_10) {
-        $this.p1b(pl, e.mq_1);
+        $this.o1c(pl, e.nq_1);
       }
     }
-    if (e.sq_1 <= 0) {
-      e.rq_1 = 0;
-      e.tq_1 = 1.6;
-      e.xq_1 = 0.7;
+    if (e.tq_1 <= 0) {
+      e.sq_1 = 0;
+      e.uq_1 = 1.6;
+      e.yq_1 = 0.7;
     }
     return Unit_instance;
   }
   if (fly) {
-    e.pq_1 = e.pq_1 + coerceIn(tz - e.pq_1, -150 * dt, 150 * dt);
-    e.qq_1 = a;
-    if (d > e.cq_1.ns_1 * 0.7) {
+    e.qq_1 = e.qq_1 + coerceIn(tz - e.qq_1, -150 * dt, 150 * dt);
+    e.rq_1 = a;
+    if (d > e.dq_1.os_1 * 0.7) {
       // Inline function 'kotlin.math.cos' call
-      var tmp_11 = Math.cos(a) * e.nq_1 * dt;
+      var tmp_11 = Math.cos(a) * e.oq_1 * dt;
       // Inline function 'kotlin.math.sin' call
       var tmp$ret$19 = Math.sin(a);
-      $this.ws(e, tmp_11, tmp$ret$19 * e.nq_1 * dt);
-      e.fr_1 = true;
+      $this.xs(e, tmp_11, tmp$ret$19 * e.oq_1 * dt);
+      e.gr_1 = true;
     }
     var tmp_12;
     var tmp_13;
-    if (d < e.cq_1.ns_1 + 20) {
+    if (d < e.dq_1.os_1 + 20) {
       // Inline function 'kotlin.math.abs' call
-      var x_8 = e.pq_1 - tz;
+      var x_8 = e.qq_1 - tz;
       tmp_13 = Math.abs(x_8) < 80;
     } else {
       tmp_13 = false;
     }
     if (tmp_13) {
-      tmp_12 = e.tq_1 <= 0;
+      tmp_12 = e.uq_1 <= 0;
     } else {
       tmp_12 = false;
     }
@@ -17363,155 +17665,155 @@ function stepEnemy($this, e, dt) {
     }
     return Unit_instance;
   }
-  if (e.pr_1) {
+  if (e.qr_1) {
     followE($this, e, dt);
     return Unit_instance;
   }
   // Inline function 'kotlin.math.abs' call
-  var x_9 = tz - e.pq_1;
+  var x_9 = tz - e.qq_1;
   var same = Math.abs(x_9) < 40;
-  if (!same && !e.cq_1.js_1.equals(Brain_SHOOTER_getInstance()) && !boss && !miniboss) {
-    if (!(foe == null) && e.ir_1 <= 0 && !foe.bl_1 && !foe.cl_1) {
-      e.gr_1 = d < 650 ? $this.ih_1.f13(e.gq_1, e.eq_1, e.fq_1, foe.vk_1, foe.sk_1, foe.tk_1, 900) : emptyList();
-      e.hr_1 = 0;
-      e.ir_1 = 1.4 + $this.jh_1.mb();
+  if (!same && !e.dq_1.ks_1.equals(Brain_SHOOTER_getInstance()) && !boss && !miniboss) {
+    if (!(foe == null) && e.jr_1 <= 0 && !foe.cl_1 && !foe.dl_1) {
+      e.hr_1 = d < 650 ? $this.ih_1.x13(e.hq_1, e.fq_1, e.gq_1, foe.vk_1, foe.sk_1, foe.tk_1, 900) : emptyList();
+      e.ir_1 = 0;
+      e.jr_1 = 1.4 + $this.jh_1.mb();
     }
-    if (e.gr_1.o())
+    if (e.hr_1.o())
       return wander($this, e, dt);
     followE($this, e, dt);
     return Unit_instance;
   }
-  if (d <= e.cq_1.ns_1 + (boss || miniboss ? 30 : 0) && (same || e.cq_1.js_1.equals(Brain_SHOOTER_getInstance()))) {
-    e.qq_1 = a;
-    e.gr_1 = emptyList();
-    if (e.tq_1 <= 0) {
-      var tmp0_2 = e.cq_1.js_1.l1_1;
-      wind($this, e, tmp0_2 === 2 ? 0.7 : tmp0_2 === 9 ? 0.85 : tmp0_2 === 8 ? 0.72 : tmp0_2 === 5 ? 0.9 : tmp0_2 === 6 ? 0.7 : e.iq_1 === 2 ? 0.34 : 0.45, tx, ty, 0);
+  if (d <= e.dq_1.os_1 + (boss || miniboss ? 30 : 0) && (same || e.dq_1.ks_1.equals(Brain_SHOOTER_getInstance()))) {
+    e.rq_1 = a;
+    e.hr_1 = emptyList();
+    if (e.uq_1 <= 0) {
+      var tmp0_2 = e.dq_1.ks_1.l1_1;
+      wind($this, e, tmp0_2 === 2 ? 0.7 : tmp0_2 === 9 ? 0.85 : tmp0_2 === 8 ? 0.72 : tmp0_2 === 5 ? 0.9 : tmp0_2 === 6 ? 0.7 : e.jq_1 === 2 ? 0.34 : 0.45, tx, ty, 0);
     }
     return Unit_instance;
   }
-  if (same && (e.cq_1.js_1.equals(Brain_CHARGER_getInstance()) || boss || miniboss) && d < 430 && d > 140 && e.tq_1 <= 0 && $this.jh_1.mb() < dt * 1.5) {
-    e.qq_1 = a;
+  if (same && (e.dq_1.ks_1.equals(Brain_CHARGER_getInstance()) || boss || miniboss) && d < 430 && d > 140 && e.uq_1 <= 0 && $this.jh_1.mb() < dt * 1.5) {
+    e.rq_1 = a;
     wind($this, e, 0.6, tx, ty, 1);
     return Unit_instance;
   }
-  if (boss && e.tq_1 <= 0 && (200.0 <= d ? d <= 900.0 : false) && $this.jh_1.mb() < dt * 0.9) {
-    e.qq_1 = a;
+  if (boss && e.uq_1 <= 0 && (200.0 <= d ? d <= 900.0 : false) && $this.jh_1.mb() < dt * 0.9) {
+    e.rq_1 = a;
     wind($this, e, 0.7, tx, ty, 2);
     return Unit_instance;
   }
-  e.fr_1 = true;
+  e.gr_1 = true;
   var tmp_14;
   // Inline function 'kotlin.collections.isNotEmpty' call
-  if (!e.gr_1.o()) {
-    tmp_14 = e.hr_1 < e.gr_1.n();
+  if (!e.hr_1.o()) {
+    tmp_14 = e.ir_1 < e.hr_1.n();
   } else {
     tmp_14 = false;
   }
   if (tmp_14) {
     followE($this, e, dt);
-    if (e.ir_1 <= 0 && $this.ih_1.yt(e.eq_1, e.fq_1, tx, ty))
-      e.gr_1 = emptyList();
+    if (e.jr_1 <= 0 && $this.ih_1.zt(e.fq_1, e.gq_1, tx, ty))
+      e.hr_1 = emptyList();
     return Unit_instance;
   }
   var tmp_15 = e;
   // Inline function 'kotlin.math.sin' call
-  var x_10 = $this.uh_1 * 1.3 + e.bq_1;
+  var x_10 = $this.uh_1 * 1.3 + e.cq_1;
   var tmp_16 = Math.sin(x_10) * 0.25;
   // Inline function 'kotlin.math.min' call
   var b_1 = d / 400;
-  tmp_15.qq_1 = a + tmp_16 * Math.min(1.0, b_1);
+  tmp_15.rq_1 = a + tmp_16 * Math.min(1.0, b_1);
   var tmp_17;
   // Inline function 'kotlin.math.cos' call
-  var x_11 = e.qq_1;
-  var tmp_18 = Math.cos(x_11) * e.nq_1 * dt;
+  var x_11 = e.rq_1;
+  var tmp_18 = Math.cos(x_11) * e.oq_1 * dt;
   // Inline function 'kotlin.math.sin' call
-  var x_12 = e.qq_1;
+  var x_12 = e.rq_1;
   var tmp$ret$26 = Math.sin(x_12);
-  if (!$this.ws(e, tmp_18, tmp$ret$26 * e.nq_1 * dt)) {
-    tmp_17 = e.ir_1 <= 0;
+  if (!$this.xs(e, tmp_18, tmp$ret$26 * e.oq_1 * dt)) {
+    tmp_17 = e.jr_1 <= 0;
   } else {
     tmp_17 = false;
   }
   if (tmp_17) {
-    e.gr_1 = $this.ih_1.f13(e.gq_1, e.eq_1, e.fq_1, e.gq_1, tx, ty, 700);
-    e.hr_1 = 0;
-    e.ir_1 = 1.2 + $this.jh_1.mb();
+    e.hr_1 = $this.ih_1.x13(e.hq_1, e.fq_1, e.gq_1, e.hq_1, tx, ty, 700);
+    e.ir_1 = 0;
+    e.jr_1 = 1.2 + $this.jh_1.mb();
   }
 }
 function wind($this, e, t, tx, ty, plan) {
-  e.rq_1 = 1;
-  e.sq_1 = t;
-  e.lr_1 = tx;
-  e.mr_1 = ty;
-  e.nr_1 = plan;
-  var tmp = e.eq_1;
-  var tmp_0 = e.fq_1;
-  $this.gn(tmp, tmp_0, VOID, World$wind$lambda(e, t, plan));
+  e.sq_1 = 1;
+  e.tq_1 = t;
+  e.mr_1 = tx;
+  e.nr_1 = ty;
+  e.or_1 = plan;
+  var tmp = e.fq_1;
+  var tmp_0 = e.gq_1;
+  $this.hn(tmp, tmp_0, VOID, World$wind$lambda(e, t, plan));
 }
 function unleash($this, e, tx, ty, tz) {
-  e.rq_1 = 0;
+  e.sq_1 = 0;
   var tmp = e;
-  var tmp0 = e.cq_1.js_1.l1_1;
-  tmp.tq_1 = (tmp0 === 2 ? 1.7 : tmp0 === 9 ? 1.4 : tmp0 === 6 ? 1.9 : 1.1) * (e.iq_1 === 2 ? 0.7 : 1.0);
-  if (e.nr_1 === 1) {
-    e.rq_1 = 2;
-    e.sq_1 = 0.62;
+  var tmp0 = e.dq_1.ks_1.l1_1;
+  tmp.uq_1 = (tmp0 === 2 ? 1.7 : tmp0 === 9 ? 1.4 : tmp0 === 6 ? 1.9 : 1.1) * (e.jq_1 === 2 ? 0.7 : 1.0);
+  if (e.or_1 === 1) {
+    e.sq_1 = 2;
+    e.tq_1 = 0.62;
     return Unit_instance;
   }
-  var lob = e.nr_1 === 2;
-  if (e.cq_1.js_1.equals(Brain_BOMBER_getInstance())) {
+  var lob = e.or_1 === 2;
+  if (e.dq_1.ks_1.equals(Brain_BOMBER_getInstance())) {
     var _iterator__ex2g4s = $this.kh_1.z2().j();
     while (_iterator__ex2g4s.k()) {
       var pl = _iterator__ex2g4s.l();
       var tmp_0;
-      if (dist($this, pl.sk_1, pl.tk_1, e.eq_1, e.fq_1) < 150) {
+      if (dist($this, pl.sk_1, pl.tk_1, e.fq_1, e.gq_1) < 150) {
         // Inline function 'kotlin.math.abs' call
-        var x = pl.uk_1 - e.pq_1;
+        var x = pl.uk_1 - e.qq_1;
         tmp_0 = Math.abs(x) < 90;
       } else {
         tmp_0 = false;
       }
       if (tmp_0) {
-        $this.p1b(pl, e.mq_1);
+        $this.o1c(pl, e.nq_1);
       }
     }
     // Inline function 'kotlin.collections.forEach' call
-    var _iterator__ex2g4s_0 = near($this, e.eq_1, e.fq_1, e.pq_1, 130.0).j();
+    var _iterator__ex2g4s_0 = near($this, e.fq_1, e.gq_1, e.qq_1, 130.0).j();
     while (_iterator__ex2g4s_0.k()) {
       var element = _iterator__ex2g4s_0.l();
       if (!(element === e)) {
         var tmp_1 = element;
         // Inline function 'kotlin.math.max' call
-        var b = element.lq_1 - e.mq_1;
-        tmp_1.lq_1 = Math.max(1.0, b);
-        element.uq_1 = 0.2;
+        var b = element.mq_1 - e.nq_1;
+        tmp_1.mq_1 = Math.max(1.0, b);
+        element.vq_1 = 0.2;
       }
     }
-    var tmp_2 = e.eq_1;
-    var tmp_3 = e.fq_1;
-    $this.gn(tmp_2, tmp_3, VOID, World$unleash$lambda(e));
-    e.lq_1 = 0.0;
-    var tmp_4 = e.eq_1;
-    var tmp_5 = e.fq_1;
-    $this.gn(tmp_4, tmp_5, VOID, World$unleash$lambda_0(e));
-  } else if (e.cq_1.js_1.equals(Brain_SHOOTER_getInstance()) || lob) {
-    var tmp_6 = e.eq_1;
+    var tmp_2 = e.fq_1;
+    var tmp_3 = e.gq_1;
+    $this.hn(tmp_2, tmp_3, VOID, World$unleash$lambda(e));
+    e.mq_1 = 0.0;
+    var tmp_4 = e.fq_1;
+    var tmp_5 = e.gq_1;
+    $this.hn(tmp_4, tmp_5, VOID, World$unleash$lambda_0(e));
+  } else if (e.dq_1.ks_1.equals(Brain_SHOOTER_getInstance()) || lob) {
+    var tmp_6 = e.fq_1;
     // Inline function 'kotlin.math.cos' call
-    var x_0 = e.qq_1;
+    var x_0 = e.rq_1;
     var hx = tmp_6 + Math.cos(x_0) * 30;
-    var tmp_7 = e.fq_1;
+    var tmp_7 = e.gq_1;
     // Inline function 'kotlin.math.sin' call
-    var x_1 = e.qq_1;
+    var x_1 = e.rq_1;
     var hy = tmp_7 + Math.sin(x_1) * 30;
-    var hz = e.pq_1 + e.d15() * 0.65;
-    if (e.cq_1.gs_1 === 'milho') {
+    var hz = e.qq_1 + e.v15() * 0.65;
+    if (e.dq_1.hs_1 === 'milho') {
       // Inline function 'kotlin.math.max' call
       var b_0 = dist($this, tx, ty, hx, hy);
       var d = Math.max(1.0, b_0);
       var tmp0_0 = $this.mh_1;
       // Inline function 'kotlin.collections.plusAssign' call
-      var element_0 = new Shot($this.so(), 'eshot', '', e.cq_1.gs_1, hx, hy, hz, (tx - hx) / d * 440, (ty - hy) / d * 440, (tz + 55 - hz) / d * 440, 1.3, e.mq_1, 0.0, Effect_NONE_getInstance(), false, 0);
+      var element_0 = new Shot($this.to(), 'eshot', '', e.dq_1.hs_1, hx, hy, hz, (tx - hx) / d * 440, (ty - hy) / d * 440, (tz + 55 - hz) / d * 440, 1.3, e.nq_1, 0.0, Effect_NONE_getInstance(), false, 0);
       tmp0_0.h(element_0);
     } else {
       var n = lob ? 3 : 1;
@@ -17526,76 +17828,76 @@ function unleash($this, e, tx, ty, tz) {
           var gy = ty + (i === 0 ? 0 : $this.jh_1.kb(-190, 190));
           var tmp0_1 = $this.mh_1;
           // Inline function 'kotlin.collections.plusAssign' call
-          var element_1 = new Shot($this.so(), 'elob', '', e.cq_1.gs_1, hx, hy, hz, (gx - hx) / time, (gy - hy) / time, (tz + 10 - hz) / time + g * time / 2, time, e.mq_1 * 0.8, 95.0, Effect_NONE_getInstance(), false, 0);
+          var element_1 = new Shot($this.to(), 'elob', '', e.dq_1.hs_1, hx, hy, hz, (gx - hx) / time, (gy - hy) / time, (tz + 10 - hz) / time + g * time / 2, time, e.nq_1 * 0.8, 95.0, Effect_NONE_getInstance(), false, 0);
           tmp0_1.h(element_1);
-          $this.gn(gx, gy, VOID, World$unleash$lambda_1(gx, gy, tz, time));
+          $this.hn(gx, gy, VOID, World$unleash$lambda_1(gx, gy, tz, time));
         }
          while (inductionVariable < n);
     }
   } else {
-    var reach = e.cq_1.ns_1 * (e.iq_1 === 3 ? 1.25 : 1.0) + 34;
+    var reach = e.dq_1.os_1 * (e.jq_1 === 3 ? 1.25 : 1.0) + 34;
     var _iterator__ex2g4s_1 = $this.kh_1.z2().j();
     while (_iterator__ex2g4s_1.k()) {
       var pl_0 = _iterator__ex2g4s_1.l();
       var tmp_8;
-      if (dist($this, pl_0.sk_1, pl_0.tk_1, e.eq_1, e.fq_1) < reach) {
+      if (dist($this, pl_0.sk_1, pl_0.tk_1, e.fq_1, e.gq_1) < reach) {
         // Inline function 'kotlin.math.abs' call
-        var x_2 = pl_0.uk_1 - e.pq_1;
+        var x_2 = pl_0.uk_1 - e.qq_1;
         tmp_8 = Math.abs(x_2) < 90;
       } else {
         tmp_8 = false;
       }
       if (tmp_8) {
-        $this.p1b(pl_0, e.mq_1);
+        $this.o1c(pl_0, e.nq_1);
       }
     }
-    var tmp_9 = e.eq_1;
-    var tmp_10 = e.fq_1;
-    $this.gn(tmp_9, tmp_10, VOID, World$unleash$lambda_2(e));
+    var tmp_9 = e.fq_1;
+    var tmp_10 = e.gq_1;
+    $this.hn(tmp_9, tmp_10, VOID, World$unleash$lambda_2(e));
   }
 }
 function wander($this, e, dt) {
-  if (e.pr_1) {
+  if (e.qr_1) {
     followE($this, e, dt);
     return Unit_instance;
   }
-  e.dr_1 = e.dr_1 - dt;
-  if (e.dr_1 <= 0) {
-    e.dr_1 = 1.5 + $this.jh_1.mb() * 3;
-    e.er_1 = $this.jh_1.p(3) === 0 ? 9.0 : $this.jh_1.mb() * 6.28;
+  e.er_1 = e.er_1 - dt;
+  if (e.er_1 <= 0) {
+    e.er_1 = 1.5 + $this.jh_1.mb() * 3;
+    e.fr_1 = $this.jh_1.p(3) === 0 ? 9.0 : $this.jh_1.mb() * 6.28;
   }
-  if (e.er_1 < 7) {
-    e.qq_1 = e.er_1;
-    e.fr_1 = true;
+  if (e.fr_1 < 7) {
+    e.rq_1 = e.fr_1;
+    e.gr_1 = true;
     // Inline function 'kotlin.math.cos' call
-    var x = e.er_1;
-    var tmp = Math.cos(x) * e.nq_1 * 0.45 * dt;
+    var x = e.fr_1;
+    var tmp = Math.cos(x) * e.oq_1 * 0.45 * dt;
     // Inline function 'kotlin.math.sin' call
-    var x_0 = e.er_1;
+    var x_0 = e.fr_1;
     var tmp$ret$1 = Math.sin(x_0);
-    if (!$this.ws(e, tmp, tmp$ret$1 * e.nq_1 * 0.45 * dt))
-      e.dr_1 = 0.0;
+    if (!$this.xs(e, tmp, tmp$ret$1 * e.oq_1 * 0.45 * dt))
+      e.er_1 = 0.0;
   }
 }
 function followE($this, e, dt) {
-  var tmp0_elvis_lhs = getOrNull(e.gr_1, e.hr_1);
+  var tmp0_elvis_lhs = getOrNull(e.hr_1, e.ir_1);
   var tmp;
   if (tmp0_elvis_lhs == null) {
     // Inline function 'kotlin.run' call
-    e.pr_1 = false;
-    e.gr_1 = emptyList();
+    e.qr_1 = false;
+    e.hr_1 = emptyList();
     return Unit_instance;
   } else {
     tmp = tmp0_elvis_lhs;
   }
   var w = tmp;
-  var dx = w.st_1 - e.eq_1;
-  var dy = w.tt_1 - e.fq_1;
-  var dz = w.ut_1 - e.pq_1;
-  e.pr_1 = !w.vt_1.equals(Move_WALK_getInstance());
-  e.fr_1 = true;
+  var dx = w.tt_1 - e.fq_1;
+  var dy = w.ut_1 - e.gq_1;
+  var dz = w.vt_1 - e.qq_1;
+  e.qr_1 = !w.wt_1.equals(Move_WALK_getInstance());
+  e.gr_1 = true;
   var v;
-  switch (w.vt_1.l1_1) {
+  switch (w.wt_1.l1_1) {
     case 1:
       v = 100.0;
       break;
@@ -17603,29 +17905,29 @@ function followE($this, e, dt) {
       v = 600.0;
       break;
     default:
-      v = e.nq_1;
+      v = e.oq_1;
       break;
   }
   // Inline function 'kotlin.math.hypot' call
   if (hypot(dx, dy) > 3) {
     var tmp_0 = e;
     // Inline function 'kotlin.math.atan2' call
-    tmp_0.qq_1 = Math.atan2(dy, dx);
+    tmp_0.rq_1 = Math.atan2(dy, dx);
   }
   // Inline function 'kotlin.math.sqrt' call
   var x = dx * dx + dy * dy + dz * dz;
   var len = Math.sqrt(x);
   if (v * dt >= len) {
-    e.eq_1 = w.st_1;
     e.fq_1 = w.tt_1;
-    e.pq_1 = w.ut_1;
-    e.gq_1 = w.wt_1;
-    e.hr_1 = e.hr_1 + 1 | 0;
-    e.pr_1 = false;
+    e.gq_1 = w.ut_1;
+    e.qq_1 = w.vt_1;
+    e.hq_1 = w.xt_1;
+    e.ir_1 = e.ir_1 + 1 | 0;
+    e.qr_1 = false;
   } else {
-    e.eq_1 = e.eq_1 + dx / len * v * dt;
-    e.fq_1 = e.fq_1 + dy / len * v * dt;
-    e.pq_1 = e.pq_1 + dz / len * v * dt;
+    e.fq_1 = e.fq_1 + dx / len * v * dt;
+    e.gq_1 = e.gq_1 + dy / len * v * dt;
+    e.qq_1 = e.qq_1 + dz / len * v * dt;
   }
 }
 function separate($this) {
@@ -17636,7 +17938,7 @@ function separate($this) {
       var i = inductionVariable;
       inductionVariable = inductionVariable + 1 | 0;
       var a = $this.lh_1.m(i);
-      if (a.fs() || a.pr_1)
+      if (a.gs() || a.qr_1)
         continue $l$loop;
       var inductionVariable_0 = i + 1 | 0;
       var last_0 = $this.lh_1.n();
@@ -17645,11 +17947,11 @@ function separate($this) {
           var j = inductionVariable_0;
           inductionVariable_0 = inductionVariable_0 + 1 | 0;
           var b = $this.lh_1.m(j);
-          if (b.fs() || b.pr_1 || !(a.gq_1 === b.gq_1))
+          if (b.gs() || b.qr_1 || !(a.hq_1 === b.hq_1))
             continue $l$loop_1;
-          var gap = (a.r18() + b.r18()) * 0.42;
-          var dx = b.eq_1 - a.eq_1;
-          var dy = b.fq_1 - a.fq_1;
+          var gap = (a.q19() + b.q19()) * 0.42;
+          var dx = b.fq_1 - a.fq_1;
+          var dy = b.gq_1 - a.gq_1;
           var tmp;
           // Inline function 'kotlin.math.abs' call
           if (Math.abs(dx) > gap) {
@@ -17682,8 +17984,8 @@ function separate($this) {
               tmp_1 = dy / d;
             }
             var uy = tmp_1;
-            $this.ws(a, -ux * k, -uy * k);
-            $this.ws(b, ux * k, uy * k);
+            $this.xs(a, -ux * k, -uy * k);
+            $this.xs(b, ux * k, uy * k);
           }
         }
          while (inductionVariable_0 < last_0);
@@ -17694,89 +17996,89 @@ function stepShots($this, dt) {
   var _iterator__ex2g4s = $this.mh_1.j();
   $l$loop: while (_iterator__ex2g4s.k()) {
     var s = _iterator__ex2g4s.l();
-    s.c19_1 = s.c19_1 - dt;
-    if (s.l19()) {
-      s.b19_1 = s.b19_1 - 1900 * dt;
+    s.b1a_1 = s.b1a_1 - dt;
+    if (s.k1a()) {
+      s.a1a_1 = s.a1a_1 - 1900 * dt;
     }
-    if (s.t18_1 === 'boom' && s.c19_1 <= 0 && !s.k19_1) {
-      s.k19_1 = true;
-      s.j19_1.j3();
-      s.c19_1 = 1.4;
+    if (s.s19_1 === 'boom' && s.b1a_1 <= 0 && !s.j1a_1) {
+      s.j1a_1 = true;
+      s.i1a_1.j3();
+      s.b1a_1 = 1.4;
     }
-    if (s.k19_1) {
-      var o = $this.kh_1.i1(s.u18_1);
+    if (s.j1a_1) {
+      var o = $this.kh_1.i1(s.t19_1);
       if (o == null) {
-        s.c19_1 = -1.0;
+        s.b1a_1 = -1.0;
       } else {
         // Inline function 'kotlin.math.max' call
-        var b = dist($this, o.sk_1, o.tk_1, s.w18_1, s.x18_1);
+        var b = dist($this, o.sk_1, o.tk_1, s.v19_1, s.w19_1);
         var d = Math.max(1.0, b);
-        s.z18_1 = (o.sk_1 - s.w18_1) / d * 900;
-        s.a19_1 = (o.tk_1 - s.x18_1) / d * 900;
-        s.b19_1 = (o.uk_1 + 58 - s.y18_1) * 5;
+        s.y19_1 = (o.sk_1 - s.v19_1) / d * 900;
+        s.z19_1 = (o.tk_1 - s.w19_1) / d * 900;
+        s.a1a_1 = (o.uk_1 + 58 - s.x19_1) * 5;
         if (d < 50)
-          s.c19_1 = -1.0;
+          s.b1a_1 = -1.0;
       }
     }
-    s.w18_1 = s.w18_1 + s.z18_1 * dt;
-    s.x18_1 = s.x18_1 + s.a19_1 * dt;
-    s.y18_1 = s.y18_1 + s.b19_1 * dt;
-    var owner = $this.kh_1.i1(s.u18_1);
-    if (s.t18_1 === 'shot' || s.t18_1 === 'boom') {
+    s.v19_1 = s.v19_1 + s.y19_1 * dt;
+    s.w19_1 = s.w19_1 + s.z19_1 * dt;
+    s.x19_1 = s.x19_1 + s.a1a_1 * dt;
+    var owner = $this.kh_1.i1(s.t19_1);
+    if (s.s19_1 === 'shot' || s.s19_1 === 'boom') {
       if (owner == null) {
-        s.c19_1 = -1.0;
+        s.b1a_1 = -1.0;
         continue $l$loop;
       }
       var _iterator__ex2g4s_0 = toList_1($this.lh_1).j();
       $l$loop_0: while (_iterator__ex2g4s_0.k()) {
         var e = _iterator__ex2g4s_0.l();
-        if (!e.fs() && !s.j19_1.c1(e.bq_1) && dist($this, e.eq_1, e.fq_1, s.w18_1, s.x18_1) < e.r18() * 0.5 + 26 && s.y18_1 > e.pq_1 - 20 && s.y18_1 < e.pq_1 + e.d15() + 40) {
-          var tmp0 = s.j19_1;
+        if (!e.gs() && !s.i1a_1.c1(e.cq_1) && dist($this, e.fq_1, e.gq_1, s.v19_1, s.w19_1) < e.q19() * 0.5 + 26 && s.x19_1 > e.qq_1 - 20 && s.x19_1 < e.qq_1 + e.v15() + 40) {
+          var tmp0 = s.i1a_1;
           // Inline function 'kotlin.collections.plusAssign' call
-          var element = e.bq_1;
+          var element = e.cq_1;
           tmp0.h(element);
-          strike($this, owner, e, s.d19_1, s.g19_1 && e.bq_1 === s.h19_1, Catalog_getInstance().vw_1.i1(s.v18_1));
-          if (s.t18_1 === 'shot') {
-            s.c19_1 = -1.0;
+          strike($this, owner, e, s.c1a_1, s.f1a_1 && e.cq_1 === s.g1a_1, Catalog_getInstance().yw_1.i1(s.u19_1));
+          if (s.s19_1 === 'shot') {
+            s.b1a_1 = -1.0;
             break $l$loop_0;
           }
         }
       }
-    } else if (s.t18_1 === 'eshot') {
+    } else if (s.s19_1 === 'eshot') {
       var _iterator__ex2g4s_1 = $this.kh_1.z2().j();
       $l$loop_1: while (_iterator__ex2g4s_1.k()) {
         var pl = _iterator__ex2g4s_1.l();
-        if (dist($this, pl.sk_1, pl.tk_1, s.w18_1, s.x18_1) < 38 && s.y18_1 > pl.uk_1 - 10 && s.y18_1 < pl.uk_1 + 120 && pl.fn()) {
-          $this.p1b(pl, s.d19_1);
-          s.c19_1 = -1.0;
+        if (dist($this, pl.sk_1, pl.tk_1, s.v19_1, s.w19_1) < 38 && s.x19_1 > pl.uk_1 - 10 && s.x19_1 < pl.uk_1 + 120 && pl.gn()) {
+          $this.o1c(pl, s.c1a_1);
+          s.b1a_1 = -1.0;
           break $l$loop_1;
         }
       }
-    } else if (s.c19_1 <= 0) {
-      var tmp = s.w18_1;
-      var tmp_0 = s.x18_1;
-      $this.gn(tmp, tmp_0, VOID, World$stepShots$lambda(s));
-      if (s.t18_1 === 'lob' && !(owner == null)) {
+    } else if (s.b1a_1 <= 0) {
+      var tmp = s.v19_1;
+      var tmp_0 = s.w19_1;
+      $this.hn(tmp, tmp_0, VOID, World$stepShots$lambda(s));
+      if (s.s19_1 === 'lob' && !(owner == null)) {
         // Inline function 'kotlin.collections.forEach' call
-        var _iterator__ex2g4s_2 = near($this, s.w18_1, s.x18_1, s.y18_1 - 20, s.e19_1).j();
+        var _iterator__ex2g4s_2 = near($this, s.v19_1, s.w19_1, s.x19_1 - 20, s.d1a_1).j();
         while (_iterator__ex2g4s_2.k()) {
           var element_0 = _iterator__ex2g4s_2.l();
-          strike($this, owner, element_0, s.d19_1, s.g19_1 && element_0.bq_1 === s.h19_1, Catalog_getInstance().vw_1.i1(s.v18_1));
+          strike($this, owner, element_0, s.c1a_1, s.f1a_1 && element_0.cq_1 === s.g1a_1, Catalog_getInstance().yw_1.i1(s.u19_1));
         }
-      } else if (s.t18_1 === 'elob') {
+      } else if (s.s19_1 === 'elob') {
         var _iterator__ex2g4s_3 = $this.kh_1.z2().j();
         while (_iterator__ex2g4s_3.k()) {
           var pl_0 = _iterator__ex2g4s_3.l();
           var tmp_1;
-          if (dist($this, pl_0.sk_1, pl_0.tk_1, s.w18_1, s.x18_1) < s.e19_1) {
+          if (dist($this, pl_0.sk_1, pl_0.tk_1, s.v19_1, s.w19_1) < s.d1a_1) {
             // Inline function 'kotlin.math.abs' call
-            var x = pl_0.uk_1 - s.y18_1;
+            var x = pl_0.uk_1 - s.x19_1;
             tmp_1 = Math.abs(x) < 90;
           } else {
             tmp_1 = false;
           }
           if (tmp_1) {
-            $this.p1b(pl_0, s.i19_1 > 0 ? s.i19_1 * pl_0.rk_1.cp() : s.d19_1);
+            $this.o1c(pl_0, s.h1a_1 > 0 ? s.h1a_1 * pl_0.rk_1.dp() : s.c1a_1);
           }
         }
       }
@@ -17788,26 +18090,26 @@ function stepPickups($this, dt) {
   var _iterator__ex2g4s = $this.nh_1.j();
   $l$loop_0: while (_iterator__ex2g4s.k()) {
     var c = _iterator__ex2g4s.l();
-    c.v19_1 = c.v19_1 - dt;
-    if (!(c.u19_1 === 0.0) || c.q19_1 > c.r19_1 + 14) {
-      c.u19_1 = c.u19_1 - 1500 * dt;
-      c.o19_1 = c.o19_1 + c.s19_1 * dt;
-      c.p19_1 = c.p19_1 + c.t19_1 * dt;
-      c.q19_1 = c.q19_1 + c.u19_1 * dt;
-      if (c.q19_1 <= c.r19_1 + 14) {
-        c.q19_1 = c.r19_1 + 14;
-        if (c.u19_1 < -160) {
-          c.u19_1 = -c.u19_1 * 0.4;
-          c.s19_1 = c.s19_1 * 0.5;
-          c.t19_1 = c.t19_1 * 0.5;
+    c.u1a_1 = c.u1a_1 - dt;
+    if (!(c.t1a_1 === 0.0) || c.p1a_1 > c.q1a_1 + 14) {
+      c.t1a_1 = c.t1a_1 - 1500 * dt;
+      c.n1a_1 = c.n1a_1 + c.r1a_1 * dt;
+      c.o1a_1 = c.o1a_1 + c.s1a_1 * dt;
+      c.p1a_1 = c.p1a_1 + c.t1a_1 * dt;
+      if (c.p1a_1 <= c.q1a_1 + 14) {
+        c.p1a_1 = c.q1a_1 + 14;
+        if (c.t1a_1 < -160) {
+          c.t1a_1 = -c.t1a_1 * 0.4;
+          c.r1a_1 = c.r1a_1 * 0.5;
+          c.s1a_1 = c.s1a_1 * 0.5;
         } else {
-          c.u19_1 = 0.0;
-          c.s19_1 = 0.0;
-          c.t19_1 = 0.0;
+          c.t1a_1 = 0.0;
+          c.r1a_1 = 0.0;
+          c.s1a_1 = 0.0;
         }
       }
     }
-    if (c.v19_1 > 44.4)
+    if (c.u1a_1 > 44.4)
       continue $l$loop_0;
     // Inline function 'kotlin.collections.filter' call
     var tmp0 = $this.kh_1.z2();
@@ -17817,9 +18119,9 @@ function stepPickups($this, dt) {
     while (_iterator__ex2g4s_0.k()) {
       var element = _iterator__ex2g4s_0.l();
       var tmp;
-      if (element.fn()) {
+      if (element.gn()) {
         // Inline function 'kotlin.math.abs' call
-        var x = element.uk_1 - c.r19_1;
+        var x = element.uk_1 - c.q1a_1;
         tmp = Math.abs(x) < 60;
       } else {
         tmp = false;
@@ -17842,10 +18144,10 @@ function stepPickups($this, dt) {
         break $l$block_0;
       }
       var it = minElem;
-      var minValue = dist($this, it.sk_1, it.tk_1, c.o19_1, c.p19_1);
+      var minValue = dist($this, it.sk_1, it.tk_1, c.n1a_1, c.o1a_1);
       do {
         var e = iterator.l();
-        var v = dist($this, e.sk_1, e.tk_1, c.o19_1, c.p19_1);
+        var v = dist($this, e.sk_1, e.tk_1, c.n1a_1, c.o1a_1);
         if (compareTo(minValue, v) > 0) {
           minElem = e;
           minValue = v;
@@ -17862,70 +18164,70 @@ function stepPickups($this, dt) {
       tmp_0 = tmp0_elvis_lhs;
     }
     var pl = tmp_0;
-    var d = dist($this, pl.sk_1, pl.tk_1, c.o19_1, c.p19_1);
+    var d = dist($this, pl.sk_1, pl.tk_1, c.n1a_1, c.o1a_1);
     if (d < 190) {
       // Inline function 'kotlin.math.min' call
       var b = 720 * dt;
       var s = Math.min(d, b);
       var tmp_1 = c;
-      var tmp_2 = c.o19_1;
-      var tmp_3 = pl.sk_1 - c.o19_1;
+      var tmp_2 = c.n1a_1;
+      var tmp_3 = pl.sk_1 - c.n1a_1;
       // Inline function 'kotlin.math.max' call
-      tmp_1.o19_1 = tmp_2 + tmp_3 / Math.max(1.0, d) * s;
+      tmp_1.n1a_1 = tmp_2 + tmp_3 / Math.max(1.0, d) * s;
       var tmp_4 = c;
-      var tmp_5 = c.p19_1;
-      var tmp_6 = pl.tk_1 - c.p19_1;
+      var tmp_5 = c.o1a_1;
+      var tmp_6 = pl.tk_1 - c.o1a_1;
       // Inline function 'kotlin.math.max' call
-      tmp_4.p19_1 = tmp_5 + tmp_6 / Math.max(1.0, d) * s;
-      c.s19_1 = 0.0;
-      c.t19_1 = 0.0;
+      tmp_4.o1a_1 = tmp_5 + tmp_6 / Math.max(1.0, d) * s;
+      c.r1a_1 = 0.0;
+      c.s1a_1 = 0.0;
     }
     if (d < 48) {
-      c.v19_1 = -1.0;
+      c.u1a_1 = -1.0;
       collect($this, pl, c);
     }
   }
   removeAll($this.nh_1, World$stepPickups$lambda);
 }
 function collect($this, who, c) {
-  var kind = substringBefore(c.n19_1, _Char___init__impl__6a9atx(58));
-  var arg = substringAfter(c.n19_1, _Char___init__impl__6a9atx(58));
+  var kind = substringBefore(c.m1a_1, _Char___init__impl__6a9atx(58));
+  var arg = substringAfter(c.m1a_1, _Char___init__impl__6a9atx(58));
   var _iterator__ex2g4s = $this.kh_1.z2().j();
   $l$loop: while (_iterator__ex2g4s.k()) {
     var pl = _iterator__ex2g4s.l();
-    if (!(pl === who) && (dist($this, pl.sk_1, pl.tk_1, who.sk_1, who.tk_1) > 1000 || !pl.fn()))
+    if (!(pl === who) && (dist($this, pl.sk_1, pl.tk_1, who.sk_1, who.tk_1) > 1000 || !pl.gn()))
       continue $l$loop;
     switch (kind) {
       case 'coin':
-        pl.rk_1.ot(toLong(arg), 'coleta');
+        pl.rk_1.pt(toLong(arg), 'coleta');
         break;
       case 'part':
-        pl.rk_1.dp('part:' + arg, new Long(1, 0));
-        pl.rk_1.dp('stat:pecas', new Long(1, 0));
+        pl.rk_1.ep('part:' + arg, new Long(1, 0));
+        pl.rk_1.ep('stat:pecas', new Long(1, 0));
         fire($this, pl, 'part', arg, 1);
         break;
       case 'food':
         if (pl === who) {
           var tmp = pl;
-          var tmp0 = pl.rk_1.cp();
+          var tmp0 = pl.rk_1.dp();
           // Inline function 'kotlin.math.min' call
-          var b = pl.xk_1 + pl.rk_1.cp() * 0.3;
-          tmp.xk_1 = Math.min(tmp0, b);
+          var b = pl.yk_1 + pl.rk_1.dp() * 0.3;
+          tmp.yk_1 = Math.min(tmp0, b);
         }
 
         break;
     }
     var tmp_0 = pl.sk_1;
     var tmp_1 = pl.tk_1;
-    var tmp_2 = pl.hn();
-    $this.ip(tmp_0, tmp_1, tmp_2, World$collect$lambda(kind, arg, c));
+    var tmp_2 = pl.in();
+    $this.jp(tmp_0, tmp_1, tmp_2, World$collect$lambda(kind, arg, c));
   }
 }
 function stepSurvivors($this, dt) {
   var _iterator__ex2g4s = $this.oh_1.j();
   $l$loop_0: while (_iterator__ex2g4s.k()) {
     var s = _iterator__ex2g4s.l();
-    var tmp0_safe_receiver = s.o15_1;
+    var tmp0_safe_receiver = s.g16_1;
     var tmp;
     if (tmp0_safe_receiver == null) {
       tmp = null;
@@ -17943,9 +18245,9 @@ function stepSurvivors($this, dt) {
         while (_iterator__ex2g4s_0.k()) {
           var element = _iterator__ex2g4s_0.l();
           var tmp_0;
-          if (element.fn() && dist($this, element.sk_1, element.tk_1, s.l15_1, s.m15_1) < 90) {
+          if (element.gn() && dist($this, element.sk_1, element.tk_1, s.d16_1, s.e16_1) < 90) {
             // Inline function 'kotlin.math.abs' call
-            var x = element.uk_1 - s.n15_1;
+            var x = element.uk_1 - s.f16_1;
             tmp_0 = Math.abs(x) < 40;
           } else {
             tmp_0 = false;
@@ -17965,10 +18267,10 @@ function stepSurvivors($this, dt) {
         tmp_1 = tmp1_elvis_lhs;
       }
       var near = tmp_1;
-      s.o15_1 = near.hn();
-      var tmp_2 = s.l15_1;
-      var tmp_3 = s.m15_1;
-      $this.gn(tmp_2, tmp_3, VOID, World$stepSurvivors$lambda(s, near));
+      s.g16_1 = near.in();
+      var tmp_2 = s.d16_1;
+      var tmp_3 = s.e16_1;
+      $this.hn(tmp_2, tmp_3, VOID, World$stepSurvivors$lambda(s, near));
       continue $l$loop_0;
     }
     // Inline function 'kotlin.collections.filter' call
@@ -17978,43 +18280,43 @@ function stepSurvivors($this, dt) {
     var _iterator__ex2g4s_1 = tmp0_0.j();
     while (_iterator__ex2g4s_1.k()) {
       var element_0 = _iterator__ex2g4s_1.l();
-      if (element_0.o15_1 === l.hn()) {
+      if (element_0.g16_1 === l.in()) {
         destination.h(element_0);
       }
     }
     var pos = destination.d1(s);
-    var i = (l.km_1.n() - 1 | 0) - imul(4, pos + 1 | 0) | 0;
+    var i = (l.lm_1.n() - 1 | 0) - imul(4, pos + 1 | 0) | 0;
     if (i >= 0) {
-      var t = l.km_1.m(i);
+      var t = l.lm_1.m(i);
       // Inline function 'kotlin.math.min' call
       var b = 9 * dt;
       var k = Math.min(1.0, b);
-      s.l15_1 = s.l15_1 + (t[0] - s.l15_1) * k;
-      s.m15_1 = s.m15_1 + (t[1] - s.m15_1) * k;
-      s.n15_1 = s.n15_1 + (t[2] - s.n15_1) * k;
+      s.d16_1 = s.d16_1 + (t[0] - s.d16_1) * k;
+      s.e16_1 = s.e16_1 + (t[1] - s.e16_1) * k;
+      s.f16_1 = s.f16_1 + (t[2] - s.f16_1) * k;
     }
-    var b_0 = $this.ih_1.z12(s.l15_1, s.m15_1);
-    if (dist($this, b_0.a10_1, b_0.b10_1, s.l15_1, s.m15_1) < 330.0 && s.n15_1 < 20) {
-      s.o15_1 = '!';
-      var tmp_4 = s.l15_1;
-      var tmp_5 = s.m15_1;
-      $this.gn(tmp_4, tmp_5, VOID, World$stepSurvivors$lambda_0(s));
+    var b_0 = $this.ih_1.r13(s.d16_1, s.e16_1);
+    if (dist($this, b_0.s10_1, b_0.t10_1, s.d16_1, s.e16_1) < 330.0 && s.f16_1 < 20) {
+      s.g16_1 = '!';
+      var tmp_4 = s.d16_1;
+      var tmp_5 = s.e16_1;
+      $this.hn(tmp_4, tmp_5, VOID, World$stepSurvivors$lambda_0(s));
       var _iterator__ex2g4s_2 = $this.kh_1.z2().j();
       while (_iterator__ex2g4s_2.k()) {
         var pl = _iterator__ex2g4s_2.l();
-        if (dist($this, pl.sk_1, pl.tk_1, s.l15_1, s.m15_1) < 1200) {
-          pl.rk_1.dp('stat:resgates', new Long(1, 0));
+        if (dist($this, pl.sk_1, pl.tk_1, s.d16_1, s.e16_1) < 1200) {
+          pl.rk_1.ep('stat:resgates', new Long(1, 0));
           fire($this, pl, 'rescue', '', 1);
           var tmp0_1 = new Long(20, 0);
           // Inline function 'kotlin.Long.plus' call
-          var other = imul(6, pl.rk_1.y14());
+          var other = imul(6, pl.rk_1.q15());
           var tmp$ret$9 = add(tmp0_1, fromInt(other));
-          if (pl.rk_1.t16(tmp$ret$9) > 0) {
+          if (pl.rk_1.l17(tmp$ret$9) > 0) {
             levelUp($this, pl);
           }
         }
       }
-      dropCoins($this, s.l15_1, s.m15_1, 0.0, 10 + (l.rk_1.y14() / 2 | 0) | 0);
+      dropCoins($this, s.d16_1, s.e16_1, 0.0, 10 + (l.rk_1.q15() / 2 | 0) | 0);
     }
   }
   removeAll($this.oh_1, World$stepSurvivors$lambda_1);
@@ -18112,14 +18414,14 @@ function director($this, dt) {
           var _iterator__ex2g4s_0 = tmp0.j();
           while (_iterator__ex2g4s_0.k()) {
             var element = _iterator__ex2g4s_0.l();
-            if (dist($this, element.eq_1, element.fq_1, pl.sk_1, pl.tk_1) < 1300) {
+            if (dist($this, element.fq_1, element.gq_1, pl.sk_1, pl.tk_1) < 1300) {
               count = count + 1 | 0;
               checkCountOverflow(count);
             }
           }
           tmp$ret$1 = count;
         }
-        tmp = tmp$ret$1 >= Balance_instance.z1a(pl.rk_1.y14(), tide, isNight($this.gh_1));
+        tmp = tmp$ret$1 >= Balance_instance.y1b(pl.rk_1.q15(), tide, isNight($this.gh_1));
       }
       if (tmp)
         continue $l$loop_0;
@@ -18130,12 +18432,12 @@ function director($this, dt) {
       var tmp_2 = pl.tk_1;
       // Inline function 'kotlin.math.sin' call
       var y = tmp_2 + Math.sin(a) * $this.jh_1.kb(1000, 1350);
-      var b = $this.ih_1.z12(x_0, y);
-      if (x_0 < 100 || y < 100 || x_0 > $this.ih_1.on_1 - 100 || y > $this.ih_1.pn_1 - 100 || dist($this, b.a10_1, b.b10_1, x_0, y) < 330.0 + 260 || $this.ih_1.jp(x_0, y) === 2)
+      var b = $this.ih_1.r13(x_0, y);
+      if (x_0 < 100 || y < 100 || x_0 > $this.ih_1.pn_1 - 100 || y > $this.ih_1.qn_1 - 100 || dist($this, b.s10_1, b.t10_1, x_0, y) < 330.0 + 260 || $this.ih_1.kp(x_0, y) === 2)
         continue $l$loop_0;
-      var d = $this.ih_1.p11(x_0, y);
+      var d = $this.ih_1.h12(x_0, y);
       // Inline function 'kotlin.collections.filter' call
-      var tmp0_0 = $this.ih_1.vn_1;
+      var tmp0_0 = $this.ih_1.wn_1;
       // Inline function 'kotlin.collections.filterTo' call
       var destination = ArrayList_init_$Create$_0();
       var _iterator__ex2g4s_1 = tmp0_0.j();
@@ -18170,8 +18472,8 @@ function director($this, dt) {
         tmp_4 = 0;
       }
       var lv = tmp_4;
-      var kind = mix($this, d, pl.rk_1.y14());
-      var l = $this.h14(x_0, y);
+      var kind = mix($this, d, pl.rk_1.q15());
+      var l = $this.z14(x_0, y);
       var n = kind === 'zumbi' && lv === 0 ? $this.jh_1.kb(1, 4) : 1;
       // Inline function 'kotlin.repeat' call
       var inductionVariable = 0;
@@ -18180,10 +18482,10 @@ function director($this, dt) {
           var index = inductionVariable;
           inductionVariable = inductionVariable + 1 | 0;
           if (lv > 0) {
-            var q = $this.ih_1.a13(lv);
-            $this.q1b(kind, l, q.qg_1 + q.sg_1 / 2, q.rg_1 - q.tg_1 / 2, lv, 0, mod($this, l, kind));
+            var q = $this.ih_1.s13(lv);
+            $this.p1c(kind, l, q.qg_1 + q.sg_1 / 2, q.rg_1 - q.tg_1 / 2, lv, 0, mod($this, l, kind));
           } else
-            $this.q1b(kind, l, x_0 + imul(index, 60), y + imul(index, 22), 0, 0, mod($this, l, kind));
+            $this.p1c(kind, l, x_0 + imul(index, 60), y + imul(index, 22), 0, 0, mod($this, l, kind));
         }
          while (inductionVariable < n);
     }
@@ -18207,7 +18509,7 @@ function director($this, dt) {
     var _iterator__ex2g4s_2 = tmp0_1.j();
     while (_iterator__ex2g4s_2.k()) {
       var element_1 = _iterator__ex2g4s_2.l();
-      if (element_1.o15_1 == null) {
+      if (element_1.g16_1 == null) {
         count_0 = count_0 + 1 | 0;
         checkCountOverflow(count_0);
       }
@@ -18223,7 +18525,7 @@ function director($this, dt) {
     var pl_0 = elementAt($this.kh_1.z2(), $this.jh_1.p($this.kh_1.n()));
     if ($this.jh_1.p(100) < 55) {
       // Inline function 'kotlin.collections.filter' call
-      var tmp0_2 = $this.ih_1.vn_1;
+      var tmp0_2 = $this.ih_1.wn_1;
       // Inline function 'kotlin.collections.filterTo' call
       var destination_0 = ArrayList_init_$Create$_0();
       var _iterator__ex2g4s_3 = tmp0_2.j();
@@ -18249,7 +18551,7 @@ function director($this, dt) {
             var _iterator__ex2g4s_4 = tmp0_3.j();
             while (_iterator__ex2g4s_4.k()) {
               var element_3 = _iterator__ex2g4s_4.l();
-              if (dist($this, element_3.l15_1, element_3.m15_1, element_2.qg_1, element_2.rg_1) < 900) {
+              if (dist($this, element_3.d16_1, element_3.e16_1, element_2.qg_1, element_2.rg_1) < 900) {
                 tmp$ret$18 = false;
                 break $l$block_2;
               }
@@ -18270,12 +18572,12 @@ function director($this, dt) {
         var b_0 = o.m($this.jh_1.p(o.n()));
         var tmp0_4 = $this.oh_1;
         // Inline function 'kotlin.collections.plusAssign' call
-        var element_4 = new Survivor($this.so(), $this.jh_1.p(8), b_0.qg_1 + 60 + $this.jh_1.mb() * (b_0.sg_1 - 120), b_0.rg_1 - b_0.tg_1 * 0.4, b_0.ug_1, null);
+        var element_4 = new Survivor($this.to(), $this.jh_1.p(8), b_0.qg_1 + 60 + $this.jh_1.mb() * (b_0.sg_1 - 120), b_0.rg_1 - b_0.tg_1 * 0.4, b_0.ug_1, null);
         tmp0_4.h(element_4);
       }
     } else {
       // Inline function 'kotlin.collections.filter' call
-      var tmp0_5 = $this.ih_1.ho_1;
+      var tmp0_5 = $this.ih_1.io_1;
       // Inline function 'kotlin.collections.filterTo' call
       var destination_1 = ArrayList_init_$Create$_0();
       var _iterator__ex2g4s_5 = tmp0_5.j();
@@ -18301,7 +18603,7 @@ function director($this, dt) {
             var _iterator__ex2g4s_6 = tmp0_6.j();
             while (_iterator__ex2g4s_6.k()) {
               var element_6 = _iterator__ex2g4s_6.l();
-              if (dist($this, element_6.l15_1, element_6.m15_1, element_5[0], element_5[1]) < 900) {
+              if (dist($this, element_6.d16_1, element_6.e16_1, element_5[0], element_5[1]) < 900) {
                 tmp$ret$25 = false;
                 break $l$block_4;
               }
@@ -18320,10 +18622,10 @@ function director($this, dt) {
       // Inline function 'kotlin.collections.isNotEmpty' call
       if (!o_0.o()) {
         var q_0 = o_0.m($this.jh_1.p(o_0.n()));
-        var f = $this.ih_1.qo(q_0[0], q_0[1]);
+        var f = $this.ih_1.ro(q_0[0], q_0[1]);
         var tmp0_7 = $this.oh_1;
         // Inline function 'kotlin.collections.plusAssign' call
-        var element_7 = new Survivor($this.so(), $this.jh_1.p(8), f[0], f[1], 0.0, null);
+        var element_7 = new Survivor($this.to(), $this.jh_1.p(8), f[0], f[1], 0.0, null);
         tmp0_7.h(element_7);
       }
     }
@@ -18332,8 +18634,8 @@ function director($this, dt) {
   var _iterator__ex2g4s_7 = $this.kh_1.z2().j();
   $l$loop_1: while (_iterator__ex2g4s_7.k()) {
     var pl_1 = _iterator__ex2g4s_7.l();
-    var m = Missions_getInstance().u16(pl_1.rk_1);
-    var tmp0_elvis_lhs = getOrNull(m.f16_1, convertToInt(pl_1.rk_1.z14('story:g')));
+    var m = Missions_getInstance().m17(pl_1.rk_1);
+    var tmp0_elvis_lhs = getOrNull(m.x16_1, convertToInt(pl_1.rk_1.r15('story:g')));
     var tmp_12;
     if (tmp0_elvis_lhs == null) {
       continue $l$loop_1;
@@ -18342,7 +18644,7 @@ function director($this, dt) {
     }
     var g = tmp_12;
     var tmp_13;
-    if (g.w15_1 === 'boss') {
+    if (g.o16_1 === 'boss') {
       var tmp0_8 = $this.lh_1;
       var tmp$ret$29;
       $l$block_6: {
@@ -18360,7 +18662,7 @@ function director($this, dt) {
         var _iterator__ex2g4s_8 = tmp0_8.j();
         while (_iterator__ex2g4s_8.k()) {
           var element_8 = _iterator__ex2g4s_8.l();
-          if (element_8.cq_1.gs_1 === g.x15_1) {
+          if (element_8.dq_1.hs_1 === g.p16_1) {
             tmp$ret$29 = false;
             break $l$block_6;
           }
@@ -18372,9 +18674,9 @@ function director($this, dt) {
       tmp_13 = false;
     }
     if (tmp_13) {
-      var q_1 = $this.r1b(m);
+      var q_1 = $this.q1c(m);
       if (dist($this, pl_1.sk_1, pl_1.tk_1, q_1[0], q_1[1]) < 1500) {
-        boss($this, g.x15_1, q_1[0], q_1[1]);
+        boss($this, g.p16_1, q_1[0], q_1[1]);
       }
     }
   }
@@ -18389,9 +18691,9 @@ function director($this, dt) {
         tmp$ret$31 = null;
         break $l$block_7;
       }
-      var maxValue = iterator.l().rk_1.y14();
+      var maxValue = iterator.l().rk_1.q15();
       while (iterator.k()) {
-        var v = iterator.l().rk_1.y14();
+        var v = iterator.l().rk_1.q15();
         if (compareTo(maxValue, v) < 0) {
           maxValue = v;
         }
@@ -18422,7 +18724,7 @@ function director($this, dt) {
       var _iterator__ex2g4s_9 = tmp0_10.j();
       while (_iterator__ex2g4s_9.k()) {
         var element_9 = _iterator__ex2g4s_9.l();
-        if (element_9.cq_1.js_1.equals(Brain_MINIBOSS_getInstance()) && !element_9.fs()) {
+        if (element_9.dq_1.ks_1.equals(Brain_MINIBOSS_getInstance()) && !element_9.gs()) {
           count_1 = count_1 + 1 | 0;
           checkCountOverflow(count_1);
         }
@@ -18439,7 +18741,7 @@ function director($this, dt) {
       var _iterator__ex2g4s_10 = tmp0_11.j();
       while (_iterator__ex2g4s_10.k()) {
         var element_10 = _iterator__ex2g4s_10.l();
-        if (element_10.fn() && element_10.rk_1.y14() >= 5) {
+        if (element_10.gn() && element_10.rk_1.q15() >= 5) {
           destination_2.h(element_10);
         }
       }
@@ -18456,12 +18758,12 @@ function director($this, dt) {
         var tmp_18 = pl_2.tk_1;
         // Inline function 'kotlin.math.sin' call
         var y_0 = tmp_18 + Math.sin(a_0) * $this.jh_1.kb(1150, 1550);
-        var q_2 = $this.ih_1.qo(x_3, y_0);
-        var district = $this.ih_1.p11(q_2[0], q_2[1]);
+        var q_2 = $this.ih_1.ro(x_3, y_0);
+        var district = $this.ih_1.h12(q_2[0], q_2[1]);
         var kind_0 = district === 8 ? maxLvl >= 25 ? 'mini_cristal' : 'mini_pedra' : district === 9 ? maxLvl >= 25 ? 'mini_lava' : 'mini_serra' : maxLvl >= 30 ? listOf_0(['mini_pedra', 'mini_serra', 'mini_cristal', 'mini_lava']).m($this.jh_1.p(4)) : listOf_0(['mini_pedra', 'mini_serra']).m($this.jh_1.p(2));
-        var base = $this.ih_1.z12(q_2[0], q_2[1]);
-        if (dist($this, base.a10_1, base.b10_1, q_2[0], q_2[1]) >= 330.0 + 300 && !($this.ih_1.jp(q_2[0], q_2[1]) === 2)) {
-          $this.g14(kind_0, $this.h14(q_2[0], q_2[1]), q_2[0], q_2[1]);
+        var base = $this.ih_1.r13(q_2[0], q_2[1]);
+        if (dist($this, base.s10_1, base.t10_1, q_2[0], q_2[1]) >= 330.0 + 300 && !($this.ih_1.kp(q_2[0], q_2[1]) === 2)) {
+          $this.y14(kind_0, $this.z14(q_2[0], q_2[1]), q_2[0], q_2[1]);
           // Inline function 'kotlin.collections.filter' call
           var tmp0_12 = $this.kh_1.z2();
           // Inline function 'kotlin.collections.filterTo' call
@@ -18469,7 +18771,7 @@ function director($this, dt) {
           var _iterator__ex2g4s_11 = tmp0_12.j();
           while (_iterator__ex2g4s_11.k()) {
             var element_11 = _iterator__ex2g4s_11.l();
-            if (element_11.fn() && dist($this, element_11.sk_1, element_11.tk_1, q_2[0], q_2[1]) < 3200) {
+            if (element_11.gn() && dist($this, element_11.sk_1, element_11.tk_1, q_2[0], q_2[1]) < 3200) {
               destination_3.h(element_11);
             }
           }
@@ -18477,7 +18779,7 @@ function director($this, dt) {
           var _iterator__ex2g4s_12 = destination_3.j();
           while (_iterator__ex2g4s_12.k()) {
             var element_12 = _iterator__ex2g4s_12.l();
-            $this.o1b(element_12.hn(), 'miniboss', getValue(Catalog_getInstance().cx_1, kind_0).hs_1 + ' apareceu!');
+            $this.n1c(element_12.in(), 'miniboss', getValue(Catalog_getInstance().fx_1, kind_0).is_1 + ' apareceu!');
           }
         }
       }
@@ -18506,7 +18808,7 @@ function director($this, dt) {
       var _iterator__ex2g4s_13 = tmp0_13.j();
       while (_iterator__ex2g4s_13.k()) {
         var element_13 = _iterator__ex2g4s_13.l();
-        if (element_13.cq_1.js_1.equals(Brain_BOSS_getInstance())) {
+        if (element_13.dq_1.ks_1.equals(Brain_BOSS_getInstance())) {
           tmp$ret$49 = false;
           break $l$block_10;
         }
@@ -18519,12 +18821,12 @@ function director($this, dt) {
       var tmp_20 = pl_3.sk_1;
       // Inline function 'kotlin.math.cos' call
       var tmp$ret$51 = Math.cos(a_1);
-      var bx = coerceIn(tmp_20 + tmp$ret$51 * 1500, 600.0, $this.ih_1.on_1 - 600);
+      var bx = coerceIn(tmp_20 + tmp$ret$51 * 1500, 600.0, $this.ih_1.pn_1 - 600);
       var tmp_21 = pl_3.tk_1;
       // Inline function 'kotlin.math.sin' call
       var tmp$ret$52 = Math.sin(a_1);
-      var by = coerceIn(tmp_21 + tmp$ret$52 * 1500, 600.0, $this.ih_1.pn_1 - 2600);
-      var lvl = $this.h14(bx, by);
+      var by = coerceIn(tmp_21 + tmp$ret$52 * 1500, 600.0, $this.ih_1.qn_1 - 2600);
+      var lvl = $this.z14(bx, by);
       var tmp0_14 = $this.kh_1.z2();
       var tmp$ret$53;
       $l$block_11: {
@@ -18534,9 +18836,9 @@ function director($this, dt) {
           tmp$ret$53 = null;
           break $l$block_11;
         }
-        var maxValue_0 = iterator_0.l().rk_1.y14();
+        var maxValue_0 = iterator_0.l().rk_1.q15();
         while (iterator_0.k()) {
-          var v_0 = iterator_0.l().rk_1.y14();
+          var v_0 = iterator_0.l().rk_1.q15();
           if (compareTo(maxValue_0, v_0) < 0) {
             maxValue_0 = v_0;
           }
@@ -18545,17 +18847,17 @@ function director($this, dt) {
       }
       var tmp2_elvis_lhs = tmp$ret$53;
       var maxLvl_0 = tmp2_elvis_lhs == null ? 1 : tmp2_elvis_lhs;
-      var kind_1 = maxLvl_0 >= 80 && lvl >= 40 && $this.jh_1.p(3) === 0 ? 'reimalagueta' : maxLvl_0 >= 60 && lvl >= 30 && $this.jh_1.p(3) === 0 ? 'leviatadoqueijo' : maxLvl_0 >= 45 && lvl >= 25 && $this.jh_1.p(3) === 0 ? 'vulcaovivo' : maxLvl_0 >= 30 && lvl >= 18 && $this.jh_1.p(2) === 0 ? 'cogumelocosmico' : maxLvl_0 >= 20 && lvl >= 12 && $this.jh_1.p(2) === 0 ? 'dragaobeterraba' : Catalog_getInstance().dx_1.m($this.jh_1.p(Catalog_getInstance().dx_1.n()));
+      var kind_1 = maxLvl_0 >= 80 && lvl >= 40 && $this.jh_1.p(3) === 0 ? 'reimalagueta' : maxLvl_0 >= 60 && lvl >= 30 && $this.jh_1.p(3) === 0 ? 'leviatadoqueijo' : maxLvl_0 >= 45 && lvl >= 25 && $this.jh_1.p(3) === 0 ? 'vulcaovivo' : maxLvl_0 >= 30 && lvl >= 18 && $this.jh_1.p(2) === 0 ? 'cogumelocosmico' : maxLvl_0 >= 20 && lvl >= 12 && $this.jh_1.p(2) === 0 ? 'dragaobeterraba' : Catalog_getInstance().gx_1.m($this.jh_1.p(Catalog_getInstance().gx_1.n()));
       boss($this, kind_1, bx, by);
     }
   }
   hordes($this, dt);
 }
 function boss($this, kind, x0, y0) {
-  var q = $this.ih_1.qo(x0, y0);
+  var q = $this.ih_1.ro(x0, y0);
   var x = q[0];
   var y = q[1];
-  var e = $this.g14(kind, $this.h14(x, y) + 1 | 0, x, y);
+  var e = $this.y14(kind, $this.z14(x, y) + 1 | 0, x, y);
   var tmp0 = $this.kh_1.z2();
   var tmp$ret$0;
   $l$block: {
@@ -18582,13 +18884,13 @@ function boss($this, kind, x0, y0) {
     tmp$ret$0 = count;
   }
   var n = coerceAtLeast(tmp$ret$0, 1);
-  e.kq_1 = e.kq_1 * (1.8 + 0.7 * (n - 1 | 0));
-  e.lq_1 = e.kq_1;
+  e.lq_1 = e.lq_1 * (1.8 + 0.7 * (n - 1 | 0));
+  e.mq_1 = e.lq_1;
   // Inline function 'kotlin.collections.forEach' call
   var _iterator__ex2g4s_0 = $this.kh_1.z2().j();
   while (_iterator__ex2g4s_0.k()) {
     var element_0 = _iterator__ex2g4s_0.l();
-    $this.in(element_0.hn(), 'boss', e.cq_1.hs_1, $this.ih_1.sn_1.m($this.ih_1.p11(x, y)).pz_1);
+    $this.jn(element_0.in(), 'boss', e.dq_1.is_1, $this.ih_1.tn_1.m($this.ih_1.h12(x, y)).h10_1);
   }
 }
 function invasion($this, dt) {
@@ -18598,7 +18900,7 @@ function invasion($this, dt) {
   $this.zh_1 = 300.0;
   $this.ai_1 = $this.ai_1 + 1 | 0;
   removeAll($this.lh_1, World$invasion$lambda($this));
-  var n = Balance_instance.a1b($this.kh_1.n());
+  var n = Balance_instance.z1b($this.kh_1.n());
   var tmp0 = $this.lh_1;
   var tmp$ret$0;
   $l$block: {
@@ -18617,7 +18919,7 @@ function invasion($this, dt) {
     var _iterator__ex2g4s = tmp0.j();
     while (_iterator__ex2g4s.k()) {
       var element = _iterator__ex2g4s.l();
-      if (!(element.cq_1.ts_1 == null) && !element.fs()) {
+      if (!(element.dq_1.us_1 == null) && !element.gs()) {
         count = count + 1 | 0;
         checkCountOverflow(count);
       }
@@ -18632,7 +18934,7 @@ function invasion($this, dt) {
   var _iterator__ex2g4s_0 = tmp0_0.j();
   while (_iterator__ex2g4s_0.k()) {
     var element_0 = _iterator__ex2g4s_0.l();
-    if (element_0.fn()) {
+    if (element_0.gn()) {
       destination.h(element_0);
     }
   }
@@ -18658,7 +18960,7 @@ function invasion($this, dt) {
       var item = inductionVariable;
       inductionVariable = inductionVariable + 1 | 0;
       var i = item;
-      var tmp$ret$10 = $this.s1b(raidKind($this, $this.ai_1, i), order.m(i % order.n() | 0), n);
+      var tmp$ret$10 = $this.r1c(raidKind($this, $this.ai_1, i), order.m(i % order.n() | 0), n);
       destination_0.h(tmp$ret$10);
     }
      while (!(item === last));
@@ -18668,12 +18970,12 @@ function invasion($this, dt) {
   var _iterator__ex2g4s_1 = $this.kh_1.z2().j();
   while (_iterator__ex2g4s_1.k()) {
     var o = _iterator__ex2g4s_1.l();
-    var tmp_1 = o.hn();
-    $this.in(tmp_1, 'raid', joinToString(came, ', ', VOID, VOID, VOID, VOID, World$invasion$lambda_0), '' + $this.ai_1);
+    var tmp_1 = o.in();
+    $this.jn(tmp_1, 'raid', joinToString(came, ', ', VOID, VOID, VOID, VOID, World$invasion$lambda_0), '' + $this.ai_1);
   }
 }
 function raidKind($this, wave, i) {
-  var all = Catalog_getInstance().ex_1;
+  var all = Catalog_getInstance().hx_1;
   if ((wave % 6 | 0) === 0 && i === 0)
     return last(all);
   var from = coerceAtMost_1(imul(wave - 1 | 0, 2), all.n() - 13 | 0);
@@ -18688,7 +18990,7 @@ function raidKind($this, wave, i) {
   var _iterator__ex2g4s = tmp0_0.j();
   while (_iterator__ex2g4s.k()) {
     var element = _iterator__ex2g4s.l();
-    if (!$this.bi_1.c1(element.gs_1)) {
+    if (!$this.bi_1.c1(element.hs_1)) {
       destination.h(element);
     }
   }
@@ -18703,7 +19005,7 @@ function raidKind($this, wave, i) {
   var k = pool.m($this.jh_1.p(pool.n()));
   var tmp0_1 = $this.bi_1;
   // Inline function 'kotlin.collections.plusAssign' call
-  var element_0 = k.gs_1;
+  var element_0 = k.hs_1;
   tmp0_1.h(element_0);
   if ($this.bi_1.n() > 9) {
     $this.bi_1.f2(0);
@@ -18712,13 +19014,13 @@ function raidKind($this, wave, i) {
 }
 function bestDps($this, p) {
   // Inline function 'kotlin.collections.filter' call
-  var tmp0 = Catalog_getInstance().zx_1;
+  var tmp0 = Catalog_getInstance().cy_1;
   // Inline function 'kotlin.collections.filterTo' call
   var destination = ArrayList_init_$Create$_0();
   var _iterator__ex2g4s = tmp0.j();
   while (_iterator__ex2g4s.k()) {
     var element = _iterator__ex2g4s.l();
-    if (p.x14(element.ru_1)) {
+    if (p.p15(element.su_1)) {
       destination.h(element);
     }
   }
@@ -18731,10 +19033,10 @@ function bestDps($this, p) {
       break $l$block;
     }
     var it = iterator.l();
-    var maxValue = p.y17(it) / it.wu_1;
+    var maxValue = p.u18(it) / it.xu_1;
     while (iterator.k()) {
       var it_0 = iterator.l();
-      var v = p.y17(it_0) / it_0.wu_1;
+      var v = p.u18(it_0) / it_0.xu_1;
       // Inline function 'kotlin.comparisons.maxOf' call
       var a = maxValue;
       maxValue = Math.max(a, v);
@@ -18745,22 +19047,22 @@ function bestDps($this, p) {
   return tmp0_elvis_lhs == null ? 20.0 : tmp0_elvis_lhs;
 }
 function safe($this, p) {
-  var b = $this.ih_1.z12(p.sk_1, p.tk_1);
-  return p.vk_1 === 0 && p.gm_1 > 4 && dist($this, b.a10_1, b.b10_1, p.sk_1, p.tk_1) < 330.0;
+  var b = $this.ih_1.r13(p.sk_1, p.tk_1);
+  return p.vk_1 === 0 && p.hm_1 > 4 && dist($this, b.s10_1, b.t10_1, p.sk_1, p.tk_1) < 330.0;
 }
 function stepRaid($this, e, dt) {
-  var iq = e.rr_1;
-  var had = e.xr_1 > 0;
-  e.xr_1 = e.xr_1 - dt;
+  var iq = e.sr_1;
+  var had = e.yr_1 > 0;
   e.yr_1 = e.yr_1 - dt;
-  e.as_1 = e.as_1 - dt;
-  e.ur_1 = e.ur_1 - dt;
+  e.zr_1 = e.zr_1 - dt;
   e.bs_1 = e.bs_1 - dt;
-  e.ds_1 = e.ds_1 + dt;
+  e.vr_1 = e.vr_1 - dt;
+  e.cs_1 = e.cs_1 - dt;
+  e.es_1 = e.es_1 + dt;
   var tmp = e;
   // Inline function 'kotlin.math.max' call
-  var b = e.zr_1 - e.kq_1 * 0.02 * dt;
-  tmp.zr_1 = Math.max(0.0, b);
+  var b = e.as_1 - e.lq_1 * 0.02 * dt;
+  tmp.as_1 = Math.max(0.0, b);
   var tmp_0;
   if (iq < 6) {
     var tmp0 = $this.ph_1;
@@ -18771,9 +19073,9 @@ function stepRaid($this, e, dt) {
       while (_iterator__ex2g4s.k()) {
         var element = _iterator__ex2g4s.l();
         var tmp_1;
-        if (dist($this, element.x19_1, element.y19_1, e.eq_1, e.fq_1) < 620) {
+        if (dist($this, element.w1a_1, element.x1a_1, e.fq_1, e.gq_1) < 620) {
           // Inline function 'kotlin.math.abs' call
-          var x = element.z19_1 - e.pq_1;
+          var x = element.y1a_1 - e.qq_1;
           tmp_1 = Math.abs(x) < 40;
         } else {
           tmp_1 = false;
@@ -18801,7 +19103,7 @@ function stepRaid($this, e, dt) {
     var _iterator__ex2g4s_0 = tmp0_0.j();
     while (_iterator__ex2g4s_0.k()) {
       var element_0 = _iterator__ex2g4s_0.l();
-      if (element_0.fn() && element_0.tl_1 <= 0 && !$this.hi_1.nu(element_0) && dist($this, element_0.sk_1, element_0.tk_1, e.eq_1, e.fq_1) < 3400 && !safe($this, element_0)) {
+      if (element_0.gn() && element_0.ul_1 <= 0 && !$this.hi_1.ou(element_0) && dist($this, element_0.sk_1, element_0.tk_1, e.fq_1, e.gq_1) < 3400 && !safe($this, element_0)) {
         destination.h(element_0);
       }
     }
@@ -18819,10 +19121,10 @@ function stepRaid($this, e, dt) {
         break $l$block_1;
       }
       var it = minElem;
-      var minValue = dist($this, it.sk_1, it.tk_1, e.eq_1, e.fq_1) + (iq >= 4 ? 600 * it.xk_1 / it.rk_1.cp() : 0.0) - (it.hn() === e.tr_1 ? 170 : 0);
+      var minValue = dist($this, it.sk_1, it.tk_1, e.fq_1, e.gq_1) + (iq >= 4 ? 600 * it.yk_1 / it.rk_1.dp() : 0.0) - (it.in() === e.ur_1 ? 170 : 0);
       do {
         var e_0 = iterator.l();
-        var v = dist($this, e_0.sk_1, e_0.tk_1, e.eq_1, e.fq_1) + (iq >= 4 ? 600 * e_0.xk_1 / e_0.rk_1.cp() : 0.0) - (e_0.hn() === e.tr_1 ? 170 : 0);
+        var v = dist($this, e_0.sk_1, e_0.tk_1, e.fq_1, e.gq_1) + (iq >= 4 ? 600 * e_0.yk_1 / e_0.rk_1.dp() : 0.0) - (e_0.in() === e.ur_1 ? 170 : 0);
         if (compareTo(minValue, v) > 0) {
           minElem = e_0;
           minValue = v;
@@ -18834,7 +19136,7 @@ function stepRaid($this, e, dt) {
     tmp_2 = tmp$ret$7;
   }
   var foe = tmp_2;
-  var tmp1_elvis_lhs = bait == null ? null : bait.x19_1;
+  var tmp1_elvis_lhs = bait == null ? null : bait.w1a_1;
   var tmp_3;
   if (tmp1_elvis_lhs == null) {
     tmp_3 = foe == null ? null : foe.sk_1;
@@ -18842,7 +19144,7 @@ function stepRaid($this, e, dt) {
     tmp_3 = tmp1_elvis_lhs;
   }
   var tx = tmp_3;
-  var tmp4_elvis_lhs = bait == null ? null : bait.y19_1;
+  var tmp4_elvis_lhs = bait == null ? null : bait.x1a_1;
   var tmp_4;
   if (tmp4_elvis_lhs == null) {
     tmp_4 = foe == null ? null : foe.tk_1;
@@ -18850,7 +19152,7 @@ function stepRaid($this, e, dt) {
     tmp_4 = tmp4_elvis_lhs;
   }
   var ty = tmp_4;
-  var tmp7_elvis_lhs = bait == null ? null : bait.z19_1;
+  var tmp7_elvis_lhs = bait == null ? null : bait.y1a_1;
   var tmp_5;
   if (tmp7_elvis_lhs == null) {
     tmp_5 = foe == null ? null : foe.uk_1;
@@ -18859,24 +19161,24 @@ function stepRaid($this, e, dt) {
   }
   var tz = tmp_5;
   if (tx == null || ty == null || tz == null) {
-    e.rq_1 = 0;
-    e.tr_1 = '';
+    e.sq_1 = 0;
+    e.ur_1 = '';
     return wander($this, e, dt);
   }
   var tmp_6 = e;
-  var tmp10_elvis_lhs = foe == null ? null : foe.hn();
-  tmp_6.tr_1 = tmp10_elvis_lhs == null ? '' : tmp10_elvis_lhs;
-  var d = dist($this, tx, ty, e.eq_1, e.fq_1);
-  var tmp0_1 = ty - e.fq_1;
+  var tmp10_elvis_lhs = foe == null ? null : foe.in();
+  tmp_6.ur_1 = tmp10_elvis_lhs == null ? '' : tmp10_elvis_lhs;
+  var d = dist($this, tx, ty, e.fq_1, e.gq_1);
+  var tmp0_1 = ty - e.gq_1;
   // Inline function 'kotlin.math.atan2' call
-  var x_0 = tx - e.eq_1;
+  var x_0 = tx - e.fq_1;
   var a = Math.atan2(tmp0_1, x_0);
   // Inline function 'kotlin.math.abs' call
-  var x_1 = tz - e.pq_1;
+  var x_1 = tz - e.qq_1;
   var same = Math.abs(x_1) < 60;
   var tmp_7;
-  if (iq >= 2 && !(foe == null) && foe.al_1 && !foe.bl_1) {
-    var tmp_8 = foe.rk_1.a18();
+  if (iq >= 2 && !(foe == null) && foe.bl_1 && !foe.cl_1) {
+    var tmp_8 = foe.rk_1.w18();
     // Inline function 'kotlin.math.min' call
     var b_0 = 0.35 + 0.08 * iq;
     tmp_7 = tmp_8 * Math.min(1.0, b_0);
@@ -18884,84 +19186,84 @@ function stepRaid($this, e, dt) {
     tmp_7 = 0.0;
   }
   var run = tmp_7;
-  var tmp12_elvis_lhs = foe == null ? null : foe.wk_1;
+  var tmp12_elvis_lhs = foe == null ? null : foe.xk_1;
   // Inline function 'kotlin.math.cos' call
   var x_2 = tmp12_elvis_lhs == null ? 0.0 : tmp12_elvis_lhs;
   var fx = Math.cos(x_2) * run;
-  var tmp14_elvis_lhs = foe == null ? null : foe.wk_1;
+  var tmp14_elvis_lhs = foe == null ? null : foe.xk_1;
   // Inline function 'kotlin.math.sin' call
   var x_3 = tmp14_elvis_lhs == null ? 0.0 : tmp14_elvis_lhs;
   var fy = Math.sin(x_3) * run;
-  var tmp15_subject = e.rq_1;
+  var tmp15_subject = e.sq_1;
   if (tmp15_subject === 1) {
-    e.sq_1 = e.sq_1 - dt;
-    if (e.nr_1 === 1 && e.sq_1 > 0.2) {
+    e.tq_1 = e.tq_1 - dt;
+    if (e.or_1 === 1 && e.tq_1 > 0.2) {
       var tmp_9 = e;
-      var tmp0_2 = ty + fy * 0.35 - e.fq_1;
+      var tmp0_2 = ty + fy * 0.35 - e.gq_1;
       // Inline function 'kotlin.math.atan2' call
-      var x_4 = tx + fx * 0.35 - e.eq_1;
-      tmp_9.qq_1 = Math.atan2(tmp0_2, x_4);
+      var x_4 = tx + fx * 0.35 - e.fq_1;
+      tmp_9.rq_1 = Math.atan2(tmp0_2, x_4);
     }
-    if (e.sq_1 <= 0) {
+    if (e.tq_1 <= 0) {
       release($this, e, tx, ty, tz, fx, fy);
     }
     return Unit_instance;
   } else if (tmp15_subject === 2) {
-    e.sq_1 = e.sq_1 - dt;
+    e.tq_1 = e.tq_1 - dt;
     var v_0 = 430 + imul(22, iq) | 0;
     // Inline function 'kotlin.math.cos' call
-    var x_5 = e.qq_1;
+    var x_5 = e.rq_1;
     var tmp_10 = Math.cos(x_5) * v_0 * dt;
     // Inline function 'kotlin.math.sin' call
-    var x_6 = e.qq_1;
+    var x_6 = e.rq_1;
     var tmp$ret$17 = Math.sin(x_6);
-    $this.ws(e, tmp_10, tmp$ret$17 * v_0 * dt);
-    e.fr_1 = true;
+    $this.xs(e, tmp_10, tmp$ret$17 * v_0 * dt);
+    e.gr_1 = true;
     var _iterator__ex2g4s_1 = $this.kh_1.z2().j();
     while (_iterator__ex2g4s_1.k()) {
       var pl = _iterator__ex2g4s_1.l();
       var tmp_11;
-      if (dist($this, pl.sk_1, pl.tk_1, e.eq_1, e.fq_1) < e.r18() * 0.5 + 30) {
+      if (dist($this, pl.sk_1, pl.tk_1, e.fq_1, e.gq_1) < e.q19() * 0.5 + 30) {
         // Inline function 'kotlin.math.abs' call
-        var x_7 = pl.uk_1 - e.pq_1;
+        var x_7 = pl.uk_1 - e.qq_1;
         tmp_11 = Math.abs(x_7) < 60;
       } else {
         tmp_11 = false;
       }
       if (tmp_11) {
-        $this.p1b(pl, e.sr_1 * pl.rk_1.cp());
+        $this.o1c(pl, e.tr_1 * pl.rk_1.dp());
       }
     }
-    if (e.sq_1 <= 0) {
-      if (e.vr_1 > 0) {
-        e.vr_1 = e.vr_1 - 1 | 0;
+    if (e.tq_1 <= 0) {
+      if (e.wr_1 > 0) {
+        e.wr_1 = e.wr_1 - 1 | 0;
         var tmp_12 = e;
-        var tmp0_3 = ty + fy * 0.3 - e.fq_1;
+        var tmp0_3 = ty + fy * 0.3 - e.gq_1;
         // Inline function 'kotlin.math.atan2' call
-        var x_8 = tx + fx * 0.3 - e.eq_1;
-        tmp_12.qq_1 = Math.atan2(tmp0_3, x_8);
+        var x_8 = tx + fx * 0.3 - e.fq_1;
+        tmp_12.rq_1 = Math.atan2(tmp0_3, x_8);
         wind($this, e, 0.34, tx, ty, 1);
       } else {
-        e.rq_1 = 0;
-        e.tq_1 = 1.5 - 0.07 * iq;
-        e.xq_1 = 0.8 - 0.04 * iq;
+        e.sq_1 = 0;
+        e.uq_1 = 1.5 - 0.07 * iq;
+        e.yq_1 = 0.8 - 0.04 * iq;
       }
     }
     return Unit_instance;
   }
-  if (iq >= 3 && e.xr_1 <= 0 && e.yr_1 <= 0 && e.zr_1 > e.kq_1 * 0.07) {
-    e.xr_1 = 1.3 + 0.1 * iq;
-    e.yr_1 = 9.0 - 0.3 * iq;
-    e.zr_1 = 0.0;
-    var tmp_13 = e.eq_1;
-    var tmp_14 = e.fq_1;
-    $this.gn(tmp_13, tmp_14, VOID, World$stepRaid$lambda(e));
+  if (iq >= 3 && e.yr_1 <= 0 && e.zr_1 <= 0 && e.as_1 > e.lq_1 * 0.07) {
+    e.yr_1 = 1.3 + 0.1 * iq;
+    e.zr_1 = 9.0 - 0.3 * iq;
+    e.as_1 = 0.0;
+    var tmp_13 = e.fq_1;
+    var tmp_14 = e.gq_1;
+    $this.hn(tmp_13, tmp_14, VOID, World$stepRaid$lambda(e));
   }
-  if (had && e.xr_1 <= 0 && iq >= 8) {
-    e.tq_1 = 0.0;
-    e.ur_1 = 0.0;
+  if (had && e.yr_1 <= 0 && iq >= 8) {
+    e.uq_1 = 0.0;
+    e.vr_1 = 0.0;
   }
-  if (iq >= 5 && e.as_1 <= 0) {
+  if (iq >= 5 && e.bs_1 <= 0) {
     var tmp0_4 = $this.mh_1;
     var tmp$ret$20;
     $l$block_2: {
@@ -18969,7 +19271,7 @@ function stepRaid($this, e, dt) {
       var _iterator__ex2g4s_2 = tmp0_4.j();
       while (_iterator__ex2g4s_2.k()) {
         var element_1 = _iterator__ex2g4s_2.l();
-        if (!(element_1.u18_1 === '') && !element_1.k19_1 && dist($this, element_1.w18_1, element_1.x18_1, e.eq_1, e.fq_1) < 300 && (e.eq_1 - element_1.w18_1) * element_1.z18_1 + (e.fq_1 - element_1.x18_1) * element_1.a19_1 > 0) {
+        if (!(element_1.t19_1 === '') && !element_1.j1a_1 && dist($this, element_1.v19_1, element_1.w19_1, e.fq_1, e.gq_1) < 300 && (e.fq_1 - element_1.v19_1) * element_1.y19_1 + (e.gq_1 - element_1.w19_1) * element_1.z19_1 > 0) {
           tmp$ret$20 = element_1;
           break $l$block_2;
         }
@@ -18978,81 +19280,81 @@ function stepRaid($this, e, dt) {
     }
     var s = tmp$ret$20;
     if (!(s == null)) {
-      e.as_1 = 2.8 - 0.12 * iq;
+      e.bs_1 = 2.8 - 0.12 * iq;
       if ($this.jh_1.mb() < 0.3 + 0.05 * iq) {
-        var tmp0_5 = s.a19_1;
+        var tmp0_5 = s.z19_1;
         // Inline function 'kotlin.math.atan2' call
-        var x_9 = s.z18_1;
+        var x_9 = s.y19_1;
         var p = Math.atan2(tmp0_5, x_9) + 3.141592653589793 / 2 * ($this.jh_1.lb() ? 1 : -1);
         var tmp_15 = e;
         // Inline function 'kotlin.math.cos' call
-        tmp_15.br_1 = Math.cos(p) * 760;
+        tmp_15.cr_1 = Math.cos(p) * 760;
         var tmp_16 = e;
         // Inline function 'kotlin.math.sin' call
-        tmp_16.cr_1 = Math.sin(p) * 760;
-        var tmp_17 = e.eq_1;
-        var tmp_18 = e.fq_1;
-        $this.gn(tmp_17, tmp_18, VOID, World$stepRaid$lambda_0(e));
+        tmp_16.dr_1 = Math.sin(p) * 760;
+        var tmp_17 = e.fq_1;
+        var tmp_18 = e.gq_1;
+        $this.hn(tmp_17, tmp_18, VOID, World$stepRaid$lambda_0(e));
       }
     }
   }
-  if (iq >= 7 && !e.cs_1 && e.lq_1 < e.kq_1 * 0.35) {
-    e.cs_1 = true;
-    e.bs_1 = 4.5;
-    e.xr_1 = 1.6;
-    var tmp_19 = e.eq_1;
-    var tmp_20 = e.fq_1;
-    $this.gn(tmp_19, tmp_20, VOID, World$stepRaid$lambda_1(e));
+  if (iq >= 7 && !e.ds_1 && e.mq_1 < e.lq_1 * 0.35) {
+    e.ds_1 = true;
+    e.cs_1 = 4.5;
+    e.yr_1 = 1.6;
+    var tmp_19 = e.fq_1;
+    var tmp_20 = e.gq_1;
+    $this.hn(tmp_19, tmp_20, VOID, World$stepRaid$lambda_1(e));
   }
-  var speed = e.nq_1 * (1.35 + 0.05 * iq) * (d > 900 ? 2.0 : 1.0) * (e.xr_1 > 0 ? 0.45 : 1.0);
-  if (e.bs_1 > 0) {
-    if (e.ds_1 > 0.8) {
+  var speed = e.oq_1 * (1.35 + 0.05 * iq) * (d > 900 ? 2.0 : 1.0) * (e.yr_1 > 0 ? 0.45 : 1.0);
+  if (e.cs_1 > 0) {
+    if (e.es_1 > 0.8) {
       var tmp_21 = e;
-      var tmp0_6 = e.kq_1;
+      var tmp0_6 = e.lq_1;
       // Inline function 'kotlin.math.min' call
-      var b_1 = e.lq_1 + e.kq_1 * 0.03 * dt;
-      tmp_21.lq_1 = Math.min(tmp0_6, b_1);
+      var b_1 = e.mq_1 + e.lq_1 * 0.03 * dt;
+      tmp_21.mq_1 = Math.min(tmp0_6, b_1);
     }
-    e.qq_1 = a + 3.141592653589793;
-    e.fr_1 = true;
+    e.rq_1 = a + 3.141592653589793;
+    e.gr_1 = true;
     // Inline function 'kotlin.math.cos' call
-    var x_10 = e.qq_1;
+    var x_10 = e.rq_1;
     var tmp_22 = Math.cos(x_10) * speed * 2.2 * dt;
     // Inline function 'kotlin.math.sin' call
-    var x_11 = e.qq_1;
+    var x_11 = e.rq_1;
     var tmp$ret$27 = Math.sin(x_11);
-    if (!$this.ws(e, tmp_22, tmp$ret$27 * speed * 2.2 * dt)) {
+    if (!$this.xs(e, tmp_22, tmp$ret$27 * speed * 2.2 * dt)) {
       // Inline function 'kotlin.math.cos' call
-      var x_12 = e.qq_1 + 1.4;
+      var x_12 = e.rq_1 + 1.4;
       var tmp_23 = Math.cos(x_12) * speed * dt;
       // Inline function 'kotlin.math.sin' call
-      var x_13 = e.qq_1 + 1.4;
+      var x_13 = e.rq_1 + 1.4;
       var tmp$ret$29 = Math.sin(x_13);
-      $this.ws(e, tmp_23, tmp$ret$29 * speed * dt);
+      $this.xs(e, tmp_23, tmp$ret$29 * speed * dt);
     }
     return Unit_instance;
   }
-  if (e.tq_1 <= 0 && e.xr_1 <= 0) {
-    if (e.ur_1 <= 0 && d < 1000) {
+  if (e.uq_1 <= 0 && e.yr_1 <= 0) {
+    if (e.vr_1 <= 0 && d < 1000) {
       var all = get_entries();
-      e.wr_1 = iq >= 8 ? all.m($this.jh_1.p(all.n())) : iq >= 5 && $this.jh_1.p(5) < 2 ? all.m((ensureNotNull(e.cq_1.ts_1).l1_1 + 2 | 0) % all.n() | 0) : e.cq_1.ts_1;
-      if (equals(e.wr_1, Raid_INVESTIDA_getInstance()) && !same)
-        e.wr_1 = Raid_CHUVA_getInstance();
-      e.ur_1 = 11.0 - 0.5 * iq;
-      e.qq_1 = a;
-      e.vr_1 = 0;
-      var w = equals(e.wr_1, Raid_ONDA_getInstance()) ? 1.05 : 0.8;
-      wind($this, e, w, tx, ty, 3 + ensureNotNull(e.wr_1).l1_1 | 0);
-      if (equals(e.wr_1, Raid_ONDA_getInstance())) {
+      e.xr_1 = iq >= 8 ? all.m($this.jh_1.p(all.n())) : iq >= 5 && $this.jh_1.p(5) < 2 ? all.m((ensureNotNull(e.dq_1.us_1).l1_1 + 2 | 0) % all.n() | 0) : e.dq_1.us_1;
+      if (equals(e.xr_1, Raid_INVESTIDA_getInstance()) && !same)
+        e.xr_1 = Raid_CHUVA_getInstance();
+      e.vr_1 = 11.0 - 0.5 * iq;
+      e.rq_1 = a;
+      e.wr_1 = 0;
+      var w = equals(e.xr_1, Raid_ONDA_getInstance()) ? 1.05 : 0.8;
+      wind($this, e, w, tx, ty, 3 + ensureNotNull(e.xr_1).l1_1 | 0);
+      if (equals(e.xr_1, Raid_ONDA_getInstance())) {
         var q = quake($this, e);
-        var tmp_24 = e.eq_1;
-        var tmp_25 = e.fq_1;
-        $this.gn(tmp_24, tmp_25, VOID, World$stepRaid$lambda_2(e, q, w));
+        var tmp_24 = e.fq_1;
+        var tmp_25 = e.gq_1;
+        $this.hn(tmp_24, tmp_25, VOID, World$stepRaid$lambda_2(e, q, w));
       }
       return Unit_instance;
     }
-    if (same && d <= e.cq_1.ns_1 + 20) {
-      e.qq_1 = a;
+    if (same && d <= e.dq_1.os_1 + 20) {
+      e.rq_1 = a;
       // Inline function 'kotlin.math.max' call
       var b_2 = 0.88 - 0.03 * iq;
       var tmp$ret$30 = Math.max(0.5, b_2);
@@ -19060,139 +19362,139 @@ function stepRaid($this, e, dt) {
       return Unit_instance;
     }
     if (same && (170.0 <= d ? d <= 620.0 : false) && $this.jh_1.mb() < dt * (0.7 + 0.1 * iq)) {
-      e.qq_1 = a;
-      e.vr_1 = 0;
+      e.rq_1 = a;
+      e.wr_1 = 0;
       wind($this, e, 0.55, tx, ty, 1);
       return Unit_instance;
     }
     if ((200.0 <= d ? d <= 950.0 : false) && $this.jh_1.mb() < dt * (same ? 0.5 + 0.08 * iq : 1.6)) {
-      e.qq_1 = a;
+      e.rq_1 = a;
       wind($this, e, 0.7, tx, ty, 2);
       return Unit_instance;
     }
   }
-  if (d < e.cq_1.ns_1 * 0.8 && same) {
-    e.qq_1 = a;
-    if (iq < 4 || e.tq_1 < 0.25)
+  if (d < e.dq_1.os_1 * 0.8 && same) {
+    e.rq_1 = a;
+    if (iq < 4 || e.uq_1 < 0.25)
       return Unit_instance;
     if ($this.jh_1.mb() < dt * 0.6)
-      e.es_1 = -e.es_1 | 0;
-    var q_0 = a + 3.141592653589793 / 2 * e.es_1 + (d < e.cq_1.ns_1 * 0.45 ? 3.141592653589793 / 5 * e.es_1 : 0.0);
-    e.fr_1 = true;
+      e.fs_1 = -e.fs_1 | 0;
+    var q_0 = a + 3.141592653589793 / 2 * e.fs_1 + (d < e.dq_1.os_1 * 0.45 ? 3.141592653589793 / 5 * e.fs_1 : 0.0);
+    e.gr_1 = true;
     // Inline function 'kotlin.math.cos' call
     var tmp_26 = Math.cos(q_0) * speed * 0.9 * dt;
     // Inline function 'kotlin.math.sin' call
     var tmp$ret$32 = Math.sin(q_0);
-    if (!$this.ws(e, tmp_26, tmp$ret$32 * speed * 0.9 * dt))
-      e.es_1 = -e.es_1 | 0;
+    if (!$this.xs(e, tmp_26, tmp$ret$32 * speed * 0.9 * dt))
+      e.fs_1 = -e.fs_1 | 0;
     return Unit_instance;
   }
-  e.fr_1 = true;
+  e.gr_1 = true;
   var tmp_27;
   // Inline function 'kotlin.collections.isNotEmpty' call
-  if (!e.gr_1.o()) {
-    tmp_27 = e.hr_1 < e.gr_1.n();
+  if (!e.hr_1.o()) {
+    tmp_27 = e.ir_1 < e.hr_1.n();
   } else {
     tmp_27 = false;
   }
   if (tmp_27) {
-    var w_0 = e.gr_1.m(e.hr_1);
-    var tmp0_7 = w_0.tt_1 - e.fq_1;
+    var w_0 = e.hr_1.m(e.ir_1);
+    var tmp0_7 = w_0.ut_1 - e.gq_1;
     // Inline function 'kotlin.math.atan2' call
-    var x_14 = w_0.st_1 - e.eq_1;
+    var x_14 = w_0.tt_1 - e.fq_1;
     var b_3 = Math.atan2(tmp0_7, x_14);
-    var l = dist($this, w_0.st_1, w_0.tt_1, e.eq_1, e.fq_1);
-    e.qq_1 = b_3;
+    var l = dist($this, w_0.tt_1, w_0.ut_1, e.fq_1, e.gq_1);
+    e.rq_1 = b_3;
     if (l < speed * dt + 4) {
-      e.eq_1 = w_0.st_1;
       e.fq_1 = w_0.tt_1;
-      e.hr_1 = e.hr_1 + 1 | 0;
+      e.gq_1 = w_0.ut_1;
+      e.ir_1 = e.ir_1 + 1 | 0;
     } else {
       var tmp_28 = e;
-      var tmp_29 = e.eq_1;
+      var tmp_29 = e.fq_1;
       // Inline function 'kotlin.math.cos' call
-      tmp_28.eq_1 = tmp_29 + Math.cos(b_3) * speed * dt;
+      tmp_28.fq_1 = tmp_29 + Math.cos(b_3) * speed * dt;
       var tmp_30 = e;
-      var tmp_31 = e.fq_1;
+      var tmp_31 = e.gq_1;
       // Inline function 'kotlin.math.sin' call
-      tmp_30.fq_1 = tmp_31 + Math.sin(b_3) * speed * dt;
+      tmp_30.gq_1 = tmp_31 + Math.sin(b_3) * speed * dt;
     }
-    if (e.ir_1 <= 0 && $this.ih_1.yt(e.eq_1, e.fq_1, tx, ty))
-      e.gr_1 = emptyList();
+    if (e.jr_1 <= 0 && $this.ih_1.zt(e.fq_1, e.gq_1, tx, ty))
+      e.hr_1 = emptyList();
     return Unit_instance;
   }
   var tmp_32 = e;
   // Inline function 'kotlin.math.sin' call
-  var x_15 = $this.uh_1 * 1.1 + e.bq_1;
+  var x_15 = $this.uh_1 * 1.1 + e.cq_1;
   var tmp_33 = Math.sin(x_15) * 0.2;
   // Inline function 'kotlin.math.min' call
   var b_4 = d / 500;
-  tmp_32.qq_1 = a + tmp_33 * Math.min(1.0, b_4);
+  tmp_32.rq_1 = a + tmp_33 * Math.min(1.0, b_4);
   var tmp_34;
   // Inline function 'kotlin.math.cos' call
-  var x_16 = e.qq_1;
+  var x_16 = e.rq_1;
   var tmp_35 = Math.cos(x_16) * speed * dt;
   // Inline function 'kotlin.math.sin' call
-  var x_17 = e.qq_1;
+  var x_17 = e.rq_1;
   var tmp$ret$40 = Math.sin(x_17);
-  if (!$this.ws(e, tmp_35, tmp$ret$40 * speed * dt)) {
-    tmp_34 = e.ir_1 <= 0;
+  if (!$this.xs(e, tmp_35, tmp$ret$40 * speed * dt)) {
+    tmp_34 = e.jr_1 <= 0;
   } else {
     tmp_34 = false;
   }
   if (tmp_34) {
     var tmp_36 = e;
     // Inline function 'kotlin.collections.filter' call
-    var tmp0_8 = $this.ih_1.f13(0, e.eq_1, e.fq_1, 0, tx, ty, 1600);
+    var tmp0_8 = $this.ih_1.x13(0, e.fq_1, e.gq_1, 0, tx, ty, 1600);
     // Inline function 'kotlin.collections.filterTo' call
     var destination_0 = ArrayList_init_$Create$_0();
     var _iterator__ex2g4s_3 = tmp0_8.j();
     while (_iterator__ex2g4s_3.k()) {
       var element_2 = _iterator__ex2g4s_3.l();
-      if (element_2.vt_1.equals(Move_WALK_getInstance()) && element_2.wt_1 === 0) {
+      if (element_2.wt_1.equals(Move_WALK_getInstance()) && element_2.xt_1 === 0) {
         destination_0.h(element_2);
       }
     }
-    tmp_36.gr_1 = destination_0;
-    e.hr_1 = 0;
-    e.ir_1 = 1.4 + $this.jh_1.mb();
+    tmp_36.hr_1 = destination_0;
+    e.ir_1 = 0;
+    e.jr_1 = 1.4 + $this.jh_1.mb();
   }
 }
 function quake($this, e) {
-  return e.cq_1.ns_1 + 130 + imul(14, e.rr_1);
+  return e.dq_1.os_1 + 130 + imul(14, e.sr_1);
 }
 function release($this, e, tx, ty, tz, fx, fy) {
-  var iq = e.rr_1;
-  e.rq_1 = 0;
-  e.tq_1 = 1.5 - 0.075 * iq;
-  if (iq >= 5 && e.nr_1 === 0 && $this.jh_1.p(100) < (25 + imul(3, iq) | 0))
-    e.tq_1 = 0.12;
-  switch (e.nr_1) {
+  var iq = e.sr_1;
+  e.sq_1 = 0;
+  e.uq_1 = 1.5 - 0.075 * iq;
+  if (iq >= 5 && e.or_1 === 0 && $this.jh_1.p(100) < (25 + imul(3, iq) | 0))
+    e.uq_1 = 0.12;
+  switch (e.or_1) {
     case 0:
-      var reach = e.cq_1.ns_1 + 34;
+      var reach = e.dq_1.os_1 + 34;
       var _iterator__ex2g4s = $this.kh_1.z2().j();
       while (_iterator__ex2g4s.k()) {
         var pl = _iterator__ex2g4s.l();
         var tmp;
-        if (dist($this, pl.sk_1, pl.tk_1, e.eq_1, e.fq_1) < reach) {
+        if (dist($this, pl.sk_1, pl.tk_1, e.fq_1, e.gq_1) < reach) {
           // Inline function 'kotlin.math.abs' call
-          var x = pl.uk_1 - e.pq_1;
+          var x = pl.uk_1 - e.qq_1;
           tmp = Math.abs(x) < 90;
         } else {
           tmp = false;
         }
         if (tmp) {
-          $this.p1b(pl, e.sr_1 * pl.rk_1.cp());
+          $this.o1c(pl, e.tr_1 * pl.rk_1.dp());
         }
       }
 
-      var tmp_0 = e.eq_1;
-      var tmp_1 = e.fq_1;
-      $this.gn(tmp_0, tmp_1, VOID, World$release$lambda(e));
+      var tmp_0 = e.fq_1;
+      var tmp_1 = e.gq_1;
+      $this.hn(tmp_0, tmp_1, VOID, World$release$lambda(e));
       break;
     case 1:
-      e.rq_1 = 2;
-      e.sq_1 = 0.62 + 0.02 * iq;
+      e.sq_1 = 2;
+      e.tq_1 = 0.62 + 0.02 * iq;
       break;
     case 2:
       var time = 0.95;
@@ -19207,7 +19509,7 @@ function release($this, e, tx, ty, tz, fx, fy) {
          while (inductionVariable < last);
       break;
     default:
-      switch (get_entries().m(e.nr_1 - 3 | 0).l1_1) {
+      switch (get_entries().m(e.or_1 - 3 | 0).l1_1) {
         case 1:
           var inductionVariable_0 = 0;
           var last_0 = 6 + (iq / 2 | 0) | 0;
@@ -19235,7 +19537,7 @@ function release($this, e, tx, ty, tz, fx, fy) {
             do {
               var i_1 = inductionVariable_1;
               inductionVariable_1 = inductionVariable_1 + 1 | 0;
-              var a_0 = i_1 * 2.1 + e.bq_1;
+              var a_0 = i_1 * 2.1 + e.cq_1;
               var q_0 = i_1 === 0 ? 0.0 : 240.0;
               if ($this.rh_1.n() < 14) {
                 var tmp0 = $this.rh_1;
@@ -19246,22 +19548,22 @@ function release($this, e, tx, ty, tz, fx, fy) {
                 // Inline function 'kotlin.math.sin' call
                 var tmp$ret$4 = Math.sin(a_0);
                 // Inline function 'kotlin.collections.plusAssign' call
-                var element = new Cloud(e.cq_1.gs_1, tmp_6, tmp_7 + tmp$ret$4 * q_0, tz, 135.0 + imul(5, iq), 4.5 + 0.2 * iq, e.sr_1 * 0.3);
+                var element = new Cloud(e.dq_1.hs_1, tmp_6, tmp_7 + tmp$ret$4 * q_0, tz, 135.0 + imul(5, iq), 4.5 + 0.2 * iq, e.tr_1 * 0.3);
                 tmp0.h(element);
               }
             }
              while (!(i_1 === last_1));
           break;
         case 2:
-          e.vr_1 = 1 + (iq / 4 | 0) | 0;
-          e.rq_1 = 2;
-          e.sq_1 = 0.6;
+          e.wr_1 = 1 + (iq / 4 | 0) | 0;
+          e.sq_1 = 2;
+          e.tq_1 = 0.6;
           var tmp_8 = e;
-          var tmp0_0 = ty + fy * 0.3 - e.fq_1;
+          var tmp0_0 = ty + fy * 0.3 - e.gq_1;
           // Inline function 'kotlin.math.atan2' call
 
-          var x_0 = tx + fx * 0.3 - e.eq_1;
-          tmp_8.qq_1 = Math.atan2(tmp0_0, x_0);
+          var x_0 = tx + fx * 0.3 - e.fq_1;
+          tmp_8.rq_1 = Math.atan2(tmp0_0, x_0);
           break;
         case 3:
           var q_1 = quake($this, e);
@@ -19269,45 +19571,45 @@ function release($this, e, tx, ty, tz, fx, fy) {
           while (_iterator__ex2g4s_0.k()) {
             var pl_0 = _iterator__ex2g4s_0.l();
             var tmp_9;
-            if (dist($this, pl_0.sk_1, pl_0.tk_1, e.eq_1, e.fq_1) < q_1) {
+            if (dist($this, pl_0.sk_1, pl_0.tk_1, e.fq_1, e.gq_1) < q_1) {
               // Inline function 'kotlin.math.abs' call
-              var x_1 = pl_0.uk_1 - e.pq_1;
+              var x_1 = pl_0.uk_1 - e.qq_1;
               tmp_9 = Math.abs(x_1) < 90;
             } else {
               tmp_9 = false;
             }
             if (tmp_9) {
-              $this.p1b(pl_0, e.sr_1 * 1.2 * pl_0.rk_1.cp());
+              $this.o1c(pl_0, e.tr_1 * 1.2 * pl_0.rk_1.dp());
             }
           }
 
-          var tmp_10 = e.eq_1;
-          var tmp_11 = e.fq_1;
-          $this.gn(tmp_10, tmp_11, VOID, World$release$lambda_0(e, q_1));
+          var tmp_10 = e.fq_1;
+          var tmp_11 = e.gq_1;
+          $this.hn(tmp_10, tmp_11, VOID, World$release$lambda_0(e, q_1));
           break;
         case 4:
           var tmp0_1 = 2 + (iq / 3 | 0) | 0;
           // Inline function 'kotlin.math.min' call
 
-          var b = 16 - near($this, e.eq_1, e.fq_1, e.pq_1, 1300.0).n() | 0;
+          var b = 16 - near($this, e.fq_1, e.gq_1, e.qq_1, 1300.0).n() | 0;
           var n = Math.min(tmp0_1, b);
           var inductionVariable_2 = 0;
           if (inductionVariable_2 < n)
             do {
               var i_2 = inductionVariable_2;
               inductionVariable_2 = inductionVariable_2 + 1 | 0;
-              var a_1 = e.qq_1 + (i_2 - (n - 1 | 0) / 2.0) * 0.7;
-              var tmp_12 = e.eq_1;
+              var a_1 = e.rq_1 + (i_2 - (n - 1 | 0) / 2.0) * 0.7;
+              var tmp_12 = e.fq_1;
               // Inline function 'kotlin.math.cos' call
               var tmp_13 = tmp_12 + Math.cos(a_1) * 190;
-              var tmp_14 = e.fq_1;
+              var tmp_14 = e.gq_1;
               // Inline function 'kotlin.math.sin' call
               var tmp$ret$10 = Math.sin(a_1);
-              var q_2 = $this.ih_1.qo(tmp_13, tmp_14 + tmp$ret$10 * 190);
-              $this.g14(listOf_0(['apressado', 'coxinha', 'zumbi', 'gelatininha']).m($this.jh_1.p(4)), e.dq_1, q_2[0], q_2[1]);
+              var q_2 = $this.ih_1.ro(tmp_13, tmp_14 + tmp$ret$10 * 190);
+              $this.y14(listOf_0(['apressado', 'coxinha', 'zumbi', 'gelatininha']).m($this.jh_1.p(4)), e.eq_1, q_2[0], q_2[1]);
               var tmp_15 = q_2[0];
               var tmp_16 = q_2[1];
-              $this.gn(tmp_15, tmp_16, VOID, World$release$lambda_1(q_2));
+              $this.hn(tmp_15, tmp_16, VOID, World$release$lambda_1(q_2));
             }
              while (inductionVariable_2 < n);
           break;
@@ -19323,23 +19625,23 @@ function stepClouds($this, dt) {
   var _iterator__ex2g4s = $this.rh_1.j();
   while (_iterator__ex2g4s.k()) {
     var c = _iterator__ex2g4s.l();
-    c.g1a_1 = c.g1a_1 - dt;
-    c.i1a_1 = c.i1a_1 - dt;
-    if (c.i1a_1 <= 0) {
-      c.i1a_1 = 0.6;
+    c.f1b_1 = c.f1b_1 - dt;
+    c.h1b_1 = c.h1b_1 - dt;
+    if (c.h1b_1 <= 0) {
+      c.h1b_1 = 0.6;
       var _iterator__ex2g4s_0 = $this.kh_1.z2().j();
       while (_iterator__ex2g4s_0.k()) {
         var pl = _iterator__ex2g4s_0.l();
         var tmp;
         // Inline function 'kotlin.math.abs' call
-        var x = pl.uk_1 - c.e1a_1;
+        var x = pl.uk_1 - c.d1b_1;
         if (Math.abs(x) < 60) {
-          tmp = dist($this, pl.sk_1, pl.tk_1, c.c1a_1, c.d1a_1) < c.f1a_1;
+          tmp = dist($this, pl.sk_1, pl.tk_1, c.b1b_1, c.c1b_1) < c.e1b_1;
         } else {
           tmp = false;
         }
         if (tmp) {
-          $this.p1b(pl, c.h1a_1 * pl.rk_1.cp());
+          $this.o1c(pl, c.g1b_1 * pl.rk_1.dp());
         }
       }
     }
@@ -19369,8 +19671,8 @@ function hordes($this, dt) {
       var _iterator__ex2g4s = tmp0.j();
       while (_iterator__ex2g4s.k()) {
         var element = _iterator__ex2g4s.l();
-        var g = getOrNull(Missions_getInstance().u16(element.rk_1).f16_1, convertToInt(element.rk_1.z14('story:g')));
-        if ((g == null ? null : g.w15_1) === 'horde') {
+        var g = getOrNull(Missions_getInstance().m17(element.rk_1).x16_1, convertToInt(element.rk_1.r15('story:g')));
+        if ((g == null ? null : g.o16_1) === 'horde') {
           tmp$ret$0 = true;
           break $l$block_0;
         }
@@ -19386,9 +19688,9 @@ function hordes($this, dt) {
     if ($this.yh_1 <= 0) {
       $this.yh_1 = 330.0;
       var pl = elementAt($this.kh_1.z2(), $this.jh_1.p($this.kh_1.n()));
-      var b = $this.ih_1.z12(pl.sk_1, pl.tk_1);
+      var b = $this.ih_1.r13(pl.sk_1, pl.tk_1);
       var tmp_3;
-      if (dist($this, b.a10_1, b.b10_1, pl.sk_1, pl.tk_1) < 330.0 + 300 || !pl.fn()) {
+      if (dist($this, b.s10_1, b.t10_1, pl.sk_1, pl.tk_1) < 330.0 + 300 || !pl.gn()) {
         tmp_3 = true;
       } else {
         var tmp0_0 = $this.lh_1;
@@ -19408,7 +19710,7 @@ function hordes($this, dt) {
           var _iterator__ex2g4s_0 = tmp0_0.j();
           while (_iterator__ex2g4s_0.k()) {
             var element_0 = _iterator__ex2g4s_0.l();
-            if (element_0.cq_1.js_1.equals(Brain_BOSS_getInstance()) && dist($this, element_0.eq_1, element_0.fq_1, pl.sk_1, pl.tk_1) < 2000) {
+            if (element_0.dq_1.ks_1.equals(Brain_BOSS_getInstance()) && dist($this, element_0.fq_1, element_0.gq_1, pl.sk_1, pl.tk_1) < 2000) {
               tmp$ret$2 = true;
               break $l$block_2;
             }
@@ -19421,12 +19723,12 @@ function hordes($this, dt) {
         $this.yh_1 = 25.0;
         return Unit_instance;
       }
-      $this.ci_1 = new Horde($this.so(), pl.sk_1, pl.tk_1, 0, 0);
+      $this.ci_1 = new Horde($this.to(), pl.sk_1, pl.tk_1, 0, 0);
       // Inline function 'kotlin.collections.forEach' call
       var _iterator__ex2g4s_1 = $this.kh_1.z2().j();
       while (_iterator__ex2g4s_1.k()) {
         var element_1 = _iterator__ex2g4s_1.l();
-        $this.in(element_1.hn(), 'horde', 'Horda chegando!', $this.ih_1.sn_1.m($this.ih_1.p11(pl.sk_1, pl.tk_1)).pz_1);
+        $this.jn(element_1.in(), 'horde', 'Horda chegando!', $this.ih_1.tn_1.m($this.ih_1.h12(pl.sk_1, pl.tk_1)).h10_1);
       }
     }
     return Unit_instance;
@@ -19435,10 +19737,10 @@ function hordes($this, dt) {
   var _iterator__ex2g4s_2 = $this.kh_1.z2().j();
   while (_iterator__ex2g4s_2.k()) {
     var element_2 = _iterator__ex2g4s_2.l();
-    if (element_2.fn() && dist($this, element_2.sk_1, element_2.tk_1, h.f1b_1, h.g1b_1) < 1600) {
-      var tmp0_1 = h.j1b_1;
+    if (element_2.gn() && dist($this, element_2.sk_1, element_2.tk_1, h.e1c_1, h.f1c_1) < 1600) {
+      var tmp0_1 = h.i1c_1;
       // Inline function 'kotlin.collections.plusAssign' call
-      var element_3 = element_2.hn();
+      var element_3 = element_2.in();
       tmp0_1.h(element_3);
     }
   }
@@ -19459,7 +19761,7 @@ function hordes($this, dt) {
     var _iterator__ex2g4s_3 = tmp0_2.j();
     while (_iterator__ex2g4s_3.k()) {
       var element_4 = _iterator__ex2g4s_3.l();
-      if (element_4.fn() && dist($this, element_4.sk_1, element_4.tk_1, h.f1b_1, h.g1b_1) < 1900) {
+      if (element_4.gn() && dist($this, element_4.sk_1, element_4.tk_1, h.e1c_1, h.f1c_1) < 1900) {
         tmp$ret$9 = false;
         break $l$block_4;
       }
@@ -19487,7 +19789,7 @@ function hordes($this, dt) {
     var _iterator__ex2g4s_4 = tmp0_3.j();
     while (_iterator__ex2g4s_4.k()) {
       var element_5 = _iterator__ex2g4s_4.l();
-      if (element_5.or_1 === h.e1b_1 && !element_5.fs()) {
+      if (element_5.pr_1 === h.d1c_1 && !element_5.gs()) {
         tmp$ret$11 = false;
         break $l$block_6;
       }
@@ -19495,10 +19797,10 @@ function hordes($this, dt) {
     tmp$ret$11 = true;
   }
   if (tmp$ret$11)
-    h.i1b_1 = 0;
-  if (h.i1b_1 <= 0) {
-    if (h.h1b_1 === 3) {
-      var _iterator__ex2g4s_5 = h.j1b_1.j();
+    h.h1c_1 = 0;
+  if (h.h1c_1 <= 0) {
+    if (h.g1c_1 === 3) {
+      var _iterator__ex2g4s_5 = h.i1c_1.j();
       $l$loop_0: while (_iterator__ex2g4s_5.k()) {
         var id = _iterator__ex2g4s_5.l();
         var tmp0_elvis_lhs = $this.kh_1.i1(id);
@@ -19509,24 +19811,24 @@ function hordes($this, dt) {
           tmp_7 = tmp0_elvis_lhs;
         }
         var pl_0 = tmp_7;
-        if (dist($this, pl_0.sk_1, pl_0.tk_1, h.f1b_1, h.g1b_1) > 2200)
+        if (dist($this, pl_0.sk_1, pl_0.tk_1, h.e1c_1, h.f1c_1) > 2200)
           continue $l$loop_0;
-        pl_0.rk_1.dp('stat:hordas', new Long(1, 0));
+        pl_0.rk_1.ep('stat:hordas', new Long(1, 0));
         var tmp0_4 = new Long(15, 0);
         // Inline function 'kotlin.Long.plus' call
-        var other = pl_0.rk_1.y14();
+        var other = pl_0.rk_1.q15();
         var tmp$ret$13 = add(tmp0_4, fromInt(other));
-        pl_0.rk_1.ot(tmp$ret$13, 'horda');
-        pl_0.rk_1.dp('part:retalho', new Long(2, 0));
+        pl_0.rk_1.pt(tmp$ret$13, 'horda');
+        pl_0.rk_1.ep('part:retalho', new Long(2, 0));
         fire($this, pl_0, 'horde', '', 1);
-        $this.in(id, 'hordewin', 'Horda vencida!', '+' + (15 + pl_0.rk_1.y14() | 0));
+        $this.jn(id, 'hordewin', 'Horda vencida!', '+' + (15 + pl_0.rk_1.q15() | 0));
       }
       $this.ci_1 = null;
       return Unit_instance;
     }
-    h.h1b_1 = h.h1b_1 + 1 | 0;
-    var n = (6 + imul(3, h.h1b_1) | 0) + imul(3, h.j1b_1.n() - 1 | 0) | 0;
-    h.i1b_1 = n;
+    h.g1c_1 = h.g1c_1 + 1 | 0;
+    var n = (6 + imul(3, h.g1c_1) | 0) + imul(3, h.i1c_1.n() - 1 | 0) | 0;
+    h.h1c_1 = n;
     // Inline function 'kotlin.collections.filter' call
     var tmp0_5 = $this.kh_1.z2();
     // Inline function 'kotlin.collections.filterTo' call
@@ -19534,7 +19836,7 @@ function hordes($this, dt) {
     var _iterator__ex2g4s_6 = tmp0_5.j();
     while (_iterator__ex2g4s_6.k()) {
       var element_6 = _iterator__ex2g4s_6.l();
-      if (element_6.fn()) {
+      if (element_6.gn()) {
         destination.h(element_6);
       }
     }
@@ -19552,10 +19854,10 @@ function hordes($this, dt) {
         break $l$block_8;
       }
       var it = minElem;
-      var minValue = dist($this, it.sk_1, it.tk_1, h.f1b_1, h.g1b_1);
+      var minValue = dist($this, it.sk_1, it.tk_1, h.e1c_1, h.f1c_1);
       do {
         var e = iterator.l();
-        var v = dist($this, e.sk_1, e.tk_1, h.f1b_1, h.g1b_1);
+        var v = dist($this, e.sk_1, e.tk_1, h.e1c_1, h.f1c_1);
         if (compareTo(minValue, v) > 0) {
           minElem = e;
           minValue = v;
@@ -19565,7 +19867,7 @@ function hordes($this, dt) {
       tmp$ret$17 = minElem;
     }
     var c = ensureNotNull(tmp$ret$17);
-    var l = $this.h14(h.f1b_1, h.g1b_1);
+    var l = $this.z14(h.e1c_1, h.f1c_1);
     // Inline function 'kotlin.repeat' call
     var inductionVariable = 0;
     if (inductionVariable < n)
@@ -19573,22 +19875,22 @@ function hordes($this, dt) {
         var index = inductionVariable;
         inductionVariable = inductionVariable + 1 | 0;
         var a = index * 6.2832 / n;
-        var kind = $this.jh_1.p(3) === 0 ? mix($this, $this.ih_1.p11(h.f1b_1, h.g1b_1)) : $this.jh_1.p(3) === 0 ? 'apressado' : 'zumbi';
+        var kind = $this.jh_1.p(3) === 0 ? mix($this, $this.ih_1.h12(h.e1c_1, h.f1c_1)) : $this.jh_1.p(3) === 0 ? 'apressado' : 'zumbi';
         var tmp_8 = c.sk_1;
         // Inline function 'kotlin.math.cos' call
         var tmp_9 = tmp_8 + Math.cos(a) * (680 + $this.jh_1.kb(0, 260) | 0);
         var tmp_10 = c.tk_1;
         // Inline function 'kotlin.math.sin' call
         var tmp$ret$23 = Math.sin(a);
-        $this.q1b(kind, l, tmp_9, tmp_10 + tmp$ret$23 * (900 + $this.jh_1.kb(0, 260) | 0), 0, h.e1b_1, mod($this, l, kind));
+        $this.p1c(kind, l, tmp_9, tmp_10 + tmp$ret$23 * (900 + $this.jh_1.kb(0, 260) | 0), 0, h.d1c_1, mod($this, l, kind));
       }
        while (inductionVariable < n);
     // Inline function 'kotlin.collections.forEach' call
     var _iterator__ex2g4s_7 = $this.kh_1.z2().j();
     while (_iterator__ex2g4s_7.k()) {
       var element_7 = _iterator__ex2g4s_7.l();
-      if (dist($this, element_7.sk_1, element_7.tk_1, h.f1b_1, h.g1b_1) < 2000) {
-        $this.o1b(element_7.hn(), 'wave', 'Onda ' + h.h1b_1 + ' de 3');
+      if (dist($this, element_7.sk_1, element_7.tk_1, h.e1c_1, h.f1c_1) < 2000) {
+        $this.n1c(element_7.in(), 'wave', 'Onda ' + h.g1c_1 + ' de 3');
       }
     }
   }
@@ -19611,7 +19913,7 @@ function guide($this, pl) {
     var _iterator__ex2g4s = tmp0.j();
     while (_iterator__ex2g4s.k()) {
       var element = _iterator__ex2g4s.l();
-      if (element.o15_1 === pl.hn()) {
+      if (element.g16_1 === pl.in()) {
         tmp$ret$0 = true;
         break $l$block_0;
       }
@@ -19619,12 +19921,12 @@ function guide($this, pl) {
     tmp$ret$0 = false;
   }
   if (tmp$ret$0) {
-    var b = $this.ih_1.z12(pl.sk_1, pl.tk_1);
+    var b = $this.ih_1.r13(pl.sk_1, pl.tk_1);
     // Inline function 'kotlin.doubleArrayOf' call
-    return new Float64Array([b.a10_1, b.b10_1 + 100, 0.0]);
+    return new Float64Array([b.s10_1, b.t10_1 + 100, 0.0]);
   }
-  var m = Missions_getInstance().u16(pl.rk_1);
-  var tmp0_elvis_lhs = getOrNull(m.f16_1, convertToInt(pl.rk_1.z14('story:g')));
+  var m = Missions_getInstance().m17(pl.rk_1);
+  var tmp0_elvis_lhs = getOrNull(m.x16_1, convertToInt(pl.rk_1.r15('story:g')));
   var tmp_0;
   if (tmp0_elvis_lhs == null) {
     return null;
@@ -19633,14 +19935,14 @@ function guide($this, pl) {
   }
   var g = tmp_0;
   var tmp_1;
-  switch (g.w15_1) {
+  switch (g.o16_1) {
     case 'district':
       // Inline function 'kotlin.let' call
 
-      var it = $this.ih_1.yn_1.m(toInt(g.x15_1));
+      var it = $this.ih_1.zn_1.m(toInt(g.p16_1));
       // Inline function 'kotlin.doubleArrayOf' call
 
-      tmp_1 = new Float64Array([it.a10_1, it.b10_1 + 100, 0.0]);
+      tmp_1 = new Float64Array([it.s10_1, it.t10_1 + 100, 0.0]);
       break;
     case 'boss':
       var tmp0_0 = $this.lh_1;
@@ -19650,7 +19952,7 @@ function guide($this, pl) {
         var _iterator__ex2g4s_0 = tmp0_0.j();
         while (_iterator__ex2g4s_0.k()) {
           var element_0 = _iterator__ex2g4s_0.l();
-          if (element_0.cq_1.gs_1 === g.x15_1 && !element_0.fs()) {
+          if (element_0.dq_1.hs_1 === g.p16_1 && !element_0.gs()) {
             tmp$ret$6 = element_0;
             break $l$block_1;
           }
@@ -19665,14 +19967,14 @@ function guide($this, pl) {
       } else {
         // Inline function 'kotlin.let' call
         // Inline function 'kotlin.doubleArrayOf' call
-        tmp_2 = new Float64Array([tmp2_safe_receiver.eq_1, tmp2_safe_receiver.fq_1, tmp2_safe_receiver.pq_1]);
+        tmp_2 = new Float64Array([tmp2_safe_receiver.fq_1, tmp2_safe_receiver.gq_1, tmp2_safe_receiver.qq_1]);
       }
 
       var tmp3_elvis_lhs = tmp_2;
       var tmp_3;
       if (tmp3_elvis_lhs == null) {
         // Inline function 'kotlin.let' call
-        var it_0 = $this.r1b(m);
+        var it_0 = $this.q1c(m);
         // Inline function 'kotlin.doubleArrayOf' call
         tmp_3 = new Float64Array([it_0[0], it_0[1], 0.0]);
       } else {
@@ -19691,7 +19993,7 @@ function guide($this, pl) {
       var _iterator__ex2g4s_1 = tmp0_1.j();
       while (_iterator__ex2g4s_1.k()) {
         var element_1 = _iterator__ex2g4s_1.l();
-        if (element_1.o15_1 == null) {
+        if (element_1.g16_1 == null) {
           destination.h(element_1);
         }
       }
@@ -19710,10 +20012,10 @@ function guide($this, pl) {
           break $l$block_3;
         }
         var it_1 = minElem;
-        var minValue = dist($this, it_1.l15_1, it_1.m15_1, pl.sk_1, pl.tk_1);
+        var minValue = dist($this, it_1.d16_1, it_1.e16_1, pl.sk_1, pl.tk_1);
         do {
           var e = iterator.l();
-          var v = dist($this, e.l15_1, e.m15_1, pl.sk_1, pl.tk_1);
+          var v = dist($this, e.d16_1, e.e16_1, pl.sk_1, pl.tk_1);
           if (compareTo(minValue, v) > 0) {
             minElem = e;
             minValue = v;
@@ -19730,7 +20032,7 @@ function guide($this, pl) {
       } else {
         // Inline function 'kotlin.let' call
         // Inline function 'kotlin.doubleArrayOf' call
-        tmp_4 = new Float64Array([tmp4_safe_receiver.l15_1, tmp4_safe_receiver.m15_1, tmp4_safe_receiver.n15_1]);
+        tmp_4 = new Float64Array([tmp4_safe_receiver.d16_1, tmp4_safe_receiver.e16_1, tmp4_safe_receiver.f16_1]);
       }
 
       tmp_1 = tmp_4;
@@ -19738,14 +20040,14 @@ function guide($this, pl) {
     case 'roof':
       // Inline function 'kotlin.collections.filter' call
 
-      var tmp0_2 = $this.ih_1.vn_1;
+      var tmp0_2 = $this.ih_1.wn_1;
       // Inline function 'kotlin.collections.filterTo' call
 
       var destination_0 = ArrayList_init_$Create$_0();
       var _iterator__ex2g4s_2 = tmp0_2.j();
       while (_iterator__ex2g4s_2.k()) {
         var element_2 = _iterator__ex2g4s_2.l();
-        if (!(pl.fm_1 === (element_2.og_1 + 1 | 0))) {
+        if (!(pl.gm_1 === (element_2.og_1 + 1 | 0))) {
           destination_0.h(element_2);
         }
       }
@@ -19792,14 +20094,14 @@ function guide($this, pl) {
     case 'chest':
       // Inline function 'kotlin.collections.filter' call
 
-      var tmp0_3 = $this.ih_1.xn_1;
+      var tmp0_3 = $this.ih_1.yn_1;
       // Inline function 'kotlin.collections.filterTo' call
 
       var destination_1 = ArrayList_init_$Create$_0();
       var _iterator__ex2g4s_3 = tmp0_3.j();
       while (_iterator__ex2g4s_3.k()) {
         var element_3 = _iterator__ex2g4s_3.l();
-        if ($this.sh_1[element_3.tz_1] <= $this.uh_1) {
+        if ($this.sh_1[element_3.l10_1] <= $this.uh_1) {
           destination_1.h(element_3);
         }
       }
@@ -19818,10 +20120,10 @@ function guide($this, pl) {
           break $l$block_7;
         }
         var it_3 = minElem_1;
-        var minValue_1 = dist($this, it_3.uz_1, it_3.vz_1, pl.sk_1, pl.tk_1) + it_3.wz_1;
+        var minValue_1 = dist($this, it_3.m10_1, it_3.n10_1, pl.sk_1, pl.tk_1) + it_3.o10_1;
         do {
           var e_1 = iterator_1.l();
-          var v_1 = dist($this, e_1.uz_1, e_1.vz_1, pl.sk_1, pl.tk_1) + e_1.wz_1;
+          var v_1 = dist($this, e_1.m10_1, e_1.n10_1, pl.sk_1, pl.tk_1) + e_1.o10_1;
           if (compareTo(minValue_1, v_1) > 0) {
             minElem_1 = e_1;
             minValue_1 = v_1;
@@ -19838,7 +20140,7 @@ function guide($this, pl) {
       } else {
         // Inline function 'kotlin.let' call
         // Inline function 'kotlin.doubleArrayOf' call
-        tmp_6 = new Float64Array([tmp6_safe_receiver.uz_1, tmp6_safe_receiver.vz_1, tmp6_safe_receiver.wz_1]);
+        tmp_6 = new Float64Array([tmp6_safe_receiver.m10_1, tmp6_safe_receiver.n10_1, tmp6_safe_receiver.o10_1]);
       }
 
       tmp_1 = tmp_6;
@@ -19850,16 +20152,16 @@ function guide($this, pl) {
   return tmp_1;
 }
 function sam$kotlin_Comparator$0_1(function_0) {
-  this.t1b_1 = function_0;
+  this.s1c_1 = function_0;
 }
 protoOf(sam$kotlin_Comparator$0_1).d8 = function (a, b) {
-  return this.t1b_1(a, b);
+  return this.s1c_1(a, b);
 };
 protoOf(sam$kotlin_Comparator$0_1).compare = function (a, b) {
   return this.d8(a, b);
 };
 protoOf(sam$kotlin_Comparator$0_1).u1 = function () {
-  return this.t1b_1;
+  return this.s1c_1;
 };
 protoOf(sam$kotlin_Comparator$0_1).equals = function (other) {
   var tmp;
@@ -19881,46 +20183,46 @@ protoOf(sam$kotlin_Comparator$0_1).hashCode = function () {
 };
 function World$toast$lambda($kind, $text, $extra) {
   return function ($this$ev) {
-    $this$ev.lt('msg');
-    $this$ev.lt($kind);
-    $this$ev.lt($text);
-    $this$ev.lt($extra);
+    $this$ev.mt('msg');
+    $this$ev.mt($kind);
+    $this$ev.mt($text);
+    $this$ev.mt($extra);
     return Unit_instance;
   };
 }
 function World$join$lambda($p) {
   return function ($this$ev) {
-    $this$ev.lt('join');
-    $this$ev.lt($p.uo_1);
-    $this$ev.lt($p.vo_1);
+    $this$ev.mt('join');
+    $this$ev.mt($p.vo_1);
+    $this$ev.mt($p.wo_1);
     return Unit_instance;
   };
 }
 function World$command$lambda($pl) {
   return function ($this$ev) {
-    $this$ev.lt('dash');
-    $this$ev.lt($pl.hn());
+    $this$ev.mt('dash');
+    $this$ev.mt($pl.in());
     return Unit_instance;
   };
 }
 function World$command$lambda_0($id) {
   return function ($this$ev) {
-    $this$ev.lt('trip');
-    $this$ev.lt($id);
+    $this$ev.mt('trip');
+    $this$ev.mt($id);
     return Unit_instance;
   };
 }
 function World$tick$lambda(it) {
-  return it.a1a_1 <= 0;
+  return it.z1a_1 <= 0;
 }
 function World$tick$lambda_0(this$0) {
   return function (it) {
     var tmp;
-    if (it.fs()) {
+    if (it.gs()) {
       tmp = true;
     } else {
       var tmp_0;
-      if (!it.cq_1.js_1.equals(Brain_BOSS_getInstance()) && !it.cq_1.js_1.equals(Brain_FUJAO_getInstance())) {
+      if (!it.dq_1.ks_1.equals(Brain_BOSS_getInstance()) && !it.dq_1.ks_1.equals(Brain_FUJAO_getInstance())) {
         var tmp0 = this$0.kh_1.z2();
         var tmp$ret$0;
         $l$block_0: {
@@ -19938,7 +20240,7 @@ function World$tick$lambda_0(this$0) {
           var _iterator__ex2g4s = tmp0.j();
           while (_iterator__ex2g4s.k()) {
             var element = _iterator__ex2g4s.l();
-            if (dist(this$0, element.sk_1, element.tk_1, it.eq_1, it.fq_1) < 2100) {
+            if (dist(this$0, element.sk_1, element.tk_1, it.fq_1, it.gq_1) < 2100) {
               tmp$ret$0 = false;
               break $l$block_0;
             }
@@ -19956,198 +20258,206 @@ function World$tick$lambda_0(this$0) {
 }
 function World$stepPlayer$lambda($pl, $helper) {
   return function ($this$ev) {
-    $this$ev.lt('revive');
-    $this$ev.lt($pl.hn());
-    $this$ev.lt($helper.hn());
+    $this$ev.mt('revive');
+    $this$ev.mt($pl.in());
+    $this$ev.mt($helper.in());
     return Unit_instance;
   };
 }
 function World$stepPlayer$lambda_0($pl) {
   return function ($this$ev) {
-    $this$ev.lt('trip');
-    $this$ev.lt($pl.hn());
+    $this$ev.mt('trip');
+    $this$ev.mt($pl.in());
     return Unit_instance;
   };
 }
 function World$stepPlayer$lambda_1($pl) {
   return function ($this$ev) {
-    $this$ev.lt('coin');
-    $this$ev.mt(2);
-    $this$ev.mt($pl.sk_1);
-    $this$ev.mt($pl.tk_1);
-    $this$ev.mt($pl.uk_1 + 120);
+    $this$ev.mt('coin');
+    $this$ev.nt(2);
+    $this$ev.nt($pl.sk_1);
+    $this$ev.nt($pl.tk_1);
+    $this$ev.nt($pl.uk_1 + 120);
     return Unit_instance;
   };
 }
 function World$fight$lambda($pl, $w, $t, $aimZ) {
   return function ($this$ev) {
-    $this$ev.lt('atk');
-    $this$ev.lt($pl.hn());
-    $this$ev.lt($w.ru_1);
-    $this$ev.mt($t._v.eq_1);
-    $this$ev.mt($t._v.fq_1);
-    $this$ev.mt($aimZ);
+    $this$ev.mt('atk');
+    $this$ev.mt($pl.in());
+    $this$ev.mt($w.su_1);
+    $this$ev.nt($t._v.fq_1);
+    $this$ev.nt($t._v.gq_1);
+    $this$ev.nt($aimZ);
     return Unit_instance;
   };
 }
 function World$fightPvp$lambda($target) {
   return function ($this$ev) {
-    $this$ev.lt('dodge');
-    $this$ev.mt($target.sk_1);
-    $this$ev.mt($target.tk_1);
-    $this$ev.mt($target.uk_1);
+    $this$ev.mt('dodge');
+    $this$ev.nt($target.sk_1);
+    $this$ev.nt($target.tk_1);
+    $this$ev.nt($target.uk_1);
     return Unit_instance;
   };
 }
 function World$fightPvp$lambda_0($pl, $w, $target) {
   return function ($this$ev) {
-    $this$ev.lt('atk');
-    $this$ev.lt($pl.hn());
-    $this$ev.lt($w.ru_1);
-    $this$ev.mt($target.sk_1);
-    $this$ev.mt($target.tk_1);
-    $this$ev.mt($target.uk_1 + 50);
+    $this$ev.mt('atk');
+    $this$ev.mt($pl.in());
+    $this$ev.mt($w.su_1);
+    $this$ev.nt($target.sk_1);
+    $this$ev.nt($target.tk_1);
+    $this$ev.nt($target.uk_1 + 50);
     return Unit_instance;
   };
 }
 function World$fightPvp$lambda_1($target, $dmg) {
   return function ($this$ev) {
-    $this$ev.lt('ouch');
-    $this$ev.lt($target.hn());
-    $this$ev.mt(coerceAtLeast(numberToInt($dmg._v), 1));
-    $this$ev.mt($target.sk_1);
-    $this$ev.mt($target.tk_1);
-    $this$ev.mt($target.uk_1);
+    $this$ev.mt('ouch');
+    $this$ev.mt($target.in());
+    $this$ev.nt(coerceAtLeast(numberToInt($dmg._v), 1));
+    $this$ev.nt($target.sk_1);
+    $this$ev.nt($target.tk_1);
+    $this$ev.nt($target.uk_1);
     return Unit_instance;
   };
 }
 function World$fightPvp$lambda_2($pl, $w, $target) {
   return function ($this$ev) {
-    $this$ev.lt('atk');
-    $this$ev.lt($pl.hn());
-    $this$ev.lt($w.ru_1);
-    $this$ev.mt($target.sk_1);
-    $this$ev.mt($target.tk_1);
-    $this$ev.mt($target.uk_1 + 50);
+    $this$ev.mt('atk');
+    $this$ev.mt($pl.in());
+    $this$ev.mt($w.su_1);
+    $this$ev.nt($target.sk_1);
+    $this$ev.nt($target.tk_1);
+    $this$ev.nt($target.uk_1 + 50);
     return Unit_instance;
   };
 }
 function World$fightPvp$lambda_3($pl, $target) {
   return function ($this$ev) {
-    $this$ev.lt('conquest');
-    $this$ev.lt($pl.hn());
-    $this$ev.lt($target.hn());
+    $this$ev.mt('conquest');
+    $this$ev.mt($pl.in());
+    $this$ev.mt($target.in());
     return Unit_instance;
   };
 }
 function World$strike$lambda($e) {
   return function ($this$ev) {
-    $this$ev.lt('crack');
-    $this$ev.mt($e.eq_1);
-    $this$ev.mt($e.fq_1);
-    $this$ev.mt($e.pq_1 + $e.d15());
+    $this$ev.mt('crack');
+    $this$ev.nt($e.fq_1);
+    $this$ev.nt($e.gq_1);
+    $this$ev.nt($e.qq_1 + $e.v15());
     return Unit_instance;
   };
 }
 function World$strike$lambda_0($e, $o) {
   return function ($this$ev) {
-    $this$ev.lt('zap');
-    $this$ev.mt($e.eq_1);
-    $this$ev.mt($e.fq_1);
-    $this$ev.mt($e.pq_1 + 50);
-    $this$ev.mt($o.eq_1);
-    $this$ev.mt($o.fq_1);
-    $this$ev.mt($o.pq_1 + 50);
+    $this$ev.mt('zap');
+    $this$ev.nt($e.fq_1);
+    $this$ev.nt($e.gq_1);
+    $this$ev.nt($e.qq_1 + 50);
+    $this$ev.nt($o.fq_1);
+    $this$ev.nt($o.gq_1);
+    $this$ev.nt($o.qq_1 + 50);
     return Unit_instance;
   };
 }
 function World$strike$lambda_1($e, $d, $head, $crit, $block) {
   return function ($this$ev) {
-    $this$ev.lt('hit');
-    $this$ev.mt($e.bq_1);
-    $this$ev.mt(coerceAtLeast(numberToInt($d._v), 1));
-    $this$ev.mt((($head ? 1 : 0) + ($crit ? 2 : 0) | 0) + ($block._v ? 8 : 0) | 0);
-    $this$ev.mt($e.eq_1);
-    $this$ev.mt($e.fq_1);
-    $this$ev.mt($e.pq_1 + $e.d15());
-    $this$ev.mt($e.cq_1.is_1 ? 1 : 0);
+    $this$ev.mt('hit');
+    $this$ev.nt($e.cq_1);
+    $this$ev.nt(coerceAtLeast(numberToInt($d._v), 1));
+    $this$ev.nt((($head ? 1 : 0) + ($crit ? 2 : 0) | 0) + ($block._v ? 8 : 0) | 0);
+    $this$ev.nt($e.fq_1);
+    $this$ev.nt($e.gq_1);
+    $this$ev.nt($e.qq_1 + $e.v15());
+    $this$ev.nt($e.dq_1.js_1 ? 1 : 0);
     return Unit_instance;
   };
 }
 function World$kill$lambda($e, $pl) {
   return function ($this$ev) {
-    $this$ev.lt('die');
-    $this$ev.mt($e.bq_1);
-    $this$ev.lt($e.cq_1.gs_1);
-    $this$ev.mt($e.eq_1);
-    $this$ev.mt($e.fq_1);
-    $this$ev.mt($e.pq_1);
-    $this$ev.lt($pl.hn());
-    $this$ev.mt($e.jq_1);
-    $this$ev.mt($e.cq_1.is_1 ? 1 : 0);
+    $this$ev.mt('die');
+    $this$ev.nt($e.cq_1);
+    $this$ev.mt($e.dq_1.hs_1);
+    $this$ev.nt($e.fq_1);
+    $this$ev.nt($e.gq_1);
+    $this$ev.nt($e.qq_1);
+    $this$ev.mt($pl.in());
+    $this$ev.nt($e.kq_1);
+    $this$ev.nt($e.dq_1.js_1 ? 1 : 0);
     return Unit_instance;
   };
 }
 function World$levelUp$lambda($o) {
   return function ($this$ev) {
-    $this$ev.lt('level');
-    $this$ev.lt($o.hn());
-    $this$ev.mt($o.rk_1.y14());
+    $this$ev.mt('level');
+    $this$ev.mt($o.in());
+    $this$ev.nt($o.rk_1.q15());
+    return Unit_instance;
+  };
+}
+function World$levelUp$lambda_0($o, $n) {
+  return function ($this$ev) {
+    $this$ev.mt('prest');
+    $this$ev.mt($o.in());
+    $this$ev.nt($n);
     return Unit_instance;
   };
 }
 function World$fire$lambda($d) {
   return function ($this$ev) {
-    $this$ev.lt('mission');
-    $this$ev.mt($d.q16_1 ? 1 : 0);
-    $this$ev.lt($d.p16_1.b16_1);
-    $this$ev.mt($d.p16_1.g16_1);
-    $this$ev.mt($d.p16_1.h16_1);
-    $this$ev.lt($d.p16_1.c16_1);
-    $this$ev.lt($d.p16_1.e16_1);
+    $this$ev.mt('mission');
+    $this$ev.nt($d.i17_1 ? 1 : 0);
+    $this$ev.mt($d.h17_1.t16_1);
+    $this$ev.nt($d.h17_1.y16_1);
+    $this$ev.nt($d.h17_1.z16_1);
+    $this$ev.mt($d.h17_1.u16_1);
+    $this$ev.mt($d.h17_1.w16_1);
     return Unit_instance;
   };
 }
 function World$chests$lambda($c, $ch) {
   return function ($this$ev) {
-    $this$ev.lt('chest');
-    $this$ev.mt($c._v);
-    $this$ev.mt($ch.uz_1);
-    $this$ev.mt($ch.vz_1);
-    $this$ev.mt($ch.wz_1);
+    $this$ev.mt('chest');
+    $this$ev.nt($c._v);
+    $this$ev.nt($ch.m10_1);
+    $this$ev.nt($ch.n10_1);
+    $this$ev.nt($ch.o10_1);
     return Unit_instance;
   };
 }
 function World$alvos$lambda(this$0, $x, $y) {
   return function (a, b) {
     // Inline function 'kotlin.comparisons.compareValuesBy' call
-    var tmp = dist(this$0, a.eq_1, a.fq_1, $x, $y);
-    var tmp$ret$2 = dist(this$0, b.eq_1, b.fq_1, $x, $y);
+    var tmp = dist(this$0, a.fq_1, a.gq_1, $x, $y);
+    var tmp$ret$2 = dist(this$0, b.fq_1, b.gq_1, $x, $y);
     return compareValues(tmp, tmp$ret$2);
   };
 }
 function World$usePower$lambda($pl, $pw, $g, $nivel) {
   return function ($this$ev) {
-    $this$ev.lt('power');
-    $this$ev.lt($pl.hn());
-    $this$ev.lt($pw.gy_1);
-    $this$ev.mt($g.n1a_1);
-    $this$ev.mt($g.o1a_1);
-    $this$ev.mt($g.p1a_1);
-    $this$ev.mt($g.q1a_1);
-    $this$ev.mt($nivel);
-    $this$ev.mt($g.r1a_1);
-    $this$ev.mt($g.s1a_1);
+    $this$ev.mt('power');
+    $this$ev.mt($pl.in());
+    $this$ev.mt($pw.qy_1);
+    $this$ev.nt($g.m1b_1);
+    $this$ev.nt($g.n1b_1);
+    $this$ev.nt($g.o1b_1);
+    $this$ev.nt($g.p1b_1);
+    $this$ev.nt($nivel);
+    $this$ev.nt($g.q1b_1);
+    $this$ev.nt($g.r1b_1);
     return Unit_instance;
   };
 }
 function World$stepMagias$lambda(this$0) {
   return function (g) {
     var tmp;
-    if (!(this$0.kh_1.i1(g.j1a_1.hn()) === g.j1a_1)) {
+    if (!(this$0.kh_1.i1(g.i1b_1.in()) === g.i1b_1)) {
       tmp = true;
     } else {
-      var tmp0 = withIndex(g.k1a_1.ly_1);
+      var tmp0 = withIndex(g.j1b_1.vy_1);
       var tmp$ret$0;
       $l$block_0: {
         // Inline function 'kotlin.collections.all' call
@@ -20166,7 +20476,7 @@ function World$stepMagias$lambda(this$0) {
           var element = _iterator__ex2g4s.l();
           var i = element.y8();
           var a = element.z8();
-          if (!(g.u1a_1[i] >= a.j17(g.l1a_1))) {
+          if (!(g.t1b_1[i] >= a.b18(g.k1b_1))) {
             tmp$ret$0 = false;
             break $l$block_0;
           }
@@ -20180,22 +20490,22 @@ function World$stepMagias$lambda(this$0) {
 }
 function World$avisa$lambda($g, $k, $q) {
   return function ($this$ev) {
-    $this$ev.lt('cai');
-    $this$ev.lt($g.j1a_1.hn());
-    $this$ev.lt($g.k1a_1.gy_1);
-    $this$ev.mt($k);
-    $this$ev.mt($q[0]);
-    $this$ev.mt($q[1]);
-    $this$ev.mt($g.j1a_1.uk_1);
-    $this$ev.mt($g.l1a_1);
-    $this$ev.mt($g.j1a_1.sk_1);
-    $this$ev.mt($g.j1a_1.tk_1);
+    $this$ev.mt('cai');
+    $this$ev.mt($g.i1b_1.in());
+    $this$ev.mt($g.j1b_1.qy_1);
+    $this$ev.nt($k);
+    $this$ev.nt($q[0]);
+    $this$ev.nt($q[1]);
+    $this$ev.nt($g.i1b_1.uk_1);
+    $this$ev.nt($g.k1b_1);
+    $this$ev.nt($g.i1b_1.sk_1);
+    $this$ev.nt($g.i1b_1.tk_1);
     return Unit_instance;
   };
 }
 function age$turma($a, this$0, cx, cy, raio, cz, pl) {
   var tmp;
-  if ($a.py_1 > 0) {
+  if ($a.zy_1 > 0) {
     // Inline function 'kotlin.collections.filter' call
     var tmp0 = this$0.kh_1.z2();
     // Inline function 'kotlin.collections.filterTo' call
@@ -20223,160 +20533,160 @@ function age$turma($a, this$0, cx, cy, raio, cz, pl) {
 }
 function World$age$lambda($it, $pl) {
   return function ($this$ev) {
-    $this$ev.lt('revive');
-    $this$ev.lt($it.hn());
-    $this$ev.lt($pl.hn());
+    $this$ev.mt('revive');
+    $this$ev.mt($it.in());
+    $this$ev.mt($pl.in());
     return Unit_instance;
   };
 }
 function World$damage$lambda($pl) {
   return function ($this$ev) {
-    $this$ev.lt('dodge');
-    $this$ev.lt($pl.hn());
-    $this$ev.mt($pl.sk_1);
-    $this$ev.mt($pl.tk_1);
-    $this$ev.mt($pl.uk_1 + 120);
+    $this$ev.mt('dodge');
+    $this$ev.mt($pl.in());
+    $this$ev.nt($pl.sk_1);
+    $this$ev.nt($pl.tk_1);
+    $this$ev.nt($pl.uk_1 + 120);
     return Unit_instance;
   };
 }
 function World$damage$lambda_0($pl, $amount) {
   return function ($this$ev) {
-    $this$ev.lt('ouch');
-    $this$ev.lt($pl.hn());
-    $this$ev.mt(numberToInt($amount));
-    $this$ev.mt($pl.sk_1);
-    $this$ev.mt($pl.tk_1);
-    $this$ev.mt($pl.uk_1 + 110);
+    $this$ev.mt('ouch');
+    $this$ev.mt($pl.in());
+    $this$ev.nt(numberToInt($amount));
+    $this$ev.nt($pl.sk_1);
+    $this$ev.nt($pl.tk_1);
+    $this$ev.nt($pl.uk_1 + 110);
     return Unit_instance;
   };
 }
 function World$fall$lambda($pl) {
   return function ($this$ev) {
-    $this$ev.lt('down');
-    $this$ev.lt($pl.hn());
+    $this$ev.mt('down');
+    $this$ev.mt($pl.in());
     return Unit_instance;
   };
 }
 function World$stepEnemy$lambda($e) {
   return function ($this$ev) {
-    $this$ev.lt('hit');
-    $this$ev.mt($e.bq_1);
-    $this$ev.mt(coerceAtLeast(numberToInt($e.ar_1 / 2), 1));
-    $this$ev.mt(4);
-    $this$ev.mt($e.eq_1);
-    $this$ev.mt($e.fq_1);
-    $this$ev.mt($e.pq_1 + $e.d15());
+    $this$ev.mt('hit');
+    $this$ev.nt($e.cq_1);
+    $this$ev.nt(coerceAtLeast(numberToInt($e.br_1 / 2), 1));
+    $this$ev.nt(4);
+    $this$ev.nt($e.fq_1);
+    $this$ev.nt($e.gq_1);
+    $this$ev.nt($e.qq_1 + $e.v15());
     return Unit_instance;
   };
 }
 function World$wind$lambda($e, $t, $plan) {
   return function ($this$ev) {
-    $this$ev.lt('wind');
-    $this$ev.mt($e.bq_1);
-    $this$ev.mt($t);
-    $this$ev.mt($plan);
-    $this$ev.lt($e.tr_1);
+    $this$ev.mt('wind');
+    $this$ev.nt($e.cq_1);
+    $this$ev.nt($t);
+    $this$ev.nt($plan);
+    $this$ev.mt($e.ur_1);
     return Unit_instance;
   };
 }
 function World$unleash$lambda($e) {
   return function ($this$ev) {
-    $this$ev.lt('boom');
-    $this$ev.mt($e.eq_1);
-    $this$ev.mt($e.fq_1);
-    $this$ev.mt($e.pq_1 + 40);
-    $this$ev.mt(150);
-    $this$ev.lt('fire');
+    $this$ev.mt('boom');
+    $this$ev.nt($e.fq_1);
+    $this$ev.nt($e.gq_1);
+    $this$ev.nt($e.qq_1 + 40);
+    $this$ev.nt(150);
+    $this$ev.mt('fire');
     return Unit_instance;
   };
 }
 function World$unleash$lambda_0($e) {
   return function ($this$ev) {
-    $this$ev.lt('die');
-    $this$ev.mt($e.bq_1);
-    $this$ev.lt($e.cq_1.gs_1);
-    $this$ev.mt($e.eq_1);
-    $this$ev.mt($e.fq_1);
-    $this$ev.mt($e.pq_1);
-    $this$ev.lt('');
-    $this$ev.mt(1);
+    $this$ev.mt('die');
+    $this$ev.nt($e.cq_1);
+    $this$ev.mt($e.dq_1.hs_1);
+    $this$ev.nt($e.fq_1);
+    $this$ev.nt($e.gq_1);
+    $this$ev.nt($e.qq_1);
+    $this$ev.mt('');
+    $this$ev.nt(1);
     return Unit_instance;
   };
 }
 function World$unleash$lambda_1($gx, $gy, $tz, $time) {
   return function ($this$ev) {
-    $this$ev.lt('aim');
-    $this$ev.mt($gx);
-    $this$ev.mt($gy);
-    $this$ev.mt($tz);
-    $this$ev.mt(95);
-    $this$ev.mt($time);
+    $this$ev.mt('aim');
+    $this$ev.nt($gx);
+    $this$ev.nt($gy);
+    $this$ev.nt($tz);
+    $this$ev.nt(95);
+    $this$ev.nt($time);
     return Unit_instance;
   };
 }
 function World$unleash$lambda_2($e) {
   return function ($this$ev) {
-    $this$ev.lt('bite');
-    $this$ev.mt($e.bq_1);
+    $this$ev.mt('bite');
+    $this$ev.nt($e.cq_1);
     return Unit_instance;
   };
 }
 function World$stepShots$lambda($s) {
   return function ($this$ev) {
-    $this$ev.lt('boom');
-    $this$ev.mt($s.w18_1);
-    $this$ev.mt($s.x18_1);
-    $this$ev.mt($s.y18_1);
-    $this$ev.mt($s.e19_1);
+    $this$ev.mt('boom');
+    $this$ev.nt($s.v19_1);
+    $this$ev.nt($s.w19_1);
+    $this$ev.nt($s.x19_1);
+    $this$ev.nt($s.d1a_1);
     // Inline function 'kotlin.text.lowercase' call
     // Inline function 'kotlin.js.asDynamic' call
-    var tmp$ret$0 = $s.f19_1.k1_1.toLowerCase();
-    $this$ev.lt(tmp$ret$0);
+    var tmp$ret$0 = $s.e1a_1.k1_1.toLowerCase();
+    $this$ev.mt(tmp$ret$0);
     return Unit_instance;
   };
 }
 function World$stepShots$lambda_0(it) {
-  return it.c19_1 <= 0 && !(it.t18_1 === 'boom' && !it.k19_1);
+  return it.b1a_1 <= 0 && !(it.s19_1 === 'boom' && !it.j1a_1);
 }
 function World$stepPickups$lambda(it) {
-  return it.v19_1 <= 0;
+  return it.u1a_1 <= 0;
 }
 function World$collect$lambda($kind, $arg, $c) {
   return function ($this$ev) {
-    $this$ev.lt('got');
-    $this$ev.lt($kind);
-    $this$ev.lt($arg);
-    $this$ev.mt($c.o19_1);
-    $this$ev.mt($c.p19_1);
-    $this$ev.mt($c.q19_1);
+    $this$ev.mt('got');
+    $this$ev.mt($kind);
+    $this$ev.mt($arg);
+    $this$ev.nt($c.n1a_1);
+    $this$ev.nt($c.o1a_1);
+    $this$ev.nt($c.p1a_1);
     return Unit_instance;
   };
 }
 function World$stepSurvivors$lambda($s, $near) {
   return function ($this$ev) {
-    $this$ev.lt('follow');
-    $this$ev.mt($s.j15_1);
-    $this$ev.lt($near.hn());
+    $this$ev.mt('follow');
+    $this$ev.nt($s.b16_1);
+    $this$ev.mt($near.in());
     return Unit_instance;
   };
 }
 function World$stepSurvivors$lambda_0($s) {
   return function ($this$ev) {
-    $this$ev.lt('saved');
-    $this$ev.mt($s.j15_1);
-    $this$ev.mt($s.l15_1);
-    $this$ev.mt($s.m15_1);
-    $this$ev.mt($s.n15_1);
+    $this$ev.mt('saved');
+    $this$ev.nt($s.b16_1);
+    $this$ev.nt($s.d16_1);
+    $this$ev.nt($s.e16_1);
+    $this$ev.nt($s.f16_1);
     return Unit_instance;
   };
 }
 function World$stepSurvivors$lambda_1(it) {
-  return it.o15_1 === '!';
+  return it.g16_1 === '!';
 }
 function World$director$lambda(this$0) {
   return function (it) {
     var tmp;
-    if (it.o15_1 == null) {
+    if (it.g16_1 == null) {
       var tmp0 = this$0.kh_1.z2();
       var tmp$ret$0;
       $l$block_0: {
@@ -20394,7 +20704,7 @@ function World$director$lambda(this$0) {
         var _iterator__ex2g4s = tmp0.j();
         while (_iterator__ex2g4s.k()) {
           var element = _iterator__ex2g4s.l();
-          if (dist(this$0, element.sk_1, element.tk_1, it.l15_1, it.m15_1) < 5500) {
+          if (dist(this$0, element.sk_1, element.tk_1, it.d16_1, it.e16_1) < 5500) {
             tmp$ret$0 = false;
             break $l$block_0;
           }
@@ -20411,7 +20721,7 @@ function World$director$lambda(this$0) {
 function World$invasion$lambda(this$0) {
   return function (it) {
     var tmp;
-    if (!(it.cq_1.ts_1 == null)) {
+    if (!(it.dq_1.us_1 == null)) {
       var tmp0 = this$0.kh_1.z2();
       var tmp$ret$0;
       $l$block_0: {
@@ -20429,7 +20739,7 @@ function World$invasion$lambda(this$0) {
         var _iterator__ex2g4s = tmp0.j();
         while (_iterator__ex2g4s.k()) {
           var element = _iterator__ex2g4s.l();
-          if (element.fn() && dist(this$0, element.sk_1, element.tk_1, it.eq_1, it.fq_1) < 1700) {
+          if (element.gn() && dist(this$0, element.sk_1, element.tk_1, it.fq_1, it.gq_1) < 1700) {
             tmp$ret$0 = false;
             break $l$block_0;
           }
@@ -20444,97 +20754,97 @@ function World$invasion$lambda(this$0) {
   };
 }
 function World$invasion$lambda_0(it) {
-  return it.cq_1.hs_1;
+  return it.dq_1.is_1;
 }
 function World$stepRaid$lambda($e) {
   return function ($this$ev) {
-    $this$ev.lt('guard');
-    $this$ev.mt($e.bq_1);
+    $this$ev.mt('guard');
+    $this$ev.nt($e.cq_1);
     return Unit_instance;
   };
 }
 function World$stepRaid$lambda_0($e) {
   return function ($this$ev) {
-    $this$ev.lt('hop');
-    $this$ev.mt($e.bq_1);
+    $this$ev.mt('hop');
+    $this$ev.nt($e.cq_1);
     return Unit_instance;
   };
 }
 function World$stepRaid$lambda_1($e) {
   return function ($this$ev) {
-    $this$ev.lt('guard');
-    $this$ev.mt($e.bq_1);
+    $this$ev.mt('guard');
+    $this$ev.nt($e.cq_1);
     return Unit_instance;
   };
 }
 function World$stepRaid$lambda_2($e, $q, $w) {
   return function ($this$ev) {
-    $this$ev.lt('aim');
-    $this$ev.mt($e.eq_1);
-    $this$ev.mt($e.fq_1);
-    $this$ev.mt($e.pq_1);
-    $this$ev.mt($q);
-    $this$ev.mt($w);
+    $this$ev.mt('aim');
+    $this$ev.nt($e.fq_1);
+    $this$ev.nt($e.gq_1);
+    $this$ev.nt($e.qq_1);
+    $this$ev.nt($q);
+    $this$ev.nt($w);
     return Unit_instance;
   };
 }
 function World$release$lob$lambda($gx, $gy, $tz, $aoe, $time) {
   return function ($this$ev) {
-    $this$ev.lt('aim');
-    $this$ev.mt($gx);
-    $this$ev.mt($gy);
-    $this$ev.mt($tz);
-    $this$ev.mt($aoe);
-    $this$ev.mt($time);
+    $this$ev.mt('aim');
+    $this$ev.nt($gx);
+    $this$ev.nt($gy);
+    $this$ev.nt($tz);
+    $this$ev.nt($aoe);
+    $this$ev.nt($time);
     return Unit_instance;
   };
 }
 function release$lob($e, this$0, $tz, gx, gy, time, aoe) {
-  var tmp = $e.eq_1;
+  var tmp = $e.fq_1;
   // Inline function 'kotlin.math.cos' call
-  var x = $e.qq_1;
+  var x = $e.rq_1;
   var hx = tmp + Math.cos(x) * 30;
-  var tmp_0 = $e.fq_1;
+  var tmp_0 = $e.gq_1;
   // Inline function 'kotlin.math.sin' call
-  var x_0 = $e.qq_1;
+  var x_0 = $e.rq_1;
   var hy = tmp_0 + Math.sin(x_0) * 30;
-  var hz = $e.pq_1 + $e.d15() * 0.65;
+  var hz = $e.qq_1 + $e.v15() * 0.65;
   var g = 1900.0;
   var tmp0 = this$0.mh_1;
   // Inline function 'kotlin.collections.plusAssign' call
-  var element = new Shot(this$0.so(), 'elob', '', $e.cq_1.gs_1, hx, hy, hz, (gx - hx) / time, (gy - hy) / time, ($tz + 10 - hz) / time + g * time / 2, time, 0.0, aoe, Effect_NONE_getInstance(), false, 0, $e.sr_1 * 0.8);
+  var element = new Shot(this$0.to(), 'elob', '', $e.dq_1.hs_1, hx, hy, hz, (gx - hx) / time, (gy - hy) / time, ($tz + 10 - hz) / time + g * time / 2, time, 0.0, aoe, Effect_NONE_getInstance(), false, 0, $e.tr_1 * 0.8);
   tmp0.h(element);
-  this$0.gn(gx, gy, VOID, World$release$lob$lambda(gx, gy, $tz, aoe, time));
+  this$0.hn(gx, gy, VOID, World$release$lob$lambda(gx, gy, $tz, aoe, time));
 }
 function World$release$lambda($e) {
   return function ($this$ev) {
-    $this$ev.lt('bite');
-    $this$ev.mt($e.bq_1);
+    $this$ev.mt('bite');
+    $this$ev.nt($e.cq_1);
     return Unit_instance;
   };
 }
 function World$release$lambda_0($e, $q) {
   return function ($this$ev) {
-    $this$ev.lt('quake');
-    $this$ev.mt($e.bq_1);
-    $this$ev.mt($e.eq_1);
-    $this$ev.mt($e.fq_1);
-    $this$ev.mt($e.pq_1);
-    $this$ev.mt($q);
-    $this$ev.lt($e.cq_1.gs_1);
+    $this$ev.mt('quake');
+    $this$ev.nt($e.cq_1);
+    $this$ev.nt($e.fq_1);
+    $this$ev.nt($e.gq_1);
+    $this$ev.nt($e.qq_1);
+    $this$ev.nt($q);
+    $this$ev.mt($e.dq_1.hs_1);
     return Unit_instance;
   };
 }
 function World$release$lambda_1($q) {
   return function ($this$ev) {
-    $this$ev.lt('puff');
-    $this$ev.mt($q[0]);
-    $this$ev.mt($q[1]);
+    $this$ev.mt('puff');
+    $this$ev.nt($q[0]);
+    $this$ev.nt($q[1]);
     return Unit_instance;
   };
 }
 function World$stepClouds$lambda(it) {
-  return it.g1a_1 <= 0;
+  return it.f1b_1 <= 0;
 }
 function snapshot$see($me, x, y) {
   var tmp;
@@ -20551,119 +20861,119 @@ function snapshot$see($me, x, y) {
 }
 function World$snapshot$lambda$lambda$lambda($me) {
   return function ($this$list) {
-    $this$list.mt($me.pl_1[0]);
-    $this$list.mt($me.pl_1[1]);
+    $this$list.nt($me.ql_1[0]);
+    $this$list.nt($me.ql_1[1]);
     return Unit_instance;
   };
 }
 function World$snapshot$lambda$lambda$lambda_0($a) {
   return function ($this$list) {
-    $this$list.lt($a.dh_1);
-    $this$list.lt($a.eh_1);
-    $this$list.mt($a.fh_1 ? 1 : 0);
+    $this$list.mt($a.dh_1);
+    $this$list.mt($a.eh_1);
+    $this$list.nt($a.fh_1 ? 1 : 0);
     return Unit_instance;
   };
 }
 function World$snapshot$lambda$lambda$lambda_1($q) {
   return function ($this$list) {
     var tmp = $q.m(0);
-    $this$list.lt(typeof tmp === 'string' ? tmp : THROW_CCE());
+    $this$list.mt(typeof tmp === 'string' ? tmp : THROW_CCE());
     var tmp_0 = $q.m(1);
-    $this$list.lt(typeof tmp_0 === 'string' ? tmp_0 : THROW_CCE());
+    $this$list.mt(typeof tmp_0 === 'string' ? tmp_0 : THROW_CCE());
     var tmp_1 = $q.m(2);
-    $this$list.lt(typeof tmp_1 === 'string' ? tmp_1 : THROW_CCE());
+    $this$list.mt(typeof tmp_1 === 'string' ? tmp_1 : THROW_CCE());
     var tmp_2 = $q.m(3);
-    $this$list.mt(typeof tmp_2 === 'number' ? tmp_2 : THROW_CCE());
+    $this$list.nt(typeof tmp_2 === 'number' ? tmp_2 : THROW_CCE());
     return Unit_instance;
   };
 }
 function World$snapshot$lambda$lambda$lambda_2($g) {
   return function ($this$list) {
-    $this$list.mt($g[0]);
-    $this$list.mt($g[1]);
-    $this$list.mt($g[2]);
+    $this$list.nt($g[0]);
+    $this$list.nt($g[1]);
+    $this$list.nt($g[2]);
     return Unit_instance;
   };
 }
 function World$snapshot$lambda$lambda($me, this$0) {
   return function ($this$obj) {
-    $this$obj.dy('id', $me.hn());
-    $this$obj.ey('hp', $me.xk_1);
-    $this$obj.ey('max', $me.rk_1.cp());
+    $this$obj.ny('id', $me.in());
+    $this$obj.oy('hp', $me.yk_1);
+    $this$obj.oy('max', $me.rk_1.dp());
     // Inline function 'kotlin.math.max' call
-    var b = $me.jl_1;
+    var b = $me.kl_1;
     var tmp$ret$0 = Math.max(0.0, b);
-    $this$obj.ey('dash', tmp$ret$0);
-    $this$obj.ey('combo', $me.ul_1);
+    $this$obj.oy('dash', tmp$ret$0);
+    $this$obj.oy('combo', $me.vl_1);
     // Inline function 'kotlin.math.max' call
-    var b_0 = $me.vl_1;
+    var b_0 = $me.wl_1;
     var tmp$ret$1 = Math.max(0.0, b_0);
-    $this$obj.ey('comboT', tmp$ret$1 / 4.5);
-    $this$obj.ey('tense', this$0.u1b($me));
-    $this$obj.fy('pw');
-    $this$obj.y12(World$snapshot$lambda$lambda$lambda($me));
-    $this$obj.ey('target', $me.dl_1);
-    $this$obj.ey('down', $me.fn() ? -1.0 : $me.nl_1);
-    $this$obj.ey('revive', $me.ol_1 / 1.6);
-    $this$obj.ey('chest', $me.bm_1 >= 0 ? $me.am_1 / 0.55 : 0.0);
-    var tmp0_safe_receiver = this$0.hi_1.eu($me);
+    $this$obj.oy('comboT', tmp$ret$1 / 4.5);
+    $this$obj.oy('tense', this$0.t1c($me));
+    $this$obj.py('pw');
+    $this$obj.q13(World$snapshot$lambda$lambda$lambda($me));
+    $this$obj.oy('target', $me.el_1);
+    $this$obj.oy('down', $me.gn() ? -1.0 : $me.ol_1);
+    $this$obj.oy('revive', $me.pl_1 / 1.6);
+    $this$obj.oy('chest', $me.cm_1 >= 0 ? $me.bm_1 / 0.55 : 0.0);
+    var tmp0_safe_receiver = this$0.hi_1.fu($me);
     if (tmp0_safe_receiver == null)
       null;
     else {
       // Inline function 'kotlin.let' call
-      $this$obj.fy('acao');
-      $this$obj.y12(World$snapshot$lambda$lambda$lambda_0(tmp0_safe_receiver));
+      $this$obj.py('acao');
+      $this$obj.q13(World$snapshot$lambda$lambda$lambda_0(tmp0_safe_receiver));
     }
-    var tmp1_safe_receiver = this$0.hi_1.ju($me);
+    var tmp1_safe_receiver = this$0.hi_1.ku($me);
     if (tmp1_safe_receiver == null)
       null;
     else {
       // Inline function 'kotlin.let' call
-      $this$obj.fy('festa');
-      $this$obj.y12(World$snapshot$lambda$lambda$lambda_1(tmp1_safe_receiver));
+      $this$obj.py('festa');
+      $this$obj.q13(World$snapshot$lambda$lambda$lambda_1(tmp1_safe_receiver));
     }
-    var tmp2_elvis_lhs = this$0.hi_1.ku($me);
-    var tmp3_elvis_lhs = tmp2_elvis_lhs == null ? this$0.ii_1.ku($me) : tmp2_elvis_lhs;
+    var tmp2_elvis_lhs = this$0.hi_1.lu($me);
+    var tmp3_elvis_lhs = tmp2_elvis_lhs == null ? this$0.ii_1.lu($me) : tmp2_elvis_lhs;
     var g = tmp3_elvis_lhs == null ? guide(this$0, $me) : tmp3_elvis_lhs;
     var tmp;
     if (!(g == null)) {
-      $this$obj.fy('goal');
-      $this$obj.y12(World$snapshot$lambda$lambda$lambda_2(g));
+      $this$obj.py('goal');
+      $this$obj.q13(World$snapshot$lambda$lambda$lambda_2(g));
       tmp = Unit_instance;
     }
     return Unit_instance;
   };
 }
 function World$snapshot$lambda$lambda_0($this$arr, p) {
-  $this$arr.y12(World$snapshot$lambda$lambda$lambda_3(p));
+  $this$arr.q13(World$snapshot$lambda$lambda$lambda_3(p));
   return Unit_instance;
 }
 function World$snapshot$lambda$lambda$lambda_3($p) {
   return function ($this$list) {
-    $this$list.lt($p.hn());
-    $this$list.lt($p.rk_1.vo_1);
-    $this$list.mt($p.sk_1);
-    $this$list.mt($p.tk_1);
-    $this$list.mt($p.uk_1);
-    $this$list.mt($p.wk_1);
+    $this$list.mt($p.in());
+    $this$list.mt($p.rk_1.wo_1);
+    $this$list.nt($p.sk_1);
+    $this$list.nt($p.tk_1);
+    $this$list.nt($p.uk_1);
+    $this$list.nt($p.xk_1);
     var tmp;
-    if (!$p.fn()) {
+    if (!$p.gn()) {
       tmp = 5;
     } else {
-      var tmp0_safe_receiver = $p.pm_1;
+      var tmp0_safe_receiver = $p.qm_1;
       if ((tmp0_safe_receiver == null ? null : tmp0_safe_receiver.sf_1) === 'bonde') {
         tmp = 0;
       } else {
-        if ($p.il_1 > 0) {
+        if ($p.jl_1 > 0) {
           tmp = 4;
         } else {
-          if ($p.bl_1) {
+          if ($p.cl_1) {
             tmp = 2;
           } else {
-            if ($p.cl_1) {
+            if ($p.dl_1) {
               tmp = 3;
             } else {
-              if ($p.al_1) {
+              if ($p.bl_1) {
                 tmp = 1;
               } else {
                 tmp = 0;
@@ -20673,84 +20983,88 @@ function World$snapshot$lambda$lambda$lambda_3($p) {
         }
       }
     }
-    $this$list.mt(tmp);
-    $this$list.mt($p.xk_1 / $p.rk_1.cp());
-    $this$list.mt($p.rk_1.y14());
-    $this$list.lt($p.rk_1.b17().ru_1);
-    $this$list.lt($p.rk_1.e15());
-    $this$list.mt($p.hl_1);
-    $this$list.mt((((($p.rl_1 > 0 ? 1 : 0) + ($p.ql_1 > 0 ? 2 : 0) | 0) + ($p.ll_1 > 0 ? 4 : 0) | 0) + ($p.sl_1 > 0 ? 8 : 0) | 0) + ($p.tl_1 > 0 ? 16 : 0) | 0);
-    $this$list.mt($p.dm_1 > 0 ? $p.cm_1 : 0);
+    $this$list.nt(tmp);
+    $this$list.nt($p.yk_1 / $p.rk_1.dp());
+    $this$list.nt($p.rk_1.q15());
+    $this$list.mt($p.rk_1.t17().su_1);
+    $this$list.mt($p.rk_1.w15());
+    $this$list.nt($p.il_1);
+    $this$list.nt((((($p.sl_1 > 0 ? 1 : 0) + ($p.rl_1 > 0 ? 2 : 0) | 0) + ($p.ml_1 > 0 ? 4 : 0) | 0) + ($p.tl_1 > 0 ? 8 : 0) | 0) + ($p.ul_1 > 0 ? 16 : 0) | 0);
+    $this$list.nt($p.em_1 > 0 ? $p.dm_1 : 0);
+    var arma = $p.rk_1.t17().su_1;
+    $this$list.nt($p.rk_1.g19(arma) ? 1 : 0);
+    $this$list.mt($p.rk_1.b19());
+    $this$list.nt($p.rk_1.e19(arma));
     return Unit_instance;
   };
 }
 function World$snapshot$lambda$lambda_1($this$arr, e) {
-  $this$arr.y12(World$snapshot$lambda$lambda$lambda_4(e));
+  $this$arr.q13(World$snapshot$lambda$lambda$lambda_4(e));
   return Unit_instance;
 }
 function World$snapshot$lambda$lambda$lambda_4($e) {
   return function ($this$list) {
-    $this$list.mt($e.bq_1);
-    $this$list.lt($e.cq_1.gs_1);
-    $this$list.mt($e.eq_1);
-    $this$list.mt($e.fq_1);
-    $this$list.mt($e.pq_1);
-    $this$list.mt($e.qq_1);
-    $this$list.mt($e.pr_1 ? 4 : $e.xq_1 > 0 && !($e.rq_1 === 2) ? 3 : $e.rq_1);
+    $this$list.nt($e.cq_1);
+    $this$list.mt($e.dq_1.hs_1);
+    $this$list.nt($e.fq_1);
+    $this$list.nt($e.gq_1);
+    $this$list.nt($e.qq_1);
+    $this$list.nt($e.rq_1);
+    $this$list.nt($e.qr_1 ? 4 : $e.yq_1 > 0 && !($e.sq_1 === 2) ? 3 : $e.sq_1);
     // Inline function 'kotlin.math.max' call
-    var b = $e.lq_1 / $e.kq_1;
+    var b = $e.mq_1 / $e.lq_1;
     var tmp$ret$0 = Math.max(0.0, b);
-    $this$list.mt(tmp$ret$0);
-    $this$list.mt($e.dq_1);
-    $this$list.mt($e.hq_1);
-    $this$list.mt((((($e.uq_1 > 0 ? 1 : 0) + ($e.zq_1 > 0 ? 2 : 0) | 0) + ($e.fr_1 && $e.xq_1 <= 0 && !($e.rq_1 === 1) ? 4 : 0) | 0) + ($e.oq_1 > 0 ? 8 : 0) | 0) + ($e.xr_1 > 0 ? 16 : 0) | 0);
-    $this$list.mt($e.iq_1);
-    $this$list.mt($e.vq_1);
+    $this$list.nt(tmp$ret$0);
+    $this$list.nt($e.eq_1);
+    $this$list.nt($e.iq_1);
+    $this$list.nt((((($e.vq_1 > 0 ? 1 : 0) + ($e.ar_1 > 0 ? 2 : 0) | 0) + ($e.gr_1 && $e.yq_1 <= 0 && !($e.sq_1 === 1) ? 4 : 0) | 0) + ($e.pq_1 > 0 ? 8 : 0) | 0) + ($e.yr_1 > 0 ? 16 : 0) | 0);
+    $this$list.nt($e.jq_1);
+    $this$list.nt($e.wq_1);
     return Unit_instance;
   };
 }
 function World$snapshot$lambda$lambda_2($this$arr, it) {
-  $this$arr.y12(World$snapshot$lambda$lambda$lambda_5(it));
+  $this$arr.q13(World$snapshot$lambda$lambda$lambda_5(it));
   return Unit_instance;
 }
 function World$snapshot$lambda$lambda$lambda_5($it) {
   return function ($this$list) {
-    $this$list.mt($it.s18_1);
-    $this$list.lt($it.t18_1);
-    $this$list.lt($it.v18_1);
-    $this$list.mt($it.w18_1);
-    $this$list.mt($it.x18_1);
-    $this$list.mt($it.y18_1);
+    $this$list.nt($it.r19_1);
+    $this$list.mt($it.s19_1);
+    $this$list.mt($it.u19_1);
+    $this$list.nt($it.v19_1);
+    $this$list.nt($it.w19_1);
+    $this$list.nt($it.x19_1);
     return Unit_instance;
   };
 }
 function World$snapshot$lambda$lambda_3($this$arr, it) {
-  $this$arr.y12(World$snapshot$lambda$lambda$lambda_6(it));
+  $this$arr.q13(World$snapshot$lambda$lambda$lambda_6(it));
   return Unit_instance;
 }
 function World$snapshot$lambda$lambda$lambda_6($it) {
   return function ($this$list) {
-    $this$list.mt($it.m19_1);
-    $this$list.lt($it.n19_1);
-    $this$list.mt($it.o19_1);
-    $this$list.mt($it.p19_1);
-    $this$list.mt($it.q19_1);
+    $this$list.nt($it.l1a_1);
+    $this$list.mt($it.m1a_1);
+    $this$list.nt($it.n1a_1);
+    $this$list.nt($it.o1a_1);
+    $this$list.nt($it.p1a_1);
     return Unit_instance;
   };
 }
 function World$snapshot$lambda$lambda_4($this$arr, it) {
-  $this$arr.y12(World$snapshot$lambda$lambda$lambda_7(it));
+  $this$arr.q13(World$snapshot$lambda$lambda$lambda_7(it));
   return Unit_instance;
 }
 function World$snapshot$lambda$lambda$lambda_7($it) {
   return function ($this$list) {
-    $this$list.mt($it.j15_1);
-    $this$list.mt($it.k15_1);
-    $this$list.mt($it.l15_1);
-    $this$list.mt($it.m15_1);
-    $this$list.mt($it.n15_1);
-    var tmp0_elvis_lhs = $it.o15_1;
-    $this$list.lt(tmp0_elvis_lhs == null ? '' : tmp0_elvis_lhs);
+    $this$list.nt($it.b16_1);
+    $this$list.nt($it.c16_1);
+    $this$list.nt($it.d16_1);
+    $this$list.nt($it.e16_1);
+    $this$list.nt($it.f16_1);
+    var tmp0_elvis_lhs = $it.g16_1;
+    $this$list.mt(tmp0_elvis_lhs == null ? '' : tmp0_elvis_lhs);
     return Unit_instance;
   };
 }
@@ -20758,102 +21072,102 @@ function World$snapshot$lambda$lambda_5($this$arr, it) {
   return Unit_instance;
 }
 function World$snapshot$lambda$lambda_6($this$arr, it) {
-  $this$arr.y12(World$snapshot$lambda$lambda$lambda_8(it));
+  $this$arr.q13(World$snapshot$lambda$lambda$lambda_8(it));
   return Unit_instance;
 }
 function World$snapshot$lambda$lambda$lambda_8($it) {
   return function ($this$list) {
-    $this$list.lt($it.b1a_1);
-    $this$list.mt($it.c1a_1);
-    $this$list.mt($it.d1a_1);
-    $this$list.mt($it.e1a_1);
-    $this$list.mt($it.f1a_1);
-    $this$list.mt($it.g1a_1);
+    $this$list.mt($it.a1b_1);
+    $this$list.nt($it.b1b_1);
+    $this$list.nt($it.c1b_1);
+    $this$list.nt($it.d1b_1);
+    $this$list.nt($it.e1b_1);
+    $this$list.nt($it.f1b_1);
     return Unit_instance;
   };
 }
 function World$snapshot$lambda$lambda_7($this$arr, it) {
-  $this$arr.y12(World$snapshot$lambda$lambda$lambda_9(it));
+  $this$arr.q13(World$snapshot$lambda$lambda$lambda_9(it));
   return Unit_instance;
 }
 function World$snapshot$lambda$lambda$lambda_9($it) {
   return function ($this$list) {
-    $this$list.mt($it.x19_1);
-    $this$list.mt($it.y19_1);
-    $this$list.mt($it.z19_1);
+    $this$list.nt($it.w1a_1);
+    $this$list.nt($it.x1a_1);
+    $this$list.nt($it.y1a_1);
     return Unit_instance;
   };
 }
 function World$snapshot$lambda$lambda_8($this$arr, it) {
-  $this$arr.mt(it.tz_1);
+  $this$arr.nt(it.l10_1);
   return Unit_instance;
 }
 function World$snapshot$lambda$lambda_9($this$arr, it) {
-  $this$arr.y12(World$snapshot$lambda$lambda$lambda_10(it));
+  $this$arr.q13(World$snapshot$lambda$lambda$lambda_10(it));
   return Unit_instance;
 }
 function World$snapshot$lambda$lambda$lambda_10($it) {
   return function ($this$list) {
-    $this$list.mt($it.eq_1);
-    $this$list.mt($it.fq_1);
-    $this$list.lt($it.cq_1.gs_1);
+    $this$list.nt($it.fq_1);
+    $this$list.nt($it.gq_1);
+    $this$list.mt($it.dq_1.hs_1);
     return Unit_instance;
   };
 }
 function World$snapshot$lambda$lambda_10($this$arr, e) {
-  $this$arr.y12(World$snapshot$lambda$lambda$lambda_11(e));
+  $this$arr.q13(World$snapshot$lambda$lambda$lambda_11(e));
   return Unit_instance;
 }
 function World$snapshot$lambda$lambda$lambda_11($e) {
   return function ($this$list) {
-    $e.n1b_1($this$list);
+    $e.m1c_1($this$list);
     return Unit_instance;
   };
 }
 function World$snapshot$lambda$lambda_11($this$arr, it) {
-  $this$arr.y12(World$snapshot$lambda$lambda$lambda_12(it));
+  $this$arr.q13(World$snapshot$lambda$lambda$lambda_12(it));
   return Unit_instance;
 }
 function World$snapshot$lambda$lambda$lambda_12($it) {
   return function ($this$list) {
-    $this$list.mt($it.ag_1);
-    $this$list.lt($it.bg_1);
-    $this$list.mt($it.cg_1);
-    $this$list.mt($it.dg_1);
-    $this$list.mt($it.eg_1);
+    $this$list.nt($it.ag_1);
+    $this$list.mt($it.bg_1);
+    $this$list.nt($it.cg_1);
+    $this$list.nt($it.dg_1);
+    $this$list.nt($it.eg_1);
     return Unit_instance;
   };
 }
 function World$snapshot$lambda$lambda_12($this$arr, it) {
-  $this$arr.y12(World$snapshot$lambda$lambda$lambda_13(it));
+  $this$arr.q13(World$snapshot$lambda$lambda$lambda_13(it));
   return Unit_instance;
 }
 function World$snapshot$lambda$lambda$lambda_13($it) {
   return function ($this$list) {
-    $this$list.lt($it.h9_1);
-    $this$list.lt($it.i9_1);
+    $this$list.mt($it.h9_1);
+    $this$list.mt($it.i9_1);
     return Unit_instance;
   };
 }
 function World$snapshot$lambda$lambda_13($k) {
   return function ($this$list) {
-    $this$list.lt($k.hn());
-    $this$list.mt($k.sk_1);
-    $this$list.mt($k.tk_1);
+    $this$list.mt($k.in());
+    $this$list.nt($k.sk_1);
+    $this$list.nt($k.tk_1);
     return Unit_instance;
   };
 }
 function World$snapshot$lambda$lambda_14($b) {
   return function ($this$list) {
-    $this$list.mt($b[0]);
-    $this$list.mt($b[1]);
+    $this$list.nt($b[0]);
+    $this$list.nt($b[1]);
     return Unit_instance;
   };
 }
 function World$snapshot$lambda$lambda_15(this$0) {
   return function ($this$list) {
-    $this$list.mt(this$0.hi_1.qi_1);
-    $this$list.mt(this$0.hi_1.ep());
+    $this$list.nt(this$0.hi_1.qi_1);
+    $this$list.nt(this$0.hi_1.fp());
     return Unit_instance;
   };
 }
@@ -20862,15 +21176,15 @@ function World$snapshot$lambda$lambda$lambda$lambda($cells) {
     var _iterator__ex2g4s = $cells.j();
     while (_iterator__ex2g4s.k()) {
       var ci = _iterator__ex2g4s.l();
-      $this$list.mt(ci);
+      $this$list.nt(ci);
     }
     return Unit_instance;
   };
 }
 function World$snapshot$lambda$lambda$lambda_14($pid, $cells) {
   return function ($this$list) {
-    $this$list.lt($pid);
-    $this$list.y12(World$snapshot$lambda$lambda$lambda$lambda($cells));
+    $this$list.mt($pid);
+    $this$list.q13(World$snapshot$lambda$lambda$lambda$lambda($cells));
     return Unit_instance;
   };
 }
@@ -20884,20 +21198,20 @@ function World$snapshot$lambda$lambda_16($byOwner) {
       var pid = _destruct__k2r9zo.u();
       // Inline function 'kotlin.collections.component2' call
       var cells = _destruct__k2r9zo.v();
-      $this$list.y12(World$snapshot$lambda$lambda$lambda_14(pid, cells));
+      $this$list.q13(World$snapshot$lambda$lambda$lambda_14(pid, cells));
     }
     return Unit_instance;
   };
 }
 function World$snapshot$lambda(this$0, $me, $withProfile) {
   return function ($this$json) {
-    $this$json.ey('t', this$0.uh_1);
-    $this$json.ey('now', this$0.gh_1);
-    $this$json.ey('mapa', 2);
-    $this$json.fy('me');
-    $this$json.cy(World$snapshot$lambda$lambda($me, this$0));
+    $this$json.oy('t', this$0.uh_1);
+    $this$json.oy('now', this$0.gh_1);
+    $this$json.oy('mapa', 2);
+    $this$json.py('me');
+    $this$json.my(World$snapshot$lambda$lambda($me, this$0));
     var tmp = this$0.kh_1.z2();
-    $this$json.by('P', tmp, World$snapshot$lambda$lambda_0);
+    $this$json.ey('P', tmp, World$snapshot$lambda$lambda_0);
     // Inline function 'kotlin.collections.filter' call
     var tmp0 = this$0.lh_1;
     // Inline function 'kotlin.collections.filterTo' call
@@ -20905,12 +21219,12 @@ function World$snapshot$lambda(this$0, $me, $withProfile) {
     var _iterator__ex2g4s = tmp0.j();
     while (_iterator__ex2g4s.k()) {
       var element = _iterator__ex2g4s.l();
-      if (!element.fs() && snapshot$see($me, element.eq_1, element.fq_1)) {
+      if (!element.gs() && snapshot$see($me, element.fq_1, element.gq_1)) {
         destination.h(element);
       }
     }
     var tmp_0 = destination;
-    $this$json.by('E', tmp_0, World$snapshot$lambda$lambda_1);
+    $this$json.ey('E', tmp_0, World$snapshot$lambda$lambda_1);
     // Inline function 'kotlin.collections.filter' call
     var tmp0_0 = this$0.mh_1;
     // Inline function 'kotlin.collections.filterTo' call
@@ -20918,12 +21232,12 @@ function World$snapshot$lambda(this$0, $me, $withProfile) {
     var _iterator__ex2g4s_0 = tmp0_0.j();
     while (_iterator__ex2g4s_0.k()) {
       var element_0 = _iterator__ex2g4s_0.l();
-      if (snapshot$see($me, element_0.w18_1, element_0.x18_1)) {
+      if (snapshot$see($me, element_0.v19_1, element_0.w19_1)) {
         destination_0.h(element_0);
       }
     }
     var tmp_1 = destination_0;
-    $this$json.by('B', tmp_1, World$snapshot$lambda$lambda_2);
+    $this$json.ey('B', tmp_1, World$snapshot$lambda$lambda_2);
     // Inline function 'kotlin.collections.filter' call
     var tmp0_1 = this$0.nh_1;
     // Inline function 'kotlin.collections.filterTo' call
@@ -20931,15 +21245,15 @@ function World$snapshot$lambda(this$0, $me, $withProfile) {
     var _iterator__ex2g4s_1 = tmp0_1.j();
     while (_iterator__ex2g4s_1.k()) {
       var element_1 = _iterator__ex2g4s_1.l();
-      if (snapshot$see($me, element_1.o19_1, element_1.p19_1)) {
+      if (snapshot$see($me, element_1.n1a_1, element_1.o1a_1)) {
         destination_1.h(element_1);
       }
     }
     var tmp_2 = destination_1;
-    $this$json.by('K', tmp_2, World$snapshot$lambda$lambda_3);
-    $this$json.by('S', this$0.oh_1, World$snapshot$lambda$lambda_4);
+    $this$json.ey('K', tmp_2, World$snapshot$lambda$lambda_3);
+    $this$json.ey('S', this$0.oh_1, World$snapshot$lambda$lambda_4);
     var tmp_3 = emptyList();
-    $this$json.by('Z', tmp_3, World$snapshot$lambda$lambda_5);
+    $this$json.ey('Z', tmp_3, World$snapshot$lambda$lambda_5);
     var tmp_4;
     // Inline function 'kotlin.collections.isNotEmpty' call
     if (!this$0.rh_1.o()) {
@@ -20950,12 +21264,12 @@ function World$snapshot$lambda(this$0, $me, $withProfile) {
       var _iterator__ex2g4s_2 = tmp0_2.j();
       while (_iterator__ex2g4s_2.k()) {
         var element_2 = _iterator__ex2g4s_2.l();
-        if (snapshot$see($me, element_2.c1a_1, element_2.d1a_1)) {
+        if (snapshot$see($me, element_2.b1b_1, element_2.c1b_1)) {
           destination_2.h(element_2);
         }
       }
       var tmp_5 = destination_2;
-      $this$json.by('N', tmp_5, World$snapshot$lambda$lambda_6);
+      $this$json.ey('N', tmp_5, World$snapshot$lambda$lambda_6);
       tmp_4 = Unit_instance;
     }
     // Inline function 'kotlin.collections.filter' call
@@ -20965,25 +21279,25 @@ function World$snapshot$lambda(this$0, $me, $withProfile) {
     var _iterator__ex2g4s_3 = tmp0_3.j();
     while (_iterator__ex2g4s_3.k()) {
       var element_3 = _iterator__ex2g4s_3.l();
-      if (snapshot$see($me, element_3.x19_1, element_3.y19_1)) {
+      if (snapshot$see($me, element_3.w1a_1, element_3.x1a_1)) {
         destination_3.h(element_3);
       }
     }
     var tmp_6 = destination_3;
-    $this$json.by('D', tmp_6, World$snapshot$lambda$lambda_7);
+    $this$json.ey('D', tmp_6, World$snapshot$lambda$lambda_7);
     // Inline function 'kotlin.collections.filter' call
-    var tmp0_4 = this$0.ih_1.xn_1;
+    var tmp0_4 = this$0.ih_1.yn_1;
     // Inline function 'kotlin.collections.filterTo' call
     var destination_4 = ArrayList_init_$Create$_0();
     var _iterator__ex2g4s_4 = tmp0_4.j();
     while (_iterator__ex2g4s_4.k()) {
       var element_4 = _iterator__ex2g4s_4.l();
-      if (snapshot$see($me, element_4.uz_1, element_4.vz_1) && this$0.sh_1[element_4.tz_1] > this$0.uh_1) {
+      if (snapshot$see($me, element_4.m10_1, element_4.n10_1) && this$0.sh_1[element_4.l10_1] > this$0.uh_1) {
         destination_4.h(element_4);
       }
     }
     var tmp_7 = destination_4;
-    $this$json.by('O', tmp_7, World$snapshot$lambda$lambda_8);
+    $this$json.ey('O', tmp_7, World$snapshot$lambda$lambda_8);
     // Inline function 'kotlin.collections.filter' call
     var tmp0_5 = this$0.lh_1;
     // Inline function 'kotlin.collections.filterTo' call
@@ -20991,12 +21305,12 @@ function World$snapshot$lambda(this$0, $me, $withProfile) {
     var _iterator__ex2g4s_5 = tmp0_5.j();
     while (_iterator__ex2g4s_5.k()) {
       var element_5 = _iterator__ex2g4s_5.l();
-      if (!element_5.fs() && element_5.cq_1.js_1.equals(Brain_BOSS_getInstance())) {
+      if (!element_5.gs() && element_5.dq_1.ks_1.equals(Brain_BOSS_getInstance())) {
         destination_5.h(element_5);
       }
     }
     var tmp_8 = destination_5;
-    $this$json.by('X', tmp_8, World$snapshot$lambda$lambda_9);
+    $this$json.ey('X', tmp_8, World$snapshot$lambda$lambda_9);
     // Inline function 'kotlin.collections.filter' call
     var tmp0_6 = this$0.ji_1;
     // Inline function 'kotlin.collections.filterTo' call
@@ -21004,14 +21318,14 @@ function World$snapshot$lambda(this$0, $me, $withProfile) {
     var _iterator__ex2g4s_6 = tmp0_6.j();
     while (_iterator__ex2g4s_6.k()) {
       var element_6 = _iterator__ex2g4s_6.l();
-      if (element_6.m1b_1 == null && snapshot$see($me, element_6.k1b_1, element_6.l1b_1) || element_6.m1b_1 === $me.hn()) {
+      if (element_6.l1c_1 == null && snapshot$see($me, element_6.j1c_1, element_6.k1c_1) || element_6.l1c_1 === $me.in()) {
         destination_6.h(element_6);
       }
     }
     var tmp_9 = destination_6;
-    $this$json.by('ev', tmp_9, World$snapshot$lambda$lambda_10);
+    $this$json.ey('ev', tmp_9, World$snapshot$lambda$lambda_10);
     // Inline function 'kotlin.collections.filter' call
-    var tmp0_7 = plus(plus(this$0.hi_1.ni_1, this$0.hi_1.pj_1), this$0.ii_1.rp_1);
+    var tmp0_7 = plus(plus(this$0.hi_1.ni_1, this$0.hi_1.pj_1), this$0.ii_1.sp_1);
     // Inline function 'kotlin.collections.filterTo' call
     var destination_7 = ArrayList_init_$Create$_0();
     var _iterator__ex2g4s_7 = tmp0_7.j();
@@ -21025,7 +21339,7 @@ function World$snapshot$lambda(this$0, $me, $withProfile) {
     var tmp_10;
     // Inline function 'kotlin.collections.isNotEmpty' call
     if (!solto.o()) {
-      $this$json.by('G', solto, World$snapshot$lambda$lambda_11);
+      $this$json.ey('G', solto, World$snapshot$lambda$lambda_11);
       tmp_10 = Unit_instance;
     }
     // Inline function 'kotlin.collections.map' call
@@ -21035,7 +21349,7 @@ function World$snapshot$lambda(this$0, $me, $withProfile) {
     var _iterator__ex2g4s_8 = this_0.j();
     while (_iterator__ex2g4s_8.k()) {
       var item = _iterator__ex2g4s_8.l();
-      var tmp$ret$31 = to(item.hn(), this$0.hi_1.lu(item));
+      var tmp$ret$31 = to(item.in(), this$0.hi_1.mu(item));
       destination_8.h(tmp$ret$31);
     }
     // Inline function 'kotlin.collections.filter' call
@@ -21054,7 +21368,7 @@ function World$snapshot$lambda(this$0, $me, $withProfile) {
     var tmp_11;
     // Inline function 'kotlin.collections.isNotEmpty' call
     if (!marcas.o()) {
-      $this$json.by('L', marcas, World$snapshot$lambda$lambda_12);
+      $this$json.ey('L', marcas, World$snapshot$lambda$lambda_12);
       tmp_11 = Unit_instance;
     }
     var tmp0_safe_receiver = this$0.kh_1.i1(this$0.hi_1.bk_1);
@@ -21062,22 +21376,22 @@ function World$snapshot$lambda(this$0, $me, $withProfile) {
       null;
     else {
       // Inline function 'kotlin.let' call
-      $this$json.fy('R');
-      $this$json.y12(World$snapshot$lambda$lambda_13(tmp0_safe_receiver));
+      $this$json.py('R');
+      $this$json.q13(World$snapshot$lambda$lambda_13(tmp0_safe_receiver));
     }
-    this$0.ii_1.u15($me, $this$json);
-    var tmp1_safe_receiver = this$0.hi_1.zt($me);
+    this$0.ii_1.m16($me, $this$json);
+    var tmp1_safe_receiver = this$0.hi_1.au($me);
     if (tmp1_safe_receiver == null)
       null;
     else {
       // Inline function 'kotlin.let' call
-      $this$json.fy('Q');
-      $this$json.y12(World$snapshot$lambda$lambda_14(tmp1_safe_receiver));
+      $this$json.py('Q');
+      $this$json.q13(World$snapshot$lambda$lambda_14(tmp1_safe_receiver));
     }
     var tmp_12;
     if (this$0.hi_1.qi_1 > 0) {
-      $this$json.fy('F');
-      $this$json.y12(World$snapshot$lambda$lambda_15(this$0));
+      $this$json.py('F');
+      $this$json.q13(World$snapshot$lambda$lambda_15(this$0));
       tmp_12 = Unit_instance;
     }
     var tmp_13;
@@ -21106,15 +21420,15 @@ function World$snapshot$lambda(this$0, $me, $withProfile) {
         list.h(tmp$ret$47);
       }
       var byOwner = destination_10;
-      $this$json.fy('T');
-      $this$json.y12(World$snapshot$lambda$lambda_16(byOwner));
+      $this$json.py('T');
+      $this$json.q13(World$snapshot$lambda$lambda_16(byOwner));
       tmp_13 = Unit_instance;
     }
-    $this$json.ey('tc', this$0.ei_1);
+    $this$json.oy('tc', this$0.ei_1);
     var tmp_15;
     if ($withProfile) {
-      $this$json.fy('profile');
-      $this$json.v15($me.rk_1.nz());
+      $this$json.py('profile');
+      $this$json.n16($me.rk_1.f10());
       tmp_15 = Unit_instance;
     }
     return Unit_instance;
@@ -21125,7 +21439,7 @@ function World(now, seed, online) {
   online = online === VOID ? false : online;
   this.gh_1 = now;
   this.hh_1 = online;
-  this.ih_1 = City_getInstance().w16();
+  this.ih_1 = City_getInstance().o17();
   this.jh_1 = Random(seed);
   this.kh_1 = LinkedHashMap_init_$Create$();
   this.lh_1 = ArrayList_init_$Create$_0();
@@ -21135,7 +21449,7 @@ function World(now, seed, online) {
   this.ph_1 = ArrayList_init_$Create$_0();
   this.qh_1 = ArrayList_init_$Create$_0();
   this.rh_1 = ArrayList_init_$Create$_0();
-  this.sh_1 = new Float64Array(this.ih_1.xn_1.n());
+  this.sh_1 = new Float64Array(this.ih_1.yn_1.n());
   this.th_1 = 1;
   this.uh_1 = 0.0;
   this.vh_1 = 0.0;
@@ -21154,62 +21468,62 @@ function World(now, seed, online) {
   this.ii_1 = new Eventos(this, Random(seed + 11 | 0));
   this.ji_1 = ArrayList_init_$Create$_0();
 }
-protoOf(World).so = function () {
+protoOf(World).to = function () {
   var _unary__edvuaz = this.th_1;
   this.th_1 = _unary__edvuaz + 1 | 0;
   return _unary__edvuaz;
 };
-protoOf(World).g15 = function () {
+protoOf(World).y15 = function () {
   return this.hh_1 ? this.zh_1 : -1.0;
 };
-protoOf(World).ip = function (x, y, to, write) {
+protoOf(World).jp = function (x, y, to, write) {
   var tmp0 = this.ji_1;
   // Inline function 'kotlin.collections.plusAssign' call
   var element = new Ev(x, y, to, write);
   tmp0.h(element);
 };
-protoOf(World).gn = function (x, y, to, write, $super) {
+protoOf(World).hn = function (x, y, to, write, $super) {
   to = to === VOID ? null : to;
   var tmp;
   if ($super === VOID) {
-    this.ip(x, y, to, write);
+    this.jp(x, y, to, write);
     tmp = Unit_instance;
   } else {
-    tmp = $super.ip.call(this, x, y, to, write);
+    tmp = $super.jp.call(this, x, y, to, write);
   }
   return tmp;
 };
-protoOf(World).in = function (to, kind, text, extra) {
-  return this.ip(0.0, 0.0, to, World$toast$lambda(kind, text, extra));
+protoOf(World).jn = function (to, kind, text, extra) {
+  return this.jp(0.0, 0.0, to, World$toast$lambda(kind, text, extra));
 };
-protoOf(World).o1b = function (to, kind, text, extra, $super) {
+protoOf(World).n1c = function (to, kind, text, extra, $super) {
   extra = extra === VOID ? '' : extra;
   var tmp;
   if ($super === VOID) {
-    this.in(to, kind, text, extra);
+    this.jn(to, kind, text, extra);
     tmp = Unit_instance;
   } else {
-    tmp = $super.in.call(this, to, kind, text, extra);
+    tmp = $super.jn.call(this, to, kind, text, extra);
   }
   return tmp;
 };
-protoOf(World).v1b = function (p) {
-  if (this.kh_1.g1(p.uo_1))
+protoOf(World).u1c = function (p) {
+  if (this.kh_1.g1(p.vo_1))
     return true;
   if (this.kh_1.n() >= 12)
     return false;
-  var base = this.ih_1.yn_1.m(coerceIn_0(convertToInt(p.z14('lastBase')), 0, this.ih_1.yn_1.n() - 1 | 0));
-  var pl = new Player(p, base.a10_1 + this.jh_1.kb(-90, 110), base.b10_1 + this.jh_1.kb(60, 170));
+  var base = this.ih_1.zn_1.m(coerceIn_0(convertToInt(p.r15('lastBase')), 0, this.ih_1.zn_1.n() - 1 | 0));
+  var pl = new Player(p, base.s10_1 + this.jh_1.kb(-90, 110), base.t10_1 + this.jh_1.kb(60, 170));
   var tmp0 = this.kh_1;
   // Inline function 'kotlin.collections.set' call
-  var key = p.uo_1;
+  var key = p.vo_1;
   tmp0.a3(key, pl);
   var tmp = pl.sk_1;
   var tmp_0 = pl.tk_1;
-  this.gn(tmp, tmp_0, VOID, World$join$lambda(p));
+  this.hn(tmp, tmp_0, VOID, World$join$lambda(p));
   return true;
 };
-protoOf(World).w1b = function (id, cmd) {
+protoOf(World).v1c = function (id, cmd) {
   var tmp0_elvis_lhs = this.kh_1.i1(id);
   var tmp;
   if (tmp0_elvis_lhs == null) {
@@ -21231,11 +21545,11 @@ protoOf(World).w1b = function (id, cmd) {
     } else {
       tmp_1 = tmp2_elvis_lhs;
     }
-    tmp_0.cm_1 = coerceIn_0(tmp_1, 1, 8);
-    pl.dm_1 = 2.6;
+    tmp_0.dm_1 = coerceIn_0(tmp_1, 1, 8);
+    pl.em_1 = 2.6;
     return Unit_instance;
   }
-  if (!pl.fn())
+  if (!pl.gn())
     return Unit_instance;
   switch (a.m(0)) {
     case 'mv':
@@ -21259,19 +21573,19 @@ protoOf(World).w1b = function (id, cmd) {
       var y = tmp_3;
       var tmp6_elvis_lhs = num(this, a, 3);
       var z = tmp6_elvis_lhs == null ? 0.0 : tmp6_elvis_lhs;
-      pl.dl_1 = 0;
+      pl.el_1 = 0;
       // Inline function 'kotlin.text.isNotEmpty' call
 
-      var this_0 = pl.wl_1;
+      var this_0 = pl.xl_1;
       if (charSequenceLength(this_0) > 0) {
-        pl.im_1 = false;
+        pl.jm_1 = false;
         var tmp_4 = pl;
         // Inline function 'kotlin.math.min' call
-        var a_0 = pl.jm_1;
-        tmp_4.jm_1 = Math.min(a_0, 3.0);
+        var a_0 = pl.km_1;
+        tmp_4.km_1 = Math.min(a_0, 3.0);
       }
 
-      this.xt(pl, coerceIn(x, 60.0, this.ih_1.on_1 - 60), coerceIn(y, 60.0, this.ih_1.pn_1 - 60), z);
+      this.yt(pl, coerceIn(x, 60.0, this.ih_1.pn_1 - 60), coerceIn(y, 60.0, this.ih_1.qn_1 - 60), z);
       break;
     case 'atk':
       var tmp0 = this.lh_1;
@@ -21282,7 +21596,7 @@ protoOf(World).w1b = function (id, cmd) {
         while (_iterator__ex2g4s.k()) {
           var element = _iterator__ex2g4s.l();
           var tmp0_safe_receiver = getOrNull(a, 1);
-          if (element.bq_1 === (tmp0_safe_receiver == null ? null : toIntOrNull(tmp0_safe_receiver))) {
+          if (element.cq_1 === (tmp0_safe_receiver == null ? null : toIntOrNull(tmp0_safe_receiver))) {
             tmp$ret$2 = element;
             break $l$block;
           }
@@ -21299,16 +21613,16 @@ protoOf(World).w1b = function (id, cmd) {
       }
 
       var e = tmp_5;
-      if (pl.dl_1 === e.bq_1) {
-        pl.fl_1 = pl.fl_1 - 0.07;
+      if (pl.el_1 === e.cq_1) {
+        pl.gl_1 = pl.gl_1 - 0.07;
       }
 
-      pl.dl_1 = e.bq_1;
-      pl.el_1 = getOrNull(a, 2) === '1';
-      pl.wl_1 = '';
+      pl.el_1 = e.cq_1;
+      pl.fl_1 = getOrNull(a, 2) === '1';
+      pl.xl_1 = '';
       break;
     case 'dash':
-      if (pl.jl_1 <= 0 && !pl.bl_1 && !pl.cl_1) {
+      if (pl.kl_1 <= 0 && !pl.cl_1 && !pl.dl_1) {
         var tmp8_elvis_lhs = num(this, a, 1);
         var tmp_6;
         if (tmp8_elvis_lhs == null) {
@@ -21326,16 +21640,16 @@ protoOf(World).w1b = function (id, cmd) {
           return Unit_instance;
         var tmp_8 = pl;
         // Inline function 'kotlin.math.atan2' call
-        tmp_8.kl_1 = Math.atan2(dy, dx);
-        pl.wk_1 = pl.kl_1;
-        pl.il_1 = 0.24;
-        pl.jl_1 = 1.1;
-        pl.ml_1 = false;
-        pl.yk_1 = emptyList();
-        pl.al_1 = false;
+        tmp_8.ll_1 = Math.atan2(dy, dx);
+        pl.xk_1 = pl.ll_1;
+        pl.jl_1 = 0.24;
+        pl.kl_1 = 1.1;
+        pl.nl_1 = false;
+        pl.zk_1 = emptyList();
+        pl.bl_1 = false;
         var tmp_9 = pl.sk_1;
         var tmp_10 = pl.tk_1;
-        this.gn(tmp_9, tmp_10, VOID, World$command$lambda(pl));
+        this.hn(tmp_9, tmp_10, VOID, World$command$lambda(pl));
       }
 
       break;
@@ -21349,25 +21663,25 @@ protoOf(World).w1b = function (id, cmd) {
       }
 
       var target = this.kh_1.i1(tmp_11);
-      if (target == null || target === pl || !target.fn())
+      if (target == null || target === pl || !target.gn())
         return Unit_instance;
-      pl.wl_1 = target.hn();
-      pl.xl_1 = getOrNull(a, 2) === '1';
-      pl.dl_1 = 0;
-      pl.im_1 = true;
-      pl.jm_1 = 1.0E9;
+      pl.xl_1 = target.in();
+      pl.yl_1 = getOrNull(a, 2) === '1';
+      pl.el_1 = 0;
+      pl.jm_1 = true;
+      pl.km_1 = 1.0E9;
       break;
     case 'usa':
-      this.hi_1.hu(pl);
+      this.hi_1.iu(pl);
       break;
     case 'vem':
-      this.ii_1.i15(pl);
+      this.ii_1.a16(pl);
       break;
     case 'mapa':
       var tmp_12 = pl;
       var tmp11_safe_receiver = getOrNull(a, 1);
       var tmp12_elvis_lhs = tmp11_safe_receiver == null ? null : toIntOrNull(tmp11_safe_receiver);
-      tmp_12.cn_1 = tmp12_elvis_lhs == null ? 0 : tmp12_elvis_lhs;
+      tmp_12.dn_1 = tmp12_elvis_lhs == null ? 0 : tmp12_elvis_lhs;
       break;
     case 'pw':
       usePower(this, pl, getOrNull(a, 1) === '1' ? 1 : 0);
@@ -21382,7 +21696,7 @@ protoOf(World).w1b = function (id, cmd) {
         tmp_13 = tmp14_elvis_lhs;
       }
 
-      var tmp15_elvis_lhs = getOrNull(this.ih_1.yn_1, tmp_13);
+      var tmp15_elvis_lhs = getOrNull(this.ih_1.zn_1, tmp_13);
       var tmp_14;
       if (tmp15_elvis_lhs == null) {
         return Unit_instance;
@@ -21391,8 +21705,8 @@ protoOf(World).w1b = function (id, cmd) {
       }
 
       var b = tmp_14;
-      if (equalsLong(pl.rk_1.z14('base:' + b.zz_1), new Long(0, 0)))
-        return this.o1b(id, 'no', 'Chegue l\xE1 a p\xE9 primeiro');
+      if (equalsLong(pl.rk_1.r15('base:' + b.r10_1), new Long(0, 0)))
+        return this.n1c(id, 'no', 'Chegue l\xE1 a p\xE9 primeiro');
       var tmp0_0 = this.lh_1;
       var tmp$ret$7;
       $l$block_1: {
@@ -21410,7 +21724,7 @@ protoOf(World).w1b = function (id, cmd) {
         var _iterator__ex2g4s_0 = tmp0_0.j();
         while (_iterator__ex2g4s_0.k()) {
           var element_0 = _iterator__ex2g4s_0.l();
-          if (!element_0.fs() && dist(this, element_0.eq_1, element_0.fq_1, pl.sk_1, pl.tk_1) < 420) {
+          if (!element_0.gs() && dist(this, element_0.fq_1, element_0.gq_1, pl.sk_1, pl.tk_1) < 420) {
             tmp$ret$7 = true;
             break $l$block_1;
           }
@@ -21419,30 +21733,30 @@ protoOf(World).w1b = function (id, cmd) {
       }
 
       if (tmp$ret$7)
-        return this.o1b(id, 'no', 'Tem inimigo por perto!');
+        return this.n1c(id, 'no', 'Tem inimigo por perto!');
       // Inline function 'kotlin.collections.forEach' call
 
       var _iterator__ex2g4s_1 = this.oh_1.j();
       while (_iterator__ex2g4s_1.k()) {
         var element_1 = _iterator__ex2g4s_1.l();
-        if (element_1.o15_1 === id) {
-          element_1.l15_1 = b.a10_1;
-          element_1.m15_1 = b.b10_1 + 120;
-          element_1.n15_1 = 0.0;
+        if (element_1.g16_1 === id) {
+          element_1.d16_1 = b.s10_1;
+          element_1.e16_1 = b.t10_1 + 120;
+          element_1.f16_1 = 0.0;
         }
       }
 
       teleport(this, pl, b);
       var tmp_16 = pl.sk_1;
       var tmp_17 = pl.tk_1;
-      this.gn(tmp_16, tmp_17, VOID, World$command$lambda_0(id));
+      this.hn(tmp_16, tmp_17, VOID, World$command$lambda_0(id));
       break;
   }
 };
-protoOf(World).xt = function (pl, x, y, z) {
-  var lv = this.ih_1.c13(x, y, z);
-  if (pl.bl_1 || pl.cl_1) {
-    var tmp0_elvis_lhs = getOrNull(pl.yk_1, pl.zk_1);
+protoOf(World).yt = function (pl, x, y, z) {
+  var lv = this.ih_1.u13(x, y, z);
+  if (pl.cl_1 || pl.dl_1) {
+    var tmp0_elvis_lhs = getOrNull(pl.zk_1, pl.al_1);
     var tmp;
     if (tmp0_elvis_lhs == null) {
       return Unit_instance;
@@ -21450,19 +21764,19 @@ protoOf(World).xt = function (pl, x, y, z) {
       tmp = tmp0_elvis_lhs;
     }
     var cur = tmp;
-    pl.yk_1 = plus(listOf(cur), this.ih_1.ro(cur.wt_1, cur.st_1, cur.tt_1, lv, x, y));
-    pl.zk_1 = 0;
+    pl.zk_1 = plus(listOf(cur), this.ih_1.so(cur.xt_1, cur.tt_1, cur.ut_1, lv, x, y));
+    pl.al_1 = 0;
     return Unit_instance;
   }
-  var w = this.ih_1.ro(pl.vk_1, pl.sk_1, pl.tk_1, lv, x, y);
+  var w = this.ih_1.so(pl.vk_1, pl.sk_1, pl.tk_1, lv, x, y);
   // Inline function 'kotlin.collections.isNotEmpty' call
   if (!w.o()) {
-    pl.yk_1 = w;
-    pl.zk_1 = 0;
-    pl.al_1 = true;
+    pl.zk_1 = w;
+    pl.al_1 = 0;
+    pl.bl_1 = true;
   }
 };
-protoOf(World).x1b = function (dt, nowMs) {
+protoOf(World).w1c = function (dt, nowMs) {
   this.gh_1 = nowMs;
   this.uh_1 = this.uh_1 + dt;
   var _iterator__ex2g4s = this.kh_1.z2().j();
@@ -21489,14 +21803,14 @@ protoOf(World).x1b = function (dt, nowMs) {
   var _iterator__ex2g4s_0 = this.ph_1.j();
   while (_iterator__ex2g4s_0.k()) {
     var element = _iterator__ex2g4s_0.l();
-    element.a1a_1 = element.a1a_1 - dt;
+    element.z1a_1 = element.z1a_1 - dt;
   }
   removeAll(this.ph_1, World$tick$lambda);
   removeAll(this.lh_1, World$tick$lambda_0(this));
   director(this, dt);
-  this.hi_1.ou(dt);
-  this.ii_1.ou(dt);
-  this.ii_1.t15(dt);
+  this.hi_1.pu(dt);
+  this.ii_1.pu(dt);
+  this.ii_1.l16(dt);
   var tmp;
   // Inline function 'kotlin.Long.rem' call
   var this_0 = numberToLong(this.uh_1);
@@ -21521,129 +21835,129 @@ protoOf(World).x1b = function (dt, nowMs) {
     }
   }
 };
-protoOf(World).rt = function (pl, dx, dy) {
+protoOf(World).st = function (pl, dx, dy) {
   if (pl.vk_1 > 0) {
-    var c = this.ih_1.r10(pl.vk_1, pl.sk_1 + dx, pl.tk_1 + dy);
+    var c = this.ih_1.j11(pl.vk_1, pl.sk_1 + dx, pl.tk_1 + dy);
     pl.sk_1 = c[0];
     pl.tk_1 = c[1];
     return Unit_instance;
   }
-  if (!this.ih_1.vs(pl.sk_1 + dx, pl.tk_1 + dy)) {
+  if (!this.ih_1.ws(pl.sk_1 + dx, pl.tk_1 + dy)) {
     pl.sk_1 = pl.sk_1 + dx;
     pl.tk_1 = pl.tk_1 + dy;
-  } else if (!this.ih_1.vs(pl.sk_1 + dx, pl.tk_1)) {
+  } else if (!this.ih_1.ws(pl.sk_1 + dx, pl.tk_1)) {
     pl.sk_1 = pl.sk_1 + dx;
-  } else if (!this.ih_1.vs(pl.sk_1, pl.tk_1 + dy)) {
+  } else if (!this.ih_1.ws(pl.sk_1, pl.tk_1 + dy)) {
     pl.tk_1 = pl.tk_1 + dy;
   }
 };
-protoOf(World).gt = function (pl, e, dano) {
-  var paz = pl.wm_1;
+protoOf(World).ht = function (pl, e, dano) {
+  var paz = pl.xm_1;
   strike(this, pl, e, dano, false, null);
-  pl.wm_1 = paz;
+  pl.xm_1 = paz;
 };
-protoOf(World).r15 = function (pl, e) {
+protoOf(World).j16 = function (pl, e) {
   return kill(this, pl, e);
 };
-protoOf(World).v14 = function (kind, x, y) {
+protoOf(World).n15 = function (kind, x, y) {
   return drop_0(this, kind, x, y, 0.0);
 };
-protoOf(World).w14 = function (pl, id, n) {
-  pl.rk_1.dp('part:' + id, fromInt(n));
-  pl.rk_1.dp('stat:pecas', fromInt(n));
+protoOf(World).o15 = function (pl, id, n) {
+  pl.rk_1.ep('part:' + id, fromInt(n));
+  pl.rk_1.ep('stat:pecas', fromInt(n));
   fire(this, pl, 'part', id, n);
 };
-protoOf(World).b15 = function (pl, n) {
-  if (pl.rk_1.t16(n) > 0) {
+protoOf(World).t15 = function (pl, n) {
+  if (pl.rk_1.l17(n) > 0) {
     levelUp(this, pl);
   }
 };
-protoOf(World).p1b = function (pl, amount) {
-  if (!pl.fn() || pl.rl_1 > 0 || pl.tl_1 > 0 || !(pl.pm_1 == null))
+protoOf(World).o1c = function (pl, amount) {
+  if (!pl.gn() || pl.sl_1 > 0 || pl.ul_1 > 0 || !(pl.qm_1 == null))
     return false;
-  if (pl.il_1 > 0) {
-    if (!pl.ml_1) {
-      pl.ml_1 = true;
-      pl.rk_1.dp('stat:esquivas', new Long(1, 0));
+  if (pl.jl_1 > 0) {
+    if (!pl.nl_1) {
+      pl.nl_1 = true;
+      pl.rk_1.ep('stat:esquivas', new Long(1, 0));
       fire(this, pl, 'dodge', '', 1);
       var tmp = pl.sk_1;
       var tmp_0 = pl.tk_1;
-      this.gn(tmp, tmp_0, VOID, World$damage$lambda(pl));
+      this.hn(tmp, tmp_0, VOID, World$damage$lambda(pl));
     }
     return false;
   }
-  if (pl.ll_1 > 0)
+  if (pl.ml_1 > 0)
     return false;
-  pl.xk_1 = pl.xk_1 - amount;
-  pl.ll_1 = 0.45;
-  pl.gm_1 = 0.0;
+  pl.yk_1 = pl.yk_1 - amount;
+  pl.ml_1 = 0.45;
+  pl.hm_1 = 0.0;
   var tmp_1 = pl.sk_1;
   var tmp_2 = pl.tk_1;
-  this.gn(tmp_1, tmp_2, VOID, World$damage$lambda_0(pl, amount));
-  if (pl.xk_1 <= 0) {
+  this.hn(tmp_1, tmp_2, VOID, World$damage$lambda_0(pl, amount));
+  if (pl.yk_1 <= 0) {
     fall(this, pl);
-    Missions_getInstance().f17(pl.rk_1);
+    Missions_getInstance().x17(pl.rk_1);
   }
   return true;
 };
-protoOf(World).q1b = function (kind, lvl, x, y, level, hordeId, mod) {
-  var k = getValue(Catalog_getInstance().cx_1, kind);
-  var q = level === 0 ? this.ih_1.qo(x, y) : this.ih_1.r10(level, x, y);
-  var e = new Enemy(this.so(), k, coerceAtLeast(lvl, 1), q[0], q[1], level, this.jh_1.p(k.ss_1), mod);
-  e.pq_1 = this.ih_1.b13(level);
-  e.or_1 = hordeId;
+protoOf(World).p1c = function (kind, lvl, x, y, level, hordeId, mod) {
+  var k = getValue(Catalog_getInstance().fx_1, kind);
+  var q = level === 0 ? this.ih_1.ro(x, y) : this.ih_1.j11(level, x, y);
+  var e = new Enemy(this.to(), k, coerceAtLeast(lvl, 1), q[0], q[1], level, this.jh_1.p(k.ts_1), mod);
+  e.qq_1 = this.ih_1.t13(level);
+  e.pr_1 = hordeId;
   // Inline function 'kotlin.collections.plusAssign' call
   this.lh_1.h(e);
   return e;
 };
-protoOf(World).g14 = function (kind, lvl, x, y, level, hordeId, mod, $super) {
+protoOf(World).y14 = function (kind, lvl, x, y, level, hordeId, mod, $super) {
   level = level === VOID ? 0 : level;
   hordeId = hordeId === VOID ? 0 : hordeId;
   mod = mod === VOID ? 0 : mod;
-  return $super === VOID ? this.q1b(kind, lvl, x, y, level, hordeId, mod) : $super.q1b.call(this, kind, lvl, x, y, level, hordeId, mod);
+  return $super === VOID ? this.p1c(kind, lvl, x, y, level, hordeId, mod) : $super.p1c.call(this, kind, lvl, x, y, level, hordeId, mod);
 };
-protoOf(World).ws = function (e, dx, dy) {
-  if (e.gq_1 > 0) {
-    var c = this.ih_1.r10(e.gq_1, e.eq_1 + dx, e.fq_1 + dy);
-    e.eq_1 = c[0];
-    e.fq_1 = c[1];
+protoOf(World).xs = function (e, dx, dy) {
+  if (e.hq_1 > 0) {
+    var c = this.ih_1.j11(e.hq_1, e.fq_1 + dx, e.gq_1 + dy);
+    e.fq_1 = c[0];
+    e.gq_1 = c[1];
     return true;
   }
-  if (e.cq_1.js_1.equals(Brain_FLYER_getInstance())) {
-    e.eq_1 = coerceIn(e.eq_1 + dx, 40.0, this.ih_1.on_1 - 40);
-    e.fq_1 = coerceIn(e.fq_1 + dy, 40.0, this.ih_1.pn_1 - 40);
+  if (e.dq_1.ks_1.equals(Brain_FLYER_getInstance())) {
+    e.fq_1 = coerceIn(e.fq_1 + dx, 40.0, this.ih_1.pn_1 - 40);
+    e.gq_1 = coerceIn(e.gq_1 + dy, 40.0, this.ih_1.qn_1 - 40);
     return true;
   }
-  if (!this.ih_1.vs(e.eq_1 + dx, e.fq_1 + dy)) {
-    e.eq_1 = e.eq_1 + dx;
-    e.fq_1 = e.fq_1 + dy;
+  if (!this.ih_1.ws(e.fq_1 + dx, e.gq_1 + dy)) {
+    e.fq_1 = e.fq_1 + dx;
+    e.gq_1 = e.gq_1 + dy;
     return true;
   }
   var tmp;
   // Inline function 'kotlin.math.abs' call
   if (Math.abs(dx) > 0.05) {
-    tmp = !this.ih_1.vs(e.eq_1 + dx, e.fq_1);
+    tmp = !this.ih_1.ws(e.fq_1 + dx, e.gq_1);
   } else {
     tmp = false;
   }
   if (tmp) {
-    e.eq_1 = e.eq_1 + dx;
+    e.fq_1 = e.fq_1 + dx;
     return false;
   }
   var tmp_0;
   // Inline function 'kotlin.math.abs' call
   if (Math.abs(dy) > 0.05) {
-    tmp_0 = !this.ih_1.vs(e.eq_1, e.fq_1 + dy);
+    tmp_0 = !this.ih_1.ws(e.fq_1, e.gq_1 + dy);
   } else {
     tmp_0 = false;
   }
   if (tmp_0) {
-    e.fq_1 = e.fq_1 + dy;
+    e.gq_1 = e.gq_1 + dy;
     return false;
   }
   return false;
 };
-protoOf(World).h14 = function (x, y) {
+protoOf(World).z14 = function (x, y) {
   // Inline function 'kotlin.collections.filter' call
   var tmp0 = this.kh_1.z2();
   // Inline function 'kotlin.collections.filterTo' call
@@ -21666,7 +21980,7 @@ protoOf(World).h14 = function (x, y) {
     while (_iterator__ex2g4s_0.k()) {
       var element_0 = _iterator__ex2g4s_0.l();
       var tmp_0 = sum;
-      sum = tmp_0 + element_0.rk_1.y14() | 0;
+      sum = tmp_0 + element_0.rk_1.q15() | 0;
     }
     tmp = sum / near.n() | 0;
   }
@@ -21679,9 +21993,9 @@ protoOf(World).h14 = function (x, y) {
     var iterator = near.j();
     if (!iterator.k())
       throw NoSuchElementException_init_$Create$_0();
-    var maxValue = iterator.l().rk_1.z14('story:i');
+    var maxValue = iterator.l().rk_1.r15('story:i');
     while (iterator.k()) {
-      var v = iterator.l().rk_1.z14('story:i');
+      var v = iterator.l().rk_1.r15('story:i');
       if (compareTo(maxValue, v) < 0) {
         maxValue = v;
       }
@@ -21692,17 +22006,17 @@ protoOf(World).h14 = function (x, y) {
     tmp_1 = coerceAtMost_1(convertToInt(tmp$ret$8), 6);
   }
   var story = tmp_1;
-  return coerceAtLeast(((base - 1 | 0) + this.ih_1.sn_1.m(this.ih_1.p11(x, y)).sz_1 | 0) + story | 0, 1);
+  return coerceAtLeast(((base - 1 | 0) + this.ih_1.tn_1.m(this.ih_1.h12(x, y)).k10_1 | 0) + story | 0, 1);
 };
-protoOf(World).r1b = function (m) {
-  var tmp0 = m.f16_1;
+protoOf(World).q1c = function (m) {
+  var tmp0 = m.x16_1;
   var tmp$ret$0;
   $l$block: {
     // Inline function 'kotlin.collections.firstOrNull' call
     var _iterator__ex2g4s = tmp0.j();
     while (_iterator__ex2g4s.k()) {
       var element = _iterator__ex2g4s.l();
-      if (element.w15_1 === 'district') {
+      if (element.o16_1 === 'district') {
         tmp$ret$0 = element;
         break $l$block;
       }
@@ -21710,11 +22024,11 @@ protoOf(World).r1b = function (m) {
     tmp$ret$0 = null;
   }
   var tmp0_safe_receiver = tmp$ret$0;
-  var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.x15_1;
+  var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.p16_1;
   var tmp2_elvis_lhs = tmp1_safe_receiver == null ? null : toIntOrNull(tmp1_safe_receiver);
   var tmp;
   if (tmp2_elvis_lhs == null) {
-    switch (m.a16_1) {
+    switch (m.s16_1) {
       case 'c4':
         tmp = 1;
         break;
@@ -21728,10 +22042,10 @@ protoOf(World).r1b = function (m) {
   } else {
     tmp = tmp2_elvis_lhs;
   }
-  var d = this.ih_1.sn_1.m(tmp);
-  return this.ih_1.qo(d.qz_1 - 300, d.rz_1 + 1150);
+  var d = this.ih_1.tn_1.m(tmp);
+  return this.ih_1.ro(d.i10_1 - 300, d.j10_1 + 1150);
 };
-protoOf(World).s1b = function (k, focus, count) {
+protoOf(World).r1c = function (k, focus, count) {
   var x = focus.sk_1;
   var y = focus.tk_1;
   var inductionVariable = 0;
@@ -21743,16 +22057,16 @@ protoOf(World).s1b = function (k, focus, count) {
       var tmp = focus.sk_1;
       // Inline function 'kotlin.math.cos' call
       var tmp$ret$0 = Math.cos(a);
-      var tmp_0 = coerceIn(tmp + tmp$ret$0 * (900 + imul(t, 25) | 0), 300.0, this.ih_1.on_1 - 300);
+      var tmp_0 = coerceIn(tmp + tmp$ret$0 * (900 + imul(t, 25) | 0), 300.0, this.ih_1.pn_1 - 300);
       var tmp_1 = focus.tk_1;
       // Inline function 'kotlin.math.sin' call
       var tmp$ret$1 = Math.sin(a);
-      var q = this.ih_1.qo(tmp_0, coerceIn(tmp_1 + tmp$ret$1 * (1000 + imul(t, 25) | 0), 300.0, this.ih_1.pn_1 - 300));
-      var b = this.ih_1.z12(q[0], q[1]);
+      var q = this.ih_1.ro(tmp_0, coerceIn(tmp_1 + tmp$ret$1 * (1000 + imul(t, 25) | 0), 300.0, this.ih_1.qn_1 - 300));
+      var b = this.ih_1.r13(q[0], q[1]);
       x = q[0];
       y = q[1];
     }
-     while ((dist(this, b.a10_1, b.b10_1, x, y) <= 330.0 + 220 || this.ih_1.jp(x, y) === 2 || dist(this, x, y, focus.sk_1, focus.tk_1) <= 600) && inductionVariable < 24);
+     while ((dist(this, b.s10_1, b.t10_1, x, y) <= 330.0 + 220 || this.ih_1.kp(x, y) === 2 || dist(this, x, y, focus.sk_1, focus.tk_1) <= 600) && inductionVariable < 24);
   // Inline function 'kotlin.math.max' call
   var b_0 = this.ai_1;
   var wave = Math.max(1, b_0);
@@ -21781,13 +22095,13 @@ protoOf(World).s1b = function (k, focus, count) {
   while (_iterator__ex2g4s_0.k()) {
     var element_0 = _iterator__ex2g4s_0.l();
     var tmp_3 = sum;
-    sum = tmp_3 + element_0.rk_1.y14() | 0;
+    sum = tmp_3 + element_0.rk_1.q15() | 0;
   }
   var lvl = sum / near.n() | 0;
-  var e = this.g14(k.gs_1, (lvl + wave | 0) - 1 | 0, x, y);
-  e.qr_1 = wave;
-  e.rr_1 = Balance_instance.d1b(wave, lvl);
-  e.wr_1 = k.ts_1;
+  var e = this.y14(k.hs_1, (lvl + wave | 0) - 1 | 0, x, y);
+  e.rr_1 = wave;
+  e.sr_1 = Balance_instance.c1c(wave, lvl);
+  e.xr_1 = k.us_1;
   var tmp_4 = e;
   // Inline function 'kotlin.collections.sumOf' call
   var sum_0 = 0;
@@ -21797,59 +22111,59 @@ protoOf(World).s1b = function (k, focus, count) {
     var tmp_5 = sum_0;
     sum_0 = tmp_5 + bestDps(this, element_1.rk_1);
   }
-  tmp_4.kq_1 = sum_0 / coerceAtMost_1(count, near.n()) * Balance_instance.b1b(wave) * (k.ks_1 / 1000);
-  e.lq_1 = e.kq_1;
-  e.sr_1 = Balance_instance.c1b(wave) * k.ls_1 / 24;
-  e.tr_1 = focus.hn();
+  tmp_4.lq_1 = sum_0 / coerceAtMost_1(count, near.n()) * Balance_instance.a1c(wave) * (k.ls_1 / 1000);
+  e.mq_1 = e.lq_1;
+  e.tr_1 = Balance_instance.b1c(wave) * k.ms_1 / 24;
+  e.ur_1 = focus.in();
   return e;
 };
-protoOf(World).y1b = function (dt) {
+protoOf(World).x1c = function (dt) {
   var out = LinkedHashMap_init_$Create$();
   var _iterator__ex2g4s = this.kh_1.z2().j();
   while (_iterator__ex2g4s.k()) {
     var pl = _iterator__ex2g4s.l();
-    pl.mm_1 = pl.mm_1 - dt;
-    var sendProfile = !(pl.rk_1.bp_1 === pl.lm_1) && pl.mm_1 <= 0;
+    pl.nm_1 = pl.nm_1 - dt;
+    var sendProfile = !(pl.rk_1.cp_1 === pl.mm_1) && pl.nm_1 <= 0;
     if (sendProfile) {
-      pl.lm_1 = pl.rk_1.bp_1;
-      pl.mm_1 = 0.5;
+      pl.mm_1 = pl.rk_1.cp_1;
+      pl.nm_1 = 0.5;
     }
-    var tmp2 = pl.hn();
+    var tmp2 = pl.in();
     // Inline function 'kotlin.collections.set' call
-    var value = this.z1b(pl, sendProfile);
+    var value = this.y1c(pl, sendProfile);
     out.a3(tmp2, value);
   }
   this.ji_1.j3();
   return out;
 };
-protoOf(World).u1b = function (me) {
+protoOf(World).t1c = function (me) {
   var t = 0.0;
   var _iterator__ex2g4s = this.lh_1.j();
   $l$loop: while (_iterator__ex2g4s.k()) {
     var e = _iterator__ex2g4s.l();
-    if (e.fs())
+    if (e.gs())
       continue $l$loop;
-    var d = dist(this, e.eq_1, e.fq_1, me.sk_1, me.tk_1);
+    var d = dist(this, e.fq_1, e.gq_1, me.sk_1, me.tk_1);
     if (d < 800)
-      t = t + (e.cq_1.js_1.equals(Brain_BOSS_getInstance()) ? 0.55 : e.cq_1.js_1.equals(Brain_MINIBOSS_getInstance()) ? 0.36 : !(e.iq_1 === 0) || e.cq_1.js_1.equals(Brain_TANK_getInstance()) ? 0.13 : 0.085) * (1 - d / 900);
+      t = t + (e.dq_1.ks_1.equals(Brain_BOSS_getInstance()) ? 0.55 : e.dq_1.ks_1.equals(Brain_MINIBOSS_getInstance()) ? 0.36 : !(e.jq_1 === 0) || e.dq_1.ks_1.equals(Brain_TANK_getInstance()) ? 0.13 : 0.085) * (1 - d / 900);
   }
-  if (!(this.ci_1 == null) && dist(this, ensureNotNull(this.ci_1).f1b_1, ensureNotNull(this.ci_1).g1b_1, me.sk_1, me.tk_1) < 1600)
+  if (!(this.ci_1 == null) && dist(this, ensureNotNull(this.ci_1).e1c_1, ensureNotNull(this.ci_1).f1c_1, me.sk_1, me.tk_1) < 1600)
     t = t + 0.25;
   // Inline function 'kotlin.math.min' call
-  var b = t + (me.fn() ? 0.25 * (1 - me.xk_1 / me.rk_1.cp()) * (t > 0.05 ? 1 : 0) : 0.3);
+  var b = t + (me.gn() ? 0.25 * (1 - me.yk_1 / me.rk_1.dp()) * (t > 0.05 ? 1 : 0) : 0.3);
   return Math.min(1.0, b);
 };
-protoOf(World).z1b = function (me, withProfile) {
+protoOf(World).y1c = function (me, withProfile) {
   return json(World$snapshot$lambda(this, me, withProfile));
 };
 function catalogJson() {
-  return Catalog_getInstance().nz();
+  return Catalog_getInstance().f10();
 }
 function mapJson() {
-  return City_getInstance().w16().nz();
+  return City_getInstance().o17().f10();
 }
 function routeOf(x1, y1, x2, y2) {
-  var w = City_getInstance().w16().d13(x1, y1, x2, y2, 400000);
+  var w = City_getInstance().o17().v13(x1, y1, x2, y2, 400000);
   var out = new Float64Array(imul(w.n(), 2));
   // Inline function 'kotlin.collections.forEachIndexed' call
   var index = 0;
@@ -21865,12 +22179,16 @@ function routeOf(x1, y1, x2, y2) {
   return out;
 }
 function noiseAt(x, y, size, s) {
-  return City_getInstance().w16().x11(x, y, size, s);
+  return City_getInstance().o17().p12(x, y, size, s);
+}
+function precoTurbinar(arma, nivel) {
+  var w = getValue(Catalog_getInstance().dy_1, arma);
+  return json(precoTurbinar$lambda(w, nivel));
 }
 function LocalWorld$act$lambda($r) {
   return function ($this$json) {
-    $this$json.ez('ok', $r.j18_1);
-    $this$json.dy('message', $r.k18_1);
+    $this$json.oz('ok', $r.i19_1);
+    $this$json.ny('message', $r.j19_1);
     return Unit_instance;
   };
 }
@@ -21878,14 +22196,14 @@ function LocalWorld$save$lambda$lambda(this$0) {
   return function ($this$obj) {
     // Inline function 'kotlin.collections.forEach' call
     // Inline function 'kotlin.collections.iterator' call
-    var _iterator__ex2g4s = this$0.a1c_1.wo_1.t().j();
+    var _iterator__ex2g4s = this$0.z1c_1.xo_1.t().j();
     while (_iterator__ex2g4s.k()) {
       var element = _iterator__ex2g4s.l();
       // Inline function 'kotlin.collections.component1' call
       var k = element.u();
       // Inline function 'kotlin.collections.component2' call
       var v = element.v();
-      $this$obj.ey(k, v);
+      $this$obj.oy(k, v);
     }
     return Unit_instance;
   };
@@ -21894,64 +22212,88 @@ function LocalWorld$save$lambda$lambda_0(this$0) {
   return function ($this$obj) {
     // Inline function 'kotlin.collections.forEach' call
     // Inline function 'kotlin.collections.iterator' call
-    var _iterator__ex2g4s = this$0.a1c_1.xo_1.t().j();
+    var _iterator__ex2g4s = this$0.z1c_1.yo_1.t().j();
     while (_iterator__ex2g4s.k()) {
       var element = _iterator__ex2g4s.l();
       // Inline function 'kotlin.collections.component1' call
       var k = element.u();
       // Inline function 'kotlin.collections.component2' call
       var v = element.v();
-      $this$obj.dy(k, v);
+      $this$obj.ny(k, v);
     }
     return Unit_instance;
   };
 }
 function LocalWorld$save$lambda(this$0) {
   return function ($this$json) {
-    $this$json.fy('n');
-    $this$json.cy(LocalWorld$save$lambda$lambda(this$0));
-    $this$json.fy('s');
-    $this$json.cy(LocalWorld$save$lambda$lambda_0(this$0));
+    $this$json.py('n');
+    $this$json.my(LocalWorld$save$lambda$lambda(this$0));
+    $this$json.py('s');
+    $this$json.my(LocalWorld$save$lambda$lambda_0(this$0));
     return Unit_instance;
   };
 }
 function LocalWorld(id, name, nowMs, seed) {
-  this.a1c_1 = Companion_instance_1.u17(id, name);
-  this.b1c_1 = new World(numberToLong(nowMs), seed);
+  this.z1c_1 = Companion_instance_1.q18(id, name);
+  this.a1d_1 = new World(numberToLong(nowMs), seed);
 }
 protoOf(LocalWorld).loadNumber = function (k, v) {
-  var tmp0 = this.a1c_1.wo_1;
+  var tmp0 = this.z1c_1.xo_1;
   // Inline function 'kotlin.collections.set' call
   var value = numberToLong(v);
   tmp0.a3(k, value);
 };
 protoOf(LocalWorld).loadText = function (k, v) {
   // Inline function 'kotlin.collections.set' call
-  this.a1c_1.xo_1.a3(k, v);
+  this.z1c_1.yo_1.a3(k, v);
 };
 protoOf(LocalWorld).start = function () {
-  this.b1c_1.v1b(this.a1c_1);
+  this.a1d_1.u1c(this.z1c_1);
 };
 protoOf(LocalWorld).command = function (cmd) {
-  return this.b1c_1.w1b(this.a1c_1.uo_1, cmd);
+  return this.a1d_1.v1c(this.z1c_1.vo_1, cmd);
 };
 protoOf(LocalWorld).tick = function (dt, nowMs) {
-  return this.b1c_1.x1b(dt, numberToLong(nowMs));
+  return this.a1d_1.w1c(dt, numberToLong(nowMs));
 };
 protoOf(LocalWorld).snapshot = function (dt) {
-  var tmp0_elvis_lhs = this.b1c_1.y1b(dt).i1(this.a1c_1.uo_1);
+  var tmp0_elvis_lhs = this.a1d_1.x1c(dt).i1(this.z1c_1.vo_1);
   return tmp0_elvis_lhs == null ? '{}' : tmp0_elvis_lhs;
 };
 protoOf(LocalWorld).act = function (action, arg, arg2) {
-  var r = Rules_instance.n18(this.a1c_1, action, arg, arg2);
+  var r = Rules_instance.m19(this.z1c_1, action, arg, arg2);
   return json(LocalWorld$act$lambda(r));
 };
 protoOf(LocalWorld).profileJson = function () {
-  return this.a1c_1.nz();
+  return this.z1c_1.f10();
 };
 protoOf(LocalWorld).save = function () {
   return json(LocalWorld$save$lambda(this));
 };
+function precoTurbinar$lambda$lambda($w, $nivel) {
+  return function ($this$obj) {
+    // Inline function 'kotlin.collections.forEach' call
+    // Inline function 'kotlin.collections.iterator' call
+    var _iterator__ex2g4s = Rules_instance.l19($w, $nivel).t().j();
+    while (_iterator__ex2g4s.k()) {
+      var element = _iterator__ex2g4s.l();
+      // Inline function 'kotlin.collections.component1' call
+      var k = element.u();
+      // Inline function 'kotlin.collections.component2' call
+      var q = element.v();
+      $this$obj.oy(k, q);
+    }
+    return Unit_instance;
+  };
+}
+function precoTurbinar$lambda($w, $nivel) {
+  return function ($this$json) {
+    $this$json.oy('coins', Rules_instance.k19($w, $nivel));
+    $this$json.py('parts');
+    $this$json.my(precoTurbinar$lambda$lambda($w, $nivel));
+    return Unit_instance;
+  };
+}
 function umPorVez(dono, faz) {
   return faz();
 }
@@ -21967,6 +22309,7 @@ export {
   mapJson as mapJson,
   routeOf as routeOf,
   noiseAt as noiseAt,
+  precoTurbinar as precoTurbinar,
   LocalWorld as LocalWorld,
 };
 //endregion

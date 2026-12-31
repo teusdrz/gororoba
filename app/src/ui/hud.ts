@@ -1,4 +1,6 @@
-import { catalog, city, powerBy, enemyBy, type Mission, type Profile } from '../core';
+import { catalog, city, powerBy, enemyBy, MESTRE, nivelDe, prestigioDe, type Mission, type Profile } from '../core';
+import { CORES } from '../art/prestigio';
+import { cerimonia, molduraViva, viuPrestigio } from './prestigio';
 import { NPC } from '../art/npc';
 import { regionAt } from '../art/ground';
 import { sound } from '../audio/audio';
@@ -19,7 +21,7 @@ const seen = { get: () => { try { return sessionStorage.getItem(seenKey); } catc
 
 /** Painel sobre o jogo: vida, missão, poderes, falas, avisos e tutorial. */
 export class Hud {
-  el: HTMLElement; private off: () => void; private heart = h('i'); private hp = h('span'); private xp = h('i'); private lvl = h('span', { class: 'lv' }); private coins = h('span'); private goal = h('button', { class: 'alvo' }); private combo = h('div', { class: 'combo', hidden: true }); private comboN = 0; private face = h('div', { class: 'retrato' }); private faceKey = '';
+  el: HTMLElement; private off: () => void; private heart = h('i'); private hp = h('span'); private xp = h('i'); private lvl = h('span', { class: 'lv' }); private coins = h('span'); private goal = h('button', { class: 'alvo' }); private combo = h('div', { class: 'combo', hidden: true }); private comboN = 0; private face = h('div', { class: 'retrato' }); private faceKey = ''; private prest = -1;
   private acao = h('button', { class: 'acao', hidden: true }); private acaoKey = ''; private quadro = h('div', { class: 'quadro', role: 'status', hidden: true }); private quadroKey = ''; private quadroT = h('b', { class: 'tempo' }); private quadroS = h('span');
   private boss = h('div', { class: 'chefe', hidden: true }); private pw: { b: HTMLButtonElement; id: string; cd: HTMLElement; max: number }[] = []; private shop: HTMLButtonElement; private talkEl: HTMLElement | null = null; private queue: { npc: string; text: string }[] = []; private tip: HTMLElement | null = null; private tut = 0; private tutCount = 0; private playT = 0; private nextRest = 90 * 60; private n = 0;
   private evento!: CartaoEvento; private mic: BotaoVoz | null; private map = h('canvas', { 'aria-hidden': 'true' }); private clock = h('canvas', { class: 'hora', width: 102, height: 102, 'aria-hidden': 'true' }); private clockKey = '';
@@ -57,13 +59,10 @@ export class Hud {
 
   private last = ''; private shopKey = '';
   private profile(p: Profile) {
-    this.lvl.textContent = String(p.level); this.xp.style.width = `${(100 * p.xp) / p.xpNext}%`; this.coins.textContent = fmt(p.coins); const m = p.story, g = goalText(m); const k = `${m.key}${m.step}${m.have}`;
+    this.lvl.textContent = String(nivelDe(p.level)); this.xp.style.width = `${(100 * p.xp) / p.xpNext}%`; this.coins.textContent = fmt(p.coins); const m = p.story, g = goalText(m); const k = `${m.key}${m.step}${m.have}`;
     if (k !== this.last) { this.last = k; this.goal.replaceChildren(h('b', null, m.title), h('span', null, `${g.text} (${Math.min(m.have, g.amount)}/${g.amount})`)); }
     if (p.look !== this.faceKey) { this.faceKey = p.look; const a = actor(p.look, 96, 112, { lookX: 0.25, lookY: 0.05, noShadow: true }); this.face.replaceChildren(a); }
-    const stars = Math.min(8, Math.floor(p.level / 25)); const prestige = stars >= 3 ? 'gold' : stars >= 2 ? 'silver' : stars >= 1 ? 'bronze' : '';
-    this.face.className = `retrato ${prestige}`; this.lvl.className = `lv ${prestige}`;
-    const btn = this.face.parentElement!; btn.querySelectorAll('.estrela-hud').forEach((s) => s.remove());
-    for (let i = 0; i < stars; i++) { const a = (2 * Math.PI * i / Math.max(stars, 1)) - Math.PI / 2, r = 31, cx = 28 + r * Math.cos(a) - 5.5, cy = 28 + r * Math.sin(a) - 5.5; btn.append(h('span', { class: 'estrela-hud', style: `left:${cx.toFixed(1)}px;top:${cy.toFixed(1)}px;animation-delay:${(i * 0.3).toFixed(1)}s` })); }
+    const q0 = prestigioDe(p.level); if (q0 !== this.prest) { this.prest = q0; const btn = this.face.parentElement!; btn.querySelector('.moldura')?.remove(); this.el.classList.toggle('com-prestigio', q0 > 0); this.face.className = 'retrato'; this.lvl.className = `lv ${q0 === MESTRE ? 'mestre' : ''}`; if (q0) { const g = innerWidth >= 760 && innerHeight > 480; this.el.classList.toggle('aro-g', g); this.face.after(g ? molduraViva(q0, 37, 164) : molduraViva(q0, 29, 128)); this.el.style.setProperty('--prest', CORES[q0 - 1]); } }
     p.powers.forEach((id, i) => { const q = this.pw[i], n = p.poderes?.find((w) => w.id === id)?.lvl ?? 1, k = `${id}:${n}`; if (q.id === k) return; q.id = k; q.b.replaceChildren(pic('poder', id, i ? 44 : 56), n > 1 ? h('span', { class: `nv e${Math.floor((n - 1) / 3)}` }, n) : '', q.cd); q.b.setAttribute('aria-label', powerBy.get(id)?.name ?? `Poder ${i + 1}`); q.b.style.width = q.b.style.height = i ? '60px' : '78px'; });
     const can = catalog.weapons.some((w) => w.id !== 'vassoura' && !num(`wpn:${w.id}`) && p.level >= w.lvl && p.coins >= w.price && Object.entries(w.recipe).every(([a, b]) => num(`part:${a}`) >= b)); const sk = p.weapon + can; if (sk !== this.shopKey) { this.shopKey = sk; this.shop.replaceChildren(pic('arma', p.weapon, 44)); this.shop.classList.toggle('chama', can); }
   }
@@ -95,6 +94,7 @@ export class Hud {
 
   private banner(title: string, sub = '') { this.el.querySelectorAll('.aviso').forEach((n) => n.remove()); const el = h('div', { class: 'aviso' }, h('div', { class: 'tit' }, title), sub ? h('span', { class: 'chip' }, sub) : null); this.el.append(el); setTimeout(() => el.remove(), 2700); }
   private event(e: (string | number)[]) {
+    if (e[0] === 'prest' && e[1] === S.profile?.id) { viuPrestigio(e[1] as string, e[2] as number); setTimeout(() => cerimonia(e[2] as number), 350); return; }
     if (this.evento.event(e)) return;
     if (e[0] === 'msg') { const [, k, text, extra] = e as string[]; if (this.tut < 6 && (k === 'place' || k === 'base' || k === 'horde')) toast(text); else if (k === 'place') this.banner(text, 'Lugar novo, +5 moedas'); else if (k === 'base') this.banner('Base aberta', text); else if (k === 'boss') { this.banner(text, `Apareceu em: ${extra}`); sound.sfx('horde'); } else if (k === 'raid') { this.banner(`Invasão ${extra}!`, text); sound.sfx('horde'); } else if (k === 'duel') { toast(text, 3000); sound.sfx('horde'); } else if (k === 'horde') { this.banner('Horda!', extra); sound.sfx('horde'); } else if (k === 'wave') toast(text); else if (k === 'hordewin') { this.banner('Horda vencida', `${extra} moedas`); sound.sfx('mission'); } else if (k === 'festa') toast(text, 3000, extra ? jogoPic(extra, 34) : undefined); else if (k === 'left') toast(`${text} saiu do mundo`); else if (k === 'combo') toast(`${text} Moeda extra!`, 1400); else if (k === 'no') { toast(text); sound.sfx('no'); } }
     if (e[0] === 'mission') { const story = e[1] === 1; if (story) { this.banner('Missão cumprida', `${e[3]} moedas, ${e[4]} XP`); this.queue.push({ npc: e[5] as string, text: e[6] as string }); setTimeout(() => this.story(), 2200); } else toast(`Bico feito! +${e[3]} moedas`); sound.sfx('mission'); }

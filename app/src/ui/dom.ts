@@ -1,7 +1,7 @@
 import { drawHero, parseLook, type Pose } from '../art/hero';
 import { drawFoe } from '../art/foes';
 import { drawNpc } from '../art/npc';
-import { armReady, fitArm, weapons } from '../art/arms';
+import { armReady, fitArm, weapons, type Vida } from '../art/arms';
 import { coin, parts } from '../art/items';
 import { comPoderes } from '../art/efeitos';
 import { iconesPoder } from '../art/icones-poder';
@@ -45,8 +45,8 @@ export function jogoPic(chave: string, size: number, chapa = true) {
   paint(); for (const q of [250, 900, 2500]) setTimeout(() => { if (cv.isConnected || q < 900) paint(); }, q); return cv;
 }
 /** Arma em destaque para o cartão da Oficina: balança de leve e sai da mão de quem segura. */
-export function weaponPic(id: string, w: number, hh: number) {
-  const { cv, c } = sheet(w, hh); animate(cv, (t) => { c.setTransform(ratio, 0, 0, ratio, 0, 0); c.clearRect(0, 0, w, hh); begin(c); c.translate(w * 0.5, hh * 0.855); c.fillStyle = INK; c.beginPath(); c.ellipse(0, 0, w * 0.33, 9, 0, 0, 7); c.fill(); c.translate(0, Math.sin(t * 1.6) * 3 - hh * 0.29); fitArm(c, id, w - 34, hh * 0.56, -0.62 + Math.sin(t * 1.3) * 0.035, 2.6); }); return cv;
+export function weaponPic(id: string, w: number, hh: number, vida?: () => Vida) {
+  const { cv, c } = sheet(w, hh); animate(cv, (t) => { c.setTransform(ratio, 0, 0, ratio, 0, 0); c.clearRect(0, 0, w, hh); begin(c); c.translate(w * 0.5, hh * 0.855); c.fillStyle = INK; c.beginPath(); c.ellipse(0, 0, w * 0.33, 9, 0, 0, 7); c.fill(); c.translate(0, Math.sin(t * 1.6) * 3 - hh * 0.29); fitArm(c, id, w - 34, hh * 0.56, -0.62 + Math.sin(t * 1.3) * 0.035, 2.6, t, vida?.()); }); return cv;
 }
 export const price = (n: number, size = 22) => h('span', { class: 'preco' }, pic('moeda', 1, size), fmt(n));
 export const fmt = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1).replace('.', ',')} mi` : n.toLocaleString('pt-BR'));

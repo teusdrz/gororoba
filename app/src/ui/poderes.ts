@@ -1,4 +1,5 @@
 import { catalog, powerBy, type MyPower, type Preset } from '../core';
+import { novidade } from '../art/roteiros';
 import { Palco } from '../game/palco';
 import { animate, fmt, h, ico, pic, price, sheet } from './dom';
 import { sound } from '../audio/audio';
@@ -20,13 +21,14 @@ const cenas = new Map<string, ReturnType<typeof palcoPic>>(); const vendo = new 
 /** Cartão de um poder, com a prévia, os números de agora e do próximo nível e o botão de subir. */
 export function cartaPoder(p: MyPower, i: number, look: string, moedas: number, subir: (id: string) => Promise<boolean>, redesenha: () => void) {
   const q = powerBy.get(p.id); if (!q) return null; const chave = `${p.id}|${look}`, ver = vendo.get(p.id) ?? p.lvl; let cena = cenas.get(chave); if (!cena) { cena = palcoPic(look, p.id, ver, 440, 244); if (cenas.size > 5) cenas.clear(); cenas.set(chave, cena); } cena.troca(p.id, ver);
-  const max = p.cost < 0, prox = [4, 7, 10].find((n) => n > p.lvl), degraus = [...new Set([p.lvl, 4, 7, 10].filter((n) => n >= p.lvl))];
+  const max = p.cost < 0, degraus = Array.from({ length: 11 - p.lvl }, (_, k) => p.lvl + k), traz = novidade(p.id, Math.max(ver, 2));
   return h('div', { class: 'carta poder' },
     h('div', { class: 'palquinho' }, cena.el, h('span', { class: 'chip branco grau' }, `Nível ${p.lvl}`, estrelas(evo(p.lvl))), h('span', { class: 'chip botao' }, i ? 'Botão pequeno' : 'Botão grande')),
-    degraus.length > 1 ? h('div', { class: 'espiar' }, h('span', null, 'Espiar:'), degraus.map((n) => h('button', { 'aria-pressed': String(n === ver), onclick: () => { sound.sfx('tap'); if (n === p.lvl) vendo.delete(p.id); else vendo.set(p.id, n); redesenha(); } }, n === p.lvl ? 'Agora' : `Nível ${n}`))) : null,
+    degraus.length > 1 ? h('div', { class: 'espiar' }, h('span', null, 'Espiar:'), degraus.map((n) => h('button', { 'aria-pressed': String(n === ver), onclick: () => { sound.sfx('tap'); if (n === p.lvl) vendo.delete(p.id); else vendo.set(p.id, n); redesenha(); } }, n === p.lvl ? 'Agora' : n === 10 ? '10 ★' : String(n)))) : null,
+    ver > 1 ? h('p', { class: 'traz' }, h('b', null, `Nível ${ver}: `), traz) : null,
     h('div', { class: 'linha', style: 'align-items:flex-start;margin-top:12px' }, h('div', { class: 'icone' }, pic('poder', p.id, 54)), h('div', { class: 'sp' }, h('h3', null, q.name), h('p', { class: 'sub', style: 'margin-top:3px' }, q.desc))),
     h('div', { class: 'ficha' }, p.ficha.map(([nome, agora, depois]) => h('div', null, h('span', null, nome), h('b', null, agora), !max && depois !== agora ? h('b', { class: 'sobe' }, ico('seta', 2.6), depois) : null))),
-    max ? h('div', { class: 'cheio' }, 'Poder no máximo') : [prox ? h('p', { class: 'sub', style: 'margin:0 0 10px;font-weight:640' }, prox === p.lvl + 1 ? 'No próximo nível ele evolui: maior, mais forte e com visual novo.' : `Evolui no nível ${prox}, com visual novo.`) : null,
+    max ? h('div', { class: 'cheio' }, 'Poder no máximo') : [h('p', { class: 'sub', style: 'margin:0 0 10px;font-weight:640' }, p.lvl === 9 ? `O último nível solta o final: ${novidade(p.id, 10)}!` : `No nível ${p.lvl + 1} entra: ${novidade(p.id, p.lvl + 1)}.`),
       h('button', { class: 'b', style: 'width:100%', disabled: moedas < p.cost, 'aria-label': `Subir ${q.name} para o nível ${p.lvl + 1} por ${p.cost} moedas`, onclick: async (e: MouseEvent) => { const b = e.currentTarget as HTMLButtonElement; b.disabled = true; vendo.delete(p.id); if (!(await subir(p.id))) b.disabled = moedas < p.cost; } }, moedas < p.cost ? `Faltam ${fmt(p.cost - moedas)}` : `Subir para o nível ${p.lvl + 1}`, price(p.cost, 22))]);
 }
 /** Os dois poderes de um personagem da loja: toque em um para ver a animação dele. */

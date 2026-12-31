@@ -9,6 +9,10 @@ export function somPoder(ac: AC, o: AudioNode, t: number, id: string, osc: Osc, 
   const treme = (ty: OscillatorType, f: number, d: number, g: number, vib: number, amp: number, at = 0) => { const q = osc(ac, o, ty, f, t + at, d, g), n = Math.max(4, Math.round(d * 60)), v = new Float32Array(n); for (let i = 0; i < n; i++) v[i] = Math.max(20, f + Math.sin((i / 60) * vib * 6.283) * amp); q.frequency.setValueCurveAtTime(v, t + at, d * 0.95); };
   const ruido = (d: number, g: number, tipo: BiquadFilterType, f: number, q = 1, to = f, at = 0) => hiss(ac, o, t + at, d, g, tipo, f, q, to);
   switch (id) {
+    // níveis altos e prestígio
+    case 'final': ruido(0.9, 0.5, 'lowpass', 2200, 1, 60); desce('sine', 170, 26, 0.9, 0.6); desce('sawtooth', 110, 40, 0.5, 0.16); notas('sawtooth', [262, 330, 392, 523, 659], 0.045, 0.8, 0.05); notas('sine', [1047, 1319, 1568, 2093], 0.07, 0.7, 0.06); break;
+    case 'prestigio': [[262, 0], [330, 0], [392, 0], [392, 0.26], [494, 0.26], [587, 0.26], [523, 0.52], [659, 0.52], [784, 0.52], [1047, 0.52], [698, 0.98], [880, 0.98], [1047, 0.98], [784, 1.3], [1047, 1.3], [1319, 1.3], [1568, 1.3]].forEach(([f, q]) => { osc(ac, o, 'sawtooth', f, t + q, q > 1.2 ? 1.3 : 0.4, 0.05); osc(ac, o, 'triangle', f / 2, t + q, q > 1.2 ? 1.3 : 0.44, 0.1); }); [0, 0.26, 0.52, 0.98, 1.3].forEach((q) => ruido(0.2, 0.3, 'lowpass', 900, 1, 80, q)); ruido(1.1, 0.12, 'highpass', 5200, 1, 8200, 1.3); break;
+    case 'ficha': notas('triangle', [988, 1319], 0.07, 0.34, 0.16); notas('sine', [1976, 2637], 0.07, 0.4, 0.07); break;
     // ar, água e fogo
     case 'vento': ruido(0.32, 0.2, 'bandpass', 420, 1.3, 1900); break;
     case 'enche': desce('sine', 150, 420, 0.22, 0.2); ruido(0.2, 0.08, 'bandpass', 900, 2, 2400); break;

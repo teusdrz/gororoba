@@ -4,6 +4,7 @@ export declare function catalogJson(): string;
 export declare function mapJson(): string;
 export declare function routeOf(x1: number, y1: number, x2: number, y2: number): Float64Array;
 export declare function noiseAt(x: number, y: number, size: number, s: number): number;
+export declare function precoTurbinar(arma: string, nivel: number): string;
 export declare class LocalWorld {
     constructor(id: string, name: string, nowMs: number, seed: number);
     loadNumber(k: string, v: number): void;

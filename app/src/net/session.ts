@@ -2,7 +2,8 @@ import { city, LocalWorld, type Profile } from '../core';
 import { api, SERVER, type Ticket } from './api';
 
 /** id, nome, x, y, z, ângulo, estado, vida, nível, arma, visual, golpes, sinais, fala. */
-export type P = [string, string, number, number, number, number, number, number, number, string, string, number, number, number];
+/** Os três últimos só vêm do servidor novo: arma de ouro, rastro e nível da arma. */
+export type P = [string, string, number, number, number, number, number, number, number, string, string, number, number, number, number?, string?, number?];
 /** id, tipo, x, y, z, ângulo, estado, vida, nível, pele, sinais, reforço (1 capacete, 2 fúria, 3 gigante), marca de poder (selos.ts). */
 export type E = [number, string, number, number, number, number, number, number, number, number, number, number, number];
 export interface Snap {

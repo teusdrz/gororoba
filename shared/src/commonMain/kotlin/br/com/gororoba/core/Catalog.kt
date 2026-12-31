@@ -17,7 +17,8 @@ data class Weapon(
     val effect: Effect, val rarity: Rarity, val minLevel: Int, val price: Int, val recipe: Map<String, Int>,
 )
 
-data class Upgrade(val id: String, val name: String, val desc: String, val baseCost: Int, val max: Int)
+/** `caro` = pontos a partir dos quais cada compra passa de um milhão. `passo` = parte do que a pessoa já tem que entra em cada compra. */
+data class Upgrade(val id: String, val name: String, val desc: String, val baseCost: Int, val max: Int, val caro: Int = Int.MAX_VALUE, val passo: Double = 0.0)
 
 data class Cosmetic(
     val id: String, val slot: String, val name: String,
@@ -183,11 +184,11 @@ object Catalog {
     val powerById = powers.associateBy { it.id }
 
     val upgrades = listOf(
-        Upgrade("vida", "Vida", "Aguenta mais pancada", 20, 9999),
-        Upgrade("forca", "Força", "Bate mais forte", 25, 9999),
+        Upgrade("vida", "Vida", "Aguenta mais pancada", 20, 71_500, 7_140, 0.10),
+        Upgrade("forca", "Força", "Bate mais forte", 25, 9999, 1000, 0.03),
         Upgrade("sorte", "Sorte", "Mais crítico e mais tesouro", 30, 40),
         Upgrade("pernas", "Pernas", "Corre mais rápido", 30, 25),
-        Upgrade("poder", "Poder", "Poderes mais fortes", 30, 9999),
+        Upgrade("poder", "Poder", "Poderes mais fortes", 30, 9999, 1000, 0.03),
     )
     val upgradeById = upgrades.associateBy { it.id }
 
@@ -469,6 +470,8 @@ object Catalog {
             }
         }
         arr("upgrades", upgrades) { obj { s("id", it.id); s("name", it.name); s("desc", it.desc); n("max", it.max) } }
+        arr("emblemas", Prestigio.emblemas) { obj { s("id", it.id); s("name", it.name); s("desc", it.desc) } }
+        arr("rastros", Prestigio.rastros) { obj { s("id", it.id); s("name", it.name); s("desc", it.desc); n("desde", it.desde) } }
         arr("cosmetics", cosmetics) { obj { s("id", it.id); s("slot", it.slot); s("name", it.name); s("rarity", it.rarity.name.lowercase()); n("strength", it.strengthBonus); n("health", it.healthBonus); n("price", it.price); n("cloth", it.cloth); n("lvl", it.minLevel) } }
         arr("enemies", enemies + bichos) { obj { s("id", it.id); s("name", it.name); n("h", it.height); n("w", it.width); b("boss", it.brain == Brain.BOSS); b("raid", it.raid != null); b("miniboss", it.brain == Brain.MINIBOSS); b("zombie", it.zombie); b("fly", it.brain == Brain.FLYER) } }
         arr("achievements", achievements) { obj { s("id", it.id); s("stat", it.stat); s("name", it.name); s("text", it.text) } }

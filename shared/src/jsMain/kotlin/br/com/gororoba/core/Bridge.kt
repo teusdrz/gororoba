@@ -19,6 +19,11 @@ fun routeOf(x1: Double, y1: Double, x2: Double, y2: Double): DoubleArray { val w
 @JsName("noiseAt")
 fun noiseAt(x: Double, y: Double, size: Double, s: Int): Double = City.map.noise(x, y, size, s)
 
+/** Moedas e peças para turbinar uma arma que está neste nível. */
+@JsExport
+@JsName("precoTurbinar")
+fun precoTurbinar(arma: String, nivel: Int): String { val w = Catalog.allWeaponById.getValue(arma); return json { n("coins", Rules.weaponUpCost(w, nivel)); key("parts"); obj { Rules.weaponUpParts(w, nivel).forEach { (k, q) -> n(k, q) } } } }
+
 /** Partida sem internet (modo visitante e treino). */
 @JsExport
 class LocalWorld(id: String, name: String, nowMs: Double, seed: Int) {

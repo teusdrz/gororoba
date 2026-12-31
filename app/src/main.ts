@@ -12,7 +12,8 @@ import { OnlineSession, type Session } from './net/session';
 import { auth } from './ui/auth';
 import { actor, fmt, h, ico, logo, modal, pic, poster, toast } from './ui/dom';
 import { Hud } from './ui/hud';
-import { ajustes, amigos, atelie, goalText, guia, mapa, missoes, oficina, treco, type Nav, type Panel } from './ui/panels';
+import { ajustes, amigos, atelie, goalText, guia, mapa, minha, missoes, oficina, treco, type Nav, type Panel } from './ui/panels';
+import { estreia, rotuloNivel } from './ui/prestigio';
 import { ligaVoz, painelVoz } from './ui/voz';
 import { act, DEMO, loadProfile, S, setProfile, tierReady } from './ui/state';
 
@@ -55,11 +56,11 @@ function home() {
   const round = (icon: string, label: string, id: Panel) => h('button', { class: 'redondo', 'aria-label': label, onclick: click(() => openPanel(id)) }, ico(icon));
   const el = h('div', { 'data-casa': '1', style: 'position:absolute;inset:0' }, h('section', { class: 'tela enter', style: `background-color:var(${c});padding-bottom:calc(120px + var(--sb))` }, h('div', { class: 'meio', style: 'display:flex;flex-direction:column;min-height:100%' },
     h('header', { class: 'linha', style: 'justify-content:space-between;position:relative' }, round('ajuste', 'Ajustes', 'ajustes'), h('span', { class: 'saldo', style: 'position:absolute;left:50%;transform:translateX(-50%)' }, pic('moeda', 1, 30), fmt(p.coins)), round('mapa', 'Mapa', 'mapa')),
-    h('div', { style: 'text-align:center;margin:18px 0 0' }, logo(Math.min(50, innerWidth * 0.118)), h('div', { class: 'linha', style: 'justify-content:center;margin-top:10px;gap:7px' }, h('span', { class: 'chip branco' }, p.name), h('span', { class: 'chip' }, `Nível ${p.level}`))),
-    h('button', { 'aria-label': 'Ver meu treco', style: 'display:grid;place-items:center;flex:1;margin:0 -10px -34px;min-height:280px', onclick: click(() => openPanel('treco')) }, actor(() => S.profile?.look ?? p.look, 430, Math.min(480, Math.max(270, innerHeight * 0.47)), { weapon: p.weapon })),
+    h('div', { style: 'text-align:center;margin:18px 0 0' }, logo(Math.min(50, innerWidth * 0.118)), h('div', { class: 'linha', style: 'justify-content:center;margin-top:10px;gap:7px' }, h('span', { class: 'chip branco' }, p.name), h('span', { class: 'chip' }, rotuloNivel(p.level)))),
+    h('button', { 'aria-label': 'Ver meu treco', style: 'display:grid;place-items:center;flex:1;margin:0 -10px -34px;min-height:280px', onclick: click(() => openPanel('treco')) }, actor(() => S.profile?.look ?? p.look, 430, Math.min(480, Math.max(270, innerHeight * 0.47)), minha(p))),
     h('button', { class: 'carta', style: 'display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:15px 20px;border-radius:28px 28px 0 0;z-index:1', onclick: click(() => openPanel('missoes')) }, h('div', { class: 'sp' }, h('h3', null, m.title), h('div', { class: 'sub', style: 'margin-top:3px' }, g.text)), h('span', { style: 'font-weight:740;font-variant-numeric:tabular-nums' }, `${m.have}/${g.amount}`)),
     h('button', { class: 'b cheio', style: 'min-height:74px;font-size:21px;border-radius:0 0 34px 34px;z-index:1', onclick: click(playMenu) }, 'JOGAR', ico('seta')))),
-    h('nav', { class: 'nav' }, h('div', null, tab('treco', 'treco', 'Treco'), tab('atelie', 'roupa', 'Ateliê'), tab('oficina', 'arma', 'Oficina'), tab('missoes', 'missao', 'Missões', ready > 0), tab('amigos', 'amigos', 'Amigos')))); show(el);
+    h('nav', { class: 'nav' }, h('div', null, tab('treco', 'treco', 'Treco'), tab('atelie', 'roupa', 'Ateliê'), tab('oficina', 'arma', 'Oficina'), tab('missoes', 'missao', 'Missões', ready > 0), tab('amigos', 'amigos', 'Amigos')))); show(el); estreia(p);
 }
 
 function playMenu() {

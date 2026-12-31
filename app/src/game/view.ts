@@ -1,4 +1,6 @@
-import { city, enemyBy, isRanged, routeOf, weaponBy, type House } from '../core';
+import { city, enemyBy, isRanged, routeOf, weaponBy, type House, MESTRE, nivelDe, prestigioDe } from '../core';
+import { CORES, emblemaNome } from '../art/prestigio';
+import { Rastros } from './rastros';
 import type { E, P, Session, Snap } from '../net/session';
 import { C, Ctx, INK, begin, box, ell, ink, poly, spark, star, svg, tone } from '../art/pen';
 import { K, mix, put, setRes, sprite } from '../art/paint';
@@ -55,7 +57,7 @@ export class GameView {
   falando: (id: string) => boolean = () => false;
   onNpc: (id: string) => void = () => {}; onEvent: (e: (string | number)[]) => void = () => {}; onHud: (s: Snap, night: number) => void = () => {};
   onInput: (kind: 'move' | 'attack' | 'head' | 'dash') => void = () => {};
-  private blows: Blow[] = []; private flying = new Map<number | string, Flying>(); private blowSeed = 1; private golpes = new Golpes(); private magias = new Magias(); readonly festa = new Festa(); private vistos = new Set<string>();
+  private blows: Blow[] = []; private flying = new Map<number | string, Flying>(); private blowSeed = 1; private golpes = new Golpes(); private magias = new Magias(); private rastros = new Rastros(); readonly festa = new Festa(); private vistos = new Set<string>();
   frames = 0; slow = 0; cost = 0;
   /** Destino do tutorial: vale mais que o da missão. */
   hint: [number, number, number] | null = null;
@@ -117,7 +119,8 @@ export class GameView {
       case 'dodge': fx.text(n(2), up(n(3), n(4)) + 80, 'LISO!', '#9fe0c8', 29); fx.stars(n(2), up(n(3), n(4)) + 40, 6); sound.sfx('dodge'); break;
       case 'conquest': { const p = who(e[1]); if (p) { const y = up(p[3], p[4]); fx.wave(p[2], y, 300, '#f6d04a'); fx.stars(p[2], y + 60, 14); fx.text(p[2], y + 120, 'TERRITÓRIO!', '#f6d04a', 34); } if (e[1] === me) sound.sfx('mission'); break; }
       case 'dash': sound.sfx('dash'); break;
-      case 'level': { const p = who(e[1]); if (p) { const y = up(p[3], p[4]); fx.stars(p[2], y + 70, 16); fx.wave(p[2], y, 170, '#f6d04a'); fx.text(p[2], y + 140, 'NÍVEL ' + n(2), '#f6d04a', 38); } if (e[1] === me) sound.sfx('level'); break; }
+      case 'level': { const p = who(e[1]); if (p) { const y = up(p[3], p[4]); fx.stars(p[2], y + 70, 16); fx.wave(p[2], y, 170, '#f6d04a'); if (nivelDe(n(2)) > 1 || !prestigioDe(n(2))) fx.text(p[2], y + 140, 'NÍVEL ' + nivelDe(n(2)), '#f6d04a', 38); } if (e[1] === me) sound.sfx('level'); break; }
+      case 'prest': { const p = who(e[1]); if (p) { const y = up(p[3], p[4]), cor = CORES[n(2) - 1] ?? '#f6d04a'; fx.stars(p[2], y + 80, 30); for (const r of [180, 300, 430]) fx.wave(p[2], y, r, cor); fx.text(p[2], y + 190, n(2) >= MESTRE ? 'MESTRE GOROROBA!' : `PRESTÍGIO ${n(2)}!`, cor, 52); fx.shake = Math.min(12, fx.shake + 8); } if (e[1] !== me) sound.sfx('prestigio'); break; }
       case 'down': sound.sfx('down'); break;
       case 'revive': { const p = who(e[1]); if (p) fx.stars(p[2], up(p[3], p[4]) + 60, 12); sound.sfx('revive'); break; }
       case 'trip': { const p = who(e[1]); if (p) fx.wave(p[2], up(p[3], p[4]), 130, '#fff'); if (e[1] === me) this.camReady = false; break; }
@@ -204,7 +207,7 @@ export class GameView {
   // ---------- suavização entre fotos do servidor ----------
   private pair() { const t = performance.now() - 125; let i = this.snaps.length - 1; while (i > 0 && this.snaps[i].at > t) i--; const a = this.snaps[i], b = this.snaps[Math.min(i + 1, this.snaps.length - 1)]; const k = b.at > a.at ? Math.max(0, Math.min(1, (t - a.at) / (b.at - a.at))) : 1; return { a: a.s, b: b.s, k }; }
   private cur: { a: Snap; b: Snap; k: number } | null = null; private idx: Record<string, Map<string | number, number[]>> = {};
-  private index() { const p = this.pair(); this.cur = p; const m = (l: (string | number)[][], i: number) => new Map(l.map((q) => [q[0], [q[i] as number, q[i + 1] as number, q[i + 2] as number]])); this.idx = { E: m(p.a.E, 2), P: m(p.a.P, 2), B: m(p.a.B, 3), K: m(p.a.K, 2), S: m(p.a.S, 2), G: m(p.a.G ?? [], 2) }; this.festa.relogio(p.a.t, p.b.t, p.k); }
+  private index() { const p = this.pair(); this.cur = p; const m = (l: (string | number | undefined)[][], i: number) => new Map(l.map((q) => [q[0] as string | number, [q[i] as number, q[i + 1] as number, q[i + 2] as number]])); this.idx = { E: m(p.a.E, 2), P: m(p.a.P, 2), B: m(p.a.B, 3), K: m(p.a.K, 2), S: m(p.a.S, 2), G: m(p.a.G ?? [], 2) }; this.festa.relogio(p.a.t, p.b.t, p.k); }
   private at(id: string | number, kind: string, x: number, y: number, z: number): [number, number, number] { const p = this.idx[kind]?.get(id); if (!p || !this.cur || Math.abs(p[0] - x) + Math.abs(p[1] - y) > 500) return [x, y, z]; const k = this.cur.k; return [p[0] + (x - p[0]) * k, p[1] + (y - p[1]) * k, p[2] + (z - p[2]) * k]; }
   private mot(key: string, x: number, y: number, z: number, ang: number, dt: number, step = 0.078): Motion {
     let m = this.motion.get(key); const cs = Math.cos(ang), sn = Math.sin(ang);
@@ -218,7 +221,7 @@ export class GameView {
   // ---------- quadro ----------
   private frame = (now: number) => {
     if (!this.running) return; this.raf = requestAnimationFrame(this.frame); const raw = (now - this.last) / 1000, dt = Math.min(0.05, raw); this.last = now; this.frames++; if (raw > 0.025) this.slow++;
-    this.hold(); this.keyMove(dt); this.stickMove(); if (!this.snaps.length) return; const t0 = performance.now(); this.index(); this.fx.step(dt); this.golpes.passo(dt); this.magias.passo(dt); for (const q of this.blows) q.t += dt; this.blows = this.blows.filter((q) => q.t < q.life);
+    this.hold(); this.keyMove(dt); this.stickMove(); if (!this.snaps.length) return; const t0 = performance.now(); this.index(); this.fx.step(dt); this.golpes.passo(dt); this.magias.passo(dt); this.rastros.passo(dt); for (const q of this.blows) q.t += dt; this.blows = this.blows.filter((q) => q.t < q.life);
     tone.shadow = 0.42; this.render(now / 1000, dt); tone.shadow = 1;
     if (this.snap) this.onHud(this.snap, nightness(this.snap.now)); this.cost += (performance.now() - t0 - this.cost) * 0.05;
     // Aparelho engasgando? Baixa a nitidez antes de baixar a fluidez.
@@ -244,7 +247,7 @@ export class GameView {
     const onde = (id: string | number, tipo: string, x: number, y: number, z: number) => this.at(id, tipo, x, y, z); this.seguro('festa no chão', () => this.festa.chao(c, L, T, R, B, t, onde));
     this.guide(c, b, mx, my, mz, t); this.fx.draw(c, true); this.golpes.chao(c, b.N, t);
     const leve = this.cap < 1.5; for (const p of b.P) if (this.magias.tem(p[0])) { const [x, y, z] = this.at(p[0], 'P', p[2], p[3], p[4]); this.magias.segue(p[0], x, y * K - z); } if (this.magias.tem(b.me.id)) this.magias.cerca(b.E.filter((e) => Math.abs(e[2] - mx) < 700 && Math.abs(e[3] - my) < 700).flatMap((e) => { const [x, y, z] = this.at(e[0], 'E', e[2], e[3], e[4]); return [x, y * K - z, enemyBy.get(e[1])?.h ?? 100]; }));
-    this.magias.chao(c, L, R, T, B, leve);
+    this.rastros.pinta(c, performance.now() / 1000, L, R); this.magias.chao(c, L, R, T, B, leve);
 
     // ---------- junta tudo que fica em pé e ordena pela distância da câmera ----------
     const items: Item[] = []; const put2 = (y: number, draw: () => void) => { items.push({ y, draw }); }; const onRoof = mz > 40 ? this.roofOf(mx, my) : undefined; const mySy = my * K - mz;
@@ -353,13 +356,14 @@ export class GameView {
     let l = this.looks.get(p[10]); if (!l) { l = parseLook(p[10]); this.looks.set(p[10], l); }
     if (m.attacks < 0) m.attacks = p[11]; if (m.attacks !== p[11]) { m.attacks = p[11]; m.dur = Math.min(0.55, (weaponBy.get(p[9])?.cd ?? 0.4) * 0.92); m.at = m.dur; } m.at = Math.max(0, m.at - dt);
     const st = (['idle', 'walk', 'climb', 'fall', 'dash', 'down'] as const)[p[6]] ?? 'idle'; if ((st === 'walk' || st === 'dash') && p[4] < 30 && (m.dust += dt) > (st === 'dash' ? 0.03 : 0.24)) { m.dust = 0; this.fx.dust(x, -Y, Math.cos(p[5]), Math.sin(p[5]), mix(SOIL[regionAt(city, p[2], p[3])][2], '#ffffff', 0.2)); }
+    if (p[15] && (st === 'walk' || st === 'dash') && p[4] < 30 && !(p[12] & 16)) this.rastros.anda(p[0], p[15], x, (Y + m.z) / K, this.cap < 1.5);
     const mk = this.festa.marca(p[0]); if (mk === 'bonde' && p[4] > 60) { this.festa.cabine(c, x, l, t, mine ? null : p[1]); return; }
     c.save(); c.translate(x, Y); if (this.festa.voando(p[0])) { const g = 1 / (1 + m.z / 700); this.softShadow(c, 2, 3 + m.z, 40 * g, 16 * g); } else this.softShadow(c, 2, 3, 36, 14); if (mk) this.festa.atras(c, p, mk, t); if (mine) { c.beginPath(); c.ellipse(2, 1, 40, 17, 0, 0, 7); c.lineWidth = 2.600; c.strokeStyle = 'rgba(255,248,225,.75)'; c.stroke(); }
     const f = this.flip(m), pose = { t: t + (p[0].length % 7) * 0.3, state: st, mv: st === 'walk' || st === 'idle' ? m.mv : undefined, ph: m.ph, up: m.up && st !== 'down' ? 1 : 0, front: m.front } as const; const look = m.mv > 0.2 ? [0.42, Math.sin(p[5]) * 0.35] : [0.3 + Math.sin(t * 0.6 + p[8]) * 0.2, Math.sin(t * 0.37 + p[8]) * 0.18];
     const j = st === 'down' ? null : this.magias.jeito(p[0]), sumido = (p[12] & 16) > 0; c.save(); if (p[12] & 8) aura(c, t, p[8]); posar(c, j); if (sumido) c.globalAlpha = mine ? 0.42 : 0.12; if (mk) c.globalAlpha *= this.festa.corpo(c, p, mk, t); const corpo = c.globalAlpha; c.scale(f * CH * (j?.vira ?? 1), CH); if (p[12] & 2) for (const [q, a] of [[-30, 0.14], [-16, 0.24]]) { c.globalAlpha = a; c.save(); c.translate(q, 0); drawHero(c, l, { ...pose, noShadow: true }); c.restore(); } c.globalAlpha = corpo;
-    const gente = (q: Ctx) => drawHero(q, l, { ...pose, ...(j?.anda ? { state: 'walk', mv: 1 } : {}), ...(j?.costas ? { up: 1 } : {}), cheer: !!j?.bracos || mk === 'paraq', noShadow: !!j?.alto || sumido, lookX: look[0], lookY: look[1], attack: m.at / m.dur, weapon: p[9], ranged: isRanged(p[9]), blink: Math.max(0, Math.sin(t * 0.8 + p[8]) - 0.975) * 40, hurt: (p[12] & 4) > 0 && Math.sin(t * 50) > 0.2 }); if (mk === 'tostado') this.festa.tostado(c, gente); else gente(c); c.restore(); if (mk) this.festa.frente(c, p, mk, t, f < 0 ? -1 : 1); const acima = /^(batata|caixa|ing:|rei|galinha)/.test(mk) ? 64 : mk === 'fantasma' ? 16 : 0;
+    const gente = (q: Ctx) => drawHero(q, l, { ...pose, ...(j?.anda ? { state: 'walk', mv: 1 } : {}), ...(j?.costas ? { up: 1 } : {}), cheer: !!j?.bracos || mk === 'paraq', noShadow: !!j?.alto || sumido, lookX: look[0], lookY: look[1], attack: m.at / m.dur, weapon: p[9], prest: prestigioDe(p[8]), nivelArma: p[16], ouro: !!p[14], ranged: isRanged(p[9]), blink: Math.max(0, Math.sin(t * 0.8 + p[8]) - 0.975) * 40, hurt: (p[12] & 4) > 0 && Math.sin(t * 50) > 0.2 }); if (mk === 'tostado') this.festa.tostado(c, gente); else gente(c); c.restore(); if (mk) this.festa.frente(c, p, mk, t, f < 0 ? -1 : 1); const acima = /^(batata|caixa|ing:|rei|galinha)/.test(mk) ? 64 : mk === 'fantasma' ? 16 : 0;
     if ((p[12] & 1) && !this.magias.cobre(p[0])) { const r = 62 + Math.sin(t * 4) * 2; c.globalAlpha = 0.25; ell(c, 0, -52, r, r + 2, '#cfe8f4', 0); c.globalAlpha = 0.9; c.beginPath(); c.ellipse(0, -52, r, r + 2, 0, 0, 7); c.lineWidth = 3; c.strokeStyle = '#e8f6fc'; c.stroke(); c.beginPath(); c.arc(0, -52, r - 10, 3.500, 4.400); c.lineWidth = 6; c.strokeStyle = '#fff'; c.stroke(); c.globalAlpha = 1; }
-    if (!mine) { c.save(); c.translate(0, -acima); c.save(); c.translate(0, -142); this.tag(c, p[1], 'rgba(22,28,36,.72)'); if (this.falando(p[0])) this.ondas(c, -c.measureText(p[1]).width / 2 - 25, t); c.restore(); box(c, -27, -128, 54, 8, 4, 'rgba(18,18,26,.72)', 0); box(c, -25, -126, Math.max(4, 50 * p[7]), 4, 2, '#8fce6a', 0); c.restore(); }
+    if (!mine) { c.save(); c.translate(0, -acima); c.save(); c.translate(0, -142); this.tag(c, p[1], 'rgba(22,28,36,.72)'); const meia = c.measureText(p[1]).width / 2; if (this.falando(p[0])) this.ondas(c, meia + 25, t); emblemaNome(c, p[8], -meia - 21, -2, 34); c.restore(); box(c, -27, -128, 54, 8, 4, 'rgba(18,18,26,.72)', 0); box(c, -25, -126, Math.max(4, 50 * p[7]), 4, 2, '#8fce6a', 0); c.restore(); }
     if (st === 'down') { c.save(); c.translate(0, -84); this.tag(c, mine ? (s.me.revive > 0 ? 'LEVANTANDO…' : `${Math.max(0, Math.ceil(6 - s.me.down))}`) : 'ME LEVANTA!', '#c4434c'); c.restore(); }
     if (p[13]) this.speech(c, 24, (mine ? -136 : -172) - acima, EMOTES[p[13]]); c.restore();
   }

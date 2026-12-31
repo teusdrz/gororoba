@@ -1,5 +1,5 @@
 /** Dados do jogo vindos do módulo Kotlin (o mesmo código que roda no servidor). */
-import { catalogJson, mapJson, LocalWorld, routeOf } from './gororoba-core.mjs';
+import { catalogJson, mapJson, LocalWorld, precoTurbinar, routeOf } from './gororoba-core.mjs';
 
 export interface Part { id: string; name: string }
 export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
@@ -15,7 +15,10 @@ export interface Cosmetic { id: string; slot: string; name: string; rarity: Rari
 export interface Enemy { id: string; name: string; h: number; w: number; boss: boolean; miniboss: boolean; zombie: boolean; fly: boolean; raid: boolean }
 export interface Achievement { id: string; stat: string; name: string; text: string }
 export interface Preset { id: string; name: string; desc: string; price: number; lvl: number; look: string; powers: [string, string] }
-export interface Catalog { parts: Part[]; weapons: Weapon[]; powers: Power[]; upgrades: Upgrade[]; cosmetics: Cosmetic[]; enemies: Enemy[]; achievements: Achievement[]; presets: Preset[]; premiumCosmetics: Cosmetic[]; premiumWeapons: Weapon[] }
+/** Emblema de cada prestígio e rastros que se compram com ficha. */
+export interface Emblema { id: string; name: string; desc: string }
+export interface Rastro { id: string; name: string; desc: string; desde: number }
+export interface Catalog { emblemas: Emblema[]; rastros: Rastro[]; parts: Part[]; weapons: Weapon[]; powers: Power[]; upgrades: Upgrade[]; cosmetics: Cosmetic[]; enemies: Enemy[]; achievements: Achievement[]; presets: Preset[]; premiumCosmetics: Cosmetic[]; premiumWeapons: Weapon[] }
 /** Casa: x é a parede da esquerda, y a parede da frente; `st` é o desenho e `lx` onde fica a escada. */
 export interface House { id: number; d: number; x: number; y: number; w: number; dep: number; h: number; st: string; lx: number; v: number }
 /** Mundo visto de cima. `y` cresce para baixo (para perto da câmera) e `z` é a altura do telhado. */
@@ -35,7 +38,15 @@ export interface Mission { key: string; title: string; npc: string; intro: strin
 export interface Profile {
   id: string; name: string; level: number; xp: number; xpNext: number; coins: number; weapon: string; look: string; powers: [string, string]; poderes?: MyPower[];
   stats: Record<string, number>; costs: Record<string, number>; nums: Record<string, number>; story: Mission; jobs: Mission[]; ach: [string, number, number, number, number][];
+  /** Tabela de preços do servidor (2 = a nova), fichas de prestígio guardadas, rastro em uso e pontos que cada melhoria dá na próxima compra. */
+  regra?: number; fichas?: number; rastro?: string; passos?: Record<string, number>;
 }
+/** Prestígio: o número do servidor é o nível total; a tela mostra em que volta a pessoa está. As mesmas contas de Prestigio.kt. */
+export const VOLTA = 49, MESTRE = 11;
+export const prestigioDe = (total: number) => Math.max(0, Math.min(MESTRE, Math.floor((total - 1) / VOLTA)));
+export const nivelDe = (total: number) => { const p = prestigioDe(total); return p === MESTRE ? total - MESTRE * VOLTA + 49 : total - p * VOLTA; };
+/** "nível 12", "prestígio 2, nível 5"… para um nível total. */
+export const nomeNivel = (total: number) => { const p = prestigioDe(total); return p ? (p === MESTRE ? `Mestre ${nivelDe(total)}` : `prestígio ${p}, nível ${nivelDe(total)}`) : `nível ${total}`; };
 
 export const catalog: Catalog = JSON.parse(catalogJson());
 export const city: CityMap = JSON.parse(mapJson());
@@ -45,8 +56,9 @@ export const RANGED = new Set(['shot', 'lob', 'beam', 'spread', 'boomerang']);
 export const isRanged = (w: string) => RANGED.has(weaponBy.get(w)?.kind ?? '');
 export { LocalWorld, routeOf };
 
-/** Mesmo cálculo de custo de turbinar que está em Rules.kt (só para mostrar o preço). */
-export function boostCost(w: Weapon, lvl: number) {
+/** Preço de turbinar que o servidor cobra. `regra` diz qual tabela ele usa: site e servidor não trocam de versão no mesmo segundo. */
+export function boostCost(w: Weapon, lvl: number, regra = 1) {
+  if (regra >= 2) return JSON.parse(precoTurbinar(w.id, lvl)) as { coins: number; parts: Record<string, number> };
   const parts = Object.keys(w.recipe).length ? w.recipe : { cabo: 1 };
   return { coins: Math.floor((20 + w.price * 0.35) * Math.pow(1.22, Math.min(lvl - 1, 100))), parts: Object.fromEntries(Object.entries(parts).map(([k, q]) => [k, q + Math.floor((lvl - 1) / 2)])) };
 }
