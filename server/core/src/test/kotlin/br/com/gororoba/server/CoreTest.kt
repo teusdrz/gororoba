@@ -46,6 +46,17 @@ class CoreTest {
         assertEquals(166_328L, h.load(outra).coins)
         assertTrue(h.act(id, "buypreset", "princesagelo", "").first.ok); assertEquals(166_328L, h.load(id).coins)
     }
+    @Test fun presente_com_nivel_sobe_a_conta_e_nunca_desce() {
+        val novo = new("Novato"); val alto = new("Veterana"); val outra = new("Passante"); val falhas = ConcurrentLinkedQueue<Throwable>()
+        val gifts = listOf(Gift("n", Gift.key("novato"), 1_000_000, 150), Gift("v", Gift.key("veterana"), 1_000_000, 150))
+        fun hub() = RoomHub(progress, ties, repo, { events += it }, Clock.systemUTC(), 2, onError = { falhas += it }, gifts = gifts).also { opened += it }
+        val h = hub(); rich(alto); progress.save(ProgressChange(alto, mapOf("level" to 180L, "wpn:tacao" to 3L), emptyMap(), emptyMap(), Instant.now()))
+        h.load(novo).let { assertEquals(150, it.level); assertEquals(1_000_000L, it.coins) }
+        h.load(alto).let { assertEquals(180, it.level); assertEquals(1_166_328L, it.coins); assertEquals(3L, it["wpn:tacao"]) }
+        h.load(outra).let { assertEquals(1, it.level); assertEquals(0L, it.coins) }
+        hub().load(novo).let { assertEquals(150, it.level); assertEquals(1_000_000L, it.coins, "servidor reiniciado não repete") }
+        val box = Box(); h.connect(h.create(novo, false).ticket, box)!!; until { box.got.size > 20 }; assertTrue(falhas.isEmpty(), "o mundo roda com alguém no nível 150: ${falhas.firstOrNull()}")
+    }
     @Test fun compra_dentro_do_mundo_espera_o_banco_voltar() {
         val id = new("Nomundo"); val db = Unstable(); val hub = RoomHub(db, ties, repo, { events += it }, Clock.systemUTC(), 2, onError = {}).also { opened += it }
         hub.load(id); rich(id); val box = Box(); val c = hub.connect(hub.create(id, false).ticket, box)!!; until { box.got.isNotEmpty() }
