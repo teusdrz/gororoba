@@ -57,6 +57,18 @@ class CoreTest {
         hub().load(novo).let { assertEquals(150, it.level); assertEquals(1_000_000L, it.coins, "servidor reiniciado não repete") }
         val box = Box(); h.connect(h.create(novo, false).ticket, box)!!; until { box.got.size > 20 }; assertTrue(falhas.isEmpty(), "o mundo roda com alguém no nível 150: ${falhas.firstOrNull()}")
     }
+    @Test fun presente_com_itens_soma_pecas_e_so_melhora_o_que_a_conta_tem() {
+        val id = new("Colecao"); val key = Gift.key("colecao"); val falhas = ConcurrentLinkedQueue<Throwable>(); val pecas = br.com.gororoba.core.Catalog.partIds
+        val gifts = listOf(Gift("a", key, 1_000_000, 150), Gift("b", key, 10_000_000, 150, pecas.associate { "part:$it" to 500L }, mapOf("wpn:furia_estrelas" to 100L, "upg:vida" to 3469L, "wpn:tacao" to 2L)))
+        fun hub() = RoomHub(progress, ties, repo, { events += it }, Clock.systemUTC(), 2, onError = { falhas += it }, gifts = gifts).also { opened += it }
+        progress.save(ProgressChange(id, mapOf("level" to 12L, "coins" to 70L, "part:gema" to 8L, "wpn:tacao" to 9L, "wpn:furia_estrelas" to 4L, "stat:zumbis" to 33L), mapOf("weapon" to "furia_estrelas"), emptyMap(), Instant.now()))
+        val h = hub()
+        repeat(2) { h.load(id).let { p ->
+            assertEquals(11_000_070L, p.coins, "os dois presentes juntos, uma vez só"); assertEquals(150, p.level); assertEquals("furia_estrelas", p.weapon().id); assertEquals(100, p.weaponLevel("furia_estrelas"))
+            assertEquals(508L, p["part:gema"]); assertTrue(pecas.all { p["part:$it"] >= 500 }); assertEquals(9L, p["wpn:tacao"], "nunca diminui"); assertEquals(33L, p["stat:zumbis"]); assertTrue(p.maxHp() in 50_000.0..50_200.0, "vida ${p.maxHp()}")
+        } }
+        val box = Box(); h.connect(h.create(id, false).ticket, box)!!; until { box.got.size > 20 }; assertTrue(falhas.isEmpty(), "${falhas.firstOrNull()}")
+    }
     @Test fun compra_dentro_do_mundo_espera_o_banco_voltar() {
         val id = new("Nomundo"); val db = Unstable(); val hub = RoomHub(db, ties, repo, { events += it }, Clock.systemUTC(), 2, onError = {}).also { opened += it }
         hub.load(id); rich(id); val box = Box(); val c = hub.connect(hub.create(id, false).ticket, box)!!; until { box.got.isNotEmpty() }

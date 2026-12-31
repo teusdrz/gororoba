@@ -195,12 +195,12 @@ class RoomHub(
         val d = progress.load(id)
         (if (d.nums.isEmpty()) Profile.fresh(id, a.username).also { persist(it); flush() } else Profile(id, a.username, HashMap(d.nums), HashMap(d.texts))).also { deliver(it) }
     }
-    /** Entrega os presentes que faltam. Moedas, nível e marca vão juntos para o banco: ou entra tudo, ou tenta de novo na próxima. */
+    /** Entrega os presentes que faltam. Moedas, nível, itens e marca vão juntos para o banco: ou entra tudo, ou tenta de novo na próxima. */
     private fun deliver(p: Profile) {
         if (roomOf(p.id) != null) return // dentro do mundo o saldo que vale é o de lá
         val due = gifts.filter { p[it.mark] == 0L && it.isFor(p.name) }; if (due.isEmpty()) return
-        val sum = due.sumOf { it.coins }; val level = maxOf(p.level.toLong(), due.maxOf { it.level })
-        val c = ProgressChange(p.id, due.associate { it.mark to 1L } + mapOf("coins" to p.coins + sum, "level" to level), emptyMap(), mapOf("presente" to sum), clock.instant())
+        val nums = HashMap<String, Long>(); due.forEach { g -> g.give(nums) { nums[it] ?: p[it] } }
+        val c = ProgressChange(p.id, nums, emptyMap(), mapOf("presente" to due.sumOf { it.coins }), clock.instant())
         if (retry { progress.save(c) }) p.nums.putAll(c.nums)
     }
     private fun flush() { try { saver.submit {}.get(5, TimeUnit.SECONDS) } catch (_: RejectedExecutionException) {} }
