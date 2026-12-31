@@ -48,13 +48,15 @@ export class GameView {
   private c: Ctx; private w = 0; private h = 0; private s = 1; private dpr = 1; private cap = 2; private raf = 0;
   private snaps: { at: number; s: Snap }[] = []; private camX = 0; private camY = 0; private camReady = false; private ahead = [0, 0];
   private looks = new Map<string, Look>(); private motion = new Map<string, Motion>(); private corpses: Corpse[] = []; private floor = new Floor(); private roofA = new Map<number, number>();
-  private pointer: { x: number; y: number; t: number; x0: number; y0: number; id: number; sent: number; done: boolean } | null = null;
+  private pointer: { x: number; y: number; t: number; x0: number; y0: number; id: number; sent: number; done: boolean; quem: string | null; dir: boolean } | null = null;
   private trail: number[] = []; private trailKey = ''; private trailAt = 0; private vig: HTMLCanvasElement | null = null; private glow: HTMLCanvasElement | null = null; private grain: HTMLCanvasElement | null = null; private shadowGrad: HTMLCanvasElement | null = null;
   private keys = new Set<string>(); private keySent = 0;
   private stick: { x: number; y: number } | null = null; private stickSent = 0; private stickHold = 0;
   fx = new Fx(); snap: Snap | null = null; running = false; private last = 0; private coinRun = 0; private coinAt = 0; private heavy = 0; private light = 0;
   /** Quem está falando pelo microfone agora. */
   falando: (id: string) => boolean = () => false;
+  /** Segurou o dedo em alguém, tocou no nome ou clicou com o botão direito. */
+  onPessoa: (id: string) => void = () => {};
   onNpc: (id: string) => void = () => {}; onEvent: (e: (string | number)[]) => void = () => {}; onHud: (s: Snap, night: number) => void = () => {};
   onInput: (kind: 'move' | 'attack' | 'head' | 'dash') => void = () => {};
   private blows: Blow[] = []; private flying = new Map<number | string, Flying>(); private blowSeed = 1; private golpes = new Golpes(); private magias = new Magias(); private rastros = new Rastros(); readonly festa = new Festa(); private vistos = new Set<string>();
@@ -141,7 +143,7 @@ export class GameView {
   private mid() { return this.h * 0.53; }
   private down = (e: PointerEvent) => {
     if (this.pointer) return; sound.unlock();
-    this.cv.setPointerCapture(e.pointerId); const r = this.cv.getBoundingClientRect(); const x = e.clientX - r.left, y = e.clientY - r.top; this.pointer = { x, y, x0: x, y0: y, t: performance.now(), id: e.pointerId, sent: 0, done: false };
+    this.cv.setPointerCapture(e.pointerId); const r = this.cv.getBoundingClientRect(); const x = e.clientX - r.left, y = e.clientY - r.top; this.pointer = { x, y, x0: x, y0: y, t: performance.now(), id: e.pointerId, sent: 0, done: false, quem: this.pessoa(x, y), dir: e.button === 2 };
   };
   private move = (e: PointerEvent) => {
     const p = this.pointer; if (!p || p.id !== e.pointerId) return;
@@ -151,7 +153,7 @@ export class GameView {
   };
   private up = (e: PointerEvent) => {
     const p = this.pointer; if (!p || p.id !== e.pointerId) return; this.pointer = null;
-    if (!p.done && !p.sent) this.tap(p.x0, p.y0);
+    if (p.done || p.sent) return; if (!p.dir) this.tap(p.x0, p.y0); else if (p.quem) this.onPessoa(p.quem);
   };
   private cancel = (e: PointerEvent) => { if (this.pointer?.id === e.pointerId) this.pointer = null; };
   private keyDown = (e: KeyboardEvent) => { if (e.repeat || (e.target as HTMLElement).tagName === 'INPUT') return; this.keys.add(e.code); };
@@ -180,7 +182,8 @@ export class GameView {
   }
   private hold() {
     const p = this.pointer; if (!p || p.done) return;
-    const t = performance.now(); if (t - p.t > 280 && t - p.sent > 160) {
+    const t = performance.now(); if (p.quem && !p.sent && (this.snap?.me.tense ?? 0) < 0.5) { if (Math.hypot(p.x - p.x0, p.y - p.y0) > 18) p.quem = null; else { if (t - p.t > 460) { p.done = true; navigator.vibrate?.(12); this.onPessoa(p.quem); } return; } }
+    if (t - p.t > 280 && t - p.sent > 160) {
       p.sent = t;
       const w = this.at2(p.x, p.y); this.go(w.X, w.Y, true); this.onInput('move');
     }
@@ -194,10 +197,22 @@ export class GameView {
   private mineLevel() { const m = this.snap?.P.find((q) => q[0] === this.snap!.me.id); if (!m || m[4] < 40) return -1; return this.roofOf(m[2], m[3])?.id ?? -1; }
   private roofOf(x: number, y: number): House | undefined { return city.buildings.find((b) => x > b.x - 12 && x < b.x + b.w + 12 && y > b.y - b.dep - 12 && y < b.y + 12); }
 
+  /** Quem está debaixo do dedo. Com vários juntos, o mais perto. */
+  private pessoa(px: number, py: number): string | null {
+    const s = this.snap; if (!s) return null; const w = this.at2(px, py); let best: string | null = null, perto = 1e9;
+    for (const p of s.P) { if (p[0] === s.me.id) continue; const [x, y, z] = this.at(p[0], 'P', p[2], p[3], p[4]); const dx = Math.abs(w.X - x), dy = y * K - z - w.Y; if (dx < 42 && dy > -20 && dy < 150) { const d = dx + Math.abs(dy - 60) * 0.4; if (d < perto) { perto = d; best = p[0]; } } }
+    return best ?? this.nomeEm(px, py);
+  }
+  /** Onde ficou a etiqueta de nome de cada um no último desenho: centro, altura, meia largura e quadro. */
+  private placas = new Map<string, [number, number, number, number]>();
+  private nomeEm(px: number, py: number): string | null { const w = this.at2(px, py), folga = 7 / this.s; for (const [id, [x, y, meia, q]] of this.placas) { if (this.frames - q > 3) { this.placas.delete(id); continue; } if (Math.abs(w.X - x) < meia + folga && w.Y > y - 11 - folga && w.Y < y + 11) return id; } return null; }
+
   private tap(px: number, py: number) {
     const s = this.snap; if (!s) return; const w = this.at2(px, py); let best: E | null = null, score = 1e9, bh = 0, by = 0, bx = 0;
     for (const q of s.E) { const [x, y, z] = this.at(q[0], 'E', q[2], q[3], q[4]); const k = enemyBy.get(q[1])!, g = (q[11] === 3 ? 1.35 : 1) * CH, h = k.h * g; const foot = y * K - z, dx = Math.abs(w.X - x), dy = foot - w.Y; const pad = 24 / this.s; if (dx < (k.w * g) / 2 + pad && dy > -pad && dy < h + pad) { const d = dx + Math.abs(dy - h / 2) * 0.4; if (d < score) { score = d; best = q; bh = h; by = foot; bx = x; } } }
     if (best) { this.stickHold = performance.now() + 350; const head = by - w.Y > bh * 0.58; this.session.send(`atk:${best[0]}:${head ? 1 : 0}`); this.fx.tapMark(bx, -by, head ? '#f6d04a' : '#f0625c'); sound.sfx('tap'); this.onInput(head ? 'head' : 'attack'); return; }
+    // Bicho debaixo do dedo vem antes: no meio da briga, tocar perto de um nome não abre cartão.
+    const nome = this.nomeEm(px, py); if (nome) { sound.sfx('click'); this.onPessoa(nome); return; }
     // PvP: tap on another player to attack them
     for (const p of s.P) { if (p[0] === s.me.id) continue; const [x, y, z] = this.at(p[0], 'P', p[2], p[3], p[4]); const foot = y * K - z, dx = Math.abs(w.X - x), dy = foot - w.Y; if (dx < 42 && dy > -20 && dy < 140) { this.stickHold = performance.now() + 350; const head = dy > 80; this.session.send(`pvp:${p[0]}:${head ? 1 : 0}`); this.fx.tapMark(x, -foot, head ? '#f6d04a' : '#ff6a5e'); sound.sfx('tap'); this.onInput(head ? 'head' : 'attack'); return; } }
     for (const b of city.bases) if (Math.abs(w.X - b.x) < 60 && b.y * K - w.Y > -16 && b.y * K - w.Y < 150) { const me = s.P.find((q) => q[0] === s.me.id); if (me && Math.hypot(me[2] - b.x, me[3] - b.y) < 460) { this.onNpc(b.npc); return; } }
@@ -363,7 +378,7 @@ export class GameView {
     const j = st === 'down' ? null : this.magias.jeito(p[0]), sumido = (p[12] & 16) > 0; c.save(); if (p[12] & 8) aura(c, t, p[8]); posar(c, j); if (sumido) c.globalAlpha = mine ? 0.42 : 0.12; if (mk) c.globalAlpha *= this.festa.corpo(c, p, mk, t); const corpo = c.globalAlpha; c.scale(f * CH * (j?.vira ?? 1), CH); if (p[12] & 2) for (const [q, a] of [[-30, 0.14], [-16, 0.24]]) { c.globalAlpha = a; c.save(); c.translate(q, 0); drawHero(c, l, { ...pose, noShadow: true }); c.restore(); } c.globalAlpha = corpo;
     const gente = (q: Ctx) => drawHero(q, l, { ...pose, ...(j?.anda ? { state: 'walk', mv: 1 } : {}), ...(j?.costas ? { up: 1 } : {}), cheer: !!j?.bracos || mk === 'paraq', noShadow: !!j?.alto || sumido, lookX: look[0], lookY: look[1], attack: m.at / m.dur, weapon: p[9], prest: prestigioDe(p[8]), nivelArma: p[16], ouro: !!p[14], ranged: isRanged(p[9]), blink: Math.max(0, Math.sin(t * 0.8 + p[8]) - 0.975) * 40, hurt: (p[12] & 4) > 0 && Math.sin(t * 50) > 0.2 }); if (mk === 'tostado') this.festa.tostado(c, gente); else gente(c); c.restore(); if (mk) this.festa.frente(c, p, mk, t, f < 0 ? -1 : 1); const acima = /^(batata|caixa|ing:|rei|galinha)/.test(mk) ? 64 : mk === 'fantasma' ? 16 : 0;
     if ((p[12] & 1) && !this.magias.cobre(p[0])) { const r = 62 + Math.sin(t * 4) * 2; c.globalAlpha = 0.25; ell(c, 0, -52, r, r + 2, '#cfe8f4', 0); c.globalAlpha = 0.9; c.beginPath(); c.ellipse(0, -52, r, r + 2, 0, 0, 7); c.lineWidth = 3; c.strokeStyle = '#e8f6fc'; c.stroke(); c.beginPath(); c.arc(0, -52, r - 10, 3.500, 4.400); c.lineWidth = 6; c.strokeStyle = '#fff'; c.stroke(); c.globalAlpha = 1; }
-    if (!mine) { c.save(); c.translate(0, -acima); c.save(); c.translate(0, -142); this.tag(c, p[1], 'rgba(22,28,36,.72)'); const meia = c.measureText(p[1]).width / 2; if (this.falando(p[0])) this.ondas(c, meia + 25, t); emblemaNome(c, p[8], -meia - 21, -2, 34); c.restore(); box(c, -27, -128, 54, 8, 4, 'rgba(18,18,26,.72)', 0); box(c, -25, -126, Math.max(4, 50 * p[7]), 4, 2, '#8fce6a', 0); c.restore(); }
+    if (!mine) { c.save(); c.translate(0, -acima); c.save(); c.translate(0, -142); this.tag(c, p[1], 'rgba(22,28,36,.72)'); const meia = c.measureText(p[1]).width / 2; this.placas.set(p[0], [x, Y - acima - 142, meia + 9, this.frames]); if (this.falando(p[0])) this.ondas(c, meia + 25, t); emblemaNome(c, p[8], -meia - 21, -2, 34); c.restore(); box(c, -27, -128, 54, 8, 4, 'rgba(18,18,26,.72)', 0); box(c, -25, -126, Math.max(4, 50 * p[7]), 4, 2, '#8fce6a', 0); c.restore(); }
     if (st === 'down') { c.save(); c.translate(0, -84); this.tag(c, mine ? (s.me.revive > 0 ? 'LEVANTANDO…' : `${Math.max(0, Math.ceil(6 - s.me.down))}`) : 'ME LEVANTA!', '#c4434c'); c.restore(); }
     if (p[13]) this.speech(c, 24, (mine ? -136 : -172) - acima, EMOTES[p[13]]); c.restore();
   }

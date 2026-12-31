@@ -26,19 +26,22 @@ class DevServer(private val port: Int, mailLog: (String) -> Unit = ::println, ha
     private val clock = Clock.systemUTC()
     val progress: InMemoryProgress = InMemoryProgress { id -> accountsRepo.byId(id)?.username }
     val friendsRepo = InMemoryFriends()
-    val accountsRepo: InMemoryAccounts = InMemoryAccounts { id -> progress.wipe(id); friendsRepo.wipe(id) }
+    val accountsRepo: InMemoryAccounts = InMemoryAccounts { id -> progress.wipe(id); friendsRepo.wipe(id); reports.wipe(id) }
+    val reports: InMemoryReports = InMemoryReports { id -> accountsRepo.byId(id)?.username }
     val events = java.util.concurrent.CopyOnWriteArrayList<DomainEvent>()
-    private val mailer = object : Mailer { override fun resetCode(email: String, username: String, code: String) = mailLog("[e-mail] $email código $code"); override fun guardianNotice(email: String, username: String) = mailLog("[e-mail] aviso ao responsável $email sobre $username") }
+    private val mailer = object : Mailer { override fun resetCode(email: String, username: String, code: String) = mailLog("[e-mail] $email código $code"); override fun guardianNotice(email: String, username: String) = mailLog("[e-mail] aviso ao responsável $email sobre $username"); override fun guardianCode(email: String, username: String, code: String) = mailLog("[e-mail] $email código do responsável $code"); override fun reports(title: String, text: String): Boolean { mailLog("[e-mail] $title\n$text"); return true } }
     val accounts = AccountService(accountsRepo, InMemoryKeys(), PasswordHasher(hashCost), AccessTokens(ByteArray(32).also { SecureRandom().nextBytes(it) }, Duration.ofMinutes(15), clock), mailer, { events.add(it) }, clock)
     val hub = RoomHub(progress, friendsRepo, accountsRepo, { events.add(it) }, clock)
-    val friends = FriendService(accountsRepo, friendsRepo, progress, hub, clock)
+    val social = SocialService(accountsRepo, friendsRepo, progress, hub, reports, mailer, clock)
+    val friends = FriendService(accountsRepo, friendsRepo, progress, hub, clock, social)
     private val server = ServerSocket(port); private val pool = Executors.newVirtualThreadPerTaskExecutor()
 
     fun start() = apply { pool.execute { while (!server.isClosed) try { val s = server.accept(); pool.execute { s.use { try { serve(it) } catch (_: java.io.IOException) {} } } } catch (_: java.net.SocketException) {} } }
-    override fun close() { server.close(); hub.close(); pool.shutdownNow() }
+    override fun close() { server.close(); social.close(); hub.close(); pool.shutdownNow() }
 
     private class Req(val method: String, val path: String, val query: String, val headers: Map<String, String>, val body: String) {
         fun s(k: String): String = Regex("\"$k\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").find(body)?.groupValues?.get(1)?.replace(Regex("\\\\u([0-9a-fA-F]{4})")) { it.groupValues[1].toInt(16).toChar().toString() }?.replace("\\\"", "\"")?.replace("\\\\", "\\") ?: ""
+        fun n(k: String) = Regex("\"$k\"\\s*:\\s*(-?\\d+)").find(body)?.groupValues?.get(1)?.toLong() ?: 0
         fun b(k: String) = Regex("\"$k\"\\s*:\\s*true").containsMatchIn(body)
     }
     private fun line(i: InputStream): String? { val s = StringBuilder(); while (true) { val c = i.read(); if (c < 0) return if (s.isEmpty()) null else s.toString(); if (c == '\n'.code) return s.toString().trimEnd('\r'); s.append(c.toChar()); if (s.length > 8192) throw java.io.IOException("linha longa") } }
@@ -70,13 +73,19 @@ class DevServer(private val port: Int, mailLog: (String) -> Unit = ::println, ha
         val me = accounts.playerOf(r.headers["authorization"]?.removePrefix("Bearer ") ?: "") ?: fail(401, "Entre de novo.")
         return when {
             r.path == "/api/me" && r.method == "DELETE" -> { accounts.account(me); hub.kick(me); accounts.delete(me, r.s("password")); "" }
-            r.path == "/api/me/export" -> Views.export(me, accounts, progress, friends.list(me), hub)
+            r.path == "/api/me/export" -> Views.export(me, accounts, progress, friends.list(me), hub, reports)
             r.path == "/api/profile" -> hub.profileJson(me)
             r.path == "/api/profile/actions" -> hub.act(me, r.s("action"), r.s("arg"), r.s("arg2")).let { Views.acted(it.first.ok, it.first.message, it.second) }
             r.path == "/api/ranking" -> Views.ranking(progress.top(50), me)
             p[0] == "friends" && p.size == 1 -> if (r.method == "GET") Views.friends(friends.list(me)) else Views.message(friends.add(me, r.s("who")))
             p[0] == "friends" && r.method == "DELETE" -> { friends.remove(me, p[1]); "" }
             p[0] == "friends" -> when (p[2]) { "accept" -> { friends.accept(me, p[1]); "" }; "block" -> { friends.block(me, p[1]); "" }; "join" -> Views.ticket(hub.joinFriend(me, p[1])); else -> fail(404, "Não existe.") }
+            r.path == "/api/social/ping" -> Views.ping(social.ping(me, r.n("since")))
+            r.path == "/api/social/prefs" -> { val m = if (r.method == "POST") social.choose(me, r.s("key"), r.s("value")) else ""; Views.prefs(social.prefsOf(me), m) }
+            r.path == "/api/social/guardian" -> { social.confirmGuardian(me, r.s("code")); Views.prefs(social.prefsOf(me)) }
+            r.path == "/api/social/blocked" -> Views.people(social.blocked(me))
+            p[0] == "players" && p.size == 2 -> Views.card(social.card(me, p[1]))
+            p[0] == "players" -> when (p[2]) { "friend" -> Views.message(friends.addPlayer(me, p[1])); "block" -> { social.unblock(me, p[1]); "" }; "report" -> Views.message(social.report(me, p[1], r.s("reason"))); else -> fail(404, "Não existe.") }
             r.path == "/api/rooms" -> Views.ticket(hub.create(me, r.s("mode") == "public"))
             r.path == "/api/rooms/quick" -> Views.ticket(hub.quick(me))
             p[0] == "rooms" -> Views.ticket(hub.join(me, p[1]))

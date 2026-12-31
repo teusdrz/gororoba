@@ -29,6 +29,19 @@ class InMemoryProgress(private val nameOf: (String) -> String?) : ProgressReposi
     override fun top(limit: Int) = m.entries.mapNotNull { (id, r) -> nameOf(id)?.let { Rank(id, it, r.n["level"] ?: 1, br.com.gororoba.server.social.FriendService.lookOf(r.t), (r.n["stat:zumbis"] ?: 0) + (r.n["stat:monstros"] ?: 0)) } }.sortedWith(compareByDescending<Rank> { it.level }.thenByDescending { it.kills }).take(limit)
     fun wipe(id: String) { m.remove(id) }
 }
+class InMemoryReports(private val nameOf: (String) -> String?) : ReportRepository {
+    private class Row(val id: Long, val from: String, val to: String, val reason: String, val room: String, val at: java.time.Instant, var sent: java.time.Instant? = null)
+    private val l = ArrayList<Row>(); private var n = 0L
+    private fun view(r: Row) = Report(r.id, nameOf(r.from) ?: "?", nameOf(r.to) ?: "?", r.reason, r.room, r.at)
+    @Synchronized override fun add(from: String, to: String, reason: String, room: String, at: java.time.Instant) { l += Row(++n, from, to, reason, room, at) }
+    @Synchronized override fun exists(from: String, to: String, reason: String, since: java.time.Instant) = l.any { it.from == from && it.to == to && it.reason == reason && it.at.isAfter(since) }
+    @Synchronized override fun unsent(limit: Int) = l.filter { it.sent == null }.take(limit).map(::view)
+    @Synchronized override fun markSent(ids: List<Long>, at: java.time.Instant) { l.forEach { if (it.id in ids) it.sent = at } }
+    @Synchronized override fun lastSent() = l.mapNotNull { it.sent }.maxOrNull()
+    @Synchronized override fun purge(before: java.time.Instant) { l.removeIf { it.at.isBefore(before) } }
+    @Synchronized override fun by(id: String) = l.filter { it.from == id }.map(::view)
+    @Synchronized fun wipe(id: String) { l.removeIf { it.from == id || it.to == id } }
+}
 class InMemoryFriends : FriendRepository {
     private val m = ConcurrentHashMap<Pair<String, String>, Tie>()
     override fun get(from: String, to: String) = m[from to to]

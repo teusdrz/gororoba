@@ -169,7 +169,7 @@ class CoreTest {
         assertNull(repo.byId(id)); assertTrue(progress.load(id).nums.isEmpty()); assertEquals(401, status { acc.login("hugo", "Macarrao!2026", nextIp()) })
     }
     @Test fun amizade_convite_aceite_bloqueio() {
-        val h = hub(); val f = FriendService(repo, ties, progress, h, clock); val a = new("iris"); val b = new("joao"); f.add(a, repo.byId(b)!!.friendCode); assertEquals("sent", f.list(a).single().status); assertEquals("received", f.list(b).single().status)
+        val h = hub(); val f = FriendService(repo, ties, progress, h, clock, SocialService(repo, ties, progress, h, InMemoryReports { null }, object : Mailer { override fun resetCode(email: String, username: String, code: String) {}; override fun guardianNotice(email: String, username: String) {} }, clock).also { opened += it }); val a = new("iris"); val b = new("joao"); f.add(a, repo.byId(b)!!.friendCode); assertEquals("sent", f.list(a).single().status); assertEquals("received", f.list(b).single().status)
         f.accept(b, a); assertEquals("friend", f.list(a).single().status); assertEquals(400, status { f.add(a, "iris") }); assertEquals(400, status { f.add(a, "joao@ex.com") }); f.block(b, a); assertTrue(f.list(a).isEmpty()); assertTrue(f.list(b).isEmpty()); assertEquals(404, status { f.add(a, "joao") })
         h.create(b, false); assertEquals(403, status { h.joinFriend(a, b) }); assertEquals(404, status { h.join(a, h.roomOf(b)!!.code) })
     }
@@ -182,7 +182,7 @@ class CoreTest {
         val h = hub(); val ids = (1..5).map { new("sala$it") }
         val public = h.create(ids[0], true, "  Galera do bairro  ")
         h.create(ids[4], false)
-        assertEquals(listOf(PublicRoomView(public.code, "Galera do bairro", "sala1", 1, 4)), h.publicRooms())
+        assertEquals(listOf(PublicRoomView(public.code, "Galera do bairro", "sala1", ids[0], 1, 4)), h.publicRooms())
         assertEquals(400, status { h.create(ids[0], true, "  ") })
         assertEquals(public.code, h.roomOf(ids[0])!!.code, "nome inválido não deve tirar o jogador da sala atual")
         h.join(ids[1], public.code); h.join(ids[2], public.code); assertEquals(3, h.publicRooms().single().players)

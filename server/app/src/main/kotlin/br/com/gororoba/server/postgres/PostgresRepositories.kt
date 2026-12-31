@@ -7,6 +7,7 @@ import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.transaction.support.TransactionTemplate
 import java.sql.ResultSet
 import java.sql.Timestamp
+import java.time.Instant
 
 class PostgresAccounts(private val jdbc: JdbcTemplate) : AccountRepository {
     private fun account(rs: ResultSet) = Account(
@@ -183,4 +184,25 @@ class PostgresFriends(private val jdbc: JdbcTemplate) : FriendRepository {
         { rs, _ -> rs.getString("from_player") to Tie.valueOf(rs.getString("state")) },
         id,
     ).toMap()
+}
+
+class PostgresReports(private val jdbc: JdbcTemplate) : ReportRepository {
+    private val select = "SELECT r.*, a.username AS from_name, b.username AS to_name FROM reports r JOIN accounts a ON a.id = r.from_player JOIN accounts b ON b.id = r.to_player"
+    private fun report(rs: ResultSet) = Report(rs.getLong("id"), rs.getString("from_name"), rs.getString("to_name"), rs.getString("reason"), rs.getString("room"), rs.getTimestamp("created_at").toInstant())
+
+    override fun add(from: String, to: String, reason: String, room: String, at: Instant) {
+        jdbc.update("INSERT INTO reports (from_player, to_player, reason, room, created_at) VALUES (?, ?, ?, ?, ?)", from, to, reason, room, Timestamp.from(at))
+    }
+    override fun exists(from: String, to: String, reason: String, since: Instant) = jdbc.query(
+        "SELECT 1 FROM reports WHERE from_player = ? AND to_player = ? AND reason = ? AND created_at > ? LIMIT 1", { rs, _ -> rs.getInt(1) }, from, to, reason, Timestamp.from(since),
+    ).isNotEmpty()
+    override fun unsent(limit: Int) = jdbc.query("$select WHERE r.sent_at IS NULL ORDER BY r.id LIMIT ?", { rs, _ -> report(rs) }, limit)
+    override fun markSent(ids: List<Long>, at: Instant) {
+        jdbc.batchUpdate("UPDATE reports SET sent_at = ? WHERE id = ?", ids.map { arrayOf<Any>(Timestamp.from(at), it) })
+    }
+    override fun lastSent(): Instant? = jdbc.query("SELECT MAX(sent_at) AS last FROM reports") { rs, _ -> rs.getTimestamp("last")?.toInstant() }.firstOrNull()
+    override fun purge(before: Instant) {
+        jdbc.update("DELETE FROM reports WHERE created_at < ?", Timestamp.from(before))
+    }
+    override fun by(id: String) = jdbc.query("$select WHERE r.from_player = ? ORDER BY r.id", { rs, _ -> report(rs) }, id)
 }

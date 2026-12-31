@@ -22,7 +22,7 @@ const val MAX_VOICE = 600
 const val VOICE_PER_SECOND = 25
 
 data class TicketView(val code: String, val ticket: String)
-data class PublicRoomView(val code: String, val name: String, val owner: String, val players: Int, val capacity: Int)
+data class PublicRoomView(val code: String, val name: String, val owner: String, val ownerId: String, val players: Int, val capacity: Int)
 
 /**
  * Cada mundo roda em uma única thread por vez: comandos entram em fila e são aplicados
@@ -33,9 +33,15 @@ class Room internal constructor(val code: String, val public: Boolean, val owner
     private val inbox = ConcurrentLinkedQueue<() -> Unit>()
     internal val pipes = ConcurrentHashMap<String, Pipe>()
     internal val seats = ConcurrentHashMap<String, Long>()
+    /** Quem caiu ou fechou a página: o lugar fica guardado um tempo, mas a pessoa não está jogando. */
+    internal val away: MutableSet<String> = ConcurrentHashMap.newKeySet()
     private val gone = HashMap<String, Long>()
     private val spam = ConcurrentHashMap<String, AtomicInteger>()
     private val talk = ConcurrentHashMap<String, AtomicInteger>()
+    /** Quem está com a versão do jogo que entende recados fora da foto do mundo. */
+    internal val aware: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    /** Resposta decorada de "a voz passa entre estes dois?". Esvazia quando amizade, bloqueio ou privacidade muda. */
+    private val voices = ConcurrentHashMap<String, Boolean>()
     private var last = System.nanoTime(); private var n = 0L
     @Volatile var closed = false; private set
     @Volatile internal var emptySince = hub.clock.millis()
@@ -48,6 +54,7 @@ class Room internal constructor(val code: String, val public: Boolean, val owner
         if (spam.computeIfAbsent(id) { AtomicInteger() }.incrementAndGet() > 40) return
         // Saiu pelo menu: libera a vaga na hora, sem esperar a tolerância de queda.
         if (cmd == "bye") return later { dropNow(id) }
+        if (cmd == "social:1") { aware.add(id); return }
         later { world.command(id, cmd) }
     }
     /**
@@ -59,8 +66,13 @@ class Room internal constructor(val code: String, val public: Boolean, val owner
         if (talk.computeIfAbsent(id) { AtomicInteger() }.incrementAndGet() > VOICE_PER_SECOND) return
         val who = id.toByteArray(Charsets.US_ASCII); val out = ByteArray(1 + who.size + data.size)
         out[0] = who.size.toByte(); who.copyInto(out, 1); data.copyInto(out, 1 + who.size)
-        for ((other, pipe) in pipes) if (other != id) pipe.voice(out)
+        for ((other, pipe) in pipes) if (other != id && hears(id, other)) pipe.voice(out)
     }
+    /** Na dúvida, não passa: se a regra falhar, a voz fica calada e tenta de novo no próximo pedaço. */
+    private fun hears(a: String, b: String): Boolean = try { voices.computeIfAbsent(if (a < b) "$a|$b" else "$b|$a") { hub.voiceRule(a, b) } } catch (e: Exception) { hub.onError(e); false }
+    internal fun forgetVoice(id: String) { voices.keys.removeIf { id in it } }
+    /** Recado só para uma pessoa. Devolve false se ela não está aqui ou está com uma versão antiga do jogo. */
+    internal fun push(id: String, text: String): Boolean { if (id !in aware) return false; (pipes[id] ?: return false).send(text); return true }
     /** Roda algo no perfil vivo, dentro da thread do mundo. */
     fun <T> onProfile(id: String, f: (Profile) -> T): CompletableFuture<T?> { val r = CompletableFuture<T?>(); later { try { r.complete(world.players[id]?.p?.let(f)) } catch (e: Throwable) { r.completeExceptionally(e) } }; return r }
 
@@ -78,8 +90,8 @@ class Room internal constructor(val code: String, val public: Boolean, val owner
         for (id in seats.keys) if (!pipes.containsKey(id)) { val since = gone.getOrPut(id) { now }; if (now - since > hub.graceMs) { gone.remove(id); drop(id) } } else gone.remove(id)
         if (seats.isEmpty()) { if (now - emptySince > 5_000) { closed = true; hub.forget(this) } } else emptySince = now
     }
-    private fun drop(id: String) { seats.remove(id); spam.remove(id); talk.remove(id); world.leave(id)?.let { hub.persist(it) }; hub.left(id, this) }
-    internal fun dropNow(id: String) { pipes.remove(id); gone.remove(id); drop(id) }
+    private fun drop(id: String) { seats.remove(id); away.remove(id); spam.remove(id); talk.remove(id); world.leave(id)?.let { hub.persist(it) }; hub.left(id, this) }
+    internal fun dropNow(id: String) { pipes.remove(id); gone.remove(id); aware.remove(id); forgetVoice(id); drop(id) }
     internal fun saveAll() { world.players.values.forEach { hub.persist(it.p) } }
 }
 
@@ -108,9 +120,17 @@ class RoomHub(
         timer.scheduleAtFixedRate({ val now = clock.millis(); tickets.entries.removeIf { it.value.until < now } }, 10, 10, TimeUnit.SECONDS)
     }
 
+    /** Regras de convivência, ligadas pelo SocialService: se a voz passa entre dois jogadores e se o dono da casa recebe visita direta. */
+    @Volatile internal var voiceRule: (String, String) -> Boolean = { _, _ -> true }
+    @Volatile internal var visitRule: (host: String, guest: String) -> Boolean = { _, _ -> true }
+    internal fun forgetVoice(id: String) { roomOf(id)?.forgetVoice(id) }
+    internal fun push(id: String, text: String) = roomOf(id)?.push(id, text) ?: false
+
     fun roomCount() = rooms.size
     fun playerCount() = where.size
     fun roomOf(id: String): Room? = where[id]?.takeIf { !it.closed }
+    /** O mundo em que a pessoa está jogando agora. Lugar guardado de quem caiu não conta. */
+    fun playing(id: String): Room? = roomOf(id)?.takeIf { it.pipes.containsKey(id) || id !in it.away }
 
     fun create(id: String, public: Boolean, name: String = ""): TicketView {
         val roomName = normalizeRoomName(name, public)
@@ -122,7 +142,7 @@ class RoomHub(
         .filter { it.public && !it.closed && it.size < MAX_PLAYERS }
         .sortedWith(compareByDescending<Room> { it.size }.thenBy { it.name.lowercase() })
         .take(100)
-        .map { room -> PublicRoomView(room.code, room.name, accounts.byId(room.owner)?.username ?: "Jogador", room.size, MAX_PLAYERS) }
+        .map { room -> PublicRoomView(room.code, room.name, accounts.byId(room.owner)?.username ?: "Jogador", room.owner, room.size, MAX_PLAYERS) }
         .toList()
 
     fun quick(id: String): TicketView {
@@ -139,7 +159,9 @@ class RoomHub(
     }
     fun joinFriend(id: String, friend: String): TicketView {
         if (friends.get(id, friend) != Tie.FRIEND) fail(403, "Vocês ainda não são amigos.")
-        return join(id, (roomOf(friend) ?: fail(404, "Seu amigo não está jogando agora.")).code)
+        val r = roomOf(friend) ?: fail(404, "Seu amigo não está jogando agora.")
+        if (r !== roomOf(id) && !visitRule(friend, id)) fail(403, "Seu amigo não está recebendo visitas agora.")
+        return join(id, r.code)
     }
 
     private fun nobodyBlocked(id: String, r: Room) = r.seats.keys.none { it != id && (friends.get(it, id) == Tie.BLOCKED || friends.get(id, it) == Tie.BLOCKED) }
@@ -174,14 +196,14 @@ class RoomHub(
     class Connection(val playerId: String, private val room: Room, private val pipe: Pipe) {
         fun receive(text: String) = room.command(playerId, text)
         fun voice(data: ByteArray) = room.voice(playerId, pipe, data)
-        fun lost() { room.pipes.remove(playerId, pipe) }
+        fun lost() { if (room.pipes.remove(playerId, pipe)) room.away.add(playerId) }
     }
 
     /** Troca o bilhete pela conexão. Null se o bilhete não vale. */
     fun connect(ticket: String, pipe: Pipe): Connection? {
         val t = tickets.remove(ticket) ?: return null
         if (t.until < clock.millis() || t.room.closed || !t.room.seats.containsKey(t.playerId)) return null
-        t.room.pipes.put(t.playerId, pipe)?.close(4001, "outro aparelho")
+        t.room.aware.remove(t.playerId); t.room.pipes.put(t.playerId, pipe)?.close(4001, "outro aparelho"); t.room.away.remove(t.playerId)
         t.room.later { val w = t.room.world; val pl = w.players[t.playerId]; if (pl != null) pl.sentVersion = -1 else try { w.join(load(t.playerId)) } catch (e: Exception) { onError(e); pipe.close(4000, "perfil") } }
         return Connection(t.playerId, t.room, pipe)
     }

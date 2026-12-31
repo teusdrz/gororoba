@@ -6,6 +6,7 @@ import br.com.gororoba.server.play.RoomHub
 import br.com.gororoba.server.postgres.*
 import br.com.gororoba.server.security.*
 import br.com.gororoba.server.social.FriendService
+import br.com.gororoba.server.social.SocialService
 import io.micrometer.core.instrument.MeterRegistry
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.ObjectProvider
@@ -39,19 +40,21 @@ class Wiring(private val env: Environment) {
     @Bean fun progressRepository(jdbc: JdbcTemplate, manager: PlatformTransactionManager): ProgressRepository =
         PostgresProgress(jdbc, TransactionTemplate(manager))
     @Bean fun friendRepository(jdbc: JdbcTemplate): FriendRepository = PostgresFriends(jdbc)
+    @Bean fun reportRepository(jdbc: JdbcTemplate): ReportRepository = PostgresReports(jdbc)
 
     @Bean fun tokens(@Value("\${gororoba.jwt-secret}") secret: String, clock: Clock): AccessTokens {
         val key = if (secret.isNotBlank()) Base64.getDecoder().decode(secret.trim()) else { check(!production) { "Em produção, defina JWT_SECRET (gere com: openssl rand -base64 48)." }; ByteArray(48).also { SecureRandom().nextBytes(it) } }
         return AccessTokens(key, Duration.ofMinutes(15), clock)
     }
     @Bean fun events(): EventPublisher = EventPublisher { log.debug("evento {}", it.type) }
-    @Bean fun mailer(@Value("\${spring.mail.host:}") host: String, @Value("\${gororoba.mail-from}") from: String, sender: ObjectProvider<JavaMailSender>): Mailer =
-        if (host.isNotBlank()) SmtpMailer(sender.getObject(), from) else { check(!production) { "Em produção, configure SMTP_HOST para enviar os códigos de senha." }; LogMailer() }
+    @Bean fun mailer(@Value("\${spring.mail.host:}") host: String, @Value("\${gororoba.mail-from}") from: String, @Value("\${gororoba.reports-to}") owner: String, @Value("\${spring.mail.username:}") user: String, sender: ObjectProvider<JavaMailSender>): Mailer =
+        if (host.isNotBlank()) SmtpMailer(sender.getObject(), from, listOf(owner, user).firstOrNull { '@' in it }) else { check(!production) { "Em produção, configure SMTP_HOST para enviar os códigos de senha." }; LogMailer() }
     @Bean fun accountService(a: AccountRepository, k: RefreshKeyRepository, t: AccessTokens, m: Mailer, e: EventPublisher, c: Clock, @Value("\${gororoba.hash-cost}") cost: Int) = AccountService(a, k, PasswordHasher(cost), t, m, e, c)
     @Bean(destroyMethod = "close") fun roomHub(p: ProgressRepository, f: FriendRepository, a: AccountRepository, e: EventPublisher, c: Clock, meters: MeterRegistry): RoomHub {
         val hub = RoomHub(p, f, a, e, c, onError = { log.error("erro em um mundo", it) })
         meters.gauge("gororoba.mundos", hub) { it.roomCount().toDouble() }; meters.gauge("gororoba.jogadores", hub) { it.playerCount().toDouble() }
         return hub
     }
-    @Bean fun friendService(a: AccountRepository, f: FriendRepository, p: ProgressRepository, h: RoomHub, c: Clock) = FriendService(a, f, p, h, c)
+    @Bean(destroyMethod = "close") fun socialService(a: AccountRepository, f: FriendRepository, p: ProgressRepository, h: RoomHub, r: ReportRepository, m: Mailer, c: Clock) = SocialService(a, f, p, h, r, m, c) { log.error("erro na parte social", it) }
+    @Bean fun friendService(a: AccountRepository, f: FriendRepository, p: ProgressRepository, h: RoomHub, c: Clock, s: SocialService) = FriendService(a, f, p, h, c, s)
 }

@@ -3,6 +3,7 @@ import { sound } from '../audio/audio';
 import { EVENTOS } from '../game/eventos';
 import type { Session, Snap } from '../net/session';
 import { actor, dispensavel, h, jogoPic, pic, toast } from './dom';
+import { cartao } from './social';
 import { S } from './state';
 
 type Linha = [id: string, nome: string, pontos: number];
@@ -53,7 +54,7 @@ export class CartaoEvento {
     const espera = k === 'ladrao' || k === 'crianca' || k === 'tesouro' ? 1700 : 500;
     const ordem = topo.length > 2 ? [topo[1], topo[0], topo[2]] : topo.length === 2 ? [topo[1], topo[0]] : topo, alto = (q: (typeof topo)[number]) => topo.indexOf(q);
     const el = h('div', { class: 'podio', style: `--cor:${v.cor}` }, h('small', null, v.nome), h('h2', null, texto || (pos === 1 ? 'Você venceu!' : `${topo[0]?.[1] ?? ''} venceu!`)),
-      h('div', { class: 'degraus' }, ordem.map((q) => h('div', { class: `d${alto(q) + 1}${q[0] === eu ? ' sou' : ''}` }, actor(q[2], 74, 88, { cheer: alto(q) === 0, noShadow: true }), h('div', { class: 'bloco' }, h('b', null, `${alto(q) + 1}º`), h('span', null, q[0] === eu ? 'Você' : q[1]), h('i', null, `${q[3]} ${q[3] === 1 ? 'ponto' : 'pontos'}`))))),
+      h('div', { class: 'degraus' }, ordem.map((q) => h(q[0] === eu ? 'div' : 'button', { class: `d${alto(q) + 1}${q[0] === eu ? ' sou' : ''}`, onclick: q[0] === eu ? undefined : () => cartao(q[0], { username: q[1], look: q[2] }) }, actor(q[2], 74, 88, { cheer: alto(q) === 0, noShadow: true }), h('div', { class: 'bloco' }, h('b', null, `${alto(q) + 1}º`), h('span', null, q[0] === eu ? 'Você' : q[1]), h('i', null, `${q[3]} ${q[3] === 1 ? 'ponto' : 'pontos'}`))))),
       pos > 3 ? h('p', null, `Você ficou em ${pos}º lugar, com ${pts} ${pts === 1 ? 'ponto' : 'pontos'}`) : null,
       h('div', { class: 'premio' }, h('small', null, 'Seu prêmio'), h('div', null, ganhou.map(([id, n]) => h('span', { title: partBy.get(id)?.name ?? '', class: /^(engrenagem|cristal|gema)$/.test(id) ? 'boa' : '' }, pic('peca', id, 40), `×${n}`)), h('span', null, pic('moeda', 1, 32), `+${moedas}`))));
     el.append(dispensavel(el, () => el.remove())); this.podio = el; setTimeout(() => { if (this.podio === el && !this.chamado) this.hud.append(el); }, espera); setTimeout(() => { el.classList.add('some'); setTimeout(() => el.remove(), 260); }, 7500 + espera);

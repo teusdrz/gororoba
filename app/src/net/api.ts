@@ -6,9 +6,15 @@ export const TERMS_VERSION = '2026-12-24';
 
 export interface Tokens { accessToken: string; refreshToken: string; expiresIn: number; player: Account }
 export interface Account { id: string; username: string; friendCode: string }
-export interface Friend { id: string; username: string; level: number; look: string; status: 'friend' | 'sent' | 'received'; online: boolean; room: string | null }
+/** Onde a pessoa está: no mesmo mundo, em outro, no menu, fora do jogo ou vazio (ela escolheu não mostrar, ou não é amiga). */
+export type Place = 'aqui' | 'mundo' | 'menu' | 'fora' | '';
+/** Os quatro últimos só vêm do servidor novo. */
+export interface Friend { id: string; username: string; level: number; look: string; status: 'friend' | 'sent' | 'received'; online: boolean; room: string | null; place?: Place; players?: number; visit?: boolean; seen?: number }
+export interface Card { id: string; username: string; level: number; look: string; weapon: string; weaponLevel: number; kills: number; tie: 'eu' | 'amigo' | 'enviado' | 'recebido' | 'bloqueado' | ''; place: Place; players: number; capacity: number; visit: boolean; seen: number }
+export interface News { n: number; kind: 'pedido' | 'amigo'; id: string; username: string; look: string }
+export interface Prefs { voice: 'todos' | 'amigos' | 'ninguem'; visit: 'amigos' | 'ninguem'; online: boolean; guarded: boolean; message: string }
 export interface Ticket { code: string; ticket: string }
-export interface PublicRoom { code: string; name: string; owner: string; players: number; capacity: number }
+export interface PublicRoom { code: string; name: string; owner: string; ownerId?: string; players: number; capacity: number }
 export class ApiError extends Error { constructor(public status: number, message: string, public fields: Record<string, string> = {}) { super(message); } }
 
 /**
@@ -76,7 +82,16 @@ export const api = {
   join: (code: string) => call<Ticket>('POST', `/api/rooms/${encodeURIComponent(code)}/join`),
   quick: () => call<Ticket>('POST', '/api/rooms/quick'),
   joinFriend: (id: string) => call<Ticket>('POST', `/api/friends/${id}/join`),
-  ranking: () => call<{ username: string; level: number; look: string; kills: number; me: boolean }[]>('GET', '/api/ranking'),
+  ping: (since: number) => call<{ n: number; waiting: number; news: News[] }>('POST', '/api/social/ping', { since }),
+  prefs: () => call<Prefs>('GET', '/api/social/prefs'),
+  choose: (key: string, value: string) => call<Prefs>('POST', '/api/social/prefs', { key, value }),
+  guardian: (code: string) => call<Prefs>('POST', '/api/social/guardian', { code }),
+  blocked: () => call<{ id: string; username: string; look: string }[]>('GET', '/api/social/blocked'),
+  card: (id: string) => call<Card>('GET', `/api/players/${id}`),
+  befriend: (id: string) => call<{ message: string }>('POST', `/api/players/${id}/friend`),
+  unblock: (id: string) => call<void>('DELETE', `/api/players/${id}/block`),
+  report: (id: string, reason: string) => call<{ message: string }>('POST', `/api/players/${id}/report`, { reason }),
+  ranking: () => call<{ id?: string; username: string; level: number; look: string; kills: number; me: boolean }[]>('GET', '/api/ranking'),
   exportData: () => call<unknown>('GET', '/api/me/export'),
   deleteAccount: async (password: string) => { await call<void>('DELETE', '/api/me', { password }); access = null; account = null; await vault.set(null); },
 };

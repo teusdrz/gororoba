@@ -63,4 +63,23 @@ interface FriendRepository {
 
 data class DomainEvent(val type: String, val playerId: String, val detail: String, val at: Instant)
 fun interface EventPublisher { fun publish(e: DomainEvent) }
-interface Mailer { fun resetCode(email: String, username: String, code: String); fun guardianNotice(email: String, username: String) }
+interface Mailer {
+    fun resetCode(email: String, username: String, code: String)
+    fun guardianNotice(email: String, username: String)
+    /** Código que o responsável passa para o adolescente abrir a voz para todos. */
+    fun guardianCode(email: String, username: String, code: String) {}
+    /** Resumo de denúncias para o dono do jogo. Devolve se o e-mail foi aceito. */
+    fun reports(title: String, text: String): Boolean = false
+}
+
+data class Report(val id: Long, val fromName: String, val toName: String, val reason: String, val room: String, val at: Instant)
+interface ReportRepository {
+    fun add(from: String, to: String, reason: String, room: String, at: Instant)
+    fun exists(from: String, to: String, reason: String, since: Instant): Boolean
+    fun unsent(limit: Int): List<Report>
+    fun markSent(ids: List<Long>, at: Instant)
+    fun lastSent(): Instant?
+    fun purge(before: Instant)
+    /** Denúncias feitas por esta pessoa, para a cópia dos dados dela. */
+    fun by(id: String): List<Report>
+}

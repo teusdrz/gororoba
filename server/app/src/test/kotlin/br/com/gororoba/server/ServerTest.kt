@@ -43,6 +43,23 @@ class ServerTest {
         assertEquals("https://gororoba.vercel.app", response.headers().firstValue("Access-Control-Allow-Origin").orElse(null), "${request.headers().map()} ${response.statusCode()} ${response.body()} ${response.headers().map()}")
     }
 
+    /** Tudo pelo caminho real: pedido web, regras e banco. */
+    @Test fun cartao_presenca_privacidade_e_denuncia_pelo_banco() {
+        val sa = signup("socana"); val sb = signup("socbia"); val (ta, ia) = field(sa, "accessToken") to field(sa, "id"); val (tb, ib) = field(sb, "accessToken") to field(sb, "id")
+        fun ok(m: String, p: String, b: String? = null, t: String = ta) = call(m, p, b, t).also { assertEquals(200, it.statusCode(), "$m $p ${it.body()}") }.body()
+        val n = Regex("\"n\":(\\d+)").find(ok("POST", "/api/social/ping", """{"since":0}""", tb))!!.groupValues[1]
+        assertTrue("\"base:0\":1" in ok("GET", "/api/profile", t = tb), "avisar que está online antes do primeiro jogo não estraga a conta")
+        assertTrue("\"tie\":\"\"" in ok("GET", "/api/players/$ib")); assertTrue("Convite enviado" in ok("POST", "/api/players/$ib/friend"))
+        ok("POST", "/api/social/ping", """{"since":$n}""", tb).let { assertTrue("\"kind\":\"pedido\"" in it && "\"waiting\":1" in it, it) }
+        ok("POST", "/api/friends/$ia/accept", t = tb); ok("GET", "/api/friends").let { assertTrue("\"place\":\"menu\"" in it, it) }
+        assertTrue("\"online\":false" in ok("POST", "/api/social/prefs", """{"key":"online","value":"nao"}""", tb)); assertTrue("\"voice\":\"amigos\"" in ok("POST", "/api/social/prefs", """{"key":"voz","value":"amigos"}""", tb)); assertTrue("\"online\":false" in ok("GET", "/api/social/prefs", t = tb))
+        ok("GET", "/api/friends").let { assertTrue("\"place\":\"\"" in it, it) }; assertEquals(400, call("POST", "/api/social/prefs", """{"key":"coins","value":"999"}""", ta).statusCode())
+        assertTrue("Denúncia enviada" in ok("POST", "/api/players/$ib/report", """{"reason":"voz"}""")); assertTrue("Já recebemos" in ok("POST", "/api/players/$ib/report", """{"reason":"voz"}"""))
+        assertTrue("denunciasQueFez" in ok("GET", "/api/me/export") && "socbia" in ok("GET", "/api/me/export")); val esperando = System.currentTimeMillis(); while (jdbc.queryForObject("SELECT COUNT(*) FROM reports WHERE sent_at IS NOT NULL", Int::class.java) == 0) { check(System.currentTimeMillis() - esperando < 5000) { "o resumo não saiu" }; Thread.sleep(30) }
+        ok("POST", "/api/friends/$ib/block"); assertTrue("socbia" in ok("GET", "/api/social/blocked")); assertEquals(409, call("POST", "/api/players/$ia/friend", null, tb).statusCode()); ok("DELETE", "/api/players/$ib/block"); assertEquals("[]", ok("GET", "/api/social/blocked"))
+        for (p in listOf("/api/players/$ib", "/api/social/prefs", "/api/social/blocked")) assertEquals(401, call("GET", p).statusCode(), p)
+    }
+
     @Test fun salas_publicas_listam_nome_e_permitam_entrada() {
         val owner = field(signup("salaowner"), "accessToken")
         val opened = call("POST", "/api/rooms", """{"mode":"public","name":"Amigos do bairro"}""", owner)

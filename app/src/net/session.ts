@@ -1,5 +1,5 @@
 import { city, LocalWorld, type Profile } from '../core';
-import { api, SERVER, type Ticket } from './api';
+import { api, SERVER, type News, type Ticket } from './api';
 
 /** id, nome, x, y, z, ângulo, estado, vida, nível, arma, visual, golpes, sinais, fala. */
 /** Os três últimos só vêm do servidor novo: arma de ouro, rastro e nível da arma. */
@@ -31,6 +31,8 @@ export interface Session {
   onSnap: (s: Snap) => void; onProfile: (p: Profile) => void; onStatus: (s: 'open' | 'retry' | 'closed', why?: string) => void;
   /** Voz de outro jogador: 1 byte com o tamanho do nome, o nome e o som. Só online. */
   onVoice: (b: Uint8Array) => void;
+  /** Recado de outro jogador (pedido de amizade, convite) enquanto se joga. Só online. */
+  onNews: (e: News) => void;
   start(): void; stop(): void; send(cmd: string): void; voice(b: Uint8Array): void; act(action: string, arg: string, arg2?: string): Promise<ActResult>;
 }
 const nothing = () => {};
@@ -58,7 +60,7 @@ export class LocalSession implements Session {
     }, 50);
   }
   stop() { clearInterval(this.timer); this.save(); }
-  onVoice: Session['onVoice'] = nothing;
+  onVoice: Session['onVoice'] = nothing; onNews: Session['onNews'] = nothing;
   send(cmd: string) { this.w.command(cmd); }
   voice() { /* sozinho não tem com quem falar */ }
   async act(action: string, arg: string, arg2 = '') { const r = JSON.parse(this.w.act(action, arg, arg2)) as ActResult; this.onProfile(this.profile()); this.save(); return r; }
@@ -78,8 +80,8 @@ export class OnlineSession implements Session {
   private open() {
     this.heard = performance.now() + 2000;
     const ws = new WebSocket(`${SERVER.replace(/^http/, 'ws')}/ws/game?ticket=${encodeURIComponent(this.ticket.ticket)}`); this.ws = ws; ws.binaryType = 'arraybuffer';
-    ws.onopen = () => { this.heard = performance.now(); this.velho = false; this.send(`mapa:${city.versao}`); this.onStatus('open'); };
-    ws.onmessage = (m) => { if (this.ws !== ws) return; this.heard = performance.now(); this.tries = 0; if (typeof m.data !== 'string') { this.onVoice(new Uint8Array(m.data as ArrayBuffer)); return; } const s = JSON.parse(m.data) as Snap; if (s.profile && performance.now() - this.actGuard > 3000) this.onProfile(s.profile); if (this.mesmoMapa(s.mapa ?? 1)) this.onSnap(s); };
+    ws.onopen = () => { this.heard = performance.now(); this.velho = false; this.send(`mapa:${city.versao}`); this.send('social:1'); this.onStatus('open'); };
+    ws.onmessage = (m) => { if (this.ws !== ws) return; this.heard = performance.now(); this.tries = 0; if (typeof m.data !== 'string') { this.onVoice(new Uint8Array(m.data as ArrayBuffer)); return; } const s = JSON.parse(m.data) as Snap & { social?: News }; if (s.social) { this.onNews(s.social); return; } if (s.profile && performance.now() - this.actGuard > 3000) this.onProfile(s.profile); if (this.mesmoMapa(s.mapa ?? 1)) this.onSnap(s); };
     ws.onclose = (e) => { if (this.dead || this.ws !== ws) return; if (e.code === 4001) { this.dead = true; this.onStatus('closed', 'Sua conta entrou em outro aparelho.'); return; } void this.retry(); };
   }
   /** Site e servidor sobem em minutos diferentes: enquanto os mapas não batem, ninguém anda por dentro de parede. */
@@ -100,7 +102,7 @@ export class OnlineSession implements Session {
     if (!this.dead) { this.dead = true; clearInterval(this.watch); this.onStatus('closed', 'A conexão caiu. Seu progresso está salvo.'); }
   }
   stop() { this.dead = true; clearInterval(this.watch); this.send('bye'); this.ws?.close(1000); }
-  onVoice: Session['onVoice'] = nothing;
+  onVoice: Session['onVoice'] = nothing; onNews: Session['onNews'] = nothing;
   send(cmd: string) { if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(cmd); }
   /** Internet engasgada: a voz espera a vez dela e não atrasa os comandos do jogo. */
   voice(b: Uint8Array) { if (this.ws?.readyState === WebSocket.OPEN && this.ws.bufferedAmount < 6000) this.ws.send(b as Uint8Array<ArrayBuffer>); }
