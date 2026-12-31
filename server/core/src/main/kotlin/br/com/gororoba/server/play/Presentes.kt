@@ -27,6 +27,8 @@ class Gift(val id: String, private val account: String, val coins: Long, val lev
                 "2026-12-30-c", "5fa7da4cec67934e6ab745a7ce2c445bc7e2b7f20bcefadbf95f2fbbf87ffefb", 10_000_000, 150,
                 more = Catalog.partIds.associate { "part:$it" to 500L }, atLeast = mapOf("wpn:furia_estrelas" to 100L, "upg:vida" to 3469L),
             ),
+            // 35.612 pontos dão 500 mil de vida no nível 150. Passa do limite de compra (9.999) de propósito: o jogo mostra "Máximo".
+            Gift("2026-12-30-d", "5fa7da4cec67934e6ab745a7ce2c445bc7e2b7f20bcefadbf95f2fbbf87ffefb", 0, 150, atLeast = mapOf("upg:vida" to 35_612L)),
         )
     }
 }

@@ -69,6 +69,19 @@ class CoreTest {
         } }
         val box = Box(); h.connect(h.create(id, false).ticket, box)!!; until { box.got.size > 20 }; assertTrue(falhas.isEmpty(), "${falhas.firstOrNull()}")
     }
+    @Test fun presente_so_de_vida_passa_do_limite_de_compra_e_nao_mexe_no_resto() {
+        val id = new("Fortona"); val key = Gift.key("fortona"); val falhas = ConcurrentLinkedQueue<Throwable>()
+        val antes = Gift("a", key, 10_000_000, 150, atLeast = mapOf("wpn:furia_estrelas" to 100L, "upg:vida" to 3469L)); val vida = Gift("b", key, 0, 150, atLeast = mapOf("upg:vida" to 35_612L))
+        fun hub(vararg g: Gift) = RoomHub(progress, ties, repo, { events += it }, Clock.systemUTC(), 2, onError = { falhas += it }, gifts = g.toList()).also { opened += it }
+        progress.save(ProgressChange(id, mapOf("level" to 151L, "coins" to 70L, "part:gema" to 8L), mapOf("weapon" to "furia_estrelas"), emptyMap(), Instant.now()))
+        assertEquals(10_000_070L, hub(antes).load(id).coins)
+        val h = hub(antes, vida); repeat(2) { h.load(id).let { p ->
+            assertEquals(500_018.0, p.maxHp()); assertEquals(151, p.level, "o nível não desce"); assertEquals(10_000_070L, p.coins, "sem moedas novas"); assertEquals(8L, p["part:gema"]); assertEquals(100, p.weaponLevel("furia_estrelas"))
+        } }
+        assertEquals(listOf(10_000_000L), progress.ledger(id, 5).filter { it.reason == "presente" }.map { it.amount })
+        assertFalse(h.act(id, "upgrade", "vida", "").first.ok, "já está no máximo"); assertEquals(500_018.0, h.load(id).maxHp())
+        val box = Box(); h.connect(h.create(id, false).ticket, box)!!; until { box.got.size > 20 }; assertTrue(falhas.isEmpty(), "${falhas.firstOrNull()}")
+    }
     @Test fun compra_dentro_do_mundo_espera_o_banco_voltar() {
         val id = new("Nomundo"); val db = Unstable(); val hub = RoomHub(db, ties, repo, { events += it }, Clock.systemUTC(), 2, onError = {}).also { opened += it }
         hub.load(id); rich(id); val box = Box(); val c = hub.connect(hub.create(id, false).ticket, box)!!; until { box.got.isNotEmpty() }
