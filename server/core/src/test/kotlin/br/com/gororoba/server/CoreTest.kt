@@ -69,7 +69,7 @@ class CoreTest {
         } }
         val box = Box(); h.connect(h.create(id, false).ticket, box)!!; until { box.got.size > 20 }; assertTrue(falhas.isEmpty(), "${falhas.firstOrNull()}")
     }
-    @Test fun presente_so_de_vida_passa_do_limite_de_compra_e_nao_mexe_no_resto() {
+    @Test fun presente_so_de_vida_nao_mexe_no_resto() {
         val id = new("Fortona"); val key = Gift.key("fortona"); val falhas = ConcurrentLinkedQueue<Throwable>()
         val antes = Gift("a", key, 10_000_000, 150, atLeast = mapOf("wpn:furia_estrelas" to 100L, "upg:vida" to 3469L)); val vida = Gift("b", key, 0, 150, atLeast = mapOf("upg:vida" to 35_612L))
         fun hub(vararg g: Gift) = RoomHub(progress, ties, repo, { events += it }, Clock.systemUTC(), 2, onError = { falhas += it }, gifts = g.toList()).also { opened += it }
@@ -79,8 +79,23 @@ class CoreTest {
             assertEquals(500_018.0, p.maxHp()); assertEquals(151, p.level, "o nível não desce"); assertEquals(10_000_070L, p.coins, "sem moedas novas"); assertEquals(8L, p["part:gema"]); assertEquals(100, p.weaponLevel("furia_estrelas"))
         } }
         assertEquals(listOf(10_000_000L), progress.ledger(id, 5).filter { it.reason == "presente" }.map { it.amount })
-        assertFalse(h.act(id, "upgrade", "vida", "").first.ok, "já está no máximo"); assertEquals(500_018.0, h.load(id).maxHp())
+        assertFalse(h.act(id, "upgrade", "vida", "").first.ok, "nessa altura cada compra custa mais que as moedas dela"); assertEquals(500_018.0, h.load(id).maxHp())
         val box = Box(); h.connect(h.create(id, false).ticket, box)!!; until { box.got.size > 20 }; assertTrue(falhas.isEmpty(), "${falhas.firstOrNull()}")
+    }
+    @Test fun ajuste_para_baixo_vale_uma_vez_e_so_mexe_no_que_foi_pedido() {
+        val id = new("Voltou"); val outra = new("Intacta"); val key = Gift.key("voltou"); val falhas = ConcurrentLinkedQueue<Throwable>()
+        val sobe = Gift("a", key, 10_000_000, 150, atLeast = mapOf("wpn:furia_estrelas" to 100L, "upg:vida" to 35_612L)); val desce = Gift("b", key, 0, atMost = mapOf("wpn:furia_estrelas" to 97L, "upg:vida" to 3469L))
+        fun hub(vararg g: Gift) = RoomHub(progress, ties, repo, { events += it }, Clock.systemUTC(), 2, onError = { falhas += it }, gifts = g.toList()).also { opened += it }
+        val tudo = mapOf("level" to 153L, "coins" to 70L, "part:gema" to 8L, "upg:forca" to 21L, "upg:vida" to 9_000L, "wpn:tacao" to 120L, "wpn:furia_estrelas" to 100L)
+        for (q in listOf(id, outra)) progress.save(ProgressChange(q, tudo, mapOf("weapon" to "furia_estrelas"), emptyMap(), Instant.now()))
+        assertTrue(hub(sobe).load(id).maxHp() > 500_000)
+        val h = hub(sobe, desce); repeat(2) { h.load(id).let { p ->
+            assertTrue(p.maxHp() in 50_000.0..50_100.0, "vida ${p.maxHp()}"); assertEquals(97, p.weaponLevel("furia_estrelas")); assertEquals("furia_estrelas", p.weapon().id)
+            assertEquals(153, p.level); assertEquals(10_000_070L, p.coins); assertEquals(8L, p["part:gema"]); assertEquals(21L, p["upg:forca"]); assertEquals(120, p.weaponLevel("tacao"))
+        } }
+        h.load(outra).let { p -> for ((k, v) in tudo) assertEquals(v, p[k], "a conta dos outros não muda: $k") }
+        assertTrue(h.act(id, "upgrade", "vida", "").first.ok, "depois do ajuste dá para comprar vida de novo"); val nova = h.load(id).maxHp(); assertTrue(nova > 50_100); assertEquals(nova, hub(sobe, desce).load(id).maxHp(), "o teto não volta a valer")
+        assertTrue(falhas.isEmpty(), "${falhas.firstOrNull()}")
     }
     @Test fun compra_dentro_do_mundo_espera_o_banco_voltar() {
         val id = new("Nomundo"); val db = Unstable(); val hub = RoomHub(db, ties, repo, { events += it }, Clock.systemUTC(), 2, onError = {}).also { opened += it }
