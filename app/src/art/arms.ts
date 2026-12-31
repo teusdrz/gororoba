@@ -32,6 +32,8 @@ function dourar(chave: string, img: ImageBitmap): HTMLCanvasElement {
 }
 /** Verdadeiro quando a imagem grande já pode ser usada numa figura parada. */
 export const armReady = (id: string) => !!big(vivas[id] ? `vivas/${id}` : id);
+/** Até onde a arma chega à frente do corpo, em unidades do boneco, contando as peças soltas. `longe`: arma apontada para a frente, em vez de erguida. */
+export function alcance(id: string, longe: boolean) { const a = all[id]; if (!a) return 0; const x = a[0] + a[2], y = a[1] + a[3]; return 66 + 0.86 * (longe ? x : Math.max(x, a[0]) * 0.54 + y * 0.842); }
 /** Gira a arma e a encaixa inteira, centrada em 0,0, numa área de w por h. */
 export function fitArm(c: Ctx, id: string, w: number, h: number, rot: number, most = 9, t = 0, vida?: Vida) {
   const a = all[id]; if (!a) return; const s = Math.abs(Math.sin(rot)), q = Math.cos(rot), k = Math.min(most, w / (a[2] * q + a[3] * s) * 1.32, h / (a[2] * s + a[3] * q) * 1.32);

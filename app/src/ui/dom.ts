@@ -1,7 +1,7 @@
 import { drawHero, parseLook, type Pose } from '../art/hero';
 import { drawFoe } from '../art/foes';
 import { drawNpc } from '../art/npc';
-import { armReady, fitArm, weapons, type Vida } from '../art/arms';
+import { alcance, armReady, fitArm, weapons, type Vida } from '../art/arms';
 import { coin, parts } from '../art/items';
 import { comPoderes } from '../art/efeitos';
 import { iconesPoder } from '../art/icones-poder';
@@ -55,10 +55,13 @@ const live = new Map<HTMLCanvasElement, (t: number) => void>(); let looping = fa
 function loop(ms: number) { for (const [cv, f] of live) { if (!cv.isConnected) live.delete(cv); else { const r = cv.getBoundingClientRect(); if (r.bottom > -50 && r.top < innerHeight + 50 && r.right > -30 && r.left < innerWidth + 30) f(ms / 1000); } } if (live.size) requestAnimationFrame(loop); else looping = false; }
 export function animate(cv: HTMLCanvasElement, f: (t: number) => void) { queueMicrotask(() => { f(performance.now() / 1000); live.set(cv, f); if (!looping) { looping = true; requestAnimationFrame(loop); } }); }
 let ptr = { x: 0, y: 0 }; addEventListener('pointermove', (e) => { ptr = { x: e.clientX, y: e.clientY }; }, { passive: true });
+/** Quanto o boneco ocupa para trás do meio do corpo. Capa, balões e asas de alguns pedem mais. */
+const COSTAS: Record<string, number> = { palhaco: 94, mergulhador: 84, princesagelo: 82, dragao: 80, fada: 78 };
 /** Personagem vivo: respira, pisca e olha para o seu dedo. */
 export function actor(look: string | (() => string), w: number, hh: number, pose: Partial<Pose> = {}, zoom = 1) {
-  const { cv, c } = sheet(w, hh); const k = (Math.min(w / 150, hh / 178)) * zoom;
-  animate(cv, (t) => { const r = cv.getBoundingClientRect(); const dx = Math.max(-0.42, Math.min(0.42, (ptr.x - r.left - r.width / 2) / 260)), dy = Math.max(-0.35, Math.min(0.35, (ptr.y - r.top - r.height * 0.45) / 300)); c.setTransform(ratio, 0, 0, ratio, 0, 0); c.clearRect(0, 0, w, hh); c.translate(w / 2 - 2, hh - 14 * k); c.scale(k, k); const l = typeof look === 'function' ? look() : look; drawHero(c, parseLook(l), { t, blink: Math.max(0, Math.sin(t * 0.9) - 0.975) * 40, lookX: ptr.x ? dx : 0.35, lookY: ptr.x ? dy : 0, ranged: pose.weapon ? isRanged(pose.weapon) : false, ...pose }); });
+  // Com arma na mão, a figura inteira tem que caber: primeiro o boneco vai um pouco para o lado e, se ainda faltar espaço, diminui.
+  const { cv, c } = sheet(w, hh), frente = pose.weapon ? alcance(pose.weapon, isRanged(pose.weapon)) : 0; let k = (Math.min(w / 150, hh / 178)) * zoom; if (frente) k = Math.min(k, w / ((COSTAS[(typeof look === 'function' ? look() : look).split(',')[0]] ?? 74) + frente)); const meio = frente ? Math.min(w / 2 - 2, w - frente * k) : w / 2 - 2;
+  animate(cv, (t) => { const r = cv.getBoundingClientRect(); const dx = Math.max(-0.42, Math.min(0.42, (ptr.x - r.left - meio) / 260)), dy = Math.max(-0.35, Math.min(0.35, (ptr.y - r.top - r.height * 0.45) / 300)); c.setTransform(ratio, 0, 0, ratio, 0, 0); c.clearRect(0, 0, w, hh); c.translate(meio, hh - 14 * k); c.scale(k, k); const l = typeof look === 'function' ? look() : look; drawHero(c, parseLook(l), { t, blink: Math.max(0, Math.sin(t * 0.9) - 0.975) * 40, lookX: ptr.x ? dx : 0.35, lookY: ptr.x ? dy : 0, ranged: pose.weapon ? isRanged(pose.weapon) : false, ...pose }); });
   return cv;
 }
 export function foeActor(id: string, w: number, hh: number, zoom = 1, skin = 0, mod = 0) { const { cv, c } = sheet(w, hh); const k = Math.min(w / 150, hh / 150) * zoom; animate(cv, (t) => { c.setTransform(ratio, 0, 0, ratio, 0, 0); c.clearRect(0, 0, w, hh); c.translate(w / 2 - 4, hh - 12 * k); c.scale(k, k); drawFoe(c, id, { t, state: 0, hurt: false, skin, moving: true, ph: t * 5, mv: 0.8, mod, armor: mod === 1 }, 0); }); return cv; }

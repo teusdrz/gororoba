@@ -4,7 +4,7 @@ import { cerimonia, molduraViva, viuPrestigio } from './prestigio';
 import { NPC } from '../art/npc';
 import { regionAt } from '../art/ground';
 import { sound } from '../audio/audio';
-import { DAY, EMOTES, GameView } from '../game/view';
+import { DAY, GameView } from '../game/view';
 import { radar } from '../game/minimap';
 import type { Session, Snap } from '../net/session';
 import { act, num, onProfile, S } from './state';
@@ -28,15 +28,14 @@ export class Hud {
   constructor(private view: GameView, session: Session, open: (p: Panel) => void, pause: () => void, leaveGame?: () => void, voz?: Voz | null) {
     this.mic = voz ? new BotaoVoz(voz) : null;
     this.shop = h('button', { class: 'gbtn', 'aria-label': 'Oficina', onclick: () => { sound.sfx('click'); open('oficina'); } });
-    const emo = h('button', { class: 'gbtn peq', 'aria-label': 'Falar', onclick: () => { const old = this.el.querySelector('.emotes'); if (old) { old.remove(); return; } this.el.append(h('div', { class: 'emotes' }, EMOTES.slice(1).map((t, i) => h('button', { onclick: (e: MouseEvent) => { view.session.send(`emo:${i + 1}`); (e.currentTarget as HTMLElement).parentElement!.remove(); } }, t)))); } }, ico('fala'));
     for (const i of [0, 1]) { const cd = h('div', { class: 'cd', hidden: true }); const use = () => { view.session.send(`pw:${i}`); if (this.tut === 5) this.step(); }; let touched = 0; const b = h('button', { class: 'gbtn pw', 'aria-label': `Poder ${i + 1}`, onclick: () => { if (performance.now() - touched > 700) use(); } });
       // Com um dedo no analógico, o celular não gera "click" para o segundo dedo: o poder sai já no toque.
       b.addEventListener('pointerdown', (e) => { if (!this.stick || b.disabled || e.pointerType !== 'touch') return; touched = performance.now(); use(); }); this.pw.push({ b, id: '?', cd, max: 1 }); }
     this.map.width = this.map.height = 312; this.map.style.width = this.map.style.height = '100%';
     this.el = h('div', { class: 'hud' }, h('div', { class: 'eu' }, h('button', { style: 'position:relative', 'aria-label': 'Meu treco', onclick: () => { sound.sfx('click'); open('treco'); } }, this.face, this.lvl), h('div', { class: 'barras' }, h('div', { class: 'n' }, h('span', { style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:9em' }, S.profile?.name ?? ''), this.hp), h('div', { class: 'bar' }, this.heart), h('div', { class: 'bar xp' }, this.xp))),
-      h('div', { class: 'cofre' }, h('span', { class: 'vid' }, pic('moeda', 1, 24), this.coins), h('button', { class: 'vid so', 'aria-label': 'Menu', onclick: () => { sound.sfx('click'); pause(); } }, ico('menu')), leaveGame ? h('button', { class: 'vid so', 'aria-label': 'Sair', onclick: () => { sound.sfx('click'); leaveGame(); } }, ico('sair')) : null, session.online ? h('span', { class: 'vid chip', style: 'padding:0 12px' }, 'Mundo ', session.code) : null),
+      h('div', { class: 'cofre' }, h('span', { class: 'vid' }, pic('moeda', 1, 24), this.coins), h('button', { class: 'vid so', 'aria-label': 'Menu', onclick: () => { sound.sfx('click'); pause(); } }, ico('menu')), leaveGame ? h('button', { class: 'vid so', 'aria-label': 'Sair', onclick: () => { sound.sfx('click'); leaveGame(); } }, ico('sair')) : null),
       h('div', { class: 'canto' }, h('button', { class: 'radar', 'aria-label': 'Mapa', onclick: () => { sound.sfx('click'); open('mapa'); } }, this.map, this.clock), this.goal),
-      this.mic?.el ?? null, this.combo, this.acao, h('div', { class: 'baixo' }, this.shop, emo, h('div', { class: 'sp', style: 'pointer-events:none' }), this.pw[1].b, this.pw[0].b));
+      this.mic?.el ?? null, this.combo, this.acao, h('div', { class: 'baixo' }, this.shop, h('div', { class: 'sp', style: 'pointer-events:none' }), this.pw[1].b, this.pw[0].b));
     this.evento = new CartaoEvento(this.el, session, () => this.tut < 6); this.el.append(h('div', { class: 'hudmeio' }, this.evento.el, this.quadro, this.boss)); this.el.querySelector('.canto')!.append(this.evento.volta);
     // O botão da vez responde no toque, sem esperar o dedo sair: na pescaria cada instante conta.
     this.acao.addEventListener('pointerdown', (e) => { e.preventDefault(); this.usa(); }); this.acao.addEventListener('click', (e) => { if (e.detail === 0) this.usa(); }); addEventListener('keydown', this.tecla);
