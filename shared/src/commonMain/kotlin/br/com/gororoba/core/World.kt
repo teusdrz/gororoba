@@ -162,12 +162,13 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
 
     // ---------- entrada e saída ----------
 
-    fun join(p: Profile): Boolean {
+    /** [near]: quem chamou. Se estiver aqui, a pessoa desce de paraquedas do lado. */
+    fun join(p: Profile, near: String = ""): Boolean {
         if (players.containsKey(p.id)) return true
         if (players.size >= MAX_PLAYERS) return false
         val base = map.bases[p["lastBase"].toInt().coerceIn(0, map.bases.size - 1)]
         val pl = Player(p, base.x + r.nextInt(-90, 110), base.y + r.nextInt(60, 170))
-        players[p.id] = pl
+        players[p.id] = pl; players[near]?.let { if (it !== pl) brinca.desce(pl, it.x, it.y) }
         ev(pl.x, pl.y) { v("join"); v(p.id); v(p.name) }
         return true
     }

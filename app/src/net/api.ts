@@ -9,10 +9,15 @@ export interface Account { id: string; username: string; friendCode: string }
 /** Onde a pessoa está: no mesmo mundo, em outro, no menu, fora do jogo ou vazio (ela escolheu não mostrar, ou não é amiga). */
 export type Place = 'aqui' | 'mundo' | 'menu' | 'fora' | '';
 /** Os quatro últimos só vêm do servidor novo. */
-export interface Friend { id: string; username: string; level: number; look: string; status: 'friend' | 'sent' | 'received'; online: boolean; room: string | null; place?: Place; players?: number; visit?: boolean; seen?: number }
-export interface Card { id: string; username: string; level: number; look: string; weapon: string; weaponLevel: number; kills: number; tie: 'eu' | 'amigo' | 'enviado' | 'recebido' | 'bloqueado' | ''; place: Place; players: number; capacity: number; visit: boolean; seen: number }
-export interface News { n: number; kind: 'pedido' | 'amigo'; id: string; username: string; look: string }
-export interface Prefs { voice: 'todos' | 'amigos' | 'ninguem'; visit: 'amigos' | 'ninguem'; online: boolean; guarded: boolean; message: string }
+export interface Friend { id: string; username: string; level: number; look: string; status: 'friend' | 'sent' | 'received'; online: boolean; room: string | null; place?: Place; players?: number; visit?: boolean; seen?: number; call?: boolean }
+export interface Card { id: string; username: string; level: number; look: string; weapon: string; weaponLevel: number; kills: number; tie: 'eu' | 'amigo' | 'enviado' | 'recebido' | 'bloqueado' | ''; place: Place; players: number; capacity: number; visit: boolean; seen: number;
+  /** Dá para chamar, dá para pedir para entrar, segundos do convite em aberto e segundos até poder chamar de novo. */
+  call?: boolean; ask?: boolean; open?: number; wait?: number }
+/** Convite na tela: "chama" para o mundo da pessoa, "pede" para entrar no meu, ou "abre" (ela deixou eu entrar). Falta em milissegundos. */
+export interface Invite { n: number; kind: 'chama' | 'pede' | 'abre'; id: string; username: string; look: string; players: number; left: number }
+export interface Called { message: string; full: boolean; ticket: Ticket | null }
+export interface News { n: number; kind: 'pedido' | 'amigo' | 'nao' | 'cheio'; id: string; username: string; look: string }
+export interface Prefs { voice: 'todos' | 'amigos' | 'ninguem'; visit: 'amigos' | 'ninguem'; call?: 'todos' | 'amigos' | 'ninguem'; online: boolean; guarded: boolean; message: string }
 export interface Ticket { code: string; ticket: string }
 export interface PublicRoom { code: string; name: string; owner: string; ownerId?: string; players: number; capacity: number }
 export class ApiError extends Error { constructor(public status: number, message: string, public fields: Record<string, string> = {}) { super(message); } }
@@ -82,12 +87,15 @@ export const api = {
   join: (code: string) => call<Ticket>('POST', `/api/rooms/${encodeURIComponent(code)}/join`),
   quick: () => call<Ticket>('POST', '/api/rooms/quick'),
   joinFriend: (id: string) => call<Ticket>('POST', `/api/friends/${id}/join`),
-  ping: (since: number) => call<{ n: number; waiting: number; news: News[] }>('POST', '/api/social/ping', { since }),
+  ping: (since: number) => call<{ n: number; waiting: number; news: News[]; invite?: Invite | null }>('POST', '/api/social/ping', { since, version: 2 }),
   prefs: () => call<Prefs>('GET', '/api/social/prefs'),
   choose: (key: string, value: string) => call<Prefs>('POST', '/api/social/prefs', { key, value }),
   guardian: (code: string) => call<Prefs>('POST', '/api/social/guardian', { code }),
   blocked: () => call<{ id: string; username: string; look: string }[]>('GET', '/api/social/blocked'),
   card: (id: string) => call<Card>('GET', `/api/players/${id}`),
+  call: (id: string, novo = false) => call<Called>('POST', `/api/players/${id}/call`, { world: novo ? 'novo' : '' }),
+  ask: (id: string) => call<Called>('POST', `/api/players/${id}/ask`),
+  answer: (n: number, sim: boolean) => call<Called>('POST', `/api/invites/${n}`, { answer: sim ? 'sim' : 'nao' }),
   befriend: (id: string) => call<{ message: string }>('POST', `/api/players/${id}/friend`),
   unblock: (id: string) => call<void>('DELETE', `/api/players/${id}/block`),
   report: (id: string, reason: string) => call<{ message: string }>('POST', `/api/players/${id}/report`, { reason }),

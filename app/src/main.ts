@@ -14,7 +14,7 @@ import { actor, fmt, h, ico, logo, modal, pic, poster, toast } from './ui/dom';
 import { Hud } from './ui/hud';
 import { ajustes, amigos, amizade, atelie, goalText, guia, mapa, minha, missoes, oficina, treco, type Nav, type Panel } from './ui/panels';
 import { estreia, rotuloNivel } from './ui/prestigio';
-import { cartao, dicaCartao, ligaSocial, onSocial, quemEsta, recado, social } from './ui/social';
+import { cartao, dicaCartao, ligaSocial, mostraConvite, onSocial, quemEsta, recado, social } from './ui/social';
 import { ligaVoz, painelVoz } from './ui/voz';
 import { act, DEMO, loadProfile, S, setProfile, tierReady } from './ui/state';
 
@@ -25,7 +25,7 @@ const click = (f: () => void) => () => { sound.sfx('click'); f(); };
 
 // ---------- navegação de painéis (casa e dentro do jogo) ----------
 const nav: Nav = { close: () => closePanel(), open: (p) => openPanel(p), signOut: () => void signOut(), login: () => { leave(true); showAuth(); }, inGame: () => !!view, joinTicket: (t) => void enterOnline(t), trip: (id) => { S.session?.send(`trip:${id}`); closePanel(true); }, ir: (x, y, nome) => { if (view) { view.marco = [x, y, 0]; toast(`Siga a trilha até ${nome}`, 3000); } closePanel(true); } };
-social.porta = { entra: (id) => { closePanel(true); void enterOnline(api.joinFriend(id)); }, voz: () => voz };
+social.porta = { entra: (id) => { closePanel(true); void enterOnline(api.joinFriend(id)); }, vai: (t) => { ui.querySelectorAll('.veu').forEach((n) => n.remove()); void enterOnline(t); }, voz: () => voz, ocupado: () => !!ui.querySelector('.podio,.chamado,.cerimonia,.loading-spin') || (view?.snap?.me.down ?? -1) >= 0 };
 onSocial(() => document.querySelector('.nav [data-aba=amigos]')?.classList.toggle('novo', social.waiting > 0));
 function openPanel(p: Panel) { if (stack[stack.length - 1] !== p) stack.push(p); render(); }
 function closePanel(all = false) { if (all) stack.length = 0; else stack.pop(); render(); if (!all && !stack.length && !view && screen?.dataset.casa) home(); }
@@ -126,7 +126,7 @@ function enter(s: Session) {
   leave(true); S.session = s; closePanel(true); screen?.remove(); screen = null; stage.hidden = false; view = new GameView(canvas, s); const v = view; if (import.meta.env.DEV) (window as unknown as { __gororoba: GameView }).__gororoba = view; let lost: HTMLElement | null = null;
   // A voz só existe online e só entre quem está no mesmo mundo.
   voz = s.online ? new Voz((b) => s.voice(b)) : null; const fala = voz; if (fala) { s.onVoice = (b) => fala.chega(b); fala.onAviso = (t) => toast(t, 4500); v.falando = (id) => fala.falando(id); }
-  s.onNews = recado; v.onPessoa = (id) => { const p = v.snap?.P.find((q) => q[0] === id); if (p && s.online) cartao(id, { username: p[1], look: p[10], level: p[8] }); };
+  s.onNews = recado; s.onInvite = mostraConvite; v.onPessoa = (id) => { const p = v.snap?.P.find((q) => q[0] === id); if (p && s.online) cartao(id, { username: p[1], look: p[10], level: p[8] }); };
   s.onProfile = setProfile; s.onSnap = (x) => { if (s.online) dicaCartao(x.P.length); if (fala) fala.gente = x.P.map((p) => [p[0], p[1]]); v.push(x); };
   s.onStatus = (st, why) => { lost?.remove(); lost = null; if (st === 'retry') { lost = h('div', { class: 'veu' }, h('div', { class: 'carta v2', style: 'text-align:center' }, h('div', { class: 'loading-spin', style: 'width:40px;height:40px;border:4px solid rgba(19,19,19,.15);border-top-color:#131313;border-radius:50%;margin:0 auto 16px;animation:gira .7s linear infinite' }), h('h2', null, why ? 'Arrumando a casa…' : 'Reconectando…'), h('p', { style: 'margin-top:8px' }, why ?? 'Seu progresso está salvo.'), why ? h('button', { class: 'b min', style: 'margin-top:14px', onclick: click(() => leave()) }, 'Voltar') : null)); ui.append(lost); } else if (st === 'closed') { leave(); toast(why ?? 'Partida encerrada', 4000); } };
   hud = new Hud(v, s, openPanel, pauseMenu, () => leave(), fala); ui.append(hud.el); s.start(); v.start();

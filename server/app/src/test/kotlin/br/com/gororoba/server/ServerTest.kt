@@ -60,6 +60,37 @@ class ServerTest {
         for (p in listOf("/api/players/$ib", "/api/social/prefs", "/api/social/blocked")) assertEquals(401, call("GET", p).statusCode(), p)
     }
 
+    /** Chamar, pedir para entrar e responder, com os dois conectados de verdade. */
+    @Test fun convite_vai_e_volta_pelo_caminho_real() {
+        val sa = signup("convana"); val sb = signup("convbia"); val (ta, ia) = field(sa, "accessToken") to field(sa, "id"); val (tb, ib) = field(sb, "accessToken") to field(sb, "id"); val abertos = mutableListOf<WebSocket>()
+        fun ok(m: String, p: String, b: String? = null, t: String = ta) = call(m, p, b, t).also { assertEquals(200, it.statusCode(), "$m $p ${it.body()}") }.body()
+        fun entra(resposta: String): BlockingQueue<String> {
+            val chegou = LinkedBlockingQueue<String>(); val ws = http.newWebSocketBuilder().header("Origin", "http://localhost:5173").buildAsync(URI("ws://localhost:$port/ws/game?ticket=${field(resposta, "ticket")}"), object : WebSocket.Listener {
+                private val texto = StringBuilder()
+                override fun onText(w: WebSocket, d: CharSequence, last: Boolean): CompletionStage<*>? { texto.append(d); if (last) { chegou += texto.toString(); texto.clear() }; w.request(1); return null }
+            }).get(5, TimeUnit.SECONDS); abertos += ws; checkNotNull(chegou.poll(5, TimeUnit.SECONDS)) { "o mundo não respondeu" }; ws.sendText("social:2", true).get(5, TimeUnit.SECONDS); return chegou
+        }
+        fun espera(q: BlockingQueue<String>, parte: String): String { val fim = System.nanoTime() + 8_000_000_000; while (System.nanoTime() < fim) { val m = q.poll(500, TimeUnit.MILLISECONDS) ?: continue; if (parte in m) return m }; fail("não chegou $parte") }
+        fun numero(json: String) = Regex("\"n\":(\\d+),\"kind\":\"(?:chama|pede|abre)\"").find(json)!!.groupValues[1]
+        fun ping(t: String) = ok("POST", "/api/social/ping", """{"since":0,"version":2}""", t)
+        try {
+            ping(ta); ping(tb); assertEquals(409, call("POST", "/api/players/$ib/call", """{"world":""}""", ta).statusCode(), "de começo só amigos chamam")
+            assertTrue("\"call\":\"amigos\"" in ok("GET", "/api/social/prefs")); ok("POST", "/api/players/$ib/friend"); ok("POST", "/api/friends/$ia/accept", t = tb); ok("GET", "/api/players/$ib").let { assertTrue("\"call\":true" in it, it) }
+            // Chama do menu: o mundo de quem chama abre na hora e o convite aparece no menu da outra pessoa.
+            val meu = ok("POST", "/api/players/$ib/call", """{"world":""}"""); assertTrue("Convite enviado" in meu && "\"full\":false" in meu, meu); val a = entra(meu)
+            val convite = ping(tb); assertTrue("\"kind\":\"chama\"" in convite && "convana" in convite, convite); assertEquals(409, call("POST", "/api/players/$ib/call", """{"world":""}""", ta).statusCode())
+            val sim = ok("POST", "/api/invites/${numero(convite)}", """{"answer":"sim"}""", tb); entra(sim); assertEquals(field(meu, "code"), field(sim, "code"), "os dois no mesmo mundo"); assertTrue("\"place\":\"aqui\"" in ok("GET", "/api/players/$ib"))
+            assertEquals(409, call("POST", "/api/players/$ib/call", """{"world":""}""", ta).statusCode(), "já estão juntos"); assertTrue("\"invite\":null" in ping(tb))
+            // Bia vai para outro mundo e fecha a porta: Ana pede, e o pedido chega dentro da partida.
+            val outro = ok("POST", "/api/rooms", """{"mode":"private","name":""}""", tb); abertos.last().sendClose(WebSocket.NORMAL_CLOSURE, "troca").get(5, TimeUnit.SECONDS); val b2 = entra(outro); ok("POST", "/api/social/prefs", """{"key":"entrar","value":"ninguem"}""", tb)
+            ok("GET", "/api/players/$ib").let { assertTrue("\"ask\":true" in it, it) }; assertTrue("Pedido enviado" in ok("POST", "/api/players/$ib/ask")); val pedido = espera(b2, "\"kind\":\"pede\"")
+            assertTrue("já pode entrar" in ok("POST", "/api/invites/${numero(pedido)}", """{"answer":"sim"}""", tb)); val porta = espera(a, "\"kind\":\"abre\""); assertEquals(field(outro, "code"), field(ok("POST", "/api/invites/${numero(porta)}", """{"answer":"sim"}"""), "code"))
+            // Convite de outra pessoa, corpo torto e sem entrar na conta.
+            assertEquals(404, call("POST", "/api/invites/1", """{"answer":"sim"}""", ta).statusCode()); assertEquals(400, call("POST", "/api/players/$ib/call", """{"world":"${"x".repeat(50)}"}""", ta).statusCode())
+            for (p in listOf("/api/players/$ib/call", "/api/players/$ib/ask", "/api/invites/1")) assertEquals(401, call("POST", p, "{}").statusCode(), p)
+        } finally { abertos.forEach { it.abort() } }
+    }
+
     @Test fun salas_publicas_listam_nome_e_permitam_entrada() {
         val owner = field(signup("salaowner"), "accessToken")
         val opened = call("POST", "/api/rooms", """{"mode":"public","name":"Amigos do bairro"}""", owner)

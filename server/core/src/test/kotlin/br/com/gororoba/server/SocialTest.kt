@@ -76,7 +76,7 @@ class SocialTest {
         val a = new("ana"); progress.save(ProgressChange(a, mapOf("coins" to 777L, "level" to 33L, "wpn:tacao" to 9L), emptyMap(), emptyMap(), Instant.now())); val t = hub.create(a, false); hub.connect(t.ticket, Box()); until { hub.roomOf(a)!!.onProfile(a) { it.coins }.get() == 777L }
         val antes = progress.load(a); social.ping(a, 0); social.choose(a, "voz", "ninguem"); social.choose(a, "entrar", "ninguem"); social.choose(a, "online", "nao"); hub.roomOf(a)!!.onProfile(a) { it.earn(5, "teste") }.get(); hub.kick(a)
         val p = progress.load(a); assertEquals(antes.nums.filterKeys { it != "coins" && !it.startsWith("stat:") }, p.nums.filterKeys { !it.startsWith("soc:") && it != "coins" && !it.startsWith("stat:") && it in antes.nums }); assertTrue(p.nums.getValue("coins") >= 782L); assertEquals(antes.texts, p.texts)
-        assertEquals(Prefs(Who.NOBODY, Who.NOBODY, false, false), social.prefsOf(a))
+        assertEquals(Prefs(Who.NOBODY, Who.NOBODY, Who.FRIENDS, false, false), social.prefsOf(a))
     }
     @Test fun voz_de_adulto_segue_aberta_e_de_adolescente_comeca_com_amigos() {
         val a = new("ana"); val b = new("bia"); val t = new("tina", AgeBand.TEEN)
@@ -85,7 +85,7 @@ class SocialTest {
     }
     @Test fun adolescente_so_abre_a_voz_com_o_codigo_do_responsavel() {
         val t = new("tina", AgeBand.TEEN); val m = social.choose(t, "voz", "todos"); assertTrue("m***@ex.com" in m, m); assertEquals(Who.FRIENDS, social.prefsOf(t).voice); val (para, codigo) = mails.single(); assertEquals("mae.tina@ex.com", para)
-        assertEquals(400, status { social.confirmGuardian(t, "000000x") }.status); assertEquals(400, status { social.confirmGuardian(new("ana"), codigo) }.status); social.confirmGuardian(t, codigo); assertEquals(Prefs(Who.ALL, Who.FRIENDS, true, false), social.prefsOf(t)); assertEquals(400, status { social.confirmGuardian(t, codigo) }.status)
+        assertEquals(400, status { social.confirmGuardian(t, "000000x") }.status); assertEquals(400, status { social.confirmGuardian(new("ana"), codigo) }.status); social.confirmGuardian(t, codigo); assertEquals(Prefs(Who.ALL, Who.FRIENDS, Who.FRIENDS, true, false), social.prefsOf(t)); assertEquals(400, status { social.confirmGuardian(t, codigo) }.status)
         progress.save(ProgressChange(new("theo", AgeBand.TEEN), mapOf("soc:voz" to 1L), emptyMap(), emptyMap(), Instant.now())); assertEquals(Who.FRIENDS, social.prefsOf("theo").voice, "sem o responsável, nem o banco abre")
         val u = new("ugo", AgeBand.TEEN); social.choose(u, "voz", "todos"); repeat(5) { status { social.confirmGuardian(u, "999999x") } }; assertEquals(400, status { social.confirmGuardian(u, mails.last().second) }.status, "cinco erros queimam o código")
         val s = new("sem", AgeBand.TEEN).also { }; repo.delete(s); repo.create(Account(s, s, "s@ex.com", "x", "Cs", AgeBand.TEEN, null, clock.instant(), "1", clock.instant())); assertEquals(409, status { social.choose(s, "voz", "todos") }.status)

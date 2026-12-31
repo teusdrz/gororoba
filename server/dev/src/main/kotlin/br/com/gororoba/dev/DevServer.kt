@@ -34,10 +34,11 @@ class DevServer(private val port: Int, mailLog: (String) -> Unit = ::println, ha
     val hub = RoomHub(progress, friendsRepo, accountsRepo, { events.add(it) }, clock)
     val social = SocialService(accountsRepo, friendsRepo, progress, hub, reports, mailer, clock)
     val friends = FriendService(accountsRepo, friendsRepo, progress, hub, clock, social)
+    val invites = InviteService(accountsRepo, friendsRepo, progress, hub, social, clock)
     private val server = ServerSocket(port); private val pool = Executors.newVirtualThreadPerTaskExecutor()
 
     fun start() = apply { pool.execute { while (!server.isClosed) try { val s = server.accept(); pool.execute { s.use { try { serve(it) } catch (_: java.io.IOException) {} } } } catch (_: java.net.SocketException) {} } }
-    override fun close() { server.close(); social.close(); hub.close(); pool.shutdownNow() }
+    override fun close() { server.close(); invites.close(); social.close(); hub.close(); pool.shutdownNow() }
 
     private class Req(val method: String, val path: String, val query: String, val headers: Map<String, String>, val body: String) {
         fun s(k: String): String = Regex("\"$k\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").find(body)?.groupValues?.get(1)?.replace(Regex("\\\\u([0-9a-fA-F]{4})")) { it.groupValues[1].toInt(16).toChar().toString() }?.replace("\\\"", "\"")?.replace("\\\\", "\\") ?: ""
@@ -80,12 +81,13 @@ class DevServer(private val port: Int, mailLog: (String) -> Unit = ::println, ha
             p[0] == "friends" && p.size == 1 -> if (r.method == "GET") Views.friends(friends.list(me)) else Views.message(friends.add(me, r.s("who")))
             p[0] == "friends" && r.method == "DELETE" -> { friends.remove(me, p[1]); "" }
             p[0] == "friends" -> when (p[2]) { "accept" -> { friends.accept(me, p[1]); "" }; "block" -> { friends.block(me, p[1]); "" }; "join" -> Views.ticket(hub.joinFriend(me, p[1])); else -> fail(404, "Não existe.") }
-            r.path == "/api/social/ping" -> Views.ping(social.ping(me, r.n("since")))
+            r.path == "/api/social/ping" -> Views.ping(social.ping(me, r.n("since"), r.n("version").toInt().coerceAtLeast(1)), invites.pending(me))
             r.path == "/api/social/prefs" -> { val m = if (r.method == "POST") social.choose(me, r.s("key"), r.s("value")) else ""; Views.prefs(social.prefsOf(me), m) }
             r.path == "/api/social/guardian" -> { social.confirmGuardian(me, r.s("code")); Views.prefs(social.prefsOf(me)) }
             r.path == "/api/social/blocked" -> Views.people(social.blocked(me))
-            p[0] == "players" && p.size == 2 -> Views.card(social.card(me, p[1]))
-            p[0] == "players" -> when (p[2]) { "friend" -> Views.message(friends.addPlayer(me, p[1])); "block" -> { social.unblock(me, p[1]); "" }; "report" -> Views.message(social.report(me, p[1], r.s("reason"))); else -> fail(404, "Não existe.") }
+            p[0] == "players" && p.size == 2 -> Views.card(social.card(me, p[1]), invites.state(me, p[1]))
+            p[0] == "invites" -> Views.called(invites.answer(me, p[1].toLongOrNull() ?: 0, r.s("answer") == "sim"))
+            p[0] == "players" -> when (p[2]) { "friend" -> Views.message(friends.addPlayer(me, p[1])); "call" -> Views.called(invites.call(me, p[1], r.s("world") == "novo")); "ask" -> Views.called(invites.ask(me, p[1])); "block" -> { social.unblock(me, p[1]); "" }; "report" -> Views.message(social.report(me, p[1], r.s("reason"))); else -> fail(404, "Não existe.") }
             r.path == "/api/rooms" -> Views.ticket(hub.create(me, r.s("mode") == "public"))
             r.path == "/api/rooms/quick" -> Views.ticket(hub.quick(me))
             p[0] == "rooms" -> Views.ticket(hub.join(me, p[1]))

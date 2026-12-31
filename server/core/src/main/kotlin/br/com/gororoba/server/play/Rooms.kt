@@ -38,8 +38,8 @@ class Room internal constructor(val code: String, val public: Boolean, val owner
     private val gone = HashMap<String, Long>()
     private val spam = ConcurrentHashMap<String, AtomicInteger>()
     private val talk = ConcurrentHashMap<String, AtomicInteger>()
-    /** Quem está com a versão do jogo que entende recados fora da foto do mundo. */
-    internal val aware: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    /** Quem está com uma versão do jogo que entende recados fora da foto do mundo, e qual versão. */
+    internal val aware = ConcurrentHashMap<String, Int>()
     /** Resposta decorada de "a voz passa entre estes dois?". Esvazia quando amizade, bloqueio ou privacidade muda. */
     private val voices = ConcurrentHashMap<String, Boolean>()
     private var last = System.nanoTime(); private var n = 0L
@@ -54,7 +54,7 @@ class Room internal constructor(val code: String, val public: Boolean, val owner
         if (spam.computeIfAbsent(id) { AtomicInteger() }.incrementAndGet() > 40) return
         // Saiu pelo menu: libera a vaga na hora, sem esperar a tolerância de queda.
         if (cmd == "bye") return later { dropNow(id) }
-        if (cmd == "social:1") { aware.add(id); return }
+        if (cmd.startsWith("social:")) { aware[id] = cmd.substring(7).toIntOrNull()?.coerceIn(1, 99) ?: return; return }
         later { world.command(id, cmd) }
     }
     /**
@@ -72,7 +72,7 @@ class Room internal constructor(val code: String, val public: Boolean, val owner
     private fun hears(a: String, b: String): Boolean = try { voices.computeIfAbsent(if (a < b) "$a|$b" else "$b|$a") { hub.voiceRule(a, b) } } catch (e: Exception) { hub.onError(e); false }
     internal fun forgetVoice(id: String) { voices.keys.removeIf { id in it } }
     /** Recado só para uma pessoa. Devolve false se ela não está aqui ou está com uma versão antiga do jogo. */
-    internal fun push(id: String, text: String): Boolean { if (id !in aware) return false; (pipes[id] ?: return false).send(text); return true }
+    internal fun push(id: String, text: String, min: Int = 1): Boolean { if ((aware[id] ?: 0) < min) return false; (pipes[id] ?: return false).send(text); return true }
     /** Roda algo no perfil vivo, dentro da thread do mundo. */
     fun <T> onProfile(id: String, f: (Profile) -> T): CompletableFuture<T?> { val r = CompletableFuture<T?>(); later { try { r.complete(world.players[id]?.p?.let(f)) } catch (e: Throwable) { r.completeExceptionally(e) } }; return r }
 
@@ -103,7 +103,7 @@ class RoomHub(
 ) : AutoCloseable {
     private val rooms = ConcurrentHashMap<String, Room>()
     private val where = ConcurrentHashMap<String, Room>()
-    private class Ticket(val playerId: String, val room: Room, val until: Long)
+    private class Ticket(val playerId: String, val room: Room, val until: Long, val near: String)
     private val tickets = ConcurrentHashMap<String, Ticket>()
     private val random = SecureRandom()
     private val saver = Executors.newSingleThreadExecutor { Thread(it, "salvar") }
@@ -124,7 +124,9 @@ class RoomHub(
     @Volatile internal var voiceRule: (String, String) -> Boolean = { _, _ -> true }
     @Volatile internal var visitRule: (host: String, guest: String) -> Boolean = { _, _ -> true }
     internal fun forgetVoice(id: String) { roomOf(id)?.forgetVoice(id) }
-    internal fun push(id: String, text: String) = roomOf(id)?.push(id, text) ?: false
+    internal fun push(id: String, text: String, min: Int = 1) = roomOf(id)?.push(id, text, min) ?: false
+    /** Ninguém deste mundo bloqueou a pessoa, nem ela bloqueou alguém daqui. */
+    internal fun welcomes(id: String, r: Room) = nobodyBlocked(id, r)
 
     fun roomCount() = rooms.size
     fun playerCount() = where.size
@@ -152,16 +154,17 @@ class RoomHub(
         if (r != null) try { return seat(id, r) } catch (_: Problem) { /* encheu agora: abre outro */ }
         return seat(id, open(id, true, "Mundo aberto"))
     }
-    fun join(id: String, code: String): TicketView {
+    /** [near]: quem chamou. A pessoa desce de paraquedas do lado dela. */
+    fun join(id: String, code: String, near: String = ""): TicketView {
         val r = rooms[code.uppercase()]?.takeIf { !it.closed } ?: fail(404, "Não achei esse mundo. Confira o código.")
         if (!nobodyBlocked(id, r)) fail(404, "Não achei esse mundo. Confira o código.")
-        leaveOld(id, r); return seat(id, r)
+        leaveOld(id, r); return seat(id, r, near)
     }
     fun joinFriend(id: String, friend: String): TicketView {
         if (friends.get(id, friend) != Tie.FRIEND) fail(403, "Vocês ainda não são amigos.")
         val r = roomOf(friend) ?: fail(404, "Seu amigo não está jogando agora.")
         if (r !== roomOf(id) && !visitRule(friend, id)) fail(403, "Seu amigo não está recebendo visitas agora.")
-        return join(id, r.code)
+        return join(id, r.code, friend)
     }
 
     private fun nobodyBlocked(id: String, r: Room) = r.seats.keys.none { it != id && (friends.get(it, id) == Tie.BLOCKED || friends.get(id, it) == Tie.BLOCKED) }
@@ -181,7 +184,7 @@ class RoomHub(
     }
 
     /** Reserva a cadeira e entrega um bilhete de uso único, que vale 30 segundos. */
-    private fun seat(id: String, r: Room): TicketView {
+    private fun seat(id: String, r: Room, near: String = ""): TicketView {
         synchronized(r) {
             if (r.closed) fail(404, "Esse mundo acabou de fechar.")
             if (!r.seats.containsKey(id) && r.seats.size >= MAX_PLAYERS) fail(409, "Esse mundo já tem 12 pessoas.")
@@ -189,7 +192,7 @@ class RoomHub(
         }
         where[id] = r
         val t = ByteArray(24).also(random::nextBytes).let { Base64.getUrlEncoder().withoutPadding().encodeToString(it) }
-        tickets[t] = Ticket(id, r, clock.millis() + 30_000)
+        tickets[t] = Ticket(id, r, clock.millis() + 30_000, near)
         return TicketView(r.code, t)
     }
 
@@ -204,7 +207,7 @@ class RoomHub(
         val t = tickets.remove(ticket) ?: return null
         if (t.until < clock.millis() || t.room.closed || !t.room.seats.containsKey(t.playerId)) return null
         t.room.aware.remove(t.playerId); t.room.pipes.put(t.playerId, pipe)?.close(4001, "outro aparelho"); t.room.away.remove(t.playerId)
-        t.room.later { val w = t.room.world; val pl = w.players[t.playerId]; if (pl != null) pl.sentVersion = -1 else try { w.join(load(t.playerId)) } catch (e: Exception) { onError(e); pipe.close(4000, "perfil") } }
+        t.room.later { val w = t.room.world; val pl = w.players[t.playerId]; if (pl != null) pl.sentVersion = -1 else try { w.join(load(t.playerId), t.near) } catch (e: Exception) { onError(e); pipe.close(4000, "perfil") } }
         return Connection(t.playerId, t.room, pipe)
     }
 

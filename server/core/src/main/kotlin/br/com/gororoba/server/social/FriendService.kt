@@ -7,7 +7,7 @@ import br.com.gororoba.server.security.RateLimiter
 import java.time.Clock
 
 /** [online] e [room] são para quem está com a versão antiga do jogo; a nova usa [place]. */
-data class FriendView(val id: String, val username: String, val level: Long, val look: String, val status: String, val online: Boolean, val room: String?, val place: String, val players: Int, val visit: Boolean, val seen: Long)
+data class FriendView(val id: String, val username: String, val level: Long, val look: String, val status: String, val online: Boolean, val room: String?, val place: String, val players: Int, val visit: Boolean, val seen: Long, val call: Boolean)
 
 class FriendService(private val accounts: AccountRepository, private val friends: FriendRepository, private val progress: ProgressRepository, private val hub: RoomHub, clock: Clock, private val social: SocialService) {
     private val limiter = RateLimiter(15, 10, clock)
@@ -18,7 +18,7 @@ class FriendService(private val accounts: AccountRepository, private val friends
     }
     private fun view(me: String, id: String, status: String): FriendView? {
         val a = accounts.byId(id) ?: return null; val d = progress.load(id); val g = if (status == "friend") social.glimpse(me, id, d.nums) else SocialService.Glimpse("", 0, false, 0)
-        return FriendView(id, a.username, d.nums["level"] ?: 1, lookOf(d.texts), status, g.place == "mundo" || g.place == "aqui", if (g.visit) hub.roomOf(id)?.code else null, g.place, g.players, g.visit, g.seen)
+        return FriendView(id, a.username, d.nums["level"] ?: 1, lookOf(d.texts), status, g.place == "mundo" || g.place == "aqui", if (g.visit) hub.roomOf(id)?.code else null, g.place, g.players, g.visit, g.seen, status == "friend" && g.place != "aqui" && g.place != "fora" && social.takesCalls(id, me))
     }
 
     fun add(id: String, who: String): String {
@@ -48,7 +48,7 @@ class FriendService(private val accounts: AccountRepository, private val friends
     }
     fun accept(id: String, other: String) { if (friends.get(other, id) != Tie.SENT) fail(404, "Esse convite não existe mais."); friends.put(id, other, Tie.FRIEND); friends.put(other, id, Tie.FRIEND); social.changed(id, other); accounts.byId(id)?.let { social.tell(other, "amigo", it) } }
     fun remove(id: String, other: String) { if (friends.get(id, other) != Tie.BLOCKED) friends.remove(id, other); if (friends.get(other, id) != Tie.BLOCKED) friends.remove(other, id); social.changed(id, other) }
-    fun block(id: String, other: String) { if (id == other) fail(400, "Esse é você!"); accounts.byId(other) ?: fail(404, "Essa pessoa não existe mais."); friends.put(id, other, Tie.BLOCKED); if (friends.get(other, id) != Tie.BLOCKED) friends.remove(other, id); social.changed(id, other) }
+    fun block(id: String, other: String) { if (id == other) fail(400, "Esse é você!"); accounts.byId(other) ?: fail(404, "Essa pessoa não existe mais."); friends.put(id, other, Tie.BLOCKED); if (friends.get(other, id) != Tie.BLOCKED) friends.remove(other, id); social.changed(id, other); social.onBlock(id, other) }
 
     companion object {
         private const val CLOSED = "Essa pessoa não está recebendo pedidos agora."

@@ -40,9 +40,15 @@ internal class Brincadeiras(private val w: World, private val r: Random) {
 
     // ---------- voar ----------
 
-    fun lanca(p: Player, jeito: String, x: Double, y: Double, alto: Double, dura: Double) {
+    /** Chegada de quem aceitou um convite: desce de paraquedas em chão firme, a poucos passos de quem chamou. */
+    fun desce(p: Player, x: Double, y: Double) {
+        val a = r.nextDouble() * 2 * PI; var q = m.free(x, y)
+        for (k in 0 until 16) { val c = m.free(x + cos(a + k * 0.4) * (170 + k * 10), y + sin(a + k * 0.4) * (150 + k * 10)); if (m.groundAt(c[0], c[1]) != Ground.WATER && m.path(0, c[0], c[1], 0, x, y).isNotEmpty()) { q = c; break } }
+        p.x = q[0] - 150; p.y = q[1]; p.trail.clear(); lanca(p, "paraquedas", q[0], q[1], 1150.0, 3.0, false)
+    }
+    fun lanca(p: Player, jeito: String, x: Double, y: Double, alto: Double, dura: Double, conta: Boolean = true) {
         val q = m.free(x, y); p.voo = Voo(jeito, p.x, p.y, q[0], q[1], alto, dura); p.path = emptyList(); p.moving = false; p.climbing = false; p.falling = true; p.dashT = 0.0; p.target = 0; p.pvpTarget = ""; p.level = 0; p.chest = -1
-        p.ang = atan2(q[1] - p.y, q[0] - p.x); p.p.add("stat:voos", 1); festa(jeito, p.x, p.y, 0.0, p.id)
+        p.ang = atan2(q[1] - p.y, q[0] - p.x); if (conta) p.p.add("stat:voos", 1); festa(jeito, p.x, p.y, 0.0, p.id)
     }
     /** Verdade enquanto a pessoa está no ar: aí as pernas não mandam nada. */
     fun voa(p: Player, dt: Double): Boolean {
