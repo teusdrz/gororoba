@@ -41,7 +41,7 @@ export const confere = () => { if (dono) void bate(); };
 export function recado(e: News) {
   if (lidos.has(e.n) || !['pedido', 'amigo', 'nao', 'cheio'].includes(e.kind)) return; lidos.add(e.n); const rosto = () => h('span', { class: 'rosto' }, actor(e.look, 40, 48, { noShadow: true }));
   if (e.kind === 'nao' || e.kind === 'cheio') {
-    chamados.delete(e.id); sound.sfx('no'); if (e.kind === 'nao') toast(`${e.username} não pode agora`, 3600, rosto()); else toast(`O mundo encheu antes de ${e.username} entrar`, 9000, rosto(), ['Abrir outro', () => void chama(e.id, false, true)]);
+    chamados.delete(e.id); sound.sfx('no'); if (e.kind === 'nao') toast(`${e.username} não pode agora`, 3600, rosto()); else toast(`O mundo encheu antes de ${e.username} entrar`, 9000, rosto(), ['Abrir outro', () => void chama(e.id, 'chama', true)]);
     if (naTela === e.id) atualiza?.(); mudou(); return;
   }
   sound.sfx(e.kind === 'amigo' ? 'mission' : 'part'); if (e.kind === 'pedido') social.waiting++;
@@ -54,11 +54,11 @@ export function recado(e: News) {
 /** Quem eu chamei e até quando o convite vale. */
 const chamados = new Map<string, number>();
 export const chamando = (id: string) => (chamados.get(id) ?? 0) > performance.now();
-/** Chama alguém para o meu mundo, ou pede para entrar no mundo da pessoa. Sem mundo aberto, o servidor abre um e eu entro nele. */
-export async function chama(id: string, pede = false, novo = false) {
+/** Chama alguém para o meu mundo, pede para entrar no mundo da pessoa ou chama para o bonde. Sem mundo aberto, o servidor abre um e eu entro nele. */
+export async function chama(id: string, como: 'chama' | 'pede' | 'bonde' = 'chama', novo = false) {
   try {
-    const r = pede ? await api.ask(id) : await api.call(id, novo);
-    if (r.full) { ask('Seu mundo está cheio', 'Já são 12 pessoas. Quer abrir um mundo novo só para vocês?', 'Abrir', () => void chama(id, false, true)); return; }
+    const r = como === 'pede' ? await api.ask(id) : como === 'bonde' ? await api.squad(id) : await api.call(id, novo);
+    if (r.full) { ask('Seu mundo está cheio', 'Já são 12 pessoas. Quer abrir um mundo novo só para vocês?', 'Abrir', () => void chama(id, 'chama', true)); return; }
     chamados.set(id, performance.now() + 60000); sound.sfx('part'); if (r.ticket) { aberto?.remove(); aberto = null; social.porta?.vai(Promise.resolve(r.ticket)); } if (!aberto?.isConnected || naTela !== id) toast(r.message, 3000);
   } catch (e) { sound.sfx('no'); toast((e as ApiError).status === 404 && !(e as Error).message.includes('está') && !(e as Error).message.includes('existe') ? 'O jogo está se atualizando. Tente em alguns minutos.' : (e as Error).message, 3600); }
   if (naTela === id) atualiza?.(); mudou();
@@ -71,16 +71,18 @@ export function mostraConvite(i: Invite | null) {
 function poeConvite() {
   clearTimeout(espia); if (!vez || barra) return; const { i, ate } = vez, falta = ate - performance.now(); if (falta < 1500) { vez = null; return; }
   if (document.hidden || social.porta?.ocupado()) { espia = window.setTimeout(poeConvite, 600); return; }
-  const responde = (sim: boolean) => { respondidos.add(i.n); vez = null; if (barra?.n === i.n) barra = null; el.remove(); clearTimeout(fim); void respondeConvite(i, sim); };
+  const responde = (aceita: boolean) => { respondidos.add(i.n); vez = null; if (barra?.n === i.n) barra = null; el.remove(); clearTimeout(fim); void respondeConvite(i, aceita); };
+  const no12 = `Tem ${i.players} de 12 pessoas no mundo.`, [titulo, texto, sim, icone, nao] = ({ chama: [`${i.username} está chamando`, no12, 'Entrar', 'seta', 'Agora não'], pede: [`${i.username} quer entrar aqui`, 'Você deixa entrar no seu mundo?', 'Deixar', 'certo', 'Agora não'], abre: [`${i.username} deixou você entrar`, no12, 'Entrar', 'seta', 'Agora não'],
+    bonde: [`${i.username} chama você pro bonde`, i.players > 1 ? `Já são ${i.players} de 4. Quem é do bonde não se machuca.` : 'Vocês jogam juntos e um não machuca o outro.', 'Entrar', 'bonde', 'Agora não'], junto: [`${i.username} foi para outro mundo`, `Tem ${i.players} de 12 pessoas lá. Ir junto?`, 'Ir junto', 'paraquedas', 'Ficar aqui'] } as Record<Invite['kind'], string[]>)[i.kind];
   const el = h('div', { class: 'convite', role: 'alertdialog', 'aria-label': `Convite de ${i.username}` }, h('div', { class: 'cara' }, actor(i.look, 72, 86, { noShadow: true })),
-    h('div', { class: 'diz' }, h('b', null, i.kind === 'pede' ? `${i.username} quer entrar aqui` : i.kind === 'abre' ? `${i.username} deixou você entrar` : `${i.username} está chamando`), h('p', null, i.kind === 'pede' ? 'Você deixa entrar no seu mundo?' : `Tem ${i.players} de 12 pessoas no mundo.`)),
-    h('div', { class: 'par2' }, h('button', { class: 'b', onclick: click(() => responde(true)) }, i.kind === 'pede' ? 'Deixar' : 'Entrar', ico(i.kind === 'pede' ? 'certo' : 'seta')), h('button', { class: 'b papel', onclick: click(() => responde(false)) }, 'Agora não')),
+    h('div', { class: 'diz' }, h('b', null, titulo), h('p', null, texto)),
+    h('div', { class: 'par2' }, h('button', { class: 'b', onclick: click(() => responde(true)) }, sim, ico(icone)), h('button', { class: 'b papel', onclick: click(() => responde(false)) }, nao)),
     h('div', { class: 'tempo' }, h('i', { style: `--de:${Math.min(1, falta / 60000)};--dura:${falta}ms` })));
   el.append(dispensavel(el, () => responde(false))); const fim = window.setTimeout(() => { el.remove(); if (barra?.n === i.n) barra = null; }, falta); barra = { n: i.n, el }; sound.sfx('mission'); document.getElementById('ui')!.append(el);
 }
 async function respondeConvite(i: Invite, sim: boolean) {
   if (!sim) { void api.answer(i.n, false).catch(() => { /* vence sozinho em um minuto */ }); return; }
-  if (i.kind === 'pede') { try { toast((await api.answer(i.n, true)).message, 3000); } catch (e) { sound.sfx('no'); toast((e as Error).message, 3600); } return; }
+  if (i.kind === 'pede' || i.kind === 'bonde') { try { toast((await api.answer(i.n, true)).message, 3000); } catch (e) { sound.sfx('no'); toast((e as Error).message, 3600); } return; }
   // Internet ruim: tenta de novo sozinho. Se não der, a pessoa continua onde estava.
   const tenta = async (): Promise<Ticket> => { for (let k = 0; ; k++) try { return (await api.answer(i.n, true)).ticket!; } catch (e) { if ((e as ApiError).status !== 0 || k >= 3) throw e; await new Promise((r) => setTimeout(r, 1200 * (k + 1))); } };
   aberto?.remove(); aberto = null; social.porta?.vai(tenta());
@@ -107,9 +109,10 @@ export function cartao(id: string, sabe: { username?: string; look?: string; lev
   const faz = async (q: Promise<{ message?: string } | void>, ok = '', som = 'part') => { corpo.querySelectorAll('button').forEach((b) => { if (!b.classList.contains('xx')) b.disabled = true; }); try { const r = await q; sound.sfx(som); const t = (r && r.message) || ok; if (t) toast(t); } catch (e) { sound.sfx('no'); toast((e as Error).message, 3400); } visto = ''; confere(); await carrega(); mudou(); };
   const palma = (look: string, total: number, cor: string, arma?: string, nivelArma?: number) => h('div', { class: 'palma', style: `background-color:${cor}` }, prestigioDe(total) ? h('div', { class: 'emb' }, emblemaPic(prestigioDe(total), 62)) : null, look ? actor(look, larg, 198, { weapon: arma, nivelArma, prest: prestigioDe(total) }) : null, h('button', { class: 'xx', 'aria-label': 'Fechar', onclick: click(fecha) }, ico('fechar', 3)));
   /** Botão de chamar. Com convite em aberto ou espera, conta o tempo e volta sozinho. */
-  const chamar = (c: Card, texto: string, cls: string, pede = false) => {
-    const abre = c.open ?? 0, espera = c.wait ?? 0; if (!abre && !espera) return h('button', { class: `b cheio ${cls}`, onclick: click(() => { corpo.querySelectorAll<HTMLButtonElement>('.pilha .b').forEach((b) => { b.disabled = true; }); void chama(id, pede).then(() => { visto = ''; void carrega(); }); }) }, ico(pede ? 'casa' : 'paraquedas'), texto);
-    const ate = performance.now() + (abre || espera) * 1000, t = h('span'); const b = h('button', { class: 'b cheio papel', 'aria-disabled': 'true' }, ico('paraquedas'), t);
+  const chamar = (c: Card, texto: string, cls: string, como: 'chama' | 'pede' | 'bonde' = 'chama') => {
+    const desenho = como === 'bonde' ? 'bonde' : como === 'pede' ? 'casa' : 'paraquedas';
+    const abre = c.open ?? 0, espera = c.wait ?? 0; if (!abre && !espera) return h('button', { class: `b cheio ${cls}`, onclick: click(() => { corpo.querySelectorAll<HTMLButtonElement>('.pilha .b').forEach((b) => { b.disabled = true; }); void chama(id, como).then(() => { visto = ''; void carrega(); }); }) }, ico(desenho), texto);
+    const ate = performance.now() + (abre || espera) * 1000, t = h('span'); const b = h('button', { class: 'b cheio papel', 'aria-disabled': 'true' }, ico(desenho), t);
     const conta = () => { const s = Math.ceil((ate - performance.now()) / 1000); if (s <= 0) { clearInterval(r); visto = ''; if (v.isConnected) void carrega(); return; } t.textContent = abre ? `Chamando… ${s} s` : `Chame de novo em ${s > 90 ? `${Math.ceil(s / 60)} min` : `${s} s`}`; if (!b.isConnected && s < (abre || espera) - 1) clearInterval(r); }; const r = window.setInterval(conta, 1000); conta(); return b;
   };
   const desenha = (c: Card) => {
@@ -120,18 +123,21 @@ export function cartao(id: string, sabe: { username?: string; look?: string; lev
     const bloqueia = () => ask(`Bloquear ${c.username}?`, 'Vocês deixam de ser amigos, a voz é cortada e um não entra no mundo do outro. A pessoa não é avisada.', 'Bloquear', () => void faz(api.blockFriend(id), 'Bloqueado', 'click'));
     // Desconhecido só tem o botão se a pessoa aceita convite de todos.
     const jogar = c.call && c.tie !== 'amigo' ? [chamar(c, 'Chamar para jogar', 'papel')] : [];
-    const principais = c.tie === '' ? [bt('Adicionar amigo', 'manga', 'mais', () => void faz(api.befriend(id))), ...jogar]
+    // No mesmo mundo: bonde e duelo. Em outro mundo, quem é do bonde pode ir até lá.
+    const juntos = c.tie === 'bloqueado' ? [] : [c.squad === 'chama' ? chamar(c, 'Chamar pro bonde', c.tie === 'amigo' ? 'limao' : 'papel', 'bonde') : null, c.go && !(c.tie === 'amigo' && c.place === 'mundo' && c.visit) ? bt('Ir até o mundo do bonde', 'limao', 'paraquedas', () => { fecha(); social.porta?.entra(id); }) : null,
+      c.place === 'aqui' && social.porta?.duelo(id) ? bt('Chamar para um duelo', 'manga', 'duelo', () => { const vai = social.porta?.duelo(id); fecha(); document.querySelectorAll('.veu').forEach((q) => q.remove()); vai?.(); }) : null];
+    const principais: (HTMLElement | null)[] = c.tie === '' ? [bt('Adicionar amigo', 'manga', 'mais', () => void faz(api.befriend(id))), ...jogar]
       : c.tie === 'enviado' ? [bt('Cancelar pedido', 'papel', 'fechar', () => void faz(api.removeFriend(id), 'Pedido cancelado', 'click')), ...jogar]
       : c.tie === 'recebido' ? [bt('Aceitar', 'limao', 'certo', () => void faz(api.acceptFriend(id), 'Amizade feita!', 'mission')), bt('Recusar', 'papel', 'fechar', () => void faz(api.removeFriend(id), 'Pedido recusado', 'click'))]
       : c.tie === 'bloqueado' ? [bt('Desbloquear', 'papel', 'certo', () => void faz(api.unblock(id), 'Desbloqueado', 'click'))]
-      : c.tie === 'amigo' && c.place !== 'aqui' ? [c.place !== 'mundo' ? null : c.visit ? bt('Entrar no mundo', 'limao', 'seta', () => { fecha(); social.porta?.entra(id); }) : c.players >= c.capacity ? h('p', { class: 'recusa' }, 'O mundo está cheio agora.') : c.ask && !c.open && !c.wait ? chamar(c, 'Pedir para entrar', 'limao', true) : c.ask || c.open || c.wait ? null : h('p', { class: 'recusa' }, 'Não está recebendo visitas agora.'),
-        c.call ? chamar(c, 'Chamar para o meu mundo', 'manga') : null]
-      : c.tie === 'amigo' && social.porta?.duelo(id) ? [bt('Chamar para um duelo', 'manga', 'duelo', () => { const vai = social.porta?.duelo(id); fecha(); document.querySelectorAll('.veu').forEach((q) => q.remove()); vai?.(); })] : [];
+      : c.tie === 'amigo' && c.place !== 'aqui' ? [c.place !== 'mundo' ? null : c.visit ? bt('Entrar no mundo', 'limao', 'seta', () => { fecha(); social.porta?.entra(id); }) : c.players >= c.capacity ? h('p', { class: 'recusa' }, 'O mundo está cheio agora.') : c.ask && !c.open && !c.wait ? chamar(c, 'Pedir para entrar', 'limao', 'pede') : c.ask || c.open || c.wait ? null : h('p', { class: 'recusa' }, 'Não está recebendo visitas agora.'),
+        c.call ? chamar(c, 'Chamar para o meu mundo', 'manga') : null] : [];
+    principais.push(...juntos);
     corpo.replaceChildren(palma(c.look, c.level, c.tie === 'amigo' ? 'var(--manga)' : c.tie === 'bloqueado' ? 'var(--cinza2)' : '#8fd0ff', c.weapon, c.weaponLevel),
       h('div', { class: 'co' }, h('h2', null, c.username), h('div', { class: 'sit', style: `--c:${bola}` }, frase ? h('i') : null, estado),
         h('div', { class: 'nums' }, h('div', null, h('b', null, nivelDe(c.level)), prestigioDe(c.level) ? `nível, prestígio ${prestigioDe(c.level)}` : 'nível'), h('div', null, h('b', null, fmt(c.kills)), 'derrotados'), h('div', null, h('b', null, c.weaponLevel), 'nível da arma')),
         principais.some(Boolean) ? h('div', { class: 'pilha', style: 'gap:8px' }, principais) : null,
-        c.tie === 'eu' ? null : h('div', { class: 'minis' }, c.place === 'aqui' && voz ? mini(mudo ? 'Ouvir' : 'Silenciar', mudo ? 'ouvir' : 'semsom', () => { voz.muda(id); visto = ''; desenha(c); }) : null, c.tie === 'amigo' ? mini('Desfazer', 'fechar', () => ask('Desfazer a amizade?', `${c.username} sai da sua lista e você sai da lista dessa pessoa.`, 'Desfazer', () => void faz(api.removeFriend(id), 'Amizade desfeita', 'click'))) : null, c.tie === 'bloqueado' ? null : mini('Bloquear', 'cadeado', bloqueia), mini('Denunciar', 'bandeira', () => denuncia(id, c.username, c.tie === 'bloqueado' ? null : bloqueia)),
+        c.tie === 'eu' ? null : h('div', { class: 'minis' }, c.place === 'aqui' && voz ? mini(mudo ? 'Ouvir' : 'Silenciar', mudo ? 'ouvir' : 'semsom', () => { voz.muda(id); visto = ''; desenha(c); }) : null, c.tie === 'amigo' ? mini('Desfazer', 'fechar', () => ask('Desfazer a amizade?', `${c.username} sai da sua lista e você sai da lista dessa pessoa.`, 'Desfazer', () => void faz(api.removeFriend(id), 'Amizade desfeita', 'click'))) : null, c.squad === 'lider' ? mini('Tirar do bonde', 'bonde', () => ask(`Tirar ${c.username} do bonde?`, 'Você pode chamar essa pessoa de novo depois.', 'Tirar', () => void faz(api.expel(id), `${c.username} saiu do bonde`, 'click'))) : null, c.tie === 'bloqueado' ? null : mini('Bloquear', 'cadeado', bloqueia), mini('Denunciar', 'bandeira', () => denuncia(id, c.username, c.tie === 'bloqueado' ? null : bloqueia)),
           mini('Copiar nome', 'copia', () => void navigator.clipboard.writeText(c.username).then(() => toast('Nome copiado'), () => toast(c.username))))));
   };
   corpo.append(palma(sabe.look ?? '', sabe.level ?? 1, '#8fd0ff'), h('div', { class: 'co' }, h('h2', null, sabe.username ?? ' '), h('div', { class: 'sit' }, sabe.level ? rotuloNivel(sabe.level) : 'Procurando…'), h('div', { class: 'nums' }, h('div'), h('div'), h('div'))));

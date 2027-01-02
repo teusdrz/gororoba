@@ -54,6 +54,8 @@ class Player(val p: Profile, var x: Double, var y: Double) {
     var levanta = 0.0
     /** O aparelho desta pessoa mostra desafio de duelo. Página antiga aberta não mostra. */
     var roda = false
+    /** Parte quebrada da experiência a mais por jogar em bonde, guardada para a próxima. */
+    var xpSolto = 0.0
     // Brincadeiras dos bairros (Brincadeiras.kt).
     var voo: Voo? = null; var leva = ""; var pedido: Pedido? = null; var linha: Linha? = null; val mole = DoubleArray(2); var passo = 0.0
     var festa = 0.0; var brabo = 0.0; var pula = 0.0; var amassado = 0.0; var tostado = 0.0; var bolsa = 90.0; val dicas = HashSet<String>()
@@ -154,9 +156,12 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
     internal val brinca = Brincadeiras(this, Random(seed + 7))
     internal val eventos = Eventos(this, Random(seed + 11))
     internal val duelos = Duelos(this)
+    internal val grupos = Grupos(this)
     /** O servidor vai dizer já já quem são os amigos de [id]. Até lá, ninguém machuca essa pessoa nem apanha dela. */
     fun confereAmigos(id: String) = duelos.confere(id)
     fun amigosDe(id: String, amigos: Set<String>) = duelos.conta(id, amigos)
+    /** O servidor diz em que bonde [id] está e com qual cor aparece. [grupo] vazio: em nenhum. */
+    fun bonde(id: String, grupo: String, cor: Int) = duelos.bonde(id, grupo, cor)
     /** Segundos até os chefões invadirem; negativo quando não há invasão nesta partida. */
     internal fun invasaoEm() = if (online) raidT else -1.0
 
@@ -181,7 +186,7 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
         return true
     }
     fun leave(id: String): Profile? {
-        val pl = players.remove(id) ?: return null; duelos.saiu(id)
+        val pl = players.remove(id) ?: return null; duelos.saiu(id); grupos.saiu(id)
         survivors.forEach { if (it.leader == id) { it.leader = null } }
         for (o in players.values) toast(o.id, "left", pl.p.name)
         return pl.p
@@ -189,7 +194,7 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
 
     // ---------- comandos do jogador ----------
 
-    /** `mv:x:y[:z]`, `atk:id:cabeça`, `dash:dx:dy`, `pw:0|1`, `emo:n`, `trip:base`, `pvp:id:cabeça`, `duelo:id[:1|0]`. Entrada inválida é ignorada. */
+    /** `mv:x:y[:z]`, `atk:id:cabeça`, `dash:dx:dy`, `pw:0|1`, `emo:n`, `trip:base`, `pvp:id:cabeça`, `duelo:id[:1|0]`, `ponto:x:y`. Entrada inválida é ignorada. */
     fun command(id: String, cmd: String) {
         val pl = players[id] ?: return
         if (cmd.length > 64) return
@@ -218,6 +223,7 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
             }
             "duelo" -> { val o = a.getOrNull(1) ?: return; when (a.getOrNull(2)) { null -> duelos.desafia(pl, o); "1" -> duelos.responde(pl, o, true); else -> duelos.responde(pl, o, false) } }
             "roda" -> pl.roda = true
+            "ponto" -> grupos.marca(pl, num(a, 1) ?: return, num(a, 2) ?: return)
             "usa" -> brinca.usa(pl)
             "vem" -> eventos.vem(pl)
             "mapa" -> pl.mapa = a.getOrNull(1)?.toIntOrNull() ?: 0
@@ -255,7 +261,7 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
         stepShots(dt); stepMagias(dt); stepClouds(dt); stepPickups(dt); stepSurvivors(dt)
         decoys.forEach { it.life -= dt }; decoys.removeAll { it.life <= 0 }
         enemies.removeAll { it.dead || (it.k.brain != Brain.BOSS && it.k.brain != Brain.FUJAO && players.values.none { p -> dist(p.x, p.y, it.x, it.y) < 2100 }) }
-        director(dt); duelos.tick(dt); brinca.tick(dt); eventos.tick(dt); eventos.adeus(dt)
+        director(dt); duelos.tick(dt); grupos.tick(); brinca.tick(dt); eventos.tick(dt); eventos.adeus(dt)
         // Território de quem saiu decai devagar.
         if (clock.toLong() % 10 == 0L && territory.isNotEmpty()) { val present = players.keys; val iter = territory.entries.iterator(); var rem = 0; while (iter.hasNext() && rem < 3) { val (_, o) = iter.next(); if (o !in present) { iter.remove(); rem++ } } }
     }
@@ -273,9 +279,11 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
         if (pl.levanta > 0) { pl.levanta -= dt; if (pl.levanta <= 0) { pl.levanta = 0.0; pl.downT = -1.0; pl.hp = p.maxHp(); pl.bubble = 2.0; ev(pl.x, pl.y) { v("revive"); v(pl.id); v(pl.id) } }; return }
         if (!pl.alive) {
             pl.downT += dt
-            val helper = players.values.firstOrNull { it !== pl && it.alive && it.id != pl.downBy && dist(it.x, it.y, pl.x, pl.y) < 105 && abs(it.z - pl.z) < 40 }
+            val perto = players.values.filter { it !== pl && it.alive && it.id != pl.downBy && dist(it.x, it.y, pl.x, pl.y) < 105 && abs(it.z - pl.z) < 40 }
+            // Quem é do bonde levanta o outro na metade do tempo.
+            val helper = perto.firstOrNull { grupos.juntos(it.id, pl.id) } ?: perto.firstOrNull()
             if (helper != null) {
-                pl.reviveT += dt
+                pl.reviveT += if (grupos.juntos(helper.id, pl.id)) dt * Grupos.LEVANTA else dt
                 if (pl.reviveT >= 1.6) {
                     pl.downT = -1.0; pl.hp = p.maxHp() * 0.6; pl.bubble = 1.5
                     helper.p.add("stat:levantadas", 1); helper.p.earn(3, "ajuda")
@@ -508,8 +516,7 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
             if (boss) { o.p.add("stat:chefes", 1); fire(o, "boss", e.k.id, 1) }
             if (miniboss) { o.p.add("stat:minibosses", 1); fire(o, "miniboss", e.k.id, 1) }
             fire(o, "kill", "", 1); fire(o, if (e.k.zombie) "zombie" else "monster", "", 1); fire(o, "enemy", e.k.id, 1)
-            val up = o.p.gainXp((e.k.xp * (1 + 0.09 * (e.lvl - 1)) * special * (if (o === pl) 1.0 else 0.7)).toLong().coerceAtLeast(1))
-            if (up > 0) levelUp(o)
+            ganhaXp(o, (e.k.xp * (1 + 0.09 * (e.lvl - 1)) * special * (if (o === pl) 1.0 else 0.7)).toLong().coerceAtLeast(1))
         }
         if (e.hordeId != 0) horde?.takeIf { it.id == e.hordeId }?.let { it.left-- }
         val luck = pl.p["upg:sorte"] * 0.004 + (if (isNight(now)) 0.05 else 0.0); val fl = map.heightOf(e.level)
@@ -549,7 +556,8 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
     internal fun solta(kind: String, x: Double, y: Double) = drop(kind, x, y, 0.0)
     /** Peça que vai direto para a mochila de uma pessoa só. */
     internal fun ganha(pl: Player, id: String, n: Int) { pl.p.add("part:$id", n.toLong()); pl.p.add("stat:pecas", n.toLong()); fire(pl, "part", id, n) }
-    internal fun ganhaXp(pl: Player, n: Long) { if (pl.p.gainXp(n) > 0) levelUp(pl) }
+    /** Toda experiência ganha no mundo passa por aqui. */
+    internal fun ganhaXp(pl: Player, n: Long) { if (pl.p.gainXp(n + grupos.extra(pl, n)) > 0) levelUp(pl) }
     private fun drop(kind: String, x: Double, y: Double, floor: Double) { if (pickups.size < 160) pickups += Pickup(next(), kind, x, y, floor + 40, floor, r.nextInt(-150, 150).toDouble(), r.nextInt(-110, 130).toDouble(), r.nextInt(260, 480).toDouble(), 45.0) }
 
     private fun friends(pl: Player) = players.values.any { it !== pl && dist(it.x, it.y, pl.x, pl.y) < 6000 }
@@ -897,7 +905,7 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
             val b = map.nearestBase(s.x, s.y)
             if (dist(b.x, b.y, s.x, s.y) < BASE_R && s.z < 20) {
                 s.leader = "!"; ev(s.x, s.y) { v("saved"); v(s.id); v(s.x); v(s.y); v(s.z) }
-                for (pl in players.values) if (dist(pl.x, pl.y, s.x, s.y) < 1200) { pl.p.add("stat:resgates", 1); fire(pl, "rescue", "", 1); if (pl.p.gainXp(20L + 6 * pl.p.level) > 0) levelUp(pl) }
+                for (pl in players.values) if (dist(pl.x, pl.y, s.x, s.y) < 1200) { pl.p.add("stat:resgates", 1); fire(pl, "rescue", "", 1); ganhaXp(pl, 20L + 6 * pl.p.level) }
                 dropCoins(s.x, s.y, 0.0, 10 + l.p.level / 2)
             }
         }
@@ -1196,7 +1204,7 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
             s("id", me.id); n("hp", me.hp); n("max", me.p.maxHp()); n("dash", max(0.0, me.dashCd)); n("combo", me.combo); n("comboT", max(0.0, me.comboT) / 4.5); n("tense", tension(me))
             key("pw"); list { v(me.powerCd[0]); v(me.powerCd[1]) }
             n("target", me.target); n("down", if (me.alive || me.levanta > 0) -1.0 else me.downT); n("revive", me.reviveT / 1.6); n("chest", if (me.chest >= 0) me.chestT / 0.55 else 0.0)
-            duelos.escreve(me, this)
+            duelos.escreve(me, this); grupos.escreve(me, this)
             brinca.acao(me)?.let { a -> key("acao"); list { v(a.id); v(a.texto); v(if (a.pronto) 1 else 0) } }
             brinca.quadro(me)?.let { q -> key("festa"); list { v(q[0] as String); v(q[1] as String); v(q[2] as String); v(q[3] as Double) } }
             val g = brinca.alvo(me) ?: eventos.alvo(me) ?: guide(me); if (g != null) { key("goal"); list { v(g[0]); v(g[1]); v(g[2]) } }
@@ -1207,7 +1215,7 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
                 v(if (!p.alive) 5 else if (p.voo?.jeito == "bonde") 0 else if (p.dashT > 0) 4 else if (p.climbing) 2 else if (p.falling) 3 else if (p.moving) 1 else 0)
                 v(p.hp / p.p.maxHp()); v(p.p.level); v(p.p.weapon().id); v(p.p.lookString()); v(p.attacks)
                 v((if (p.bubble > 0) 1 else 0) + (if (p.turbo > 0) 2 else 0) + (if (p.hurtT > 0) 4 else 0) + (if (p.furia > 0) 8 else 0) + (if (p.oculto > 0) 16 else 0) + (if (duelos.de(p.id) != null) 32 else 0) + (if (p.levanta > 0) 64 else 0)); v(if (p.emoteT > 0) p.emote else 0)
-                val arma = p.p.weapon().id; v(if (p.p.dourada(arma)) 1 else 0); v(p.p.rastro()); v(p.p.weaponLevel(arma)); v(duelos.protege(me, p))
+                val arma = p.p.weapon().id; v(if (p.p.dourada(arma)) 1 else 0); v(p.p.rastro()); v(p.p.weaponLevel(arma)); v(duelos.protege(me, p)); v(grupos.cor(me, p))
             }
         }
         arr("E", enemies.filter { !it.dead && see(it.x, it.y) }) { e ->

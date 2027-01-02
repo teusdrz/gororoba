@@ -14,8 +14,8 @@ class InviteTest {
     private val mailer = object : Mailer { override fun resetCode(email: String, username: String, code: String) {}; override fun guardianNotice(email: String, username: String) {}; override fun guardianCode(email: String, username: String, code: String) { codes += code } }
     private val codes = ConcurrentLinkedQueue<String>(); private val hub = RoomHub(progress, ties, repo, { }, Clock.systemUTC(), 2, graceMs = 200)
     private val social = SocialService(repo, ties, progress, hub, InMemoryReports { repo.byId(it)?.username }, mailer, clock); private val friends = FriendService(repo, ties, progress, hub, clock, social)
-    private val invites = InviteService(repo, ties, progress, hub, social, clock)
-    @AfterTest fun down() { invites.close(); social.close(); hub.close() }
+    private val bondes = BondeService(repo, progress, hub, social, clock); private val invites = InviteService(repo, ties, progress, hub, social, bondes, clock)
+    @AfterTest fun down() { invites.close(); bondes.close(); social.close(); hub.close() }
 
     private fun new(n: String, band: AgeBand = AgeBand.ADULT): String { repo.create(Account(n, n, "$n@ex.com", "x", "C$n", band, if (band == AgeBand.TEEN) "mae.$n@ex.com" else null, clock.instant(), "1", clock.instant())); hub.load(n); social.ping(n, 0, 2); return n }
     private fun befriend(a: String, b: String) { friends.addPlayer(a, b); friends.accept(b, a) }

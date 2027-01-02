@@ -18,9 +18,9 @@ class ProtectionTest {
     private fun befriend(a: String, b: String) { friends.addPlayer(a, b); friends.accept(b, a) }
     private class Box : Pipe { val got = ConcurrentLinkedQueue<String>(); override fun send(text: String) { got += text }; override fun close(code: Int, reason: String) {} }
     private inner class Seat(val id: String, t: TicketView) { val box = Box(); val link = hub.connect(t.ticket, box)!!; init { link.receive("roda:1"); until { box.got.isNotEmpty() } }
-        /** A linha desse jogador na última foto: id, nome, x, y... e no fim se ele está protegido de mim. */
+        /** A linha desse jogador na última foto: id, nome, x, y... e no fim se ele está protegido de mim e a cor no meu bonde. */
         fun row(o: String) = box.got.last { "\"P\":[" in it }.substringAfter("[\"$o\",\"").substringBefore("]").split(",")
-        fun shielded(o: String) = row(o).last() == "1"; fun life(o: String) = Regex("\"hp\":([\\d.]+)").find(box.got.last { "\"P\":[" in it })!!.groupValues[1].toDouble().let { if (o == id) it else row(o)[6].toDouble() }
+        fun shielded(o: String) = row(o).let { it[it.size - 2] } == "1"; fun life(o: String) = Regex("\"hp\":([\\d.]+)").find(box.got.last { "\"P\":[" in it })!!.groupValues[1].toDouble().let { if (o == id) it else row(o)[6].toDouble() }
         fun saw(t: String) = box.got.any { t in it } }
     private fun until(ms: Long = 5000, f: () -> Boolean) { val t = System.currentTimeMillis(); while (!f()) { check(System.currentTimeMillis() - t < ms) { "demorou demais" }; Thread.sleep(15) } }
     /** Os dois no mesmo mundo, lado a lado. */

@@ -15,6 +15,7 @@ import { Hud } from './ui/hud';
 import { ajustes, amigos, amizade, atelie, goalText, guia, mapa, minha, missoes, oficina, treco, type Nav, type Panel } from './ui/panels';
 import { estreia, rotuloNivel } from './ui/prestigio';
 import { cartao, dicaCartao, ligaSocial, mostraConvite, onSocial, quemEsta, recado, social } from './ui/social';
+import { bonde, chegaBonde, esqueceBonde, novaPartida, telaBonde } from './ui/bonde';
 import { ligaVoz, painelVoz } from './ui/voz';
 import { act, DEMO, loadProfile, S, setProfile, tierReady } from './ui/state';
 
@@ -24,7 +25,7 @@ const show = (el: HTMLElement) => { stack.length = 0; render(); screen?.remove()
 const click = (f: () => void) => () => { sound.sfx('click'); f(); };
 
 // ---------- navegação de painéis (casa e dentro do jogo) ----------
-const nav: Nav = { close: () => closePanel(), open: (p) => openPanel(p), signOut: () => void signOut(), login: () => { leave(true); showAuth(); }, inGame: () => !!view, joinTicket: (t) => void enterOnline(t), trip: (id) => { S.session?.send(`trip:${id}`); closePanel(true); }, ir: (x, y, nome) => { if (view) { view.marco = [x, y, 0]; toast(`Siga a trilha até ${nome}`, 3000); } closePanel(true); } };
+const nav: Nav = { close: () => closePanel(), open: (p) => openPanel(p), signOut: () => void signOut(), login: () => { leave(true); showAuth(); }, inGame: () => !!view, joinTicket: (t) => void enterOnline(t), trip: (id) => { S.session?.send(`trip:${id}`); closePanel(true); }, marca: (x, y) => S.session?.send(`ponto:${x.toFixed(0)}:${y.toFixed(0)}`), ir: (x, y, nome) => { if (view) { view.marco = [x, y, 0]; toast(`Siga a trilha até ${nome}`, 3000); } closePanel(true); } };
 social.porta = { entra: (id) => { closePanel(true); void enterOnline(api.joinFriend(id)); }, vai: (t) => { ui.querySelectorAll('.veu').forEach((n) => n.remove()); void enterOnline(t); }, voz: () => voz, ocupado: () => !!ui.querySelector('.podio,.chamado,.cerimonia,.loading-spin,.desafio') || (view?.snap?.me.down ?? -1) >= 0 || !!view?.snap?.me.duelo,
   duelo: (id) => { const v = view, s = S.session; return s?.online && v?.snap?.P.some((q) => q[0] === id && q[17] === 1) ? () => { closePanel(true); s.send(`duelo:${id}`); } : null; } };
 onSocial(() => document.querySelector('.nav [data-aba=amigos]')?.classList.toggle('novo', social.waiting > 0));
@@ -50,7 +51,7 @@ function showPicker() {
   let el = draw(); const redraw = () => { const n = draw(); n.classList.remove('enter'); el.replaceWith(n); el = n; };
   show(el);
 }
-async function signOut() { leave(true); await api.logout(); S.profile = null; showAuth(); }
+async function signOut() { leave(true); esqueceBonde(); await api.logout(); S.profile = null; showAuth(); }
 setOnSignedOut(() => { toast('Sua sessão terminou. Entre de novo.'); leave(true); S.profile = null; showAuth(); });
 
 const HOME = [['--manga', '#ffc52f'], ['--ceu', '#17aefb'], ['--chiclete', '#ff86c8'], ['--menta', '#4fd8bd'], ['--laranja', '#ff8b33']];
@@ -127,7 +128,7 @@ function enter(s: Session) {
   leave(true); S.session = s; closePanel(true); screen?.remove(); screen = null; stage.hidden = false; view = new GameView(canvas, s); const v = view; if (import.meta.env.DEV) (window as unknown as { __gororoba: GameView }).__gororoba = view; let lost: HTMLElement | null = null;
   // A voz só existe online e só entre quem está no mesmo mundo.
   voz = s.online ? new Voz((b) => s.voice(b)) : null; const fala = voz; if (fala) { s.onVoice = (b) => fala.chega(b); fala.onAviso = (t) => toast(t, 4500); v.falando = (id) => fala.falando(id); }
-  s.onNews = recado; s.onInvite = mostraConvite; v.onPessoa = (id) => { const p = v.snap?.P.find((q) => q[0] === id); if (p && s.online) cartao(id, { username: p[1], look: p[10], level: p[8] }); };
+  novaPartida(); s.onBonde = chegaBonde; s.onNews = recado; s.onInvite = mostraConvite; v.onPessoa = (id) => { const p = v.snap?.P.find((q) => q[0] === id); if (p && s.online) cartao(id, { username: p[1], look: p[10], level: p[8] }); };
   s.onProfile = setProfile; s.onSnap = (x) => { if (s.online) dicaCartao(x.P.length); if (fala) fala.gente = x.P.map((p) => [p[0], p[1]]); v.push(x); };
   s.onStatus = (st, why) => { lost?.remove(); lost = null; if (st === 'retry') { lost = h('div', { class: 'veu' }, h('div', { class: 'carta v2', style: 'text-align:center' }, h('div', { class: 'loading-spin', style: 'width:40px;height:40px;border:4px solid rgba(19,19,19,.15);border-top-color:#131313;border-radius:50%;margin:0 auto 16px;animation:gira .7s linear infinite' }), h('h2', null, why ? 'Arrumando a casa…' : 'Reconectando…'), h('p', { style: 'margin-top:8px' }, why ?? 'Seu progresso está salvo.'), why ? h('button', { class: 'b min', style: 'margin-top:14px', onclick: click(() => leave()) }, 'Voltar') : null)); ui.append(lost); } else if (st === 'closed') { leave(); toast(why ?? 'Partida encerrada', 4000); } };
   hud = new Hud(v, s, openPanel, pauseMenu, () => leave(), fala); ui.append(hud.el); s.start(); v.start();
@@ -135,10 +136,10 @@ function enter(s: Session) {
 }
 function pauseMenu() {
   const online = S.session?.online; const v = modal('papel', h('div', { class: 'linha', style: 'margin-bottom:16px' }, h('h2', { class: 'sp' }, 'Menu'), h('button', { class: 'redondo', 'aria-label': 'Fechar', onclick: () => v.remove() }, ico('fechar'))),
-    online ? h('div', { class: 'carta v2', style: 'margin-bottom:10px;padding:14px 18px;border-radius:24px' }, h('div', { class: 'sub' }, 'Chame o bonde com o código'), h('div', { class: 'linha' }, h('div', { class: 'tit sp', style: 'font-size:32px;letter-spacing:.05em' }, S.session!.code), h('button', { class: 'b min', onclick: async () => { try { await navigator.clipboard.writeText(S.session!.code); toast('Código copiado'); } catch { toast('Anote o código da tela'); } } }, 'Copiar')), voz ? h('div', { class: 'linha', style: 'margin-top:10px;gap:12px' }, h('div', { class: 'sp', style: 'font-weight:640' }, 'Conversa por voz'), h('button', { class: 'b min', onclick: () => { sound.sfx('click'); v.remove(); if (voz) painelVoz(voz, S.profile?.id ?? '').style.zIndex = '9'; } }, 'Abrir')) : null, h('div', { class: 'linha', style: 'margin-top:8px;gap:12px' }, h('div', { class: 'sp', style: 'font-weight:640' }, 'Quem está aqui'), h('button', { class: 'b min', onclick: () => { sound.sfx('click'); v.remove(); quemEsta(() => (view?.snap?.P ?? []).map((p) => [p[0], p[1], p[8], p[10]])); } }, 'Ver'))) : null,
+    online ? h('div', { class: 'carta v2', style: 'margin-bottom:10px;padding:14px 18px;border-radius:24px' }, h('div', { class: 'sub' }, 'Chame a turma com o código'), h('div', { class: 'linha' }, h('div', { class: 'tit sp', style: 'font-size:32px;letter-spacing:.05em' }, S.session!.code), h('button', { class: 'b min', onclick: async () => { try { await navigator.clipboard.writeText(S.session!.code); toast('Código copiado'); } catch { toast('Anote o código da tela'); } } }, 'Copiar')), voz ? h('div', { class: 'linha', style: 'margin-top:10px;gap:12px' }, h('div', { class: 'sp', style: 'font-weight:640' }, 'Conversa por voz'), h('button', { class: 'b min', onclick: () => { sound.sfx('click'); v.remove(); if (voz) painelVoz(voz, S.profile?.id ?? '').style.zIndex = '9'; } }, 'Abrir')) : null, h('div', { class: 'linha', style: 'margin-top:8px;gap:12px' }, h('div', { class: 'sp', style: 'font-weight:640' }, 'Quem está aqui'), h('button', { class: 'b min', onclick: () => { sound.sfx('click'); v.remove(); quemEsta(() => (view?.snap?.P ?? []).map((p) => [p[0], p[1], p[8], p[10]])); } }, 'Ver')), bonde.gente.length ? h('div', { class: 'linha', style: 'margin-top:8px;gap:12px' }, h('div', { class: 'sp', style: 'font-weight:640' }, `Seu bonde, ${bonde.gente.length} de 4`), h('button', { class: 'b min', onclick: () => { sound.sfx('click'); v.remove(); telaBonde(); } }, 'Ver')) : null) : null,
     h('div', { class: 'lista' }, ([['treco', 'Meu treco', 'treco'], ['atelie', 'Ateliê', 'roupa'], ['oficina', 'Oficina', 'arma'], ['missoes', 'Missões', 'missao'], ['mapa', 'Mapa', 'mapa'], ['amigos', 'Amigos', 'amigos'], ['guia', 'Como jogar', 'ajuda'], ['ajustes', 'Ajustes', 'ajuste']] as [Panel, string, string][]).map(([p, n, i]) => h('button', { onclick: () => { sound.sfx('click'); v.remove(); openPanel(p); } }, ico(i, 2), n))), h('button', { class: 'b cheio', style: 'margin-top:12px', onclick: () => { v.remove(); leave(); } }, 'Sair do mundo', ico('sair'))); v.style.zIndex = '9';
 }
-function leave(silent = false) { if (!view) return; voz?.fim(); voz = null; view.destroy(); view = null; hud?.destroy(); hud = null; const s = S.session!; s.onStatus = () => {}; s.stop(); S.session = null; stage.hidden = true; ui.querySelectorAll('.veu').forEach((n) => n.remove()); closePanel(true); if (!silent) void loadProfile().then(home, home); }
+function leave(silent = false) { if (!view) return; voz?.fim(); voz = null; view.destroy(); view = null; hud?.destroy(); hud = null; const s = S.session!; s.onStatus = () => {}; s.stop(); S.session = null; stage.hidden = true; ui.querySelectorAll('.veu').forEach((n) => n.remove()); closePanel(true); if (!silent) { if (bonde.gente.length) toast('Seu lugar no bonde fica guardado por 3 minutos', 4000); void loadProfile().then(home, home); } }
 
 // ---------- ciclo de vida ----------
 addEventListener('pointerdown', () => sound.unlock(), { passive: true });

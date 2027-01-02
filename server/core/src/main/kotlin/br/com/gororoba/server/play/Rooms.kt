@@ -54,7 +54,7 @@ class Room internal constructor(val code: String, val public: Boolean, val owner
         if (spam.computeIfAbsent(id) { AtomicInteger() }.incrementAndGet() > 40) return
         // Saiu pelo menu: libera a vaga na hora, sem esperar a tolerância de queda.
         if (cmd == "bye") return later { dropNow(id) }
-        if (cmd.startsWith("social:")) { aware[id] = cmd.substring(7).toIntOrNull()?.coerceIn(1, 99) ?: return; return }
+        if (cmd.startsWith("social:")) { val v = cmd.substring(7).toIntOrNull()?.coerceIn(1, 99) ?: return; aware[id] = v; hub.onAware(id, v); return }
         later { world.command(id, cmd) }
     }
     /**
@@ -125,6 +125,14 @@ class RoomHub(
     /** Regras de convivência, ligadas pelo SocialService: se a voz passa entre dois jogadores e se o dono da casa recebe visita direta. */
     @Volatile internal var voiceRule: (String, String) -> Boolean = { _, _ -> true }
     @Volatile internal var visitRule: (host: String, guest: String) -> Boolean = { _, _ -> true }
+    /** Do mesmo bonde: um entra no mundo do outro mesmo sem serem amigos. */
+    @Volatile internal var mateRule: (String, String) -> Boolean = { _, _ -> false }
+    /** Ligados pelo bonde: alguém chegou a um mundo, e o aparelho de alguém contou qual versão entende. */
+    @Volatile internal var onArrive: (String, Room) -> Unit = { _, _ -> }
+    @Volatile internal var onAware: (String, Int) -> Unit = { _, _ -> }
+    /** Diz ao mundo em que bonde a pessoa está. Vazio: em nenhum. */
+    internal fun tellGroup(id: String, group: String, color: Int) { val r = roomOf(id) ?: return; r.later { r.world.bonde(id, group, color) } }
+    internal fun aware(id: String) = roomOf(id)?.aware?.get(id) ?: 0
     internal fun forgetVoice(id: String) { roomOf(id)?.forgetVoice(id) }
     /** A amizade de [id] pode ter mudado, ou a pessoa acabou de entrar: relê do banco e avisa o mundo, que protege os amigos. */
     internal fun tellTies(id: String) {
@@ -172,9 +180,9 @@ class RoomHub(
         leaveOld(id, r); return seat(id, r, near)
     }
     fun joinFriend(id: String, friend: String): TicketView {
-        if (friends.get(id, friend) != Tie.FRIEND) fail(403, "Vocês ainda não são amigos.")
-        val r = roomOf(friend) ?: fail(404, "Seu amigo não está jogando agora.")
-        if (r !== roomOf(id) && !visitRule(friend, id)) fail(403, "Seu amigo não está recebendo visitas agora.")
+        val mate = mateRule(id, friend); if (!mate && friends.get(id, friend) != Tie.FRIEND) fail(403, "Vocês ainda não são amigos.")
+        val r = roomOf(friend) ?: fail(404, if (mate) "Essa pessoa não está jogando agora." else "Seu amigo não está jogando agora.")
+        if (!mate && r !== roomOf(id) && !visitRule(friend, id)) fail(403, "Seu amigo não está recebendo visitas agora.")
         return join(id, r.code, friend)
     }
 
@@ -219,7 +227,7 @@ class RoomHub(
         if (t.until < clock.millis() || t.room.closed || !t.room.seats.containsKey(t.playerId)) return null
         t.room.aware.remove(t.playerId); t.room.pipes.put(t.playerId, pipe)?.close(4001, "outro aparelho"); t.room.away.remove(t.playerId)
         t.room.later { val w = t.room.world; val pl = w.players[t.playerId]; if (pl != null) { pl.sentVersion = -1; pl.roda = false } else try { if (w.join(load(t.playerId), t.near)) w.confereAmigos(t.playerId) } catch (e: Exception) { onError(e); pipe.close(4000, "perfil") } }
-        tellTies(t.playerId)
+        tellTies(t.playerId); try { onArrive(t.playerId, t.room) } catch (e: Exception) { onError(e) }
         return Connection(t.playerId, t.room, pipe)
     }
 

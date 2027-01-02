@@ -7,6 +7,7 @@ import { act, num, onProfile, S, tierReady } from './state';
 import { actor, ask, fmt, foeActor, h, ico, jogoPic, modal, npcActor, pic, price, toast, weaponPic } from './dom';
 import { EVENTOS } from '../game/eventos';
 import { JOGOS, LUGARES } from '../game/festa';
+import { alfinete } from '../game/bonde';
 import { mapImage } from '../game/minimap';
 import { isMobile, stickPref } from './joystick';
 import { legal } from './legal';
@@ -16,7 +17,9 @@ import { cartao, chama, chamando, confere, onSocial, privacidade, situacao } fro
 export { atelie } from './atelie';
 
 export type Panel = 'treco' | 'atelie' | 'oficina' | 'missoes' | 'amigos' | 'ajustes' | 'guia' | 'mapa' | 'amizade';
-export interface Nav { close: () => void; open: (p: Panel) => void; joinTicket: (t: Promise<{ code: string; ticket: string }>) => void; signOut: () => void; trip: (id: number) => void; ir: (x: number, y: number, nome: string) => void; login: () => void; inGame: () => boolean }
+export interface Nav { close: () => void; open: (p: Panel) => void; joinTicket: (t: Promise<{ code: string; ticket: string }>) => void; signOut: () => void; trip: (id: number) => void; ir: (x: number, y: number, nome: string) => void; login: () => void; inGame: () => boolean;
+  /** Marca um ponto no mapa para o bonde. */
+  marca: (x: number, y: number) => void }
 const click = (f: () => void) => () => { sound.sfx('click'); f(); };
 
 /** Cabeçalho das telas: voltar, moedas no meio e um atalho. O título vem grande, embaixo. */
@@ -98,7 +101,9 @@ export function missoes(nav: Nav) {
 }
 
 // ---------- Mapa ----------
-export interface Where { x: number; y: number; friends: [string, number, number][]; goal?: [number, number, number]; evento?: [string, number, number] }
+export interface Where { x: number; y: number; friends: [string, number, number, string?][]; goal?: [number, number, number]; evento?: [string, number, number];
+  /** Ponto do bonde (x, y, cor, quem marcou ou vazio se fui eu) e a minha cor, quando estou em um. */
+  ponto?: [number, number, string, string]; cor?: string }
 let pin = -1;
 export function mapa(nav: Nav, where: () => Where | null) {
   const w = where(); const W = 1000, H = Math.round((W * city.h) / city.w), k = W / city.w; const dist = (b: { x: number; y: number }) => (w ? Math.hypot(b.x - w.x, b.y - w.y) : 0); const near = w ? [...city.bases].sort((a, b) => dist(a) - dist(b))[0].id : 0; pin = near;
@@ -109,10 +114,22 @@ export function mapa(nav: Nav, where: () => Where | null) {
   const festas = brincar.map((l) => h('button', { class: 'brinca', style: `left:${l[2] * k}px;top:${l[3] * k}px`, 'aria-label': JOGOS[l[0]].nome, onclick: () => { sound.sfx('tap'); pins.forEach((q) => q.setAttribute('aria-current', 'false')); festas.forEach((q, i) => q.setAttribute('aria-current', String(brincar[i] === l))); const j = JOGOS[l[0]], d = w ? Math.hypot(l[2] - w.x, l[3] - w.y) : 0; info.replaceChildren(h('div', { class: 'linha', style: 'align-items:flex-start' }, jogoPic(l[0], 52), h('div', { class: 'sp' }, h('h3', null, j.nome), h('div', { class: 'sub', style: 'margin-top:3px' }, `${city.districts[l[1]].name}${w ? `, a ${Math.round(d / 100)} metros` : ''}`), h('p', { style: 'margin-top:8px;font-size:14.5px' }, j.como), w && d > 400 ? h('button', { class: 'b min', style: 'margin-top:12px', onclick: click(() => nav.ir(l[2], l[3], j.nome)) }, 'Me leva até lá', ico('seta')) : null))); } }, jogoPic(l[0], 34)));
   // o acontecimento do mundo que está valendo agora
   const ev = w?.evento, acontece = ev && EVENTOS[ev[0]] ? h('button', { class: 'brinca agora', style: `left:${ev[1] * k}px;top:${ev[2] * k}px;--cor:${EVENTOS[ev[0]].cor}`, 'aria-label': EVENTOS[ev[0]].nome, onclick: () => { sound.sfx('tap'); [...pins, ...festas].forEach((q) => q.setAttribute('aria-current', 'false')); info.replaceChildren(h('div', { class: 'linha', style: 'align-items:flex-start' }, jogoPic(ev[0], 52), h('div', { class: 'sp' }, h('h3', null, EVENTOS[ev[0]].nome), h('div', { class: 'sub', style: 'margin-top:3px' }, Math.hypot(ev[1] - w!.x, ev[2] - w!.y) < 300 ? 'Acontecendo agora, bem do seu lado' : `Acontecendo agora, a ${Math.round(Math.hypot(ev[1] - w!.x, ev[2] - w!.y) / 100)} metros`), h('p', { style: 'margin-top:8px;font-size:14.5px' }, EVENTOS[ev[0]].como), h('button', { class: 'b min', style: 'margin-top:12px', onclick: click(() => nav.ir(ev[1], ev[2], EVENTOS[ev[0]].nome)) }, 'Me leva até lá', ico('seta'))))); } }, jogoPic(ev[0], 46)) : null;
+  // ponto do bonde: segurar o dedo marca para todos
+  const alfineteEm = (x: number, y: number, cor: string) => { const r = h('canvas', { width: 90, height: 120, class: 'alfinete', style: `left:${x * k}px;top:${y * k}px`, 'aria-hidden': 'true' }), c = r.getContext('2d')!; c.translate(45, 112); alfinete(c, cor, 30); return r; };
+  let marcado = w?.ponto ? alfineteEm(w.ponto[0], w.ponto[1], w.ponto[2]) : null;
+  const deQuem = (x: number, y: number, quem: string, marquei = false) => { [...pins, ...festas].forEach((q) => q.setAttribute('aria-current', 'false')); info.replaceChildren(h('div', { class: 'linha' }, h('span', { style: `width:44px;height:44px;border-radius:50%;flex:none;background:${quem || !w?.cor ? w?.ponto?.[2] ?? 'var(--manga)' : w.cor};box-shadow:inset 0 0 0 3px var(--ink)` }), h('div', { class: 'sp' }, h('h3', null, quem ? `Ponto de ${quem}` : 'Seu ponto'), h('div', { class: 'sub', style: 'margin-top:3px' }, `${w ? `A ${Math.round(Math.hypot(x - w.x, y - w.y) / 100)} metros. ` : ''}${marquei ? 'O bonde inteiro já está vendo.' : 'O bonde inteiro vê.'}`)))); };
   const draw = () => { festas.forEach((q) => q.setAttribute('aria-current', 'false')); pins.forEach((q, i) => q.setAttribute('aria-current', String(i === pin))); const d = city.districts[pin], b = city.bases[pin], known = num(`base:${pin}`) > 0; info.replaceChildren(h('div', { class: 'linha' }, h('span', { style: `width:44px;height:44px;border-radius:50%;flex:none;background:${DISTRICT_COLOR[pin]}` }), h('div', { class: 'sp' }, h('h3', null, d.name), h('div', { class: 'sub', style: 'margin-top:3px' }, known ? (w ? `Base aberta, a ${Math.round(dist(b) / 100)} metros` : 'Base aberta') : 'Visite a base para viajar até aqui')), known && w && dist(b) > 500 ? h('button', { class: 'b min', onclick: click(() => nav.trip(pin)) }, 'Viajar', ico('seta')) : null)); };
-  const box = h('div', { class: 'mundo' }, h('div', { style: `width:${W}px;height:${H}px` }, img, festas, pins, acontece, w ? w.friends.map((f) => h('span', { class: 'gente', style: `left:${f[1] * k}px;top:${f[2] * k}px`, title: f[0] })) : null, w ? h('span', { class: 'gente eu2', style: `left:${w.x * k}px;top:${w.y * k}px`, title: 'Você' }) : null)); draw();
+  const folha = h('div', { style: `width:${W}px;height:${H}px` }, img, festas, pins, acontece, w ? w.friends.map((f) => h('span', { class: `gente${f[3] ? ' mate' : ''}`, style: `left:${f[1] * k}px;top:${f[2] * k}px${f[3] ? `;--k:${f[3]}` : ''}`, title: f[0] })) : null, w ? h('span', { class: 'gente eu2', style: `left:${w.x * k}px;top:${w.y * k}px`, title: 'Você' }) : null, marcado), box = h('div', { class: 'mundo' }, folha); draw(); if (w?.ponto) deQuem(w.ponto[0], w.ponto[1], w.ponto[3]);
+  if (w?.cor) seguraNoMapa(box, (px, py) => { const r = folha.getBoundingClientRect(), x = (px - r.left) / k, y = (py - r.top) / k; if (x < 0 || y < 0 || x > city.w || y > city.h) return; nav.marca(x, y); marcado?.remove(); marcado = alfineteEm(x, y, w.cor!); folha.append(marcado); sound.sfx('part'); deQuem(x, y, '', true); });
   requestAnimationFrame(() => { const cx = (w?.x ?? city.bases[0].x) * k, cy = (w?.y ?? city.bases[0].y) * k; box.scrollLeft = cx - box.clientWidth / 2; box.scrollTop = cy - box.clientHeight / 2; });
-  return frame('papel', 'Mapa', nav, [box, info, h('p', { class: 'sub', style: 'margin-top:14px' }, 'Arraste o mapa para ver tudo. Toque num desenho redondo para saber como se brinca ali. Toda base que você visita vira ponto de viagem, desde que não tenha inimigo por perto.')], false);
+  return frame('papel', 'Mapa', nav, [box, info, h('p', { class: 'sub', style: 'margin-top:14px' }, `${w?.cor ? 'Segure o dedo num lugar para marcar um ponto para o bonde. ' : ''}Arraste o mapa para ver tudo. Toque num desenho redondo para saber como se brinca ali. Toda base que você visita vira ponto de viagem, desde que não tenha inimigo por perto.`)], false);
+}
+/** Dedo parado por meio segundo. Arrastar o mapa cancela, e o toque que marcou não abre o que está embaixo. */
+function seguraNoMapa(box: HTMLElement, f: (x: number, y: number) => void) {
+  let t = 0, x = 0, y = 0, foi = false; const larga = () => clearTimeout(t);
+  box.addEventListener('pointerdown', (e) => { larga(); foi = false; if (!e.isPrimary) return; x = e.clientX; y = e.clientY; t = window.setTimeout(() => { foi = true; f(x, y); }, 480); });
+  box.addEventListener('pointermove', (e) => { if (Math.hypot(e.clientX - x, e.clientY - y) > 10) larga(); }); for (const k of ['pointerup', 'pointercancel', 'pointerleave', 'scroll']) box.addEventListener(k, larga);
+  box.addEventListener('click', (e) => { if (!foi) return; foi = false; e.stopPropagation(); e.preventDefault(); }, true); box.addEventListener('contextmenu', (e) => e.preventDefault());
 }
 
 // ---------- Amigos ----------
@@ -149,8 +166,9 @@ export function guia(nav: Nav) {
     card('v8', 'Deslize para escapar', 'Apareceu um ! vermelho? Deslize o dedo para qualquer lado e o golpe passa reto.', actor(look, 130, 140, { state: 'dash' })),
     card('v9', 'Fuce tudo', 'Lixeira, geladeira, armário e baú de telhado têm peça e moeda. É só parar em cima.', pic('peca', 'motor', 120)),
     card('v6', 'Faça gambiarra', 'Junte peças e monte armas na Oficina. Depois turbine quantas vezes quiser.', pic('arma', 'ventiserra', 140)),
-    card('v1', 'Chame o bonde', 'Até 12 pessoas no mesmo mundo. Moeda, peça e abate valem para quem estiver perto. Amigo caiu? Fique do lado dele para levantar.', actor('gota,chiclete,normal,lingua,nenhum,bone,nenhum,moletom,tenis,nenhum', 130, 140, { cheer: true })),
+    card('v1', 'Chame a turma', 'Até 12 pessoas no mesmo mundo. Moeda, peça e abate valem para quem estiver perto. Amigo caiu? Fique do lado dele para levantar.', actor('gota,chiclete,normal,lingua,nenhum,bone,nenhum,moletom,tenis,nenhum', 130, 140, { cheer: true })),
     card('v2', 'Amigo não apanha', 'Toque num amigo e, em vez de bater, aparecem escolhas em volta dele. O duelo só começa se os dois quiserem.', actor('ovo,chiclete,normal,sorriso,nenhum,nenhum,nenhum,listrada,tenis,nenhum', 130, 140, { cheer: true })),
+    card('v3', 'Monte um bonde', 'Até 4 pessoas com a mesma proteção. Toque em alguém e chame pro bonde. Juntos vocês ganham 10% a mais de experiência e levantam quem cai na metade do tempo.', actor('pera,chiclete,normal,sorriso,nenhum,palha,nenhum,moletom,tenis,nenhum', 130, 140, { cheer: true })),
     card('v4', 'Salve o povo', 'Achou alguém gritando AJUDA? Encoste e leve até uma base. Base também cura você e abre viagem no mapa.', npcActor('marmita', 130, 140)),
     card('v7', 'Olho no capacete', 'Quem chega de panela na cabeça aguenta mais: mire na cabeça para quebrar. De aura vermelha é mais rápido, e o gigante bate forte.', foeActor('zumbi', 130, 140, 1, 1, 1)),
     card('v3', 'Dia e noite', 'São 3 horas de dia e 3 de noite, no relógio de verdade. À noite aparecem mais inimigos e mais tesouro.', foeActor('olhudo', 130, 130))),

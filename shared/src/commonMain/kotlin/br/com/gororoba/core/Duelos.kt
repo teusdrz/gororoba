@@ -8,8 +8,8 @@ import kotlin.math.max
 internal enum class Golpe { /** Desconhecidos: machuca, como sempre. */ LIVRE, /** Duelo aceito pelos dois. */ DUELO, /** Leva a coroa do rei sem machucar. */ COROA, /** Não conta. */ NAO }
 
 /**
- * Convivência entre jogadores: amigo não machuca amigo, e duelo só existe quando os dois aceitam.
- * O servidor conta quem é amigo de quem; o aparelho nunca decide isso.
+ * Convivência entre jogadores: amigo não machuca amigo nem quem é do mesmo bonde, e duelo só existe quando os dois aceitam.
+ * O servidor conta quem é amigo de quem e quem está em cada bonde; o aparelho nunca decide isso.
  */
 internal class Duelos(private val w: World) {
     class Duelo(val a: String, val b: String) { var conta = CONTA; var falta = DURA; fun tem(id: String) = id == a || id == b; fun outro(id: String) = if (id == a) b else a }
@@ -27,25 +27,38 @@ internal class Duelos(private val w: World) {
     private fun par(a: String, b: String) = if (a < b) "$a|$b" else "$b|$a"
     private fun nome(id: String) = w.players[id]?.p?.name ?: "Jogador"
     private fun amigos(a: String, b: String) = lacos[a]?.contains(b) == true || lacos[b]?.contains(a) == true
-    private fun protegidos(a: String, b: String) = amigos(a, b) || a in conferindo || b in conferindo || (soltos[par(a, b)] ?: 0.0) > w.clock
+    /** Amigos ou do mesmo bonde. */
+    private fun unidos(a: String, b: String) = amigos(a, b) || w.grupos.juntos(a, b)
+    private fun protegidos(a: String, b: String) = unidos(a, b) || a in conferindo || b in conferindo || (soltos[par(a, b)] ?: 0.0) > w.clock
     fun de(id: String) = duelos.firstOrNull { it.tem(id) }
 
     // ---------- amizade ----------
     fun confere(id: String) { conferindo += id }
     /** O servidor contou quem são os amigos de [id]. Vale também quando alguém fica amigo ou desfaz a amizade no meio da partida. */
     fun conta(id: String, lista: Set<String>) {
-        val eu = w.players[id] ?: return; val outros = w.players.values.filter { it !== eu }; val antes = outros.filter { amigos(id, it.id) }.map { it.id }.toSet()
-        conferindo -= id; lacos[id] = lista
-        for (o in outros) { val era = o.id in antes; val e = amigos(id, o.id); if (e && !era) fizeram(eu, o) else if (era && !e) desfizeram(eu, o) }
+        val eu = w.players[id] ?: return; muda(eu, { conferindo -= id; lacos[id] = lista }, { o -> fizeram(eu, o, "Você e ${o.p.name} são amigos") { "Você e ${eu.p.name} são amigos" } }) { o ->
+            desfizeram(eu, o); for ((p, q) in listOf(eu to o, o to eu)) w.toast(p.id, "paz", "Você e ${q.p.name} não são mais amigos. A proteção acaba em 10 segundos")
+        }
     }
-    private fun fizeram(a: Player, b: Player) {
+    /** [id] entrou num bonde, mudou de bonde ou saiu ([grupo] vazio). Amigos continuam protegidos do mesmo jeito. */
+    fun bonde(id: String, grupo: String, cor: Int) {
+        val eu = w.players[id] ?: return; val soltou = ArrayList<Player>()
+        muda(eu, { w.grupos.poe(id, grupo, cor) }, { o -> fizeram(eu, o, "Você e ${o.p.name} estão no mesmo bonde") { "Você e ${eu.p.name} estão no mesmo bonde" } }) { o -> desfizeram(eu, o); soltou += o }
+        if (soltou.isEmpty()) return
+        w.toast(id, "paz", "Você saiu do bonde. A proteção acaba em 10 segundos"); for (o in soltou) w.toast(o.id, "paz", "${eu.p.name} saiu do bonde. A proteção entre vocês acaba em 10 segundos")
+    }
+    /** Aplica uma mudança e conta só para quem passou a ter proteção ou deixou de ter: sair do bonde não muda nada entre dois amigos. */
+    private fun muda(eu: Player, troca: () -> Unit, uniu: (Player) -> Unit, soltou: (Player) -> Unit) {
+        val outros = w.players.values.filter { it !== eu }; val antes = outros.filter { unidos(eu.id, it.id) }.map { it.id }.toSet(); troca()
+        for (o in outros) { val era = o.id in antes; val e = unidos(eu.id, o.id); if (e && !era) uniu(o) else if (era && !e) soltou(o) }
+    }
+    private fun fizeram(a: Player, b: Player, paraA: String, paraB: () -> String) {
         soltos -= par(a.id, b.id); val brigavam = a.pvpTarget == b.id || b.pvpTarget == a.id; larga(a, b); larga(b, a)
-        if (brigavam) { a.duel = 0.0; b.duel = 0.0; for ((p, o) in listOf(a to b, b to a)) w.toast(p.id, "paz", "Você e ${o.p.name} são amigos. A briga acabou!") }
+        if (brigavam) { a.duel = 0.0; b.duel = 0.0; w.toast(a.id, "paz", "$paraA. A briga acabou!"); w.toast(b.id, "paz", "${paraB()}. A briga acabou!") }
     }
     private fun desfizeram(a: Player, b: Player) {
         soltos[par(a.id, b.id)] = w.clock + FOLGA; desafios.removeAll { (it.de == a.id && it.para == b.id) || (it.de == b.id && it.para == a.id) }
         de(a.id)?.takeIf { it.tem(b.id) }?.let { acaba(it, "fim") }
-        for ((p, o) in listOf(a to b, b to a)) w.toast(p.id, "paz", "Você e ${o.p.name} não são mais amigos. A proteção acaba em 10 segundos")
     }
     private fun larga(p: Player, de: Player) { if (p.pvpTarget == de.id) { p.pvpTarget = ""; p.chase = false } }
     fun saiu(id: String) {
@@ -69,6 +82,7 @@ internal class Duelos(private val w: World) {
             meu != null -> if (meu.tem(em.id)) return else "Termine o seu duelo primeiro"
             de(em.id) != null -> "${em.p.name} está em duelo agora"
             amigos(quem.id, em.id) -> "${em.p.name} é seu amigo: um não machuca o outro"
+            w.grupos.juntos(quem.id, em.id) -> "${em.p.name} é do seu bonde: um não machuca o outro"
             (soltos[par(quem.id, em.id)] ?: 0.0) > w.clock -> "A proteção ainda vale por mais ${ceil(soltos.getValue(par(quem.id, em.id)) - w.clock).toInt()} s"
             else -> return
         }
@@ -82,7 +96,7 @@ internal class Duelos(private val w: World) {
         if (desafios.any { it.de == id && it.para == eu.id }) return responde(eu, id, true)
         val falta = (pausas["${eu.id}>$id"] ?: 0.0) - w.clock
         val nao = when {
-            !amigos(eu.id, id) -> "O duelo é só entre amigos"
+            !unidos(eu.id, id) -> "O duelo é só entre amigos ou gente do bonde"
             de(eu.id) != null -> "Você já está em um duelo"
             de(id) != null -> "${o.p.name} está em duelo agora"
             !o.alive -> "${o.p.name} está no chão"
@@ -133,7 +147,7 @@ internal class Duelos(private val w: World) {
 
     // ---------- para a tela ----------
     /** 1: um não machuca o outro. 0: machuca. */
-    fun protege(eu: Player, o: Player) = if (eu !== o && amigos(eu.id, o.id)) 1 else 0
+    fun protege(eu: Player, o: Player) = if (eu !== o && unidos(eu.id, o.id)) 1 else 0
     fun escreve(eu: Player, j: JsonWriter) = with(j) {
         de(eu.id)?.let { d -> key("duelo"); list { v(d.outro(eu.id)); v(d.conta); v(d.falta) } }
         desafios.firstOrNull { it.para == eu.id }?.let { q -> key("desafio"); list { v(q.de); v(max(0.0, q.ate - w.clock)) } }

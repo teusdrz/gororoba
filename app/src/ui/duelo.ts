@@ -1,13 +1,14 @@
 import { sound } from '../audio/audio';
 import type { GameView } from '../game/view';
 import type { Session, Snap } from '../net/session';
+import { bonde, noBonde } from './bonde';
 import { actor, dispensavel, h, ico, toast } from './dom';
-import { cartao } from './social';
+import { cartao, chama } from './social';
 
 const PRAZO = 20;
 const relogio = (s: number) => { const n = Math.max(0, Math.ceil(s)); return n > 59 ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}` : `0:${String(n).padStart(2, '0')}`; };
 
-/** Amigo não apanha: tocar nele abre uma roda de escolhas. Aqui ficam a roda, o desafio, a contagem e o placar do duelo. */
+/** Amigo e gente do bonde não apanham: tocar neles abre uma roda de escolhas. Aqui ficam a roda, o desafio, a contagem e o placar do duelo. */
 export class Convivio {
   /** Placar pequeno do duelo: só existe enquanto ele dura. */
   el = h('div', { class: 'quadro rival', role: 'status', hidden: true });
@@ -20,7 +21,9 @@ export class Convivio {
   abre(id: string) {
     this.fecha(); const p = this.view.snap?.P.find((q) => q[0] === id); if (!p) return; sound.sfx('click');
     const escolhas: [string, string, string, () => void][] = [['Duelo', 'duelo', 'tomate', () => { this.session.send(`duelo:${id}`); }], ['Ver cartão', 'cartao', '', () => cartao(id, { username: p[1], look: p[10], level: p[8] })]];
-    const n = escolhas.length, el = h('div', { class: 'roda', role: 'menu', 'aria-label': `Escolhas para ${p[1]}` }, escolhas.map(([nome, icone, cor, faz], i) => { const a = ((360 / n) * i + (n === 2 ? 180 : -135)) * (Math.PI / 180); return h('button', { role: 'menuitem', class: cor, style: `--x:${Math.cos(a).toFixed(3)};--y:${Math.sin(a).toFixed(3)}`, onclick: () => { sound.sfx('click'); this.fecha(); faz(); } }, h('i', null, ico(icone, 2.2)), h('span', null, nome)); }));
+    // Já é do bonde, ou não cabe mais ninguém: a escolha nem aparece.
+    if (bonde.pronto && !noBonde(id) && bonde.gente.length < 4) escolhas.splice(1, 0, ['Pro bonde', 'bonde', 'limao', () => void chama(id, 'bonde')]);
+    const n = escolhas.length, el = h('div', { class: 'roda', role: 'menu', 'aria-label': `Escolhas para ${p[1]}` }, escolhas.map(([nome, icone, cor, faz], i) => { const a = (n === 4 ? 90 * i - 135 : 180 + (180 / (n - 1)) * i) * (Math.PI / 180); return h('button', { role: 'menuitem', class: `${cor}${Math.sin(a) < -0.9 ? ' alto' : ''}`, style: `--x:${Math.cos(a).toFixed(3)};--y:${Math.sin(a).toFixed(3)}`, onclick: () => { sound.sfx('click'); this.fecha(); faz(); } }, h('i', null, ico(icone, 2.2)), h('span', null, nome)); }));
     // Os botões ficam parados onde a roda abriu. Se o amigo se afastar muito dela, ela fecha.
     const o = this.view.onde(id) ?? [innerWidth / 2, innerHeight / 2], x = Math.max(132, Math.min(innerWidth - 132, o[0])), y = Math.max(150, Math.min(innerHeight - 90, o[1])); el.style.translate = `${x}px ${y}px`;
     const segue = () => {

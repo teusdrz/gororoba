@@ -25,7 +25,7 @@ class DuelosTest {
         w.roda(3.0) { w.command("p0", "pvp:p1:1"); w.command("p1", "pvp:p0:0") }; assertEquals(l[1].p.maxHp(), l[1].hp); assertEquals(l[0].p.maxHp(), l[0].hp); assertTrue("\"p1\",\"Bia\"" in w.foto(l[0]))
     }
     @Test fun a_foto_diz_quem_esta_protegido() { val (w, l) = mundo(3, 0 to 1); val f = w.foto(l[0])
-        fun ultimo(id: String) = f.substringAfter("[\"$id\",\"").substringBefore("]").substringAfterLast(",")
+        fun ultimo(id: String) = f.substringAfter("[\"$id\",\"").substringBefore("]").split(",").let { it[it.size - 2] }
         assertEquals("1", ultimo("p1")); assertEquals("0", ultimo("p2")); assertEquals("0", ultimo("p0"))
     }
     @Test fun ate_o_servidor_contar_os_amigos_ninguem_machuca() {

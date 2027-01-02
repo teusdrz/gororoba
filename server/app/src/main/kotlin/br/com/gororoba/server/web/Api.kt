@@ -4,6 +4,7 @@ import br.com.gororoba.server.*
 import br.com.gororoba.server.account.*
 import br.com.gororoba.server.play.*
 import br.com.gororoba.server.social.FriendService
+import br.com.gororoba.server.social.BondeService
 import br.com.gororoba.server.social.InviteService
 import br.com.gororoba.server.social.SocialService
 import jakarta.servlet.http.HttpServletRequest
@@ -52,7 +53,7 @@ class AuthController(private val accounts: AccountService) {
 
 @RestController
 @RequestMapping("/api", produces = [JSON])
-class PlayerController(private val accounts: AccountService, private val hub: RoomHub, private val friends: FriendService, private val progress: ProgressRepository, private val social: SocialService, private val invites: InviteService, private val reports: ReportRepository) {
+class PlayerController(private val accounts: AccountService, private val hub: RoomHub, private val friends: FriendService, private val progress: ProgressRepository, private val social: SocialService, private val invites: InviteService, private val bondes: BondeService, private val reports: ReportRepository) {
     @DeleteMapping("/me") fun delete(@AuthenticationPrincipal me: String, @Valid @RequestBody b: PasswordBody) { hub.kick(me); accounts.delete(me, b.password) }
     @GetMapping("/me/export") fun export(@AuthenticationPrincipal me: String) = Views.export(me, accounts, progress, friends.list(me), hub, reports)
     @GetMapping("/profile") fun profile(@AuthenticationPrincipal me: String) = hub.profileJson(me)
@@ -66,7 +67,7 @@ class PlayerController(private val accounts: AccountService, private val hub: Ro
     @PostMapping("/friends/{id}/block") fun block(@AuthenticationPrincipal me: String, @PathVariable id: String) = friends.block(me, id)
     @PostMapping("/friends/{id}/join") fun joinFriend(@AuthenticationPrincipal me: String, @PathVariable id: String) = Views.ticket(hub.joinFriend(me, id))
 
-    @PostMapping("/social/ping") fun ping(@AuthenticationPrincipal me: String, @Valid @RequestBody b: PingBody) = Views.ping(social.ping(me, b.since, b.version), invites.pending(me))
+    @PostMapping("/social/ping") fun ping(@AuthenticationPrincipal me: String, @Valid @RequestBody b: PingBody) = Views.ping(social.ping(me, b.since, b.version), invites.pending(me, b.version))
     @GetMapping("/social/prefs") fun prefs(@AuthenticationPrincipal me: String) = Views.prefs(social.prefsOf(me))
     @PostMapping("/social/prefs") fun choose(@AuthenticationPrincipal me: String, @Valid @RequestBody b: ChoiceBody): String { val m = social.choose(me, b.key, b.value); return Views.prefs(social.prefsOf(me), m) }
     @PostMapping("/social/guardian") fun guardian(@AuthenticationPrincipal me: String, @Valid @RequestBody b: CodeBody): String { social.confirmGuardian(me, b.code); return Views.prefs(social.prefsOf(me)) }
@@ -74,6 +75,9 @@ class PlayerController(private val accounts: AccountService, private val hub: Ro
     @GetMapping("/players/{id}") fun card(@AuthenticationPrincipal me: String, @PathVariable id: String) = Views.card(social.card(me, id), invites.state(me, id))
     @PostMapping("/players/{id}/call") fun call(@AuthenticationPrincipal me: String, @PathVariable id: String, @Valid @RequestBody b: CallBody) = Views.called(invites.call(me, id, b.world == "novo"))
     @PostMapping("/players/{id}/ask") fun ask(@AuthenticationPrincipal me: String, @PathVariable id: String) = Views.called(invites.ask(me, id))
+    @PostMapping("/players/{id}/bonde") fun squad(@AuthenticationPrincipal me: String, @PathVariable id: String) = Views.called(invites.squad(me, id))
+    @DeleteMapping("/players/{id}/bonde") fun expel(@AuthenticationPrincipal me: String, @PathVariable id: String) = bondes.remove(me, id)
+    @DeleteMapping("/bonde") fun leave(@AuthenticationPrincipal me: String) = bondes.leave(me)
     @PostMapping("/invites/{n}") fun answer(@AuthenticationPrincipal me: String, @PathVariable n: Long, @Valid @RequestBody b: AnswerBody) = Views.called(invites.answer(me, n, b.answer == "sim"))
     @PostMapping("/players/{id}/friend") fun befriend(@AuthenticationPrincipal me: String, @PathVariable id: String) = Views.message(friends.addPlayer(me, id))
     @DeleteMapping("/players/{id}/block") fun unblock(@AuthenticationPrincipal me: String, @PathVariable id: String) = social.unblock(me, id)

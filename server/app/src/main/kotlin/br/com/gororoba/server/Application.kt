@@ -6,6 +6,7 @@ import br.com.gororoba.server.play.RoomHub
 import br.com.gororoba.server.postgres.*
 import br.com.gororoba.server.security.*
 import br.com.gororoba.server.social.FriendService
+import br.com.gororoba.server.social.BondeService
 import br.com.gororoba.server.social.InviteService
 import br.com.gororoba.server.social.SocialService
 import io.micrometer.core.instrument.MeterRegistry
@@ -58,5 +59,6 @@ class Wiring(private val env: Environment) {
     }
     @Bean(destroyMethod = "close") fun socialService(a: AccountRepository, f: FriendRepository, p: ProgressRepository, h: RoomHub, r: ReportRepository, m: Mailer, c: Clock) = SocialService(a, f, p, h, r, m, c) { log.error("erro na parte social", it) }
     @Bean fun friendService(a: AccountRepository, f: FriendRepository, p: ProgressRepository, h: RoomHub, c: Clock, s: SocialService) = FriendService(a, f, p, h, c, s)
-    @Bean(destroyMethod = "close") fun inviteService(a: AccountRepository, f: FriendRepository, p: ProgressRepository, h: RoomHub, s: SocialService, c: Clock) = InviteService(a, f, p, h, s, c) { log.error("erro nos convites", it) }
+    @Bean(destroyMethod = "close") fun bondeService(a: AccountRepository, p: ProgressRepository, h: RoomHub, s: SocialService, c: Clock) = BondeService(a, p, h, s, c) { log.error("erro nos bondes", it) }
+    @Bean(destroyMethod = "close") fun inviteService(a: AccountRepository, f: FriendRepository, p: ProgressRepository, h: RoomHub, s: SocialService, b: BondeService, c: Clock) = InviteService(a, f, p, h, s, b, c) { log.error("erro nos convites", it) }
 }

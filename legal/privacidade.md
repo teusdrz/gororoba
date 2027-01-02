@@ -1,6 +1,6 @@
 # Política de Privacidade do Gororoba
 
-Versão 2026-12-24, com a conversa por voz acrescentada em 2026-12-30 e o cartão do jogador, as escolhas de privacidade, as denúncias e os convites em 2026-12-31. Escrita para ser entendida, conforme a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018).
+Versão 2026-12-24, com a conversa por voz acrescentada em 2026-12-30 e o cartão do jogador, as escolhas de privacidade, as denúncias e os convites em 2026-12-31 e o bonde em 2027-01-02. Escrita para ser entendida, conforme a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018).
 
 ## 1. Quem cuida dos seus dados
 Controlador: [NOME DA EMPRESA OU PESSOA RESPONSÁVEL], CNPJ/CPF [NÚMERO]. Encarregado de dados: [NOME DO ENCARREGADO], [E-MAIL DO ENCARREGADO].
@@ -23,7 +23,7 @@ Controlador: [NOME DA EMPRESA OU PESSOA RESPONSÁVEL], CNPJ/CPF [NÚMERO]. Encar
 - Não ligamos o microfone sem você pedir e não gravamos conversas.
 
 ## 4. O que os outros jogadores veem
-Todos os jogadores podem ver, no seu cartão, o nome de jogador, o nível, o visual, a arma e quantos zumbis você derrotou. Quem está no mesmo mundo sabe que você está ali. Só os seus amigos veem se você está no jogo e quando entrou pela última vez, e você pode esconder isso em Ajustes, "Jogar com amigos". Ali você também escolhe quem pode chamar você para jogar, quem ouve a sua voz e quem entra direto no seu mundo. Os convites duram um minuto e não ficam guardados. Seu e-mail nunca aparece.
+Todos os jogadores podem ver, no seu cartão, o nome de jogador, o nível, o visual, a arma e quantos zumbis você derrotou. Quem está no mesmo mundo sabe que você está ali. Só os seus amigos veem se você está no jogo e quando entrou pela última vez, e você pode esconder isso em Ajustes, "Jogar com amigos". Ali você também escolhe quem pode chamar você para jogar, quem ouve a sua voz e quem entra direto no seu mundo. Quem está no mesmo bonde que você também vê se você está no mundo, em outro mundo ou sem conexão, só enquanto o bonde durar. Os convites duram um minuto, e nem eles nem o bonde ficam guardados. Seu e-mail nunca aparece.
 
 ## 5. Com quem compartilhamos
 Com os fornecedores que hospedam o servidor e enviam os e-mails de recuperação de senha: [NOME DOS FORNECEDORES E PAÍS]. Eles só podem usar os dados para prestar esse serviço. Também entregamos dados quando a lei ou uma ordem judicial exigir.

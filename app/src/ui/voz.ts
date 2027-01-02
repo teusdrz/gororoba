@@ -1,6 +1,7 @@
 import { sound } from '../audio/audio';
 import { vozPref, type Voz } from '../audio/voz';
 import { h, ico, modal, toast } from './dom';
+import { noBonde } from './bonde';
 import { quemOuve } from './social';
 
 /** Primeira vez: explica quem ouve antes de o aparelho pedir a permissão. */
@@ -20,7 +21,8 @@ export class BotaoVoz {
   tick() {
     const v = this.voz, luz = v.ligado ? (v.falando() ? 'fala' : 'on') : 'off';
     if (luz !== this.luz) { const antes = this.luz; this.luz = luz; if ((antes === 'off') !== (luz === 'off') || !antes) { this.b.replaceChildren(ico(v.ligado ? 'mic' : 'semmic')); this.b.setAttribute('aria-label', v.ligado ? 'Desligar microfone' : 'Ligar microfone'); this.b.setAttribute('aria-pressed', String(v.ligado)); } this.b.classList.toggle('on', v.ligado); this.b.classList.toggle('falando', luz === 'fala'); }
-    const f = v.gente.filter(([id]) => v.falando(id)).map(([, n]) => n), chave = f.join('\n'); if (chave === this.chave) return; this.chave = chave;
+    // De quem é do bonde, a bolinha pulsa: o nome não aparece repetido.
+    const f = v.gente.filter(([id]) => v.falando(id) && !noBonde(id)).map(([, n]) => n), chave = f.join('\n'); if (chave === this.chave) return; this.chave = chave;
     this.nomes.replaceChildren(...f.slice(0, 2).map((n, i) => h('span', null, ico('ouvir', 2.6), h('b', null, n), i === 1 && f.length > 2 ? ` +${f.length - 2}` : null)));
   }
 }
