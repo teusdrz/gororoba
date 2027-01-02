@@ -28,7 +28,7 @@ internal class Duelos(private val w: World) {
     private fun nome(id: String) = w.players[id]?.p?.name ?: "Jogador"
     private fun amigos(a: String, b: String) = lacos[a]?.contains(b) == true || lacos[b]?.contains(a) == true
     /** Amigos ou do mesmo bonde. */
-    private fun unidos(a: String, b: String) = amigos(a, b) || w.grupos.juntos(a, b)
+    fun unidos(a: String, b: String) = amigos(a, b) || w.grupos.juntos(a, b)
     private fun protegidos(a: String, b: String) = unidos(a, b) || a in conferindo || b in conferindo || (soltos[par(a, b)] ?: 0.0) > w.clock
     fun de(id: String) = duelos.firstOrNull { it.tem(id) }
 
@@ -66,13 +66,28 @@ internal class Duelos(private val w: World) {
         de(id)?.let { d -> duelos -= d; w.players[d.outro(id)]?.let { o -> o.duel = 0.0; o.pvpTarget = ""; w.ev(o.x, o.y, o.id) { v("fimduelo"); v("saiu"); v("") } } }
     }
 
+    // ---------- Modo paz ----------
+    /** Não machuca nem apanha de nenhum jogador. Depois de desligar ainda vale por 10 segundos, para ninguém usar de armadilha. */
+    fun emPaz(p: Player) = p.paz || p.pazAte > w.clock
+    private fun falta(p: Player) = max(0.0, p.briga + TREGUA - w.clock)
+    private fun tempo(s: Double): String { val n = ceil(s).toInt(); return if (n > 59) "${n / 60}:${(n % 60).toString().padStart(2, '0')}" else "$n s" }
+    /** Brigou de verdade (duelo combinado não conta): o Modo paz não serve para fugir da briga. */
+    fun brigou(a: Player, b: Player) { a.briga = w.clock; b.briga = w.clock }
+    fun paz(pl: Player, liga: Boolean) {
+        if (pl.paz == liga) return
+        if (!liga) { pl.paz = false; pl.p["paz"] = 0L; pl.pazAte = w.clock + FOLGA; return w.toast(pl.id, "paz", "Modo paz desligado. A proteção acaba em 10 segundos") }
+        val nao = when { de(pl.id) != null -> "Termine o seu duelo primeiro"; falta(pl) > 0 -> "Você brigou agora há pouco. O Modo paz libera em ${tempo(falta(pl))}"; else -> null }
+        if (nao != null) return w.toast(pl.id, "no", nao)
+        pl.paz = true; pl.p["paz"] = 1L; pl.pazAte = 0.0; pl.pvpTarget = ""; pl.chase = false; w.toast(pl.id, "paz", "Modo paz ligado. Nenhum jogador machuca você, e você não machuca nenhum")
+    }
+
     // ---------- golpe ----------
     fun golpe(quem: Player, em: Player): Golpe {
         val d = de(quem.id) ?: de(em.id)
         if (d != null && d.tem(quem.id) && d.tem(em.id)) return if (d.conta <= 0) Golpe.DUELO else Golpe.NAO
         // A coroa é uma brincadeira de todos: amigo toma sem machucar, e ninguém se esconde num duelo para continuar rei.
         if (d != null) return if (em.id == w.brinca.rei && !d.tem(quem.id)) Golpe.COROA else Golpe.NAO
-        if (!protegidos(quem.id, em.id)) return Golpe.LIVRE
+        if (!emPaz(quem) && !emPaz(em) && !protegidos(quem.id, em.id)) return Golpe.LIVRE
         return if (em.id == w.brinca.rei) Golpe.COROA else Golpe.NAO
     }
     /** Explica por que o golpe não contou, sem repetir a cada toque. */
@@ -83,6 +98,8 @@ internal class Duelos(private val w: World) {
             de(em.id) != null -> "${em.p.name} está em duelo agora"
             amigos(quem.id, em.id) -> "${em.p.name} é seu amigo: um não machuca o outro"
             w.grupos.juntos(quem.id, em.id) -> "${em.p.name} é do seu bonde: um não machuca o outro"
+            emPaz(quem) -> if (quem.paz) "Você está em Modo paz. Para duelar ou brigar, desligue no menu" else "O seu Modo paz ainda vale por ${ceil(quem.pazAte - w.clock).toInt()} s"
+            emPaz(em) -> "${em.p.name} está em Modo paz"
             (soltos[par(quem.id, em.id)] ?: 0.0) > w.clock -> "A proteção ainda vale por mais ${ceil(soltos.getValue(par(quem.id, em.id)) - w.clock).toInt()} s"
             else -> return
         }
@@ -148,6 +165,8 @@ internal class Duelos(private val w: World) {
     // ---------- para a tela ----------
     /** 1: um não machuca o outro. 0: machuca. */
     fun protege(eu: Player, o: Player) = if (eu !== o && unidos(eu.id, o.id)) 1 else 0
+    /** Modo paz: ligado, segundos até poder ligar e segundos de proteção depois de desligar. */
+    fun escrevePaz(eu: Player, j: JsonWriter) = with(j) { key("paz"); list { v(if (eu.paz) 1 else 0); v(ceil(falta(eu)).toInt()); v(ceil(max(0.0, eu.pazAte - w.clock)).toInt()) } }
     fun escreve(eu: Player, j: JsonWriter) = with(j) {
         de(eu.id)?.let { d -> key("duelo"); list { v(d.outro(eu.id)); v(d.conta); v(d.falta) } }
         desafios.firstOrNull { it.para == eu.id }?.let { q -> key("desafio"); list { v(q.de); v(max(0.0, q.ate - w.clock)) } }
@@ -156,6 +175,8 @@ internal class Duelos(private val w: World) {
     companion object {
         /** Segundos: contagem antes de valer, duração do duelo, tempo para responder, espera depois de um não, proteção depois de desfazer a amizade e tempo no chão. */
         const val CONTA = 3.0; const val DURA = 60.0; const val ESPERA = 20.0; const val PAUSA = 60.0; const val FOLGA = 10.0; const val LEVANTA = 1.6
+        /** Segundos sem brigar para poder ligar o Modo paz. */
+        const val TREGUA = 120.0
         const val PERTO = 1500.0
         /** No duelo ninguém tira mais do que isto da vida por segundo, com qualquer arma: sem este teto, quem tem nível alto ganharia com um toque. Na cabeça vale metade a mais. */
         const val TETO = 0.15

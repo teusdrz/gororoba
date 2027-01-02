@@ -14,7 +14,9 @@ export interface Snap {
     /** Duelo em andamento: com quem, segundos da contagem (0 = valendo) e segundos que faltam. Desafio esperando resposta: de quem e segundos. */
     duelo?: [string, number, number]; desafio?: [string, number];
     /** Ponto marcado no mapa por alguém do bonde: x, y, cor, quem marcou e o nome. */
-    ponto?: [number, number, number, string, string] };
+    ponto?: [number, number, number, string, string];
+    /** Modo paz: ligado, segundos até poder ligar, segundos de proteção depois de desligar. Só vem de servidor que conhece Toca aqui, Seguir e Modo paz. */
+    paz?: [number, number, number]; segue?: string };
   P: P[]; E: E[]; B: [number, string, string, number, number, number][]; K: [number, string, number, number, number][]; S: [number, number, number, number, number, string][];
   Z: [number, number, number, number][]; D: [number, number, number][]; O: number[]; X: [number, number, string][]; ev: (string | number)[][]; profile?: Profile;
   T?: [string, number[]][]; tc?: number;

@@ -56,6 +56,8 @@ class Player(val p: Profile, var x: Double, var y: Double) {
     var roda = false
     /** Parte quebrada da experiência a mais por jogar em bonde, guardada para a próxima. */
     var xpSolto = 0.0
+    /** Modo paz: nenhum jogador machuca esta pessoa nem apanha dela. [pazAte]: depois de desligar, até quando ainda vale. [briga]: última vez que bateu ou apanhou de verdade. */
+    var paz = false; var pazAte = 0.0; var briga = -1e9
     // Brincadeiras dos bairros (Brincadeiras.kt).
     var voo: Voo? = null; var leva = ""; var pedido: Pedido? = null; var linha: Linha? = null; val mole = DoubleArray(2); var passo = 0.0
     var festa = 0.0; var brabo = 0.0; var pula = 0.0; var amassado = 0.0; var tostado = 0.0; var bolsa = 90.0; val dicas = HashSet<String>()
@@ -157,6 +159,7 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
     internal val eventos = Eventos(this, Random(seed + 11))
     internal val duelos = Duelos(this)
     internal val grupos = Grupos(this)
+    internal val parceria = Parceria(this)
     /** O servidor vai dizer já já quem são os amigos de [id]. Até lá, ninguém machuca essa pessoa nem apanha dela. */
     fun confereAmigos(id: String) = duelos.confere(id)
     fun amigosDe(id: String, amigos: Set<String>) = duelos.conta(id, amigos)
@@ -181,12 +184,12 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
         if (players.size >= MAX_PLAYERS) return false
         val base = map.bases[p["lastBase"].toInt().coerceIn(0, map.bases.size - 1)]
         val pl = Player(p, base.x + r.nextInt(-90, 110), base.y + r.nextInt(60, 170))
-        players[p.id] = pl; players[near]?.let { if (it !== pl) brinca.desce(pl, it.x, it.y) }
+        pl.paz = online && p["paz"] == 1L; players[p.id] = pl; players[near]?.let { if (it !== pl) brinca.desce(pl, it.x, it.y) }
         ev(pl.x, pl.y) { v("join"); v(p.id); v(p.name) }
         return true
     }
     fun leave(id: String): Profile? {
-        val pl = players.remove(id) ?: return null; duelos.saiu(id); grupos.saiu(id)
+        val pl = players.remove(id) ?: return null; duelos.saiu(id); grupos.saiu(id); parceria.para(id)
         survivors.forEach { if (it.leader == id) { it.leader = null } }
         for (o in players.values) toast(o.id, "left", pl.p.name)
         return pl.p
@@ -194,7 +197,7 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
 
     // ---------- comandos do jogador ----------
 
-    /** `mv:x:y[:z]`, `atk:id:cabeça`, `dash:dx:dy`, `pw:0|1`, `emo:n`, `trip:base`, `pvp:id:cabeça`, `duelo:id[:1|0]`, `ponto:x:y`. Entrada inválida é ignorada. */
+    /** `mv:x:y[:z]`, `atk:id:cabeça`, `dash:dx:dy`, `pw:0|1`, `emo:n`, `trip:base`, `pvp:id:cabeça`, `duelo:id[:1|0]`, `ponto:x:y`, `toca:id`, `segue[:id]`, `paz:1|0`. Entrada inválida é ignorada. */
     fun command(id: String, cmd: String) {
         val pl = players[id] ?: return
         if (cmd.length > 64) return
@@ -202,7 +205,7 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
         if (a[0] == "emo") { pl.emote = (a.getOrNull(1)?.toIntOrNull() ?: return).coerceIn(1, 8); pl.emoteT = 2.6; return }
         if (!pl.alive) return
         when (a[0]) {
-            "mv" -> { val x = num(a, 1) ?: return; val y = num(a, 2) ?: return; val z = num(a, 3) ?: 0.0
+            "mv" -> { val x = num(a, 1) ?: return; val y = num(a, 2) ?: return; val z = num(a, 3) ?: 0.0; parceria.para(id)
                 pl.target = 0; if (pl.pvpTarget.isNotEmpty()) { pl.chase = false; pl.pvpHold = min(pl.pvpHold, 3.0) }; goTo(pl, x.coerceIn(60.0, map.width - 60), y.coerceIn(60.0, map.height - 60), z) }
             "atk" -> {
                 val e = enemies.firstOrNull { it.id == a.getOrNull(1)?.toIntOrNull() } ?: return
@@ -219,13 +222,16 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
                 val target = players[a.getOrNull(1) ?: return]
                 if (target == null || target === pl || !target.alive) return
                 if (duelos.golpe(pl, target) == Golpe.NAO) return duelos.explica(pl, target)
-                pl.pvpTarget = target.id; pl.pvpHead = a.getOrNull(2) == "1"; pl.target = 0; pl.chase = true; pl.pvpHold = 1e9
+                parceria.para(id); pl.pvpTarget = target.id; pl.pvpHead = a.getOrNull(2) == "1"; pl.target = 0; pl.chase = true; pl.pvpHold = 1e9
             }
             "duelo" -> { val o = a.getOrNull(1) ?: return; when (a.getOrNull(2)) { null -> duelos.desafia(pl, o); "1" -> duelos.responde(pl, o, true); else -> duelos.responde(pl, o, false) } }
             "roda" -> pl.roda = true
+            "toca" -> parceria.toca(pl, a.getOrNull(1) ?: return)
+            "segue" -> if (a.getOrNull(1).isNullOrEmpty()) parceria.para(id) else parceria.comeca(pl, a[1])
+            "paz" -> if (online) duelos.paz(pl, a.getOrNull(1) == "1")
             "ponto" -> grupos.marca(pl, num(a, 1) ?: return, num(a, 2) ?: return)
             "usa" -> brinca.usa(pl)
-            "vem" -> eventos.vem(pl)
+            "vem" -> { parceria.para(id); eventos.vem(pl) }
             "mapa" -> pl.mapa = a.getOrNull(1)?.toIntOrNull() ?: 0
             "pw" -> usePower(pl, if (a.getOrNull(1) == "1") 1 else 0)
             "trip" -> {
@@ -237,7 +243,7 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
             }
         }
     }
-    private fun teleport(pl: Player, b: Base) { pl.x = b.x + 20; pl.y = b.y + 110; pl.z = 0.0; pl.level = 0; pl.path = emptyList(); pl.moving = false; pl.climbing = false; pl.falling = false; pl.voo = null; pl.linha = null; pl.trail.clear() }
+    private fun teleport(pl: Player, b: Base) { parceria.para(pl.id); pl.x = b.x + 20; pl.y = b.y + 110; pl.z = 0.0; pl.level = 0; pl.path = emptyList(); pl.moving = false; pl.climbing = false; pl.falling = false; pl.voo = null; pl.linha = null; pl.trail.clear() }
     private fun num(a: List<String>, i: Int) = a.getOrNull(i)?.toDoubleOrNull()?.takeIf { !it.isNaN() && !it.isInfinite() }
 
     internal fun goTo(pl: Player, x: Double, y: Double, z: Double) {
@@ -261,7 +267,7 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
         stepShots(dt); stepMagias(dt); stepClouds(dt); stepPickups(dt); stepSurvivors(dt)
         decoys.forEach { it.life -= dt }; decoys.removeAll { it.life <= 0 }
         enemies.removeAll { it.dead || (it.k.brain != Brain.BOSS && it.k.brain != Brain.FUJAO && players.values.none { p -> dist(p.x, p.y, it.x, it.y) < 2100 }) }
-        director(dt); duelos.tick(dt); grupos.tick(); brinca.tick(dt); eventos.tick(dt); eventos.adeus(dt)
+        director(dt); duelos.tick(dt); grupos.tick(); parceria.tick(); brinca.tick(dt); eventos.tick(dt); eventos.adeus(dt)
         // Território de quem saiu decai devagar.
         if (clock.toLong() % 10 == 0L && territory.isNotEmpty()) { val present = players.keys; val iter = territory.entries.iterator(); var rem = 0; while (iter.hasNext() && rem < 3) { val (_, o) = iter.next(); if (o !in present) { iter.remove(); rem++ } } }
     }
@@ -299,7 +305,7 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
             return
         }
         val bx = pl.x; val by = pl.y
-        val speed = p.speed() * (if (pl.turbo > 0) 1.55 else 1.0)
+        parceria.anda(pl, dt); val speed = parceria.passo(pl, p.speed() * (if (pl.turbo > 0) 1.55 else 1.0))
         if (!brinca.voa(pl, dt)) {
             if (pl.dashT > 0) { pl.dashT -= dt; shove(pl, cos(pl.dashA) * 980 * dt, sin(pl.dashA) * 980 * dt) } else follow(pl, speed, dt)
             brinca.chao(pl, bx, by, dt); fight(pl); fightPvp(pl)
@@ -414,6 +420,7 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
         if (pl.chase && pl.moving && free) pl.moving = false
         if (pl.pvpCd > 0) return
         pl.pvpCd = w.cooldown * 1.4 // PvP is slower than PvE
+        if (golpe == Golpe.LIVRE) duelos.brigou(pl, target)
         pl.ang = atan2(target.y - pl.y, target.x - pl.x)
         pl.attackT = min(0.28, w.cooldown); pl.attacks++
         val head = pl.pvpHead && d2 < 150
@@ -705,7 +712,7 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
     }
     private fun fall(pl: Player) {
         brinca.caiu(pl)
-        pl.hp = 0.0; pl.downT = 0.0; pl.reviveT = 0.0; pl.downBy = ""; pl.moving = false; pl.path = emptyList(); pl.combo = 0; pl.target = 0; pl.pvpTarget = ""
+        parceria.para(pl.id); pl.hp = 0.0; pl.downT = 0.0; pl.reviveT = 0.0; pl.downBy = ""; pl.moving = false; pl.path = emptyList(); pl.combo = 0; pl.target = 0; pl.pvpTarget = ""
         if (pl.climbing || pl.falling) { pl.climbing = false; pl.falling = false; pl.z = map.heightOf(pl.level) }
         pl.p.add("stat:quedas", 1)
         ev(pl.x, pl.y) { v("down"); v(pl.id) }
@@ -1204,7 +1211,7 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
             s("id", me.id); n("hp", me.hp); n("max", me.p.maxHp()); n("dash", max(0.0, me.dashCd)); n("combo", me.combo); n("comboT", max(0.0, me.comboT) / 4.5); n("tense", tension(me))
             key("pw"); list { v(me.powerCd[0]); v(me.powerCd[1]) }
             n("target", me.target); n("down", if (me.alive || me.levanta > 0) -1.0 else me.downT); n("revive", me.reviveT / 1.6); n("chest", if (me.chest >= 0) me.chestT / 0.55 else 0.0)
-            duelos.escreve(me, this); grupos.escreve(me, this)
+            duelos.escreve(me, this); grupos.escreve(me, this); if (online) duelos.escrevePaz(me, this); parceria.segue(me.id)?.let { key("segue"); v(it) }
             brinca.acao(me)?.let { a -> key("acao"); list { v(a.id); v(a.texto); v(if (a.pronto) 1 else 0) } }
             brinca.quadro(me)?.let { q -> key("festa"); list { v(q[0] as String); v(q[1] as String); v(q[2] as String); v(q[3] as Double) } }
             val g = brinca.alvo(me) ?: eventos.alvo(me) ?: guide(me); if (g != null) { key("goal"); list { v(g[0]); v(g[1]); v(g[2]) } }
@@ -1214,7 +1221,7 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
                 v(p.id); v(p.p.name); v(p.x); v(p.y); v(p.z); v(p.ang)
                 v(if (!p.alive) 5 else if (p.voo?.jeito == "bonde") 0 else if (p.dashT > 0) 4 else if (p.climbing) 2 else if (p.falling) 3 else if (p.moving) 1 else 0)
                 v(p.hp / p.p.maxHp()); v(p.p.level); v(p.p.weapon().id); v(p.p.lookString()); v(p.attacks)
-                v((if (p.bubble > 0) 1 else 0) + (if (p.turbo > 0) 2 else 0) + (if (p.hurtT > 0) 4 else 0) + (if (p.furia > 0) 8 else 0) + (if (p.oculto > 0) 16 else 0) + (if (duelos.de(p.id) != null) 32 else 0) + (if (p.levanta > 0) 64 else 0)); v(if (p.emoteT > 0) p.emote else 0)
+                v((if (p.bubble > 0) 1 else 0) + (if (p.turbo > 0) 2 else 0) + (if (p.hurtT > 0) 4 else 0) + (if (p.furia > 0) 8 else 0) + (if (p.oculto > 0) 16 else 0) + (if (duelos.de(p.id) != null) 32 else 0) + (if (p.levanta > 0) 64 else 0) + (if (duelos.emPaz(p)) 128 else 0)); v(if (p.emoteT > 0) p.emote else 0)
                 val arma = p.p.weapon().id; v(if (p.p.dourada(arma)) 1 else 0); v(p.p.rastro()); v(p.p.weaponLevel(arma)); v(duelos.protege(me, p)); v(grupos.cor(me, p))
             }
         }

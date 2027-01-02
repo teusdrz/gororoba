@@ -8,6 +8,7 @@ export function somFesta(ac: AudioContext, o: AudioNode, t: number, id: string, 
   switch (nome) {
     case 'boing': { const q = osc(ac, o, 'triangle', 170, t, 0.5, 0.4); q.frequency.setValueCurveAtTime(new Float32Array([150, 420, 240, 520, 330, 600, 420]), t, 0.46); vai('sine', 300, 900, 0.3, 0.16); break; }
     case 'canhao': hiss(ac, o, t, 0.7, 0.7, 'lowpass', 1500, 1, 60); vai('sine', 150, 30, 0.5, 0.75); vai('sine', 420, 1500, 0.9, 0.09, 0.1); break;
+    case 'palma': hiss(ac, o, t, 0.05, 0.85, 'bandpass', 1500, 0.8, 900); hiss(ac, o, t + 0.012, 0.09, 0.5, 'highpass', 2600, 0.7, 1800); vai('sine', 240, 110, 0.07, 0.3); vai('triangle', 880, 1320, 0.14, 0.13, 0.08); break;
     case 'pouso': hiss(ac, o, t, 0.12, 0.3, 'lowpass', 700, 1, 160); vai('sine', 190, 70, 0.14, 0.4); break;
     case 'pega': vai('triangle', 520, 1040, 0.08, 0.24); vai('triangle', 780, 1560, 0.1, 0.18, 0.06); break;
     case 'tchibum': vai('sine', 520, 130, 0.16, 0.34); hiss(ac, o, t + 0.05, 0.34, 0.34, 'bandpass', 900, 1, 2600); [0.16, 0.24, 0.31].forEach((q, i) => vai('sine', 420 + i * 130, 780 + i * 160, 0.06, 0.14, q)); break;

@@ -164,3 +164,9 @@ h1{font-size:clamp(38px,11.5vw,56px)}h2{font-size:26px}h3{font-size:17px;letter-
 .dobonde canvas{border-radius:16px;box-shadow:0 0 0 3px var(--k)}.pessoa.dobonde{gap:13px;padding-left:10px}.gente.mate{background:var(--k);box-shadow:0 0 0 3px var(--ink);z-index:2}.alfinete{position:absolute;width:45px;height:60px;transform:translate(-50%,-93.3%);z-index:5;pointer-events:none;animation:crava .3s var(--mola)}@keyframes crava{from{translate:0 -30px;opacity:0}}.mundo{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .minis:has(>:nth-child(6))>:nth-child(n+4){grid-column:span 2}
 .hud .roda button.alto{display:flex;flex-direction:column-reverse;align-items:center;margin-top:-60px}.hud .roda .limao i{background:#c9f28d}
+
+/* Toca aqui, Seguir e Modo paz */
+.roda.quatro::before{display:none}.hud .roda button.ver{left:0;top:147px;width:auto;margin:0;translate:-50% -50%;display:flex;align-items:center;gap:7px;height:44px;padding:0 16px;border-radius:99px;background:rgba(19,24,32,.88);color:#fff;font-weight:780;font-size:13.5px;white-space:nowrap}.hud .roda .ver svg{width:19px;height:19px}.hud .roda .manga i{background:var(--manga)}.hud .roda.quatro span{margin-top:-1px}
+.par3{display:grid;grid-template-columns:1fr 1fr;gap:8px}.par3 .b{padding:0 6px;gap:7px;font-size:15px;white-space:nowrap}
+/* A caixa do canto é mais larga que o radar: o vazio dela não pode segurar o toque do Menu e do Sair */
+.hud .canto{pointer-events:none}.hud .canto>*{pointer-events:auto}
