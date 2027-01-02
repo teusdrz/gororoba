@@ -30,6 +30,8 @@ export const noCabo = (q: number): [number, number] => { const [a, b] = bondes, 
 /** O que voa no ar de cada bairro. */
 type Ar = [jeito: 'folha' | 'neve' | 'sobe' | 'confete', cores: string[], quantos: number];
 const AR: Ar[] = [['folha', ['#5fae4a', '#d2b04a'], 15], ['folha', ['#e8c25a', '#7ac04a'], 15], ['confete', ['#ffffff', '#ffd23a', '#ee4436'], 13], ['folha', ['#ffffff', '#ffe9b0'], 9], ['confete', ['#ff5a7a', '#ffd24a', '#4ac0ff', '#7ada5a', '#b27aff'], 20], ['folha', ['#ffd65e', '#f2a83a'], 14], ['sobe', ['#a6f0c4', '#e4fff0'], 20], ['sobe', ['#ffd86a', '#ffb03a'], 14], ['confete', ['#ff6aa0', '#ffffff', '#ffd24a', '#8ad8ff'], 20], ['neve', ['#ffffff', '#e4f6ff'], 46], ['sobe', ['#ffb03a', '#ff6a2a', '#ffe07a'], 28], ['folha', ['#ff9cc6', '#ffffff', '#d8a4f4'], 26], ['sobe', ['#c4ff8a', '#c8a4ff'], 18]];
+/** Salas de dinâmicas: vapor de lago, açúcar de confeiteiro na noite e folhas na brisa da ilha. */
+AR[14] = ['folha', ['#7ac46a', '#ffd98a', '#ffffff'], 12]; AR[15] = ['sobe', ['#ffd24a', '#c9b8ff'], 16]; AR[16] = ['folha', ['#5fae4a', '#ffe9b0', '#ff8a5a'], 12];
 const volta = (v: number, m: number) => ((v % m) + m) % m;
 export function noAr(c: Ctx, reg: number, t: number, L: number, T: number, R: number, B: number) {
   const [jeito, cores, n] = AR[reg] ?? AR[0], W = R - L + 200, H = B - T + 200;

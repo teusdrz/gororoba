@@ -15,8 +15,8 @@ class BairrosTest {
     @Test fun toda_casa_e_unica_tem_escada_e_se_chega_nela() {
         assertEquals(m.buildings.size, m.buildings.map { it.style }.toSet().size, "casa repetida"); assertTrue(m.buildings.size >= 150)
         for (d in 1..12) assertTrue(m.buildings.count { it.district == d } >= 8, "bairro $d com poucas casas")
-        val presas = m.buildings.filter { !chega(it.ladderX, it.y + 46, 30.0) }.map { it.style }; assertEquals(emptyList(), presas)
-        for (b in m.buildings) assertTrue(m.chests.any { it.level == b.id + 1 }, "sem baú no telhado: ${b.style}")
+        val cidade = m.buildings.filter { it.y < m.height }; val presas = cidade.filter { !chega(it.ladderX, it.y + 46, 30.0) }.map { it.style }; assertEquals(emptyList(), presas)
+        for (b in cidade) assertTrue(m.chests.any { it.level == b.id + 1 }, "sem baú no telhado: ${b.style}")
     }
     @Test fun todo_lugar_de_brincadeira_e_alcancavel() { for (p in Bairros.plantas) for (q in p.pontos) assertTrue(chega(q.x, q.y, max(60.0, q.r * 0.8)), "${q.nome} do bairro ${p.id} preso em ${q.x.toInt()},${q.y.toInt()}") }
     @Test fun estradas_livres_de_ponta_a_ponta() { val ruins = ArrayList<String>(); for (r in m.roads) for (p in r) if (p[0] in 0.0..m.width && p[1] in 0.0..m.height && !chega(p[0], p[1], 45.0)) ruins += "${p[0].toInt()},${p[1].toInt()}"; assertEquals(emptyList(), ruins) }

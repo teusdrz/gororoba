@@ -12,6 +12,8 @@ import kotlin.random.Random
 const val CELL = 50
 const val MAP_W = 34000
 const val MAP_H = 27000
+/** Embaixo da cidade ficam os mapas das salas de dinâmica. Ninguém vai de um para o outro a pé. */
+const val MAP_TOTAL = 32400
 
 /** Chão: 0 mato, 1 estrada, 2 água, 3 plantação, 4 praça, 5 areia, 6 ponte. */
 object Ground { const val GRASS = 0; const val ROAD = 1; const val WATER = 2; const val FIELD = 3; const val PLAZA = 4; const val SAND = 5; const val BRIDGE = 6 }
@@ -35,7 +37,7 @@ class Waypoint(val x: Double, val y: Double, val z: Double, val move: Move, val 
  */
 class CityMap(seed: Int = 2026) {
     val width = MAP_W.toDouble(); val height = MAP_H.toDouble()
-    private val cols = MAP_W / CELL; private val rows = MAP_H / CELL
+    private val cols = MAP_W / CELL; private val rows = MAP_TOTAL / CELL; private val daCidade = MAP_H / CELL
     val districts = listOf("Vila Panela" to 0, "Feira Livre" to 0, "Centro Frito" to 2, "Praia do Caldo" to 2, "Parque Abacaxi" to 3, "Morro do Queijo" to 4, "Shopping Mofo" to 5, "Fábrica Gororoba" to 6, "Castelo do Caldeirão" to 7, "Montanhas Geladas" to 8, "Cratera Viva" to 9, "Jardim Proibido" to 7, "Cemitério dos Temperos" to 10)
         .mapIndexed { i, (nome, delta) -> val p = if (i == 0) null else Bairros.plantas[i - 1]; District(i, nome, p?.x ?: VilaPanela.X, p?.y ?: VilaPanela.Y, delta) }
     private val ground = ByteArray(cols * rows)
@@ -76,8 +78,9 @@ class CityMap(seed: Int = 2026) {
     private fun rect(x1: Double, y1: Double, x2: Double, y2: Double, f: (Int) -> Unit) { for (r in max(0, (y1 / CELL).toInt())..min(rows - 1, ((y2 - 0.01) / CELL).toInt())) for (c in max(0, (x1 / CELL).toInt())..min(cols - 1, ((x2 - 0.01) / CELL).toInt())) f(r * cols + c) }
 
     init {
+        for (i in daCidade * cols until ground.size) ground[i] = Ground.WATER.toByte()
         // mar e rio
-        for (q in 0 until rows) for (c in 0 until min(cols, 8200 / CELL)) { val d = daCosta((c + 0.5) * CELL, (q + 0.5) * CELL); val i = q * cols + c; if (d < 0) ground[i] = Ground.WATER.toByte() else if (d < 330 || (d < 700 && c * CELL < 5600 && q * CELL < 18000)) ground[i] = Ground.SAND.toByte() }
+        for (q in 0 until daCidade) for (c in 0 until min(cols, 8200 / CELL)) { val d = daCosta((c + 0.5) * CELL, (q + 0.5) * CELL); val i = q * cols + c; if (d < 0) ground[i] = Ground.WATER.toByte() else if (d < 330 || (d < 700 && c * CELL < 5600 && q * CELL < 18000)) ground[i] = Ground.SAND.toByte() }
         curva(river).let { p -> for (k in 0 until p.size - 1) for (q in 0..2) stamp(p[k][0] + (p[k + 1][0] - p[k][0]) * q / 3, p[k][1] + (p[k + 1][1] - p[k][1]) * q / 3, 140.0) { ground[it] = Ground.WATER.toByte() } }
         for (i in ground.indices) if (ground[i].toInt() == Ground.WATER) blocked[i] = true
         vila(seed)
@@ -89,6 +92,7 @@ class CityMap(seed: Int = 2026) {
         for (b in bases.drop(1)) { stamp(b.x, b.y, 300.0) { blocked[it] = false }; rect(b.x - 430, b.y - 190, b.x - 150, b.y - 100) { blocked[it] = true }; stamp(b.x + 170, b.y - 60, 40.0) { blocked[it] = true } }
         for (b in buildings) stamp(b.ladderX, b.y + 46, 30.0) { if (ground[it].toInt() != Ground.WATER) blocked[it] = false }
         mata(Random(seed xor 0x3A7)); tudoAlcancavel()
+        for (s in Salas.todas) sala(s)
     }
 
     /** Distância até a beira do mar: negativa dentro da água. */
@@ -105,16 +109,56 @@ class CityMap(seed: Int = 2026) {
         for (q in p.pisos) { pisos += VilaPanela.Piso(q.tipo, q.x, q.y, q.w, q.h); val f = { i: Int -> if (ground[i].toInt() != Ground.WATER) ground[i] = Ground.PLAZA.toByte() }; if (q.h == 0.0) stamp(q.x, q.y, q.w, f) else rect(q.x, q.y, q.x + q.w, q.y + q.h, f) }
         for (q in p.zonas) { val f = { i: Int -> ground[i] = Ground.PLAZA.toByte() }; if (q.h == 0.0) stamp(q.x, q.y, q.w, f) else rect(q.x, q.y, q.x + q.w, q.y + q.h, f) }
         val molha = { i: Int -> ground[i] = Ground.WATER.toByte(); blocked[i] = true }
-        for (q in p.aguas) if (q.pontos.size == 1) { val c = q.pontos[0]; aguas += q; rect(c[0] - q.rx, c[1] - q.ry, c[0] + q.rx, c[1] + q.ry) { val dx = ((it % cols + 0.5) * CELL - c[0]) / q.rx; val dy = ((it / cols + 0.5) * CELL - c[1]) / q.ry; if (dx * dx + dy * dy < 1) molha(it) } }
+        for (q in p.aguas) if (q.larg < 0) { aguas += q; rect(p.x - Sala.LARGO, p.y - Sala.ALTO, p.x + Sala.LARGO, p.y + Sala.ALTO) { if (!naIlha(q, (it % cols + 0.5) * CELL, (it / cols + 0.5) * CELL)) molha(it) } } else if (q.pontos.size == 1) { val c = q.pontos[0]; aguas += q; rect(c[0] - q.rx, c[1] - q.ry, c[0] + q.rx, c[1] + q.ry) { val dx = ((it % cols + 0.5) * CELL - c[0]) / q.rx; val dy = ((it / cols + 0.5) * CELL - c[1]) / q.ry; if (dx * dx + dy * dy < 1) molha(it) } }
             else { val l = suave(q.pontos); aguas += Planta.Agua(q.tipo, q.larg, l); for (k in 0 until l.size - 1) for (t in 0..3) stamp(l[k][0] + (l[k + 1][0] - l[k][0]) * t / 4, l[k][1] + (l[k + 1][1] - l[k][1]) * t / 4, q.larg / 2 - 8, molha) }
         for (r in p.ruas) roads += suave(r)
     }
+
+    /** Contorno torto das ilhas: a mesma conta está no desenho (app/src/art/chao-salas.ts). */
+    private fun naIlha(q: Planta.Agua, x: Double, y: Double): Boolean { for (k in 0 until q.pontos.size - 1 step 2) { val c = q.pontos[k]; val r = q.pontos[k + 1]; val dx = (x - c[0]) / r[0]; val dy = (y - c[1]) / r[1]; val d = hypot(dx, dy); if (d < 0.001 || d < 1 + (noise(dx / d * 300 + c[0], dy / d * 300 + c[1], 200.0, 9) - 0.5) * 0.3) return true }; return false }
+
+    /** Mapa de uma sala de dinâmica: nada daqui encosta na cidade. */
+    private fun sala(s: Sala) {
+        val p = s.planta; val m = Salas.mato.getValue(p.id); val r = Random(p.id * 977)
+        rect(s.x1, s.y1, s.x2, s.y2) { val x = (it % cols + 0.5) * CELL; val y = (it / cols + 0.5) * CELL; ground[it] = Ground.GRASS.toByte(); blocked[it] = !s.ilha && !p.dentro(x, y, 0.97 + (noise(x, y, 340.0, 9) - 0.5) * 0.14) }
+        val fechado = BooleanArray(blocked.size); if (!s.ilha) rect(s.x1, s.y1, s.x2, s.y2) { fechado[it] = blocked[it] }
+        val antes = roads.size; val coisas = things.size; val casas = buildings.size; val chaos = pisos.size
+        terreno(p); val ruas = roads.drop(antes); for (l in ruas) asfalta(l)
+        for (q in p.pisos) if (q.tipo == "deque") stamp(q.x, q.y, q.w - 20) { ground[it] = Ground.BRIDGE.toByte(); blocked[it] = false }
+        constroi(p); val feito = things.drop(coisas); val predios = buildings.drop(casas); val meus = pisos.drop(chaos)
+        for (b in predios) stamp(b.ladderX, b.y + 46, 30.0) { blocked[it] = false }
+        val novos = ArrayList<Thing>()
+        fun rua(x: Double, y: Double, d: Double) = ruas.any { l -> (0 until l.size - 1).any { k -> val a = l[k]; val b = l[k + 1]; val dx = b[0] - a[0]; val dy = b[1] - a[1]; val t = (((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy)).coerceIn(0.0, 1.0); hypot(a[0] + dx * t - x, a[1] + dy * t - y) < d } }
+        fun piso(x: Double, y: Double, d: Double) = meus.any { hypot(x - it.x, y - it.y) < it.w + d }
+        fun predio(x: Double, y: Double, d: Double) = predios.any { x > it.x - d && x < it.x + it.w + d && y > it.y - it.d - d && y < it.y + d + 90 }
+        // postes dos dois lados das ruas
+        for (l in ruas) { var lado = 1; for (k in 1 until l.size - 1 step 3) { val a = l[k]; val b = l[k + 1]; val n = hypot(b[0] - a[0], b[1] - a[1]); val x = a[0] - (b[1] - a[1]) / n * 132 * lado; val y = a[1] + (b[0] - a[0]) / n * 132 * lado; lado = -lado
+            if (isBlocked(x, y) || groundAt(x, y) != Ground.GRASS || rua(x, y, 112.0) || piso(x, y, 20.0) || predio(x, y, 20.0) || feito.any { hypot(it.x - x, it.y - y) < 130 } || novos.any { hypot(it.x - x, it.y - y) < 330 }) continue
+            novos += Thing(if (s.ilha) "${p.id}_tocha" else "${p.id}_poste", x, y, 0, 1.0); blocked[ci(x, y)] = true } }
+        // mata fechada em volta, e moita, flor e pedra espalhadas por dentro
+        var gy = s.y1 + 20; while (gy < s.y2 + 260) { var gx = s.x1 - 60; while (gx < s.x2 + 100) {
+            val x = gx + r.nextInt(-46, 46); val y = gy + r.nextInt(-40, 40); gx += 148; val q = r.nextDouble(); val t = r.nextInt(1000); val e = 0.88 + r.nextDouble() * 0.28; val i = ci(x, y); if (i < 0) continue
+            val fora = !s.tem(x, y) || fechado[i]
+            if (!fora && (blocked[i] || ground[i].toInt() != Ground.GRASS) || ground[i].toInt() == Ground.WATER && s.tem(x, y) || s.ilha && !s.tem(x, y)) continue
+            if (listOf(-70.0, 70.0).any { groundAt(x + it, y) == Ground.WATER && s.tem(x + it, y) || groundAt(x, y + it) == Ground.WATER && s.tem(x, y + it) } || rua(x, y, 124.0) || piso(x, y, 40.0) || predio(x, y, 34.0)) continue
+            // de longe já se vê o salão: a fileira da frente da mata é baixa, e no lado de baixo nada tapa quem joga
+            val tapa = (1..4).any { k -> val c = ci(x, y - k * 75.0); c >= 0 && s.tem(x, y - k * 75.0) && !fechado[c] }; val perto = feito.any { abs(it.x - x) < 120 && it.y - y in -150.0..60.0 }
+            // a entrada aparece inteira: na frente dela só planta baixa
+            val entrada = feito.any { it.kind.endsWith("g_portal") && abs(it.x - x) < 380 && y - it.y in -90.0..480.0 }
+            val nome = if (fora && !tapa && !entrada && q < 0.9) m.arvores[t % m.arvores.size] else if (fora && q < 0.82) m.moitas[t % m.moitas.size] else if (!fora && !perto && q < 0.17) m.moitas[t % m.moitas.size] else if (!fora && !perto && q > 0.965) m.pedras[t % m.pedras.size]
+                else if (s.ilha && !perto && q in 0.2..0.30 && feito.none { it.x > x - 240 && it.x < x + 240 && it.y > y - 420 && it.y < y + 60 } && predios.none { x > it.x - 130 && x < it.x + it.w + 130 && y > it.y && y < it.y + 440 }) m.arvores[t % m.arvores.size] else continue
+            novos += Thing(nome, x, y, t % 9, e); if (!fora && (nome in m.arvores || nome in m.pedras)) stamp(x, y - 6, 29.0) { blocked[it] = true }
+        }; gy += 128 }
+        things += novos
+    }
+    /** Bairro de um pedaço do chão, contando as salas: o número da sala é o das peças dela. */
+    private fun regiao(x: Double, y: Double) = if (y < height) districtAt(x, y) else Salas.todas.minByOrNull { abs(it.cx - x) }!!.planta.id
 
     /** Segundo passe: casas, salas, enfeites e baús. Cada desenho segura a passagem só onde encosta no chão. */
     private fun constroi(p: Planta) {
         for (q in p.casas) { val m = Moldes.casas.getValue(q.nome); val b = Building(buildings.size, p.id, q.x - m.w / 2, q.y, m.w, m.d, m.h, q.nome, q.x + m.escada, 0); buildings += b
             if (m.teto.reto) rect(b.x, b.y - b.d, b.x + b.w, b.y) { blocked[it] = true } else oval(q.x, q.y - m.d / 2, m.w / 2 + 12, m.d / 2 + 12)
-            val c = clampRoof(b.id + 1, q.x - 46, q.y - m.d / 2 + 4); chest(c[0], c[1], b.h, "bau", b.id + 1) }
+            if (p.id > 12) continue; val c = clampRoof(b.id + 1, q.x - 46, q.y - m.d / 2 + 4); chest(c[0], c[1], b.h, "bau", b.id + 1) }
         for (q in p.salas) { val m = Moldes.salas.getValue(q.nome); val x1 = q.x - m.w / 2; val x2 = q.x + m.w / 2; val y1 = q.y - m.d / 2; val y2 = q.y + m.d / 2; rect(x1, y1, x2, y2) { ground[it] = Ground.PLAZA.toByte() }
             for (w in listOf(doubleArrayOf(x1, y1, x2, y1 + 50), doubleArrayOf(x1, y2 - 50, x2, y2), doubleArrayOf(x1, y1, x1 + 50, y2), doubleArrayOf(x2 - 50, y1, x2, y2))) rect(w[0], w[1], w[2], w[3]) { blocked[it] = true }; rect(q.x + m.vao1, y2 - 50, q.x + m.vao2, y2) { blocked[it] = false }
             for (z in listOf("_c", "_t", "_f")) things += Thing(q.nome + z, q.x, q.y, 0, 1.0); spots += doubleArrayOf(q.x, q.y + 10) }
@@ -145,10 +189,10 @@ class CityMap(seed: Int = 2026) {
         for (q in pisos) if (q.h == 0.0) { stamp(q.x, q.y, q.w + 50, sol); stamp(q.x, q.y, q.w + 24) { baixo[it] = true } } else { rect(q.x - 50, q.y - 50, q.x + q.w + 50, q.y + q.h + 280, sol); rect(q.x - 24, q.y - 24, q.x + q.w + 24, q.y + q.h + 24) { baixo[it] = true } }
         for (q in chests) if (q.level == 0) { rect(q.x - 90, q.y - 30, q.x + 90, q.y + 260, sol); stamp(q.x, q.y, 60.0) { baixo[it] = true } }
         for (d in districts) { stamp(d.x - 300, d.y + 1150, 210.0, nada); stamp(d.x, d.y, 480.0, nada) }
-        for (i in ground.indices) if (ground[i].toInt() == Ground.WATER) { val x = (i % cols + 0.5) * CELL; val y = (i / cols + 0.5) * CELL; stamp(x, y, 75.0, sol); baixo[i] = true }
+        for (i in 0 until daCidade * cols) if (ground[i].toInt() == Ground.WATER) { val x = (i % cols + 0.5) * CELL; val y = (i / cols + 0.5) * CELL; stamp(x, y, 75.0, sol); baixo[i] = true }
         val passo = 172; var gy = 60.0
         while (gy < height - 40) { var gx = 60.0; while (gx < width - 40) {
-            val x = gx + r.nextInt(-76, 76); val y = gy + r.nextInt(-76, 76); gx += passo; val q = r.nextDouble(); val t = r.nextInt(1000); val s = 0.88 + r.nextDouble() * 0.3; val i = ci(x, y); if (i < 0 || VilaPanela.dentro(x, y)) continue
+            val x = gx + r.nextInt(-76, 76); val y = gy + r.nextInt(-76, 76); gx += passo; val q = r.nextDouble(); val t = r.nextInt(1000); val s = 0.88 + r.nextDouble() * 0.3; val i = ci(x, y); if (i < 0 || y >= height || VilaPanela.dentro(x, y)) continue
             if (ground[i].toInt() == Ground.WATER) { if (x < 8000 && y > 15000 && q < 0.05 && daCosta(x, y) < -260) things += Thing(Mundo.mar[t % Mundo.mar.size], x, y, 0, s); continue }
             if (blocked[i]) continue; val d = districtAt(x, y); val m = Bairros.mato[d]; val areia = ground[i].toInt() == Ground.SAND
             val centro = districts[d]; val beira = ((hypot(x - centro.x, y - centro.y) - 1500) / 1500).coerceIn(0.0, 1.0); val mata = (m?.denso ?: 0.34) * (0.25 + 0.75 * beira) * (0.35 + 1.3 * noise(x, y, 760.0, 71)) * (if (areia) 0.4 else 1.0)
@@ -278,9 +322,9 @@ class CityMap(seed: Int = 2026) {
     }
 
     fun toJson(): String = json {
-        n("versao", Mundo.VERSAO); n("w", MAP_W); n("h", MAP_H); n("cell", CELL)
+        n("versao", Mundo.VERSAO); n("w", MAP_W); n("h", MAP_H); n("total", MAP_TOTAL); n("cell", CELL)
         arr("districts", districts) { obj { n("id", it.id); s("name", it.name); n("x", it.x); n("y", it.y) } }
-        val sb = StringBuilder(); for (q in 0 until MAP_H / 200) for (c in 0 until MAP_W / 200) sb.append(districtAt(c * 200.0 + 100, q * 200.0 + 100).toString(36)); s("regions", sb.toString())
+        val sb = StringBuilder(); for (q in 0 until MAP_TOTAL / 200) for (c in 0 until MAP_W / 200) sb.append(regiao(c * 200.0 + 100, q * 200.0 + 100).toString(36)); s("regions", sb.toString())
         val gs = StringBuilder(); for (q in 0 until rows step 2) for (c in 0 until cols step 2) gs.append(ground[q * cols + c].toInt()); s("ground", gs.toString())
         arr("roads", roads) { p -> list { p.forEach { v(it[0].toInt()); v(it[1].toInt()) } } }
         key("river"); list { river.forEach { v(it[0].toInt()); v(it[1].toInt()) } }; key("shore"); list { shore.forEach { v(it[0].toInt()); v(it[1].toInt()) } }
@@ -292,6 +336,7 @@ class CityMap(seed: Int = 2026) {
         arr("pontos", Bairros.plantas.flatMap { p -> p.pontos.map { p.id to it } }) { (d, q) -> list { v(q.nome); v(d); v(q.x); v(q.y); v(q.r) } }
         arr("pisos", pisos) { list { v(it.tipo); v(it.x); v(it.y); v(it.w); v(it.h) } }
         arr("chests", chests) { list { v(it.x.toInt()); v(it.y.toInt()); v(it.z.toInt()); v(it.kind) } }
+        arr("salas", Salas.todas) { q -> obj { s("tipo", q.tipo); s("nome", q.nome); n("id", q.planta.id); n("x1", q.x1); n("y1", q.y1); n("x2", q.x2); n("y2", q.y2) } }
         arr("bases", bases) { obj { n("id", it.id); n("x", it.x); n("y", it.y); s("name", it.name); s("npc", it.npc) } }
     }
 }

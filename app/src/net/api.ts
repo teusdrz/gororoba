@@ -22,7 +22,7 @@ export interface Invite { n: number; kind: 'chama' | 'pede' | 'abre' | 'bonde' |
 export interface Called { message: string; full: boolean; ticket: Ticket | null }
 export interface News { n: number; kind: 'pedido' | 'amigo' | 'nao' | 'cheio'; id: string; username: string; look: string }
 export interface Prefs { voice: 'todos' | 'amigos' | 'ninguem'; visit: 'amigos' | 'ninguem'; call?: 'todos' | 'amigos' | 'ninguem'; online: boolean; guarded: boolean; message: string }
-export interface Ticket { code: string; ticket: string }
+export interface Ticket { code: string; ticket: string; /** Dinâmica da sala, quando não é o mundo aberto. */ sala?: string }
 export interface PublicRoom { code: string; name: string; owner: string; ownerId?: string; players: number; capacity: number }
 export class ApiError extends Error { constructor(public status: number, message: string, public fields: Record<string, string> = {}) { super(message); } }
 
@@ -90,6 +90,9 @@ export const api = {
   rooms: () => call<PublicRoom[]>('GET', '/api/rooms'),
   join: (code: string) => call<Ticket>('POST', `/api/rooms/${encodeURIComponent(code)}/join`),
   quick: () => call<Ticket>('POST', '/api/rooms/quick'),
+  /** Dinâmicas que o servidor tem abertas e quanta gente joga cada uma. */
+  halls: () => call<{ halls: { type: string; name: string; players: number }[] }>('GET', '/api/halls'),
+  hall: (type: string, mode: 'private' | 'public') => call<Ticket>('POST', `/api/halls/${encodeURIComponent(type)}`, { mode }),
   joinFriend: (id: string) => call<Ticket>('POST', `/api/friends/${id}/join`),
   ping: (since: number) => call<{ n: number; waiting: number; news: News[]; invite?: Invite | null }>('POST', '/api/social/ping', { since, version: 3 }),
   prefs: () => call<Prefs>('GET', '/api/social/prefs'),

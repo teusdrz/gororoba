@@ -87,9 +87,10 @@ class GameTest {
             assertTrue(hypot(w.last()[0] - b.x, w.last()[1] - b.y - 100) < 120, "${a.name} até ${b.name}")
         }
         for (b in m.buildings) {
-            val base = m.nearestBase(b.x, b.y); val up = m.path(0, base.x, base.y + 100, b.id + 1, b.x + b.w / 2, b.y - b.d / 2, 400_000)
+            // casa de sala de dinâmica: o caminho parte da chegada da sala, que não tem ligação com a cidade
+            val de = Salas.todas.firstOrNull { it.tem(b.x, b.y) }?.pontos("chegada")?.first()?.let { it.x to it.y } ?: m.nearestBase(b.x, b.y).let { it.x to it.y + 100 }; val up = m.path(0, de.first, de.second, b.id + 1, b.x + b.w / 2, b.y - b.d / 2, 400_000)
             assertEquals(b.id + 1, up.last().level, "telhado ${b.id} (${b.style}) sem acesso")
-            assertEquals(0, m.path(b.id + 1, b.x + b.w / 2, b.y - b.d / 2, 0, base.x, base.y + 100, 400_000).last().level)
+            assertEquals(0, m.path(b.id + 1, b.x + b.w / 2, b.y - b.d / 2, 0, de.first, de.second, 400_000).last().level)
         }
     }
 

@@ -21,15 +21,18 @@ const val MAX_VOICE = 600
 /** Falando sem parar são 17 pedaços por segundo. A folga cobre a rede que entrega tudo junto. */
 const val VOICE_PER_SECOND = 25
 
-data class TicketView(val code: String, val ticket: String)
+/** `sala`: a dinâmica da sala, ou vazio no mundo aberto. A tela muda antes mesmo da primeira foto do mundo. */
+data class TicketView(val code: String, val ticket: String, val sala: String = "")
+/** Uma dinâmica no menu: quanta gente está jogando agora. */
+data class HallView(val type: String, val name: String, val players: Int)
 data class PublicRoomView(val code: String, val name: String, val owner: String, val ownerId: String, val players: Int, val capacity: Int)
 
 /**
  * Cada mundo roda em uma única thread por vez: comandos entram em fila e são aplicados
  * no passo seguinte. Isso elimina corrida de dados sem travas espalhadas.
  */
-class Room internal constructor(val code: String, val public: Boolean, val owner: String, val name: String, private val hub: RoomHub, seed: Int) {
-    internal val world = World(hub.clock.millis(), seed, online = true)
+class Room internal constructor(val code: String, val public: Boolean, val owner: String, val name: String, private val hub: RoomHub, seed: Int, val dinamica: String = "") {
+    internal val world = World(hub.clock.millis(), seed, online = true, dinamica = dinamica)
     private val inbox = ConcurrentLinkedQueue<() -> Unit>()
     internal val pipes = ConcurrentHashMap<String, Pipe>()
     internal val seats = ConcurrentHashMap<String, Long>()
@@ -160,18 +163,32 @@ class RoomHub(
     }
 
     fun publicRooms(): List<PublicRoomView> = rooms.values.asSequence()
-        .filter { it.public && !it.closed && it.size < MAX_PLAYERS }
+        .filter { it.public && it.dinamica.isEmpty() && !it.closed && it.size < MAX_PLAYERS }
         .sortedWith(compareByDescending<Room> { it.size }.thenBy { it.name.lowercase() })
         .take(100)
         .map { room -> PublicRoomView(room.code, room.name, accounts.byId(room.owner)?.username ?: "Jogador", room.owner, room.size, MAX_PLAYERS) }
         .toList()
 
-    fun quick(id: String): TicketView {
-        roomOf(id)?.takeIf { it.public }?.let { return seat(id, it) }
+    fun quick(id: String): TicketView = encaixa(id, "", "Mundo aberto")
+    /** Gente jogando cada dinâmica agora, contando as salas só de amigos. */
+    fun halls(): List<HallView> { val gente = rooms.values.filter { !it.closed && it.dinamica.isNotEmpty() }.groupBy { it.dinamica }.mapValues { (_, l) -> l.sumOf { it.size } }; return DINAMICAS.map { (tipo, nome) -> HallView(tipo, nome, gente[tipo] ?: 0) } }
+    /** Entra numa sala de dinâmica: [private] abre uma só para quem tiver o código ou for chamado; senão junta com quem já está jogando. */
+    fun hall(id: String, type: String, private: Boolean): TicketView {
+        val nome = DINAMICAS[type] ?: fail(404, "Essa dinâmica ainda não abriu.")
+        if (!private) return encaixa(id, type, nome)
+        leaveOld(id, null); return seat(id, open(id, false, nome, type))
+    }
+    /** A sala pública mais cheia do mesmo tipo em que ainda cabe a pessoa; se não houver, abre uma. */
+    private fun encaixa(id: String, tipo: String, nome: String): TicketView {
+        roomOf(id)?.takeIf { it.public && it.dinamica == tipo }?.let { return seat(id, it) }
         leaveOld(id, null)
-        val r = rooms.values.filter { it.public && !it.closed && it.size in 1 until MAX_PLAYERS && nobodyBlocked(id, it) }.maxByOrNull { it.size }
-        if (r != null) try { return seat(id, r) } catch (_: Problem) { /* encheu agora: abre outro */ }
-        return seat(id, open(id, true, "Mundo aberto"))
+        // Antes de abrir uma nova, olha de novo com a porta trancada: dois pedidos no mesmo instante caem na mesma sala.
+        return cabe(id, tipo) ?: synchronized(porta) { cabe(id, tipo) ?: seat(id, open(id, true, nome, tipo)) }
+    }
+    private val porta = Any()
+    private fun cabe(id: String, tipo: String): TicketView? {
+        val r = rooms.values.filter { it.public && it.dinamica == tipo && !it.closed && it.size in 1 until MAX_PLAYERS && nobodyBlocked(id, it) }.maxByOrNull { it.size } ?: return null
+        return try { seat(id, r) } catch (_: Problem) { null /* encheu agora */ }
     }
     /** [near]: quem chamou. A pessoa desce de paraquedas do lado dela. */
     fun join(id: String, code: String, near: String = ""): TicketView {
@@ -197,9 +214,9 @@ class RoomHub(
         return clean.ifEmpty { "Mundo privado" }
     }
 
-    @Synchronized private fun open(owner: String, public: Boolean, name: String): Room {
+    @Synchronized private fun open(owner: String, public: Boolean, name: String, dinamica: String = ""): Room {
         if (rooms.size >= maxRooms) fail(503, "Todos os mundos estão cheios. Tente em instantes.")
-        while (true) { val code = (1..5).map { "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[random.nextInt(31)] }.joinToString(""); if (rooms.containsKey(code)) continue; val r = Room(code, public, owner, name, this, random.nextInt()); rooms[code] = r; return r }
+        while (true) { val code = (1..5).map { "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[random.nextInt(31)] }.joinToString(""); if (rooms.containsKey(code)) continue; val r = Room(code, public, owner, name, this, random.nextInt(), dinamica); rooms[code] = r; return r }
     }
 
     /** Reserva a cadeira e entrega um bilhete de uso único, que vale 30 segundos. */
@@ -212,7 +229,7 @@ class RoomHub(
         where[id] = r
         val t = ByteArray(24).also(random::nextBytes).let { Base64.getUrlEncoder().withoutPadding().encodeToString(it) }
         tickets[t] = Ticket(id, r, clock.millis() + 30_000, near)
-        return TicketView(r.code, t)
+        return TicketView(r.code, t, r.dinamica)
     }
 
     class Connection(val playerId: String, private val room: Room, private val pipe: Pipe) {

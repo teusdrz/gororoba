@@ -24,7 +24,9 @@ export interface House { id: number; d: number; x: number; y: number; w: number;
 /** Mundo visto de cima. `y` cresce para baixo (para perto da câmera) e `z` é a altura do telhado. */
 export interface CityMap {
   /** Muda quando o desenho do mapa muda; o servidor manda a dele em cada foto do mundo. */
-  versao: number; w: number; h: number; cell: number; districts: { id: number; name: string; x: number; y: number }[]; regions: string; ground: string; roads: number[][]; river: number[]; shore: number[]; pisos: [string, number, number, number, number][];
+  versao: number; w: number;
+  /** Altura da cidade; `total` conta também as salas de dinâmicas, que ficam embaixo dela. */
+  h: number; total: number; salas: { tipo: string; nome: string; id: number; x1: number; y1: number; x2: number; y2: number }[]; cell: number; districts: { id: number; name: string; x: number; y: number }[]; regions: string; ground: string; roads: number[][]; river: number[]; shore: number[]; pisos: [string, number, number, number, number][];
   buildings: House[]; kinds: string[]; things: [number, number, number, number, number][]; aguas: [string, number, number, number, ...number[]][];
   /** Chão que age em quem pisa: tipo, x, y, largura, altura (0 = redondo, largura é o raio) e direção. */
   zonas: [string, number, number, number, number, number, number][];

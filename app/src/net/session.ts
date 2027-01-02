@@ -27,13 +27,19 @@ export interface Snap {
   /** Brincadeiras: coisas soltas (id, tipo, x, y, z), o que cada um carrega ou virou, onde está o rei e o caldo do Panelão. */
   G?: [number, string, number, number, number][]; L?: [string, string][]; R?: [string, number, number]; F?: [number, number];
   /** Acontecimento do mundo: qual é, segundos (negativo = falta começar), lugar, altura, situação, texto, meus pontos, minha colocação, se dá para ir de paraquedas, andamento e os três primeiros. */
-  W?: { k: string; t: number; x: number; y: number; z: number; lugar: number; est: number; txt: string; meu: number; pos: number; ir: number; q: number; top: [string, string, number][] };
+  W?: { k: string; t: number; x: number; y: number; z: number; lugar: number; est: number; txt: string; meu: number; pos: number; ir: number; q: number; top: [string, string, number][];
+    /** Só nas salas: quanto dura a rodada, larápios presos e tesouros que ainda estão enterrados. */
+    dura?: number; presos?: number; faltam?: number; todos?: number };
+  /** Dinâmica da sala; não vem no mundo aberto. */
+  sala?: string;
   /** Batatona: 1 cantando de costas, 2 olhando, 3 esperando a turma; e o andamento da cantiga. */
   Q?: [number, number];
 }
 export interface ActResult { ok: boolean; message: string }
 export interface Session {
   readonly online: boolean; readonly code: string;
+  /** Dinâmica desta sala (pescaria, ladrao, tesouro) ou vazio no mundo aberto. */
+  readonly sala: string;
   onSnap: (s: Snap) => void; onProfile: (p: Profile) => void; onStatus: (s: 'open' | 'retry' | 'closed', why?: string) => void;
   /** Voz de outro jogador: 1 byte com o tamanho do nome, o nome e o som. Só online. */
   onVoice: (b: Uint8Array) => void;
@@ -50,7 +56,7 @@ const nothing = () => {};
 /** Partida no próprio aparelho: modo visitante. O progresso fica salvo só aqui. */
 const SAVE = 'gororoba.visitante.v1';
 export class LocalSession implements Session {
-  readonly online = false; readonly code = '';
+  readonly online = false; readonly code = ''; readonly sala = '';
   onSnap: Session['onSnap'] = nothing; onProfile: Session['onProfile'] = nothing; onStatus: Session['onStatus'] = nothing;
   private w = new LocalWorld('visitante', 'Você', Date.now(), Math.floor(Math.random() * 1e9)); private timer = 0; private n = 0; private last = 0; playing = false;
   /** Quem joga como visitante começa de dia: o ciclo de 3 h + 3 h conta da primeira vez que a pessoa abriu. */
@@ -80,10 +86,10 @@ export class LocalSession implements Session {
 
 /** Partida online. Reconecta sozinha se a internet piscar. */
 export class OnlineSession implements Session {
-  readonly online = true; code: string;
+  readonly online = true; code: string; readonly sala: string;
   onSnap: Session['onSnap'] = nothing; onProfile: Session['onProfile'] = nothing; onStatus: Session['onStatus'] = nothing;
   private ws: WebSocket | null = null; private dead = false; private tries = 0; private heard = 0; private busy = false; private velho = false; private watch = 0; private actGuard = 0;
-  constructor(private ticket: Ticket) { this.code = ticket.code; }
+  constructor(private ticket: Ticket) { this.code = ticket.code; this.sala = ticket.sala ?? ''; }
   start() { this.open(); clearInterval(this.watch); this.watch = window.setInterval(() => this.check(), 1000); }
   /** Rede que morre em silêncio não avisa: 4 s sem notícia do servidor já conta como queda. */
   private check() { if (this.dead || this.busy || !this.ws || performance.now() - this.heard < 4000) return; const old = this.ws; this.ws = null; old.close(); void this.retry(); }

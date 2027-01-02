@@ -13,7 +13,7 @@ export interface Still { k: string; x: number; y: number; s: number; a: number;
 const G = 500, cells = new Map<number, Still[]>(); const key = (cx: number, cy: number) => cy * 1000 + cx;
 /** Peças largas ou altas demais para a grade: são conferidas uma a uma, para nunca sumirem na beira da tela. */
 const grandes: Still[] = [];
-const add = (k: string, x: number, y: number, s: number) => { const v = caixa(k), o: Still = { k, x, y, s, a: 1, vila: v, chao: noChao(k), boia: groundAt(city, x, y) === 2 && /^3_(letra|boia)$/.test(k), fy: y + fundo(k) }; usa(k, x, y); if (v[0] > 210 || v[2] > 210 || v[1] > 440) { grandes.push(o); return; } const q = key(Math.floor(x / G), Math.floor(y / G)), l = cells.get(q); if (l) l.push(o); else cells.set(q, [o]); };
+const add = (k: string, x: number, y: number, s: number) => { const v = caixa(k), o: Still = { k, x, y, s, a: 1, vila: v, chao: noChao(k), boia: groundAt(city, x, y) === 2 && /^(3_(letra|boia)|14_(canoa|boiona|folhao|folhinha|sapo)|16_barco)$/.test(k), fy: y + fundo(k) }; usa(k, x, y); if (v[0] > 210 || v[2] > 210 || v[1] > 440) { grandes.push(o); return; } const q = key(Math.floor(x / G), Math.floor(y / G)), l = cells.get(q); if (l) l.push(o); else cells.set(q, [o]); };
 for (const [i, x, y, , s] of city.things) add(city.kinds[i], x, y, s);
 for (const b of city.buildings) usa(b.st, b.x + b.w / 2, b.y);
 for (const b of city.bases) for (const k of [b.id ? `${b.id}_base` : 'barraca', b.id ? `${b.id}_fogo` : 'fogareiro']) usa(k, b.x, b.y);
@@ -29,7 +29,7 @@ export const tamanho = (o: Still): [number, number] => [Math.max(o.vila[0], o.vi
 export const stillShadow = (c: Ctx, o: Still) => sombraPeca(c, o.k, o.x, o.y * K, o.s);
 export function drawStill(c: Ctx, o: Still, t: number) {
   const y = o.y * K; if (o.a < 0.99) c.globalAlpha = o.a;
-  if (o.chao) pinta(c, o.k, o.x, y, o.s); else if (o.boia) { const q = o.x * 0.02 + o.y * 0.03; c.strokeStyle = 'rgba(255,248,220,.75)'; c.lineWidth = 4; c.beginPath(); c.ellipse(o.x, y - 2, 40 + Math.sin(t * 1.4 + q) * 5, 14, 0, 0, 7); c.stroke(); pinta(c, o.k, o.x, y + Math.sin(t * 1.4 + q) * 5, o.s, Math.sin(t * 0.9 + q) * 0.12); }
+  if (o.chao) pinta(c, o.k, o.x, y, o.s); else if (o.boia) { const q = o.x * 0.02 + o.y * 0.03; c.strokeStyle = 'rgba(255,248,220,.75)'; c.lineWidth = 4; c.beginPath(); c.ellipse(o.x, y - 2, Math.max(40, o.vila[2] * 0.94) * o.s + Math.sin(t * 1.4 + q) * 5, Math.max(14, o.vila[2] * 0.3), 0, 0, 7); c.stroke(); pinta(c, o.k, o.x, y + Math.sin(t * 1.4 + q) * 5, o.s, Math.sin(t * 0.9 + q) * 0.12); }
   else vive(c, o.k, o.x, y, o.s, t);
   c.globalAlpha = 1;
 }
@@ -38,11 +38,11 @@ export function drawStill(c: Ctx, o: Still, t: number) {
 export class Floor {
   private store = new Map<number, { cv: HTMLCanvasElement; used: number }>(); private tick = 0;
   draw(c: Ctx, x1: number, y1: number, x2: number, y2: number, dx: number, dy: number) {
-    const cx1 = Math.max(0, Math.floor(x1 / CHUNK)), cx2 = Math.min(Math.ceil(city.w / CHUNK) - 1, Math.floor(x2 / CHUNK)), cy1 = Math.max(0, Math.floor(y1 / CHUNK)), cy2 = Math.min(Math.ceil(city.h / CHUNK) - 1, Math.floor(y2 / CHUNK)); this.tick++;
+    const cx1 = Math.max(0, Math.floor(x1 / CHUNK)), cx2 = Math.min(Math.ceil(city.w / CHUNK) - 1, Math.floor(x2 / CHUNK)), cy1 = Math.max(0, Math.floor(y1 / CHUNK)), cy2 = Math.min(Math.ceil(city.total / CHUNK) - 1, Math.floor(y2 / CHUNK)); this.tick++;
     let budget = 0; for (let y = cy1; y <= cy2; y++) for (let x = cx1; x <= cx2; x++) if (!this.store.has(y * 100 + x)) budget++; budget = budget > 7 ? 99 : 2;
     for (let y = cy1; y <= cy2; y++) for (let x = cx1; x <= cx2; x++) { const q = this.get(x, y, budget > 0); if (q === 1) budget--; const s = this.store.get(y * 100 + x); if (s) c.drawImage(s.cv, x * CHUNK, y * CHUNK * K, CHUNK + 0.6, CHUNK * K + 0.6); else { c.fillStyle = SOIL[regionRaw(city, (x + 0.5) * CHUNK, (y + 0.5) * CHUNK)][0]; c.fillRect(x * CHUNK, y * CHUNK * K, CHUNK + 1, CHUNK * K + 1); } }
     // adianta o próximo pedaço na direção em que a pessoa anda
-    if (budget === 2 && this.tick % 3 === 0) { const nx = dx > 0.3 ? cx2 + 1 : dx < -0.3 ? cx1 - 1 : -1, ny = dy > 0.3 ? cy2 + 1 : dy < -0.3 ? cy1 - 1 : -1; let left = 1; if (nx >= 0 && nx * CHUNK < city.w) for (let y = cy1; y <= cy2 && left; y++) if (this.get(nx, y, true) === 1) left--; if (ny >= 0 && ny * CHUNK < city.h) for (let x = cx1; x <= cx2 && left; x++) if (this.get(x, ny, true) === 1) left--; }
+    if (budget === 2 && this.tick % 3 === 0) { const nx = dx > 0.3 ? cx2 + 1 : dx < -0.3 ? cx1 - 1 : -1, ny = dy > 0.3 ? cy2 + 1 : dy < -0.3 ? cy1 - 1 : -1; let left = 1; if (nx >= 0 && nx * CHUNK < city.w) for (let y = cy1; y <= cy2 && left; y++) if (this.get(nx, y, true) === 1) left--; if (ny >= 0 && ny * CHUNK < city.total) for (let x = cx1; x <= cx2 && left; x++) if (this.get(x, ny, true) === 1) left--; }
     const max = (cx2 - cx1 + 3) * (cy2 - cy1 + 3); if (this.store.size > max) { const old = [...this.store.entries()].sort((a, b) => a[1].used - b[1].used).slice(0, this.store.size - max); for (const [k, v] of old) { v.cv.width = 0; this.store.delete(k); } }
   }
   private get(x: number, y: number, may: boolean) { const k = y * 100 + x, s = this.store.get(k); if (s) { s.used = this.tick; return 0; } if (!may) return -1; this.store.set(k, { cv: paintChunk(city, x, y), used: this.tick }); return 1; }

@@ -64,6 +64,12 @@ test('toda peça de visual tem desenho', () => {
   const plain = new Set(['olhos.normal', 'boca.sorriso', 'bota.branca']);
   for (const c of catalog.cosmetics) { const id = c.id.split('.')[1]; if (id === 'nenhum' || c.slot === 'cor' || plain.has(c.id)) continue; assert.ok(hero.includes(`case '${id}'`) || new RegExp(`\\n  ${id}: \\{ d:`).test(hero), c.id); }
 });
+test('as salas de dinâmicas têm mapa, rua, pisos e água pintados', () => {
+  assert.deepEqual(map.salas.map((s) => s.tipo), ['pescaria', 'ladrao', 'tesouro']); const sala = src('chao-salas'), bairro = src('chao-bairros');
+  for (const s of map.salas) { for (const q of ['RUA', 'PONTE', 'BEIRA']) assert.ok(sala.includes(`${q}[${s.id}] = `), `${q} da sala ${s.nome}`); assert.ok(s.y1 > map.h && s.y2 < map.total, `${s.nome} fora da cidade`); assert.ok(map.things.filter((t) => t[2] > s.y1 && t[2] < s.y2 && t[1] > s.x1 && t[1] < s.x2).length > 90, `${s.nome} vazia`); }
+  const pinta = (t) => new RegExp(`\\n\\s*${t}: \\(p`).test(sala) || new RegExp(`\\n\\s*${t}: \\(p`).test(bairro); for (const p of map.pisos) if (p[2] > map.h) assert.ok(pinta(p[0]), `piso ${p[0]}`);
+  for (const a of map.aguas) if (a[5] > map.h) assert.ok(new RegExp(`\\b${a[0]}: \\{ beira`).test(sala), `água ${a[0]}`);
+});
 test('existe bastante coisa para conquistar', () => { assert.ok(catalog.weapons.length >= 24); assert.ok(catalog.cosmetics.length >= 100); assert.ok(catalog.achievements.length >= 45); assert.ok(map.w * map.h >= 4e8, 'mundo aberto grande'); });
 test('novos biomas fazem parte do mapa renderizável', () => {
   assert.ok(map.districts.some((d) => d.id === 8 && d.name.includes('Castelo')));
@@ -78,7 +84,9 @@ test('tudo que existe no mapa tem peça desenhada, e toda peça tem folha', () =
 });
 test('cada bairro tem chão próprio e casas só dele', () => {
   const n = map.districts.length, solo = src('ground').split('export const SOIL = [')[1].split('Fronteira')[0].match(/\['#/g).length; assert.equal(n, 13); assert.ok(solo >= n, 'chão');
-  assert.equal(map.regions.length, (map.w / 200) * (map.h / 200)); for (const c of new Set(map.regions)) assert.ok(parseInt(c, 36) < n, c);
+  const cidade = (map.w / 200) * (map.h / 200); assert.equal(map.regions.length, (map.w / 200) * (map.total / 200)); for (const c of new Set(map.regions.slice(0, cidade))) assert.ok(parseInt(c, 36) < n, c);
+  // embaixo da cidade só existem as salas de dinâmicas, cada uma com chão, água e piso próprios
+  assert.deepEqual([...new Set(map.regions.slice(cidade))].map((c) => parseInt(c, 36)).sort((a, b) => a - b), map.salas.map((s) => s.id)); assert.ok(solo > Math.max(...map.salas.map((s) => s.id)), 'chão das salas');
   const dono = new Map(); for (const b of map.buildings) { const d = dono.get(b.st) ?? b.d; assert.equal(d, b.d, `a casa ${b.st} aparece em dois bairros`); dono.set(b.st, d); }
 });
 test('os acontecimentos e as brincadeiras têm nome, explicação e desenho, e nenhum é esporte', () => {

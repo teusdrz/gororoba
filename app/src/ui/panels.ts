@@ -106,6 +106,7 @@ export interface Where { x: number; y: number; friends: [string, number, number,
   ponto?: [number, number, string, string]; cor?: string }
 let pin = -1;
 export function mapa(nav: Nav, where: () => Where | null) {
+  const sala = S.session?.sala ? city.salas.find((q) => q.tipo === S.session!.sala) : undefined; if (sala) return mapaDaSala(nav, sala, where());
   const w = where(); const W = 1000, H = Math.round((W * city.h) / city.w), k = W / city.w; const dist = (b: { x: number; y: number }) => (w ? Math.hypot(b.x - w.x, b.y - w.y) : 0); const near = w ? [...city.bases].sort((a, b) => dist(a) - dist(b))[0].id : 0; pin = near;
   const img = h('canvas', { width: W * 1.5, height: H * 1.5, style: `width:${W}px;height:${H}px;display:block` }); img.getContext('2d')!.drawImage(mapImage(), 0, 0, W * 1.5, H * 1.5); const info = h('div', { class: 'carta', style: 'margin-top:12px' });
   const pins = city.bases.map((b) => { const known = num(`base:${b.id}`) > 0; return h('button', { class: `pino ${known ? '' : 'off'}`, style: `left:${b.x * k}px;top:${b.y * k}px`, onclick: () => { sound.sfx('tap'); pin = b.id; draw(); } }, h('i', null, ico(known ? 'casa' : 'cadeado', 2.4)), city.districts[b.id].name); });
@@ -123,6 +124,13 @@ export function mapa(nav: Nav, where: () => Where | null) {
   if (w?.cor) seguraNoMapa(box, (px, py) => { const r = folha.getBoundingClientRect(), x = (px - r.left) / k, y = (py - r.top) / k; if (x < 0 || y < 0 || x > city.w || y > city.h) return; nav.marca(x, y); marcado?.remove(); marcado = alfineteEm(x, y, w.cor!); folha.append(marcado); sound.sfx('part'); deQuem(x, y, '', true); });
   requestAnimationFrame(() => { const cx = (w?.x ?? city.bases[0].x) * k, cy = (w?.y ?? city.bases[0].y) * k; box.scrollLeft = cx - box.clientWidth / 2; box.scrollTop = cy - box.clientHeight / 2; });
   return frame('papel', 'Mapa', nav, [box, info, h('p', { class: 'sub', style: 'margin-top:14px' }, `${w?.cor ? 'Segure o dedo num lugar para marcar um ponto para o bonde. ' : ''}Arraste o mapa para ver tudo. Toque num desenho redondo para saber como se brinca ali. Toda base que você visita vira ponto de viagem, desde que não tenha inimigo por perto.`)], false);
+}
+/** Mapa de uma sala de dinâmica: cabe inteiro na tela, com a regra embaixo. */
+function mapaDaSala(nav: Nav, sala: (typeof city.salas)[number], w: Where | null) {
+  const L = sala.x2 - sala.x1, A = sala.y2 - sala.y1, fonte = mapImage(sala), img = h('canvas', { width: fonte.width, height: fonte.height, style: 'width:100%;display:block' }); img.getContext('2d')!.drawImage(fonte, 0, 0);
+  const em = (x: number, y: number) => `left:${(100 * (x - sala.x1)) / L}%;top:${(100 * (y - sala.y1)) / A}%`, v = EVENTOS[sala.tipo];
+  return frame('papel', sala.nome, nav, [h('div', { class: 'mundo inteiro' }, h('div', { style: 'position:relative' }, img, w?.friends.map((f) => h('span', { class: `gente${f[3] ? ' mate' : ''}`, style: `${em(f[1], f[2])}${f[3] ? `;--k:${f[3]}` : ''}`, title: f[0] })), w ? h('span', { class: 'gente eu2', style: em(w.x, w.y), title: 'Você' }) : null)),
+    h('div', { class: 'carta', style: 'margin-top:12px' }, h('div', { class: 'linha', style: 'align-items:flex-start' }, jogoPic(sala.tipo, 52), h('div', { class: 'sp' }, h('h3', null, v.nome), h('p', { style: 'margin-top:6px;font-size:14.5px' }, v.como))))], false);
 }
 /** Dedo parado por meio segundo. Arrastar o mapa cancela, e o toque que marcou não abre o que está embaixo. */
 function seguraNoMapa(box: HTMLElement, f: (x: number, y: number) => void) {
@@ -173,7 +181,7 @@ export function guia(nav: Nav) {
     card('v4', 'Salve o povo', 'Achou alguém gritando AJUDA? Encoste e leve até uma base. Base também cura você e abre viagem no mapa.', npcActor('marmita', 130, 140)),
     card('v7', 'Olho no capacete', 'Quem chega de panela na cabeça aguenta mais: mire na cabeça para quebrar. De aura vermelha é mais rápido, e o gigante bate forte.', foeActor('zumbi', 130, 140, 1, 1, 1)),
     card('v3', 'Dia e noite', 'São 3 horas de dia e 3 de noite, no relógio de verdade. À noite aparecem mais inimigos e mais tesouro.', foeActor('olhudo', 130, 130))),
-    h('h3', { style: 'margin:26px 2px 4px' }, 'Acontecimentos do mundo'), h('p', { class: 'sub', style: 'margin:0 2px 12px' }, 'De tempos em tempos toca a chamada para todo mundo. Os três primeiros sobem no pódio e ganham peças boas e moedas.'), h('div', { class: 'carta', style: 'display:grid;gap:16px;padding:18px' }, Object.entries(EVENTOS).map(([k, j]) => h('div', { class: 'linha', style: 'align-items:flex-start;gap:12px' }, jogoPic(k, 48), h('div', { class: 'sp' }, h('b', { style: 'font-weight:760' }, j.nome), h('p', { class: 'sub', style: 'margin-top:2px' }, j.como))))),
+    h('h3', { style: 'margin:26px 2px 4px' }, 'Salas de dinâmicas'), h('p', { class: 'sub', style: 'margin:0 2px 12px' }, 'Cada uma tem o próprio mapa. Toque em JOGAR e escolha a sua. Os três primeiros de cada rodada sobem no pódio e ganham peças boas e moedas.'), h('div', { class: 'carta', style: 'display:grid;gap:16px;padding:18px' }, Object.entries(EVENTOS).filter(([k]) => city.salas.some((q) => q.tipo === k)).map(([k, j]) => h('div', { class: 'linha', style: 'align-items:flex-start;gap:12px' }, jogoPic(k, 48), h('div', { class: 'sp' }, h('b', { style: 'font-weight:760' }, j.nome), h('p', { class: 'sub', style: 'margin-top:2px' }, j.como))))),
     h('h3', { style: 'margin:26px 2px 12px' }, 'Brincadeiras dos bairros'), h('div', { class: 'carta', style: 'display:grid;gap:16px;padding:18px' }, Object.entries(JOGOS).map(([k, j]) => h('div', { class: 'linha', style: 'align-items:flex-start;gap:12px' }, jogoPic(k, 48), h('div', { class: 'sp' }, h('b', { style: 'font-weight:760' }, j.nome), h('p', { class: 'sub', style: 'margin-top:2px' }, j.como)))))], false);
 }
 

@@ -43,7 +43,7 @@ export function pic(kind: 'arma' | 'peca' | 'poder' | 'moeda', id: string | numb
 /** Desenho de uma brincadeira de bairro. Enquanto a folha não chega usa a miniatura e depois troca sozinho. */
 export function jogoPic(chave: string, size: number, chapa = true) {
   const { cv, c } = sheet(size, size); const paint = () => { c.setTransform(ratio, 0, 0, ratio, 0, 0); c.clearRect(0, 0, size, size); c.translate(size / 2, size / 2); c.scale(size / 80, size / 80); begin(c); if (chapa) { ell(c, 0, 0, 37, 37, corDe(chave), 4); ell(c, 0, 0, 30, 30, '#fffaf0', 0); c.beginPath(); c.arc(0, 0, 30, 0, 7); c.clip(); } icone(c, chave, 0, 0, chapa ? 0.88 : 1.15); };
-  paint(); for (const q of [250, 900, 2500]) setTimeout(() => { if (cv.isConnected || q < 900) paint(); }, q); return cv;
+  paint(); for (const q of [250, 900, 2500, 6000, 15000]) setTimeout(() => { if (cv.isConnected || q < 900) paint(); }, q); return cv;
 }
 /** Arma em destaque para o cartão da Oficina: balança de leve e sai da mão de quem segura. */
 export function weaponPic(id: string, w: number, hh: number, vida?: () => Vida) {

@@ -24,6 +24,9 @@ private const val BASE_R = 330.0
 private const val FURIA = 1.5
 /** De quanto em quanto tempo (segundos) os chefões invadem a partida online. */
 const val RAID_EVERY = 300.0
+/** Nas salas todo mundo corre igual: nível e melhoria não decidem quem ganha. */
+const val PASSO_DA_SALA = 345.0
+private val FORA_DA_SALA = setOf("pvp", "duelo", "pw", "trip", "vem", "paz")
 
 class Player(val p: Profile, var x: Double, var y: Double) {
     val id get() = p.id
@@ -135,8 +138,11 @@ object Balance {
  * Um mundo com até 12 jogadores. É "autoritativo": o app só manda intenções (toquei aqui,
  * bate nesse) e quem decide dano, moeda e item é esta classe, rodando no servidor.
  */
-class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
+class World(var now: Long, seed: Int = 1, private val online: Boolean = false, dinamica: String = "") {
     val map = City.map
+    /** Nulo no mundo aberto. Numa sala só existe a dinâmica dela: sem zumbi, chefão, baú, poder, duelo nem missão. */
+    internal val sala = Salas.de(dinamica)
+    val dinamica get() = sala?.tipo ?: ""
     private val r = Random(seed)
     val players = LinkedHashMap<String, Player>()
     val enemies = ArrayList<Enemy>(); val shots = ArrayList<Shot>(); val pickups = ArrayList<Pickup>()
@@ -183,8 +189,8 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
         if (players.containsKey(p.id)) return true
         if (players.size >= MAX_PLAYERS) return false
         val base = map.bases[p["lastBase"].toInt().coerceIn(0, map.bases.size - 1)]
-        val pl = Player(p, base.x + r.nextInt(-90, 110), base.y + r.nextInt(60, 170))
-        pl.paz = online && p["paz"] == 1L; players[p.id] = pl; players[near]?.let { if (it !== pl) brinca.desce(pl, it.x, it.y) }
+        val pl = sala?.pontos("chegada")?.first()?.let { c -> val a = r.nextDouble() * 2 * PI; val d = c.r * kotlin.math.sqrt(r.nextDouble()); val q = map.free(c.x + cos(a) * d, c.y + sin(a) * d * 0.7); Player(p, q[0], q[1]) } ?: Player(p, base.x + r.nextInt(-90, 110), base.y + r.nextInt(60, 170))
+        pl.paz = online && sala == null && p["paz"] == 1L; players[p.id] = pl; players[near]?.let { if (it !== pl) brinca.desce(pl, it.x, it.y) }
         ev(pl.x, pl.y) { v("join"); v(p.id); v(p.name) }
         return true
     }
@@ -203,10 +209,10 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
         if (cmd.length > 64) return
         val a = cmd.split(':')
         if (a[0] == "emo") { pl.emote = (a.getOrNull(1)?.toIntOrNull() ?: return).coerceIn(1, 8); pl.emoteT = 2.6; return }
-        if (!pl.alive) return
+        if (!pl.alive || sala != null && a[0] in FORA_DA_SALA) return
         when (a[0]) {
             "mv" -> { val x = num(a, 1) ?: return; val y = num(a, 2) ?: return; val z = num(a, 3) ?: 0.0; parceria.para(id)
-                pl.target = 0; if (pl.pvpTarget.isNotEmpty()) { pl.chase = false; pl.pvpHold = min(pl.pvpHold, 3.0) }; goTo(pl, x.coerceIn(60.0, map.width - 60), y.coerceIn(60.0, map.height - 60), z) }
+                pl.target = 0; if (pl.pvpTarget.isNotEmpty()) { pl.chase = false; pl.pvpHold = min(pl.pvpHold, 3.0) }; limita(x, y).let { goTo(pl, it[0], it[1], if (sala != null) 0.0 else z) } }
             "atk" -> {
                 val e = enemies.firstOrNull { it.id == a.getOrNull(1)?.toIntOrNull() } ?: return
                 // Tocar rápido no inimigo acelera o golpe: é aqui que mora a habilidade.
@@ -244,6 +250,8 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
         }
     }
     private fun teleport(pl: Player, b: Base) { parceria.para(pl.id); pl.x = b.x + 20; pl.y = b.y + 110; pl.z = 0.0; pl.level = 0; pl.path = emptyList(); pl.moving = false; pl.climbing = false; pl.falling = false; pl.voo = null; pl.linha = null; pl.trail.clear() }
+    /** Ninguém sai da cidade andando, e quem está numa sala não sai dela. */
+    internal fun limita(x: Double, y: Double) = if (sala != null) doubleArrayOf(x.coerceIn(sala.x1 + 60, sala.x2 - 60), y.coerceIn(sala.y1 + 60, sala.y2 - 60)) else doubleArrayOf(x.coerceIn(60.0, map.width - 60), y.coerceIn(60.0, map.height - 60))
     private fun num(a: List<String>, i: Int) = a.getOrNull(i)?.toDoubleOrNull()?.takeIf { !it.isNaN() && !it.isInfinite() }
 
     internal fun goTo(pl: Player, x: Double, y: Double, z: Double) {
@@ -267,7 +275,7 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
         stepShots(dt); stepMagias(dt); stepClouds(dt); stepPickups(dt); stepSurvivors(dt)
         decoys.forEach { it.life -= dt }; decoys.removeAll { it.life <= 0 }
         enemies.removeAll { it.dead || (it.k.brain != Brain.BOSS && it.k.brain != Brain.FUJAO && players.values.none { p -> dist(p.x, p.y, it.x, it.y) < 2100 }) }
-        director(dt); duelos.tick(dt); grupos.tick(); parceria.tick(); brinca.tick(dt); eventos.tick(dt); eventos.adeus(dt)
+        if (sala == null) director(dt); duelos.tick(dt); grupos.tick(); parceria.tick(); brinca.tick(dt); eventos.tick(dt); eventos.adeus(dt)
         // Território de quem saiu decai devagar.
         if (clock.toLong() % 10 == 0L && territory.isNotEmpty()) { val present = players.keys; val iter = territory.entries.iterator(); var rem = 0; while (iter.hasNext() && rem < 3) { val (_, o) = iter.next(); if (o !in present) { iter.remove(); rem++ } } }
     }
@@ -305,16 +313,17 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
             return
         }
         val bx = pl.x; val by = pl.y
-        parceria.anda(pl, dt); val speed = parceria.passo(pl, p.speed() * (if (pl.turbo > 0) 1.55 else 1.0))
+        parceria.anda(pl, dt); val speed = parceria.passo(pl, if (sala != null) PASSO_DA_SALA else p.speed() * (if (pl.turbo > 0) 1.55 else 1.0))
         if (!brinca.voa(pl, dt)) {
             if (pl.dashT > 0) { pl.dashT -= dt; shove(pl, cos(pl.dashA) * 980 * dt, sin(pl.dashA) * 980 * dt) } else follow(pl, speed, dt)
-            brinca.chao(pl, bx, by, dt); fight(pl); fightPvp(pl)
+            brinca.chao(pl, bx, by, dt); if (sala != null) pega(pl) else { fight(pl); fightPvp(pl) }
         }
 
         pl.walked += dist(pl.x, pl.y, bx, by)
         if (pl.walked > 100) { p.add("stat:metros", (pl.walked / 100).toLong()); pl.walked %= 100.0 }
         if (pl.trail.isEmpty() || dist(pl.trail.last()[0], pl.trail.last()[1], pl.x, pl.y) + abs(pl.trail.last()[2] - pl.z) > 18) { pl.trail.add(doubleArrayOf(pl.x, pl.y, pl.z)); if (pl.trail.size > 60) pl.trail.removeAt(0) }
 
+        if (sala != null) { if (pl.hp < p.maxHp()) pl.hp = min(p.maxHp(), pl.hp + p.maxHp() * 0.16 * dt); return }
         val d = map.districtAt(pl.x, pl.y)
         if (p["dist:$d"] == 0L) { p["dist:$d"] = 1; p.add("stat:bairros", 1); p.earn(5, "bairro"); toast(p.id, "place", map.districts[d].name) }
         story(pl, "district", "$d", 1)
@@ -358,6 +367,12 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
     private fun tall(w: Weapon) = when (w.kind) { WeaponKind.MELEE, WeaponKind.SPIN -> 95.0; WeaponKind.BEAM, WeaponKind.SPREAD -> 120.0; else -> 420.0 }
     private fun inRange(pl: Player, e: Enemy, w: Weapon) = dist(e.x, e.y, pl.x, pl.y) <= reach(w, e) && abs(e.z - pl.z) <= tall(w)
     private fun facing(pl: Player, e: Enemy, half: Double) = abs(away(pl.ang, atan2(e.y - pl.y, e.x - pl.x))) < half || dist(e.x, e.y, pl.x, pl.y) < 60
+    /** Na sala do pega-ladrão: toca no larápio e a pessoa corre atrás; chegou perto, pega sozinha. */
+    private fun pega(pl: Player) {
+        if (pl.target != 0 && pl.dashT <= 0) { val t = enemies.firstOrNull { it.id == pl.target && !it.dead }; if (t == null) pl.target = 0 else if (!pl.moving || pl.step >= pl.path.size - 1) { if (map.clear(pl.x, pl.y, t.x, t.y)) { pl.path = listOf(Waypoint(t.x, t.y, 0.0, Move.WALK, 0)); pl.step = 0; pl.moving = true } else goTo(pl, t.x, t.y, 0.0) } }
+        if (pl.dashT <= 0.1 && pl.attackT <= 0 && eventos.pega(pl)) { pl.attackT = 0.28; pl.attacks++ }
+    }
+
     /** Distância do inimigo até a linha do raio. */
     private fun offLine(pl: Player, e: Enemy): Double { val dx = e.x - pl.x; val dy = e.y - pl.y; val along = dx * cos(pl.ang) + dy * sin(pl.ang); return if (along < -30) 1e9 else abs(-dx * sin(pl.ang) + dy * cos(pl.ang)) }
 
@@ -1206,15 +1221,15 @@ class World(var now: Long, seed: Int = 1, private val online: Boolean = false) {
 
     fun snapshot(me: Player, withProfile: Boolean): String { fun see(x: Double, y: Double) = abs(x - me.x) < VIEW_X && abs(y - me.y) < VIEW_Y
       return json {
-        n("t", clock); n("now", now); n("mapa", Mundo.VERSAO)
+        n("t", clock); n("now", now); n("mapa", Mundo.VERSAO); if (sala != null) s("sala", sala.tipo)
         key("me"); obj {
             s("id", me.id); n("hp", me.hp); n("max", me.p.maxHp()); n("dash", max(0.0, me.dashCd)); n("combo", me.combo); n("comboT", max(0.0, me.comboT) / 4.5); n("tense", tension(me))
             key("pw"); list { v(me.powerCd[0]); v(me.powerCd[1]) }
             n("target", me.target); n("down", if (me.alive || me.levanta > 0) -1.0 else me.downT); n("revive", me.reviveT / 1.6); n("chest", if (me.chest >= 0) me.chestT / 0.55 else 0.0)
-            duelos.escreve(me, this); grupos.escreve(me, this); if (online) duelos.escrevePaz(me, this); parceria.segue(me.id)?.let { key("segue"); v(it) }
+            duelos.escreve(me, this); grupos.escreve(me, this); if (online && sala == null) duelos.escrevePaz(me, this); parceria.segue(me.id)?.let { key("segue"); v(it) }
             brinca.acao(me)?.let { a -> key("acao"); list { v(a.id); v(a.texto); v(if (a.pronto) 1 else 0) } }
             brinca.quadro(me)?.let { q -> key("festa"); list { v(q[0] as String); v(q[1] as String); v(q[2] as String); v(q[3] as Double) } }
-            val g = brinca.alvo(me) ?: eventos.alvo(me) ?: guide(me); if (g != null) { key("goal"); list { v(g[0]); v(g[1]); v(g[2]) } }
+            val g = brinca.alvo(me) ?: eventos.alvo(me) ?: if (sala != null) null else guide(me); if (g != null) { key("goal"); list { v(g[0]); v(g[1]); v(g[2]) } }
         }
         arr("P", players.values) { p ->
             list {

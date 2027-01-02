@@ -86,6 +86,8 @@ class PlayerController(private val accounts: AccountService, private val hub: Ro
     @GetMapping("/rooms") fun rooms(@AuthenticationPrincipal me: String) = hub.publicRooms()
     @PostMapping("/rooms") fun open(@AuthenticationPrincipal me: String, @Valid @RequestBody b: RoomBody) = Views.ticket(hub.create(me, b.mode == "public", b.name))
     @PostMapping("/rooms/quick") fun quick(@AuthenticationPrincipal me: String) = Views.ticket(hub.quick(me))
+    @GetMapping("/halls") fun halls() = Views.halls(hub.halls())
+    @PostMapping("/halls/{type}") fun hall(@AuthenticationPrincipal me: String, @PathVariable type: String, @Valid @RequestBody b: RoomBody) = Views.ticket(hub.hall(me, type, b.mode == "private"))
     @PostMapping("/rooms/{code}/join") fun join(@AuthenticationPrincipal me: String, @PathVariable code: String) = Views.ticket(hub.join(me, code))
 }
 

@@ -37,6 +37,8 @@ const SPLAT: Record<string, string> = { zumbi: '#86c95f', apressado: '#dd8544', 
 export const EMOTES = ['', 'Bora!', 'Socorro!', 'Valeu!', 'Vem cá!', 'Haha!', 'Cuidado!', 'Eita!', 'Tô com fome'];
 
 /** 0 = dia, 1 = noite, com dez minutos de transição. */
+/** O Beco do Cofre é sempre de madrugada; as outras salas, sempre de dia. */
+const HORA: Record<string, number> = { ladrao: 0.82 };
 export function nightness(now: number) { const p = (now % (2 * DAY)) / DAY; const m = 10 / 180; if (p < m / 2) return 0.5 - p / m; if (p < 1 - m / 2) return 0; if (p < 1 + m / 2) return (p - 1 + m / 2) / m; if (p < 2 - m / 2) return 1; return 1 - (p - 2 + m / 2) / m; }
 
 /** Movimento suavizado de cada personagem: virar, começar e parar de andar nunca é seco. */
@@ -235,6 +237,9 @@ export class GameView {
   // ---------- suavização entre fotos do servidor ----------
   private pair() { const t = performance.now() - 125; let i = this.snaps.length - 1; while (i > 0 && this.snaps[i].at > t) i--; const a = this.snaps[i], b = this.snaps[Math.min(i + 1, this.snaps.length - 1)]; const k = b.at > a.at ? Math.max(0, Math.min(1, (t - a.at) / (b.at - a.at))) : 1; return { a: a.s, b: b.s, k }; }
   private cur: { a: Snap; b: Snap; k: number } | null = null; private idx: Record<string, Map<string | number, number[]>> = {};
+  /** Sala de dinâmica: a câmera não sai dela, e cada uma tem a própria hora do dia. */
+  private get lar() { return this.session.sala ? city.salas.find((q) => q.tipo === this.session.sala) : undefined; }
+  private noite(now: number) { const s = this.session.sala; return s ? HORA[s] ?? 0 : nightness(now); }
   private index() { const p = this.pair(); this.cur = p; const m = (l: (string | number | undefined)[][], i: number) => new Map(l.map((q) => [q[0] as string | number, [q[i] as number, q[i + 1] as number, q[i + 2] as number]])); this.idx = { E: m(p.a.E, 2), P: m(p.a.P, 2), B: m(p.a.B, 3), K: m(p.a.K, 2), S: m(p.a.S, 2), G: m(p.a.G ?? [], 2) }; this.festa.relogio(p.a.t, p.b.t, p.k); }
   private at(id: string | number, kind: string, x: number, y: number, z: number): [number, number, number] { const p = this.idx[kind]?.get(id); if (!p || !this.cur || Math.abs(p[0] - x) + Math.abs(p[1] - y) > 500) return [x, y, z]; const k = this.cur.k; return [p[0] + (x - p[0]) * k, p[1] + (y - p[1]) * k, p[2] + (z - p[2]) * k]; }
   private mot(key: string, x: number, y: number, z: number, ang: number, dt: number, step = 0.078): Motion {
@@ -251,7 +256,7 @@ export class GameView {
     if (!this.running) return; this.raf = requestAnimationFrame(this.frame); const raw = (now - this.last) / 1000, dt = Math.min(0.05, raw); this.last = now; this.frames++; if (raw > 0.025) this.slow++;
     this.hold(); this.keyMove(dt); this.stickMove(); if (!this.snaps.length) return; const t0 = performance.now(); this.index(); this.fx.step(dt); this.golpes.passo(dt); this.magias.passo(dt); this.rastros.passo(dt); for (const q of this.blows) q.t += dt; this.blows = this.blows.filter((q) => q.t < q.life);
     tone.shadow = 0.42; this.render(now / 1000, dt); tone.shadow = 1;
-    if (this.snap) this.onHud(this.snap, nightness(this.snap.now)); this.cost += (performance.now() - t0 - this.cost) * 0.05;
+    if (this.snap) this.onHud(this.snap, this.noite(this.snap.now)); this.cost += (performance.now() - t0 - this.cost) * 0.05;
     // Aparelho engasgando? Baixa a nitidez antes de baixar a fluidez.
     if (this.frames > 90) { if (raw > 0.024 && raw < 0.2) this.heavy++; else this.light++; if (this.heavy + this.light >= 150) { if (this.heavy > 70 && this.cap > 1) { this.cap = Math.max(1, Math.min(this.cap, devicePixelRatio || 1) - 0.35); this.resize(); } this.heavy = this.light = 0; } }
     if (this.frames % 300 === 0) for (const [k, m] of this.motion) if (this.frames - m.seen > 200) this.motion.delete(k);
@@ -265,8 +270,8 @@ export class GameView {
     const c = this.c, { b } = this.cur!; const me = b.P.find((p) => p[0] === b.me.id); if (!me) return; const [mx, my, mz] = this.at(me[0], 'P', me[2], me[3], me[4]); const mm = this.mot('P' + me[0], mx, my, mz, me[5], 0);
     const ax = me[6] === 1 ? Math.cos(me[5]) * 70 : 0, ay = me[6] === 1 ? Math.sin(me[5]) * 60 : 0; this.ahead[0] += (ax - this.ahead[0]) * Math.min(1, dt * 1.8); this.ahead[1] += (ay - this.ahead[1]) * Math.min(1, dt * 1.8);
     const wx = mx + this.ahead[0], wy = (my + this.ahead[1]) * K - mz * 0.8 - 30; if (!this.camReady) { this.camX = wx; this.camY = wy; this.camReady = true; } this.camX += (wx - this.camX) * Math.min(1, dt * 5.5); this.camY += (wy - this.camY) * Math.min(1, dt * 5.5);
-    const hw = this.w / 2 / this.s, top = this.mid() / this.s, bot = (this.h - this.mid()) / this.s; this.camX = Math.max(hw, Math.min(city.w - hw, this.camX)); this.camY = Math.max(top, Math.min(city.h * K - bot, this.camY));
-    const night = nightness(b.now), L = this.camX - hw, R = this.camX + hw, T = this.camY - top, B = this.camY + bot; // T e B já achatados
+    const hw = this.w / 2 / this.s, top = this.mid() / this.s, bot = (this.h - this.mid()) / this.s; const q = this.lar, x1 = q?.x1 ?? 0, x2 = q?.x2 ?? city.w, y1 = (q?.y1 ?? 0) * K, y2 = (q?.y2 ?? city.h) * K; this.camX = x2 - x1 < hw * 2 ? (x1 + x2) / 2 : Math.max(x1 + hw, Math.min(x2 - hw, this.camX)); this.camY = y2 - y1 < top + bot ? (y1 + y2) / 2 : Math.max(y1 + top, Math.min(y2 - bot, this.camY));
+    const night = this.noite(b.now), L = this.camX - hw, R = this.camX + hw, T = this.camY - top, B = this.camY + bot; // T e B já achatados
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); const sh = this.fx.shake; c.translate(this.w / 2 + (Math.random() - 0.5) * sh, this.mid() + (Math.random() - 0.5) * sh); c.scale(this.s, this.s); c.translate(-this.camX, -this.camY); this.base = c.getTransform(); begin(c);
     this.floor.draw(c, L - 8, (T - 8) / K, R + 8, (B + 8) / K, Math.cos(me[5]) * mm.mv, Math.sin(me[5]) * mm.mv); water(c, L, T / K, R, B / K, t);
     if (this.frames % 40 === 1) cuidaFolhas(mx, my); boiando(c, L, T / K, R, B / K, t); visible(L, T / K, R, B / K, (o) => { if (o.chao) this.seguro(o.k, () => drawStill(c, o, t)); }); this.seguro('chao vivo', () => chaoVivo(c, L, T, R, B, t));

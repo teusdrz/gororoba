@@ -3,6 +3,7 @@ package br.com.gororoba.server
 import br.com.gororoba.core.json
 import br.com.gororoba.server.account.AccountService
 import br.com.gororoba.server.account.Session
+import br.com.gororoba.server.play.HallView
 import br.com.gororoba.server.play.RoomHub
 import br.com.gororoba.server.play.TicketView
 import br.com.gororoba.server.social.CallState
@@ -19,7 +20,8 @@ import br.com.gororoba.server.social.Prefs
 /** Formato exato das respostas da API. Um lugar só, usado por qualquer servidor web na frente. */
 object Views {
     fun session(s: Session) = json { s("accessToken", s.accessToken); s("refreshToken", s.refreshToken); n("expiresIn", s.expiresIn); key("player"); obj { s("id", s.account.id); s("username", s.account.username); s("friendCode", s.account.friendCode) } }
-    fun ticket(t: TicketView) = json { s("code", t.code); s("ticket", t.ticket) }
+    fun halls(l: List<HallView>) = json { arr("halls", l) { obj { s("type", it.type); s("name", it.name); n("players", it.players) } } }
+    fun ticket(t: TicketView) = json { s("code", t.code); s("ticket", t.ticket); if (t.sala.isNotEmpty()) s("sala", t.sala) }
     fun message(m: String) = json { s("message", m) }
     fun problem(p: Problem) = json { s("message", p.message); if (p.fields.isNotEmpty()) { key("fields"); obj { p.fields.forEach { (k, v) -> s(k, v) } } } }
     fun acted(ok: Boolean, m: String, profile: String) = json { b("ok", ok); s("message", m); key("profile"); raw(profile) }

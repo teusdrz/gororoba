@@ -141,7 +141,7 @@ export class Festa {
       case 'roubou': fx.stars(x, Y, 9, ['#ff5a4e', '#fff']); fx.text(x, Y + 60, 'ROUBOU!', '#ff7a6e', 38); toca('batata', x, y); break;
       case 'fisgou': fx.text(x, Y + 40, 'PUXA!', '#ffd24a', 40); toca('fisgou', x, y); break;
       case 'lancou': toca('lanca', x, y); break;
-      case 'peixe': fx.splat(x, Y, '#7ac8f0', 12, 1.2); fx.stars(x, Y + 60, n > 9 ? 16 : 6); fx.text(x, Y + 110, n >= 40 ? 'PEIXE DOURADO!' : n < 2 ? 'ECA!' : 'PESCOU!', n >= 40 ? '#ffd24a' : '#9fe0ff', n >= 40 ? 50 : 36); toca(n >= 40 ? 'festao' : 'tchibum', x, y); break;
+      case 'peixe': if (this.s?.sala) fx.text(x, Y + 62, `+${n}`, '#ffffff', 34); fx.splat(x, Y, '#7ac8f0', 12, 1.2); fx.stars(x, Y + 60, n > 9 ? 16 : 6); fx.text(x, Y + 110, n >= 40 ? 'PEIXE DOURADO!' : n < 2 ? 'ECA!' : 'PESCOU!', n >= 40 ? '#ffd24a' : '#9fe0ff', n >= 40 ? 50 : 36); toca(n >= 40 ? 'festao' : 'tchibum', x, y); break;
       case 'conta': fx.text(x, Y + 90, String(n), '#ffd24a', 74); toca('bip', x, y); break;
       case 'largou': fx.text(x, Y + 90, 'VALENDO!', '#9fe07a', 62); toca('apito', x, y); break;
       case 'chegou': confete(30); fx.text(x - 150, Y + 150, `${n}º LUGAR!`, '#ffd24a', 54); toca('gol', x, y); break;
@@ -154,7 +154,11 @@ export class Festa {
       case 'caiu': fx.wave(x, up(y), 260, '#fff0c0'); for (let i = 0; i < 6; i++) fx.dust(x, up(y), Math.cos(i * 1.05), Math.sin(i * 1.05)); fx.text(x, up(y) + 270, 'BAM!', '#ffd24a', 56); fx.shake = Math.min(12, fx.shake + 7); toca('prensa', x, y); break;
       case 'abriu': confete(40); fx.wave(x, up(y), 420, '#ffd24a'); fx.text(x, Y + 170, 'ABRIU!', '#ffd24a', 58); toca('festao', x, y); break;
       case 'pegapeca': fx.stars(x, Y, n > 1 ? 12 : 5, n > 1 ? ['#ffd24a', '#fff3b0'] : ['#fff', '#5fe0a8']); fx.text(x, Y + 60, `+${n}`, n > 1 ? '#ffd24a' : '#fff', n > 1 ? 44 : 30); toca('pega', x, y, meu ? 1 : 0.5); break;
-      case 'pegaladrao': this.mundo.tonto(x, y); confete(40); fx.text(x, Y + 190, 'PEGAMOS!', '#ffd24a', 58); fx.shake = Math.min(12, fx.shake + 6); toca('gol', x, y); break;
+      case 'pegaladrao': this.mundo.tonto(x, y); confete(40); fx.text(x, Y + 190, n ? 'PRESO!' : 'PEGAMOS!', '#ffd24a', 58); fx.shake = Math.min(12, fx.shake + 6); toca('gol', x, y); break;
+      case 'saiu': fx.boom(x, Y + 20, 90, 'fire'); for (let i = 0; i < 5; i++) fx.dust(x, up(y), Math.cos(i * 1.26), Math.sin(i * 1.26), '#c9bfe0'); fx.text(x, Y + 170, 'FUGIU!', '#ff7a6e', 50); toca('sirene', x, y); break;
+      case 'sumiu': for (let i = 0; i < 5; i++) fx.dust(x, up(y), Math.cos(i * 1.26), Math.sin(i * 1.26), '#8f84b4'); fx.text(x, up(y) + 120, 'PLUFT!', '#c9b8ff', 38); toca('boing', x, y); break;
+      case 'surgiu': fx.splat(x, up(y) + 60, '#c9b8ff', 12, 1.3); fx.text(x, up(y) + 190, 'TCHAU!', '#ffd24a', 40); toca('boing', x, y); break;
+      case 'notempo': fx.text(x, Y + 40, `NA HORA! +${n}`, '#9fe07a', 38); toca('pega', x, y); break;
       case 'cavando': for (let i = 0; i < 3; i++) fx.dust(x, Y, Math.cos(i * 2.1), Math.sin(i * 2.1), '#b07a48'); toca('cava', x, y); break;
       case 'minhoca': this.mundo.minhoca(x, y); fx.text(x, Y + 130, 'SÓ MINHOCA!', '#ffb0c4', 30); toca('minhoca', x, y); break;
       case 'achou': confete(26); fx.text(x, Y + 170, 'TESOURO!', '#ffd24a', 50); toca('fanfarra', x, y); break;

@@ -29,6 +29,37 @@ class CoreTest {
     private inner class Unstable(@Volatile var down: Boolean = false) : ProgressRepository by progress { override fun save(change: ProgressChange) { check(!down) { "banco fora do ar" }; progress.save(change) } }
     private fun rich(id: String) = progress.save(ProgressChange(id, mapOf("level" to 40L, "coins" to 166_328L), emptyMap(), emptyMap(), Instant.now()))
 
+    /** Entra de verdade: troca o bilhete e espera a foto do mundo. */
+    private fun RoomHub.entra(id: String, t: TicketView): Box { val b = Box(); assertNotNull(connect(t.ticket, b)); until { b.got.any { "\"me\"" in it } }; assertEquals(t.code, roomOf(id)?.code); return b }
+    @Test fun sala_de_dinamica_junta_quem_quer_jogar_a_mesma() {
+        val h = hub(); val a = new("dinaa"); val b = new("dinab"); val c = new("dinac"); val d = new("dinad")
+        assertEquals(listOf("pescaria", "ladrao", "tesouro"), h.halls().map { it.type }); assertTrue(h.halls().all { it.players == 0 })
+        val ta = h.hall(a, "pescaria", false); val fa = h.entra(a, ta); assertTrue(fa.got.any { "\"sala\":\"pescaria\"" in it }, "a foto diz em que sala a pessoa está")
+        val tb = h.hall(b, "pescaria", false); h.entra(b, tb); assertEquals(ta.code, tb.code, "os dois na mesma sala")
+        assertTrue(h.hall(c, "ladrao", false).code != ta.code); assertEquals(listOf(2, 1, 0), h.halls().map { it.players })
+        // mundo aberto e salas de dinâmica nunca se misturam
+        val td = h.quick(d); assertTrue(td.code !in listOf(ta.code, h.roomOf(c)!!.code)); assertEquals(listOf(td.code), h.publicRooms().map { it.code }); assertTrue(h.entra(d, td).got.none { "\"sala\"" in it })
+        // trocar de sala deixa a anterior, e pedir o mundo aberto sai da sala
+        h.hall(b, "tesouro", false); assertEquals(listOf(1, 1, 1), h.halls().map { it.players }); assertEquals(td.code, h.quick(b).code); assertEquals(listOf(1, 1, 0), h.halls().map { it.players })
+        assertEquals(404, status { h.hall(a, "corrida", false) }); assertEquals(404, status { h.hall(a, "", true) }); assertEquals(ta.code, h.roomOf(a)?.code, "pedido errado não tira ninguém do lugar")
+    }
+    @Test fun sala_de_dinamica_junta_quem_aperta_no_mesmo_instante() {
+        repeat(12) { v ->
+            val h = hub(); val gente = (0..7).map { new("junto${v}x$it") }; val larga = java.util.concurrent.CountDownLatch(1); val fila = java.util.concurrent.Executors.newFixedThreadPool(8)
+            try { val codigos = gente.map { g -> fila.submit<String> { larga.await(); h.hall(g, "pescaria", false).code } }.also { larga.countDown() }.map { it.get(5, java.util.concurrent.TimeUnit.SECONDS) }; assertEquals(1, codigos.distinct().size, "volta $v: $codigos") } finally { fila.shutdownNow() }
+        }
+    }
+    @Test fun sala_de_dinamica_privada_so_entra_com_codigo_ou_amigo() {
+        val h = hub(); val a = new("priva"); val b = new("privb"); val c = new("privc"); val ta = h.hall(a, "ladrao", true); h.entra(a, ta)
+        val tb = h.hall(b, "ladrao", false); assertTrue(tb.code != ta.code, "quem procura sala pública não cai na privada"); assertTrue(h.publicRooms().isEmpty())
+        assertEquals(403, status { h.joinFriend(c, a) }); assertEquals(ta.code, h.join(c, ta.code).code); ties.put(a, b, Tie.FRIEND); ties.put(b, a, Tie.FRIEND)
+        val t = h.joinFriend(b, a); assertEquals(ta.code, t.code); h.entra(b, t); assertEquals(3, h.halls().first { it.type == "ladrao" }.players)
+    }
+    @Test fun sala_de_dinamica_cheia_abre_outra_e_bloqueado_nao_cai_junto() {
+        val h = hub(); val l = (0..12).map { new("cheia$it") }; val codes = l.map { h.hall(it, "tesouro", false).code }; assertEquals(2, codes.distinct().size); assertEquals(12, codes.count { it == codes[0] })
+        val x = new("bloqx"); val y = new("bloqy"); ties.put(x, y, Tie.BLOCKED); val cx = h.hall(x, "pescaria", false).code; assertTrue(h.hall(y, "pescaria", false).code != cx)
+    }
+
     @Test fun compra_que_nao_salvou_nao_e_confirmada() {
         val id = new("Semban"); val db = Unstable(); val hub = RoomHub(db, ties, repo, { events += it }, Clock.systemUTC(), 2, onError = {}).also { opened += it }
         hub.load(id); rich(id); db.down = true

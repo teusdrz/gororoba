@@ -4,19 +4,19 @@ import { K, mix, rng } from './paint';
 import { borda, INK, longe, mancha, pontos, recorte, trechos, type Piso, type Trecho } from './vila-chao';
 
 /** Chão dos bairros: cada um tem a própria rua, os próprios pisos e o próprio "rio". Tudo em posições fixas do mundo, para não haver emenda. */
-type Q = () => number; type Reg = (x: number, y: number) => number;
-const pega = <T>(l: T[], q: Q) => l[Math.floor(q() * l.length)];
+export type Q = () => number; type Reg = (x: number, y: number) => number;
+export const pega = <T>(l: T[], q: Q) => l[Math.floor(q() * l.length)];
 /** Bloco de cantos redondos com contorno e brilho em cima. */
-function bloco(c: Ctx, w: number, h: number, r: number, cor: string, traco = 'rgba(50,34,30,.6)', brilho = 0.45) { c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, r); c.fillStyle = cor; c.fill(); c.lineWidth = 2.4; c.strokeStyle = traco; c.stroke(); if (brilho) { c.strokeStyle = `rgba(255,255,255,${brilho})`; c.lineWidth = 2.6; c.beginPath(); c.moveTo(-w / 2 + r * 0.8, -h / 2 + 5); c.lineTo(w / 2 - r * 1.1, -h / 2 + 5); c.stroke(); } }
-const pinga = (c: Ctx, x: number, y: number, a: number, b: number, cor: string, g = 0) => { c.fillStyle = cor; c.beginPath(); c.ellipse(x, y, a, b, g, 0, 7); c.fill(); };
+export function bloco(c: Ctx, w: number, h: number, r: number, cor: string, traco = 'rgba(50,34,30,.6)', brilho = 0.45) { c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, r); c.fillStyle = cor; c.fill(); c.lineWidth = 2.4; c.strokeStyle = traco; c.stroke(); if (brilho) { c.strokeStyle = `rgba(255,255,255,${brilho})`; c.lineWidth = 2.6; c.beginPath(); c.moveTo(-w / 2 + r * 0.8, -h / 2 + 5); c.lineTo(w / 2 - r * 1.1, -h / 2 + 5); c.stroke(); } }
+export const pinga = (c: Ctx, x: number, y: number, a: number, b: number, cor: string, g = 0) => { c.fillStyle = cor; c.beginPath(); c.ellipse(x, y, a, b, g, 0, 7); c.fill(); };
 /** Pedra de contorno torto, sempre a mesma no mesmo lugar. */
-function pedra(c: Ctx, r: number, q: Q, cor: string, traco: string, sx = 1) { const n = 7, a0 = q() * 6; c.beginPath(); for (let i = 0; i <= n; i++) { const a = a0 + (i / n) * 6.2832, k = r * (i === n ? 1 : 0.86 + q() * 0.26), x = Math.cos(a) * k * sx, y = Math.sin(a) * k; if (i) c.lineTo(x, y); else c.moveTo(x, y); } c.closePath(); c.lineJoin = 'round'; c.fillStyle = cor; c.fill(); c.lineWidth = 2.4; c.strokeStyle = traco; c.stroke(); }
-const flor = (c: Ctx, x: number, y: number, r: number, cor: string, meio = '#ffd24a') => { c.fillStyle = cor; for (let a = 0; a < 5; a++) { c.beginPath(); c.arc(x + Math.cos(a * 1.257) * r, y + Math.sin(a * 1.257) * r, r * 0.8, 0, 7); c.fill(); } pinga(c, x, y, r * 0.6, r * 0.6, meio); };
+export function pedra(c: Ctx, r: number, q: Q, cor: string, traco: string, sx = 1) { const n = 7, a0 = q() * 6; c.beginPath(); for (let i = 0; i <= n; i++) { const a = a0 + (i / n) * 6.2832, k = r * (i === n ? 1 : 0.86 + q() * 0.26), x = Math.cos(a) * k * sx, y = Math.sin(a) * k; if (i) c.lineTo(x, y); else c.moveTo(x, y); } c.closePath(); c.lineJoin = 'round'; c.fillStyle = cor; c.fill(); c.lineWidth = 2.4; c.strokeStyle = traco; c.stroke(); }
+export const flor = (c: Ctx, x: number, y: number, r: number, cor: string, meio = '#ffd24a') => { c.fillStyle = cor; for (let a = 0; a < 5; a++) { c.beginPath(); c.arc(x + Math.cos(a * 1.257) * r, y + Math.sin(a * 1.257) * r, r * 0.8, 0, 7); c.fill(); } pinga(c, x, y, r * 0.6, r * 0.6, meio); };
 const CONF = ['#ff5a7a', '#ffd24a', '#4ac0ff', '#7ada5a', '#ffffff', '#b27aff'];
 const granulado = (c: Ctx, x: number, y: number, q: Q) => { c.save(); c.translate(x, y); c.rotate(q() * 3); c.fillStyle = pega(CONF, q); c.beginPath(); c.roundRect(-5, -1.8, 10, 3.6, 1.8); c.fill(); c.restore(); };
 
 interface Rua { borda: string; fundo: string; gx: number; gy: number; bloco: (c: Ctx, q: Q, w: number, h: number, i: number, j: number) => void }
-const RUA: Record<number, Rua> = {
+export const RUA: Record<number, Rua> = {
   1: { borda: '#7a451f', fundo: '#9a5c2c', gx: 54, gy: 32, bloco: (c, q, w, h) => { c.rotate((q() - 0.5) * 0.08); bloco(c, w - 5, h - 5, 6, pega(['#cf8f4c', '#bd7a3a', '#dca062', '#c4843f', '#b06d30'], q)); for (let i = 0; i < 3; i++) pinga(c, (q() - 0.5) * w * 0.7, (q() - 0.4) * h * 0.5, 2.4, 1.6, 'rgba(255,226,170,.7)'); } },
   2: { borda: '#2b2930', fundo: '#5a5764', gx: 34, gy: 34, bloco: (c, q, w, h) => { for (let i = 0; i < 3; i++) pinga(c, (q() - 0.5) * w, (q() - 0.5) * h, 2 + q() * 2.4, 1.6 + q() * 1.4, q() < 0.5 ? 'rgba(255,255,255,.13)' : 'rgba(20,18,26,.28)'); if (q() < 0.05) pinga(c, 0, 0, 13, 8, 'rgba(235,60,46,.55)', q() * 3); else if (q() < 0.05) pinga(c, 0, 0, 12, 7, 'rgba(255,200,50,.55)', q() * 3); } },
   3: { borda: '#8a5a30', fundo: '#b98350', gx: 60, gy: 60, bloco: (c, q) => { if (q() < 0.4) pinga(c, (q() - 0.5) * 40, (q() - 0.5) * 40, 12 + q() * 14, 6 + q() * 5, 'rgba(255,232,176,.5)', q() * 3); } },
@@ -30,6 +30,8 @@ const RUA: Record<number, Rua> = {
   11: { borda: '#4f9d62', fundo: '#e58fb0', gx: 46, gy: 40, bloco: (c, q, w, h) => { pedra(c, h * 0.52, q, pega(['#ffd3e2', '#ffc0d6', '#fbe6f0', '#e9c4f0', '#ffdcc8'], q), 'rgba(150,60,100,.5)', w / h); if (q() < 0.16) flor(c, (q() - 0.5) * 14, (q() - 0.5) * 10, 5, pega(['#ffffff', '#ff8ab4', '#b98af0'], q)); } },
   12: { borda: '#3d3350', fundo: '#6b5f80', gx: 52, gy: 42, bloco: (c, q, w, h) => { pedra(c, h * 0.51, q, pega(['#b9adc9', '#a79ab9', '#cabfd6', '#9689aa'], q), 'rgba(40,30,58,.7)', w / h); if (q() < 0.07) { c.rotate(q() * 3); for (const s of [-1, 1]) pinga(c, s * 9, 0, 4, 4, '#f6eed8'); c.fillStyle = '#f6eed8'; c.fillRect(-9, -2.4, 18, 4.8); } else if (q() < 0.08) { c.rotate(q() * 3); bloco(c, 26, 8, 4, '#a8622e', 'rgba(60,30,14,.8)', 0.3); } } },
 };
+/** Enfeite da beira e do meio da rua, por bairro: as salas de dinâmicas põem os delas aqui (chao-salas.ts). `tx` e `ty` são a direção da rua. */
+export const BEIRA: Record<number, (c: Ctx, px: number, py: number, k: number, q: Q, tx: number, ty: number) => void> = {}; export const MEIO: Record<number, (c: Ctx, x: number, y: number, tx: number, ty: number) => void> = {};
 /** Bairro da rua num ponto; 0 é a Vila Panela, que tem a rua dela. */
 export const corDaRua = (reg: number, qual: 'borda' | 'fundo') => (reg === 0 ? (qual === 'borda' ? '#8f5426' : '#b8733a') : RUA[reg][qual]);
 
@@ -48,6 +50,7 @@ export function ruasDosBairros(c: Ctx, roads: number[][], X: number, Y: number, 
     const aqui = reg(ax, ay); if (naVila(ax, ay) > 0.5) continue;
     if (aqui === 3) passo(25, (x, y, k, q) => { if (reg(x, y) !== 3 || ponte(x, y)) return; c.lineCap = 'butt'; for (const [w, cor, o] of [[25, '#7a4c26', 0], [21.5, pega(['#d9a368', '#cd9354', '#e4b27a', '#c4884a'], q), 0]] as const) { c.lineWidth = w; c.strokeStyle = cor; c.beginPath(); c.moveTo(x + nx * (84 - (q() * 5)), (y + ny * 84) * K + o); c.lineTo(x - nx * (84 - (q() * 5)), (y - ny * 84) * K + o); c.stroke(); } c.lineWidth = 2; c.strokeStyle = 'rgba(255,240,206,.5)'; c.beginPath(); c.moveTo(x + nx * 76, (y + ny * 76) * K - 7); c.lineTo(x - nx * 76, (y - ny * 76) * K - 7); c.stroke(); for (const l of [-1, 1]) pinga(c, x + nx * 70 * l, (y + ny * 70 * l) * K, 2.6, 2.2, '#6a4220'); });
     else if (aqui === 2) passo(74, (x, y) => { if (reg(x, y) !== 2 || ponte(x, y) || trechosCruzam(s, x, y, nx, ny)) return; const a = ((bx - ax) / L) * 20, b = ((by - ay) / L) * 20; c.lineCap = 'round'; for (const [w, cor] of [[13, '#c98a10'], [9, '#ffd23a']] as const) { c.lineWidth = w; c.strokeStyle = cor; c.beginPath(); c.moveTo(x - a, (y - b) * K); c.lineTo(x + a, (y + b) * K); c.stroke(); } });
+    else if (MEIO[aqui]) passo(74, (x, y) => { if (!ponte(x, y) && !trechosCruzam(s, x, y, nx, ny)) MEIO[aqui](c, x, y, (bx - ax) / L, (by - ay) / L); });
     passo(aqui === 2 ? 30 : aqui === 9 ? 30 : 24, (x, y, k, q) => { const g = reg(x, y); if (ponte(x, y)) return; for (const l of [-1, 1]) { const o = 86, px = x + nx * o * l, py = y + ny * o * l; if (longe(s, px, py) < 82) continue; const Y2 = py * K;
       if (g === 2) { const a = ((bx - ax) / L) * 15.4, b = ((by - ay) / L) * 15.4; c.lineCap = 'butt'; c.lineWidth = 11; c.strokeStyle = k % 2 ? '#ee4436' : '#fff6e6'; c.beginPath(); c.moveTo(px - a, (py - b) * K); c.lineTo(px + a, (py + b) * K); c.stroke(); }
       else if (g === 8) { pinga(c, px, Y2, 14 + q() * 4, 10 + q() * 3, k % 3 ? '#ff9cc6' : '#ffb7d6'); pinga(c, px - 4, Y2 - 4, 4, 2.4, 'rgba(255,255,255,.75)'); if (q() < 0.5) granulado(c, px + (q() - 0.5) * 14, Y2 + (q() - 0.5) * 8, q); }
@@ -55,13 +58,14 @@ export function ruasDosBairros(c: Ctx, roads: number[][], X: number, Y: number, 
       else if (g === 11 && q() < 0.62) { pinga(c, px, Y2, 9 + q() * 6, 5 + q() * 3, pega(['#6cc27a', '#57ad6a', '#86d48c'], q)); if (q() < 0.55) flor(c, px, Y2 - 3, 4.4, pega(['#ffffff', '#ff8ab4', '#c08af0', '#ffc64a'], q)); }
       else if (g === 1 && q() < 0.4) { c.strokeStyle = pega(['#f2d27a', '#e0b856'], q); c.lineWidth = 2.6; c.lineCap = 'round'; for (let e = 0; e < 3; e++) { const a = q() * 3; c.beginPath(); c.moveTo(px - Math.cos(a) * 9, Y2 - Math.sin(a) * 5); c.lineTo(px + Math.cos(a) * 9, Y2 + Math.sin(a) * 5); c.stroke(); } }
       else if (g === 12 && q() < 0.3) pinga(c, px, Y2, 8 + q() * 5, 4 + q() * 2, pega(['#b7e07a', '#8f7ab0', '#d9703a'], q));
+      else if (BEIRA[g]) BEIRA[g](c, px, Y2, k, q, (bx - ax) / L, (by - ay) / L);
       else if (g === 6 && q() < 0.3) for (let e = 0; e < 3; e++) pinga(c, px + (q() - 0.5) * 18, Y2 + (q() - 0.5) * 10, 5 + q() * 5, 3 + q() * 3, pega(['#7ec8a0', '#5fae8c', '#a6e4bc'], q)); } }); } }
 }
 /** No meio de um cruzamento a faixa some. */
 const trechosCruzam = (s: Trecho[], x: number, y: number, nx: number, ny: number) => longe(s, x + nx * 112, y + ny * 112) < 60 || longe(s, x - nx * 112, y - ny * 112) < 60;
 
 /** Pontes que aparecem onde a rua passa por cima de rio, fosso ou lava. */
-const PONTE: Record<number, [string[], string, string]> = { 2: [['#f2c76a', '#e8b450', '#f8d684'], '#a86a20', '#c98a30'], 8: [['#f6d08a', '#ecbc6c', '#fbdca4'], '#a8662a', '#ff9cc6'], 10: [['#5c4448', '#4c383e', '#6c5054'], '#1e141a', '#8a6a6c'] };
+export const PONTE: Record<number, [string[], string, string]> = { 2: [['#f2c76a', '#e8b450', '#f8d684'], '#a86a20', '#c98a30'], 8: [['#f6d08a', '#ecbc6c', '#fbdca4'], '#a8662a', '#ff9cc6'], 10: [['#5c4448', '#4c383e', '#6c5054'], '#1e141a', '#8a6a6c'] };
 export function pontesDeRua(c: Ctx, roads: number[][], X: number, Y: number, W: number, H: number, reg: Reg, ponte: (x: number, y: number) => boolean, naVila: (x: number, y: number) => number) {
   for (const r of roads) { const p = pontos(r); let d = 0; for (let i = 0; i < p.length - 1; i++) { const [ax, ay] = p[i], [bx, by] = p[i + 1], L = Math.hypot(bx - ax, by - ay) || 1, d0 = d; d += L; if (Math.max(ax, bx) < X - 140 || Math.min(ax, bx) > X + W + 140 || Math.max(ay, by) < Y - 140 || Math.min(ay, by) > Y + H + 140 || naVila(ax, ay) > 0.5) continue; const nx = -(by - ay) / L, ny = (bx - ax) / L, tx = (bx - ax) / L, ty = (by - ay) / L;
     for (let k = Math.ceil(d0 / 24); k * 24 < d; k++) { const t = (k * 24 - d0) / L, x = ax + (bx - ax) * t, y = ay + (by - ay) * t; if (!ponte(x, y)) continue; const q = rng(k * 6007 + Math.round(p[0][0])), [cs, sombra, ferro] = PONTE[reg(x, y)] ?? [['#b98350', '#a87242', '#c9945e'], '#4b3526', '#7a5030']; c.lineCap = 'butt';
@@ -74,8 +78,10 @@ export type Agua = [tipo: string, larg: number, rx: number, ry: number, ...p: nu
 export const LIQUIDO: Record<string, { beira: string; beiraS: string; corpo: string; claro: string; fundo: string }> = {
   choc: { beira: '#fff0dc', beiraS: '#d9b48a', corpo: '#7a4222', claro: '#9c5a30', fundo: '#5f3018' }, lava: { beira: '#3a282e', beiraS: '#20151a', corpo: '#ff7a1c', claro: '#ffc23a', fundo: '#e84a16' }, cha: { beira: '#ffffff', beiraS: '#e2a8c4', corpo: '#d8883e', claro: '#f0ae62', fundo: '#b86a2a' },
 };
+/** Águas das salas de dinâmicas: pintadas em chao-salas.ts. */
+const DE_SALA = /^(lagoa|cafe|uva)$/;
 export function liquidos(c: Ctx, aguas: Agua[], X: number, Y: number, W: number, H: number) {
-  for (const [tipo, larg, rx, ry, ...p] of aguas) { const L = LIQUIDO[tipo] ?? LIQUIDO.choc, lagoa = p.length === 2;
+  for (const [tipo, larg, rx, ry, ...p] of aguas) { if (DE_SALA.test(tipo)) continue; const L = LIQUIDO[tipo] ?? LIQUIDO.choc, lagoa = p.length === 2;
     if (lagoa) { const [cx, cy] = p; if (cx + rx + 60 < X || cx - rx - 60 > X + W || cy + ry + 60 < Y || cy - ry - 60 > Y + H) continue; const f = ['lago', cx, cy, rx, 0] as Piso; const oval = (o: number, cor: string) => { c.beginPath(); for (let i = 0; i <= 60; i++) { const a = (i / 60) * 6.2832, k = 1 + (noiseAt(Math.cos(a) * 300 + cx, Math.sin(a) * 300 + cy, 200, 9) - 0.5) * 0.1, x = cx + Math.cos(a) * (rx + o) * k, y = (cy + Math.sin(a) * (ry + o) * k) * K; if (i) c.lineTo(x, y); else c.moveTo(x, y); } c.closePath(); c.fillStyle = cor; c.fill(); }; void f; oval(34, INK); oval(30, L.beiraS); oval(20, L.beira); oval(-2, L.fundo); oval(-10, L.corpo); oval(-60, mix(L.corpo, L.claro, 0.45)); miolo(c, tipo, L, X, Y, W, H, (x, y) => (1 - Math.hypot((x - cx) / rx, (y - cy) / ry)) * Math.min(rx, ry)); continue; }
     const l: number[] = p, s = trechos([l], X, Y, W, H, larg + 60); if (!s.length) continue; const fita = (w: number, cor: string) => { c.lineCap = 'round'; c.lineWidth = w; c.strokeStyle = cor; for (const [ax, ay, bx, by] of s) { c.beginPath(); c.moveTo(ax, ay * K); c.lineTo(bx, by * K); c.stroke(); } };
     fita(larg + 58, INK); fita(larg + 50, L.beiraS); fita(larg + 34, L.beira); fita(larg - 2, L.fundo); fita(larg - 18, L.corpo); fita(larg * 0.45, mix(L.corpo, L.claro, 0.5)); miolo(c, tipo, L, X, Y, W, H, (x, y) => larg / 2 - longe(s, x, y)); }
@@ -99,14 +105,14 @@ export function pisoDoBairro(c: Ctx, f: Piso, X: number, Y: number, W: number, H
   D({ c, f, r, x1, x2, y1, y2, grade, tudo, centro }); c.restore(); return true;
 }
 interface P { c: Ctx; f: Piso; r: number; x1: number; x2: number; y1: number; y2: number; grade: (gx: number, gy: number, d: (x: number, y: number, q: Q, i: number, j: number) => void, salt?: number) => void; tudo: (cor: string) => void; centro: (d: () => void) => void }
-const moldura = (p: P, cor: string, w: number, fundo: string) => { borda(p.c, p.f, cor, w); p.c.clip(); p.tudo(fundo); };
+export const moldura = (p: P, cor: string, w: number, fundo: string) => { borda(p.c, p.f, cor, w); p.c.clip(); p.tudo(fundo); };
 /** Manchinha torta de terra, neve, palha: sem moldura, sumindo no mato. */
-const canteiro = (p: P, fora: string, dentro: string, folga = 30) => { const { c, f } = p; mancha(c, f, folga, f[1]); c.fillStyle = fora; c.globalAlpha = 0.65; c.fill(); c.globalAlpha = 1; mancha(c, f, 0, f[1]); c.fillStyle = dentro; c.fill(); c.clip(); };
-const aneis = (c: Ctx, l: [number, string][]) => { for (const [r, cor] of l) { c.fillStyle = cor; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); } };
+export const canteiro = (p: P, fora: string, dentro: string, folga = 30) => { const { c, f } = p; mancha(c, f, folga, f[1]); c.fillStyle = fora; c.globalAlpha = 0.65; c.fill(); c.globalAlpha = 1; mancha(c, f, 0, f[1]); c.fillStyle = dentro; c.fill(); c.clip(); };
+export const aneis = (c: Ctx, l: [number, string][]) => { for (const [r, cor] of l) { c.fillStyle = cor; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); } };
 const quadros = (p: P, g: number, cor: (e: number, q: Q) => string, linha: string, extra?: (c: Ctx, x: number, y: number, q: Q, e: number) => void) => p.grade(g, g, (x, y, q, i, j) => { const e = (i + j) & 1, { c } = p; c.fillStyle = cor(e, q); c.fillRect(x, y * K, g, g * K); c.strokeStyle = linha; c.lineWidth = 2.4; c.strokeRect(x, y * K, g, g * K); c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(x + 6, y * K + 5, g - 18, 3); extra?.(c, x + g / 2, (y + g / 2) * K, q, e); });
 const pedras = (p: P, gx: number, gy: number, fundo: string, cs: string[], traco: string, extra?: (c: Ctx, q: Q) => void) => { p.tudo(fundo); p.grade(gx, gy, (x, y, q, i, j) => { const { c } = p; c.save(); c.translate(x + (j & 1 ? gx / 2 : 0), y * K); c.scale(1, K); pedra(c, gy * 0.53, q, pega(cs, q), traco, gx / gy); extra?.(c, q); c.restore(); }); };
 
-const DESENHO: Record<string, (p: P) => void> = {
+export const DESENHO: Record<string, (p: P) => void> = {
   // Feira: calçadão de ondas, lona e palha
   calcada: (p) => { moldura(p, '#c0392b', 26, '#fbf3e2'); const { c, y1, y2, x1, x2 } = p; c.fillStyle = '#3b3440'; for (let j = Math.floor(y1 / 92); j * 92 <= y2; j++) { c.beginPath(); const onda = (x: number, o: number) => (j * 92 + o + Math.sin(x * 0.021) * 20) * K; const a = Math.floor(x1 / 12) * 12; c.moveTo(a, onda(a, 0)); for (let x = a; x <= x2 + 12; x += 12) c.lineTo(x, onda(x, 0)); for (let x = Math.ceil((x2 + 12) / 12) * 12; x >= a; x -= 12) c.lineTo(x, onda(x, 40)); c.fill(); } p.grade(17, 17, (x, y, q) => { c.strokeStyle = 'rgba(120,104,96,.26)'; c.lineWidth = 1.4; c.strokeRect(x + q() * 3, (y + q() * 3) * K, 16, 15 * K); }); },
   lona: (p) => { moldura(p, '#ffb52e', 22, '#fff4dc'); const { c } = p; p.grade(64, 64, (x, y, _q, i, j) => { c.fillStyle = i & 1 ? 'rgba(64,170,90,.5)' : 'rgba(255,255,255,0)'; c.fillRect(x, y * K, 64.6, 64 * K + 0.6); c.fillStyle = j & 1 ? 'rgba(232,72,58,.4)' : 'rgba(255,255,255,0)'; c.fillRect(x, y * K, 64.6, 64 * K + 0.6); }); p.grade(150, 130, (x, y, q) => { const a = q(); const X2 = x + q() * 120, Y2 = (y + q() * 100) * K; if (a < 0.35) { pinga(c, X2, Y2, 9, 5, '#5fb04a', q() * 3); pinga(c, X2 + 9, Y2 + 3, 7, 4, '#7ccc5c', q() * 3); } else if (a < 0.5) { pinga(c, X2, Y2, 7, 5.6, INK); pinga(c, X2, Y2, 5.4, 4.2, '#ff8a2a'); } }); },

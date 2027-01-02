@@ -3,7 +3,7 @@ package br.com.gororoba.core
 /** Tudo o que fica entre os bairros: rio, mar, estradas e os cantinhos escondidos nas pontas do mapa. Coordenadas do mundo. */
 internal object Mundo {
     /** Muda quando o desenho do mapa muda: quem está com a página velha aberta recarrega sozinho. */
-    const val VERSAO = 2
+    const val VERSAO = 3
     private fun pts(vararg p: Int) = p.toList().chunked(2).map { doubleArrayOf(it[0].toDouble(), it[1].toDouble()) }
 
     /** Nasce no norte como óleo de fritura, vira molho de tomate na Vila Panela e termina no mar de caldo. */

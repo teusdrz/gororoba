@@ -8,7 +8,7 @@ import kotlin.test.*
 class EventosTest {
     private val boas = Eventos.BOAS
     private fun mundo(n: Int, seed: Int = 5, tipo: String? = null): Pair<World, List<Player>> {
-        val w = World(0L, seed, online = true); val l = (0 until n).map { i -> val p = Profile.fresh("p$i", "Nome$i"); w.join(p); w.players.getValue("p$i").also { it.mapa = Mundo.VERSAO } }
+        val w = World(0L, seed, online = true); val l = (0 until n).map { i -> val p = Profile.fresh("p$i", "Nome$i"); w.join(p); w.players.getValue("p$i").also { it.mapa = Mundo.VERSAO } }; w.eventos.parado = false // no mundo aberto de verdade a agenda fica desligada
         if (tipo != null) { var k = 0; while (!w.eventos.comeca(tipo) && k++ < 20) Unit; assertEquals(tipo, w.eventos.agora?.tipo, "não achou lugar para $tipo"); w.eventos.parado = true }; return w to l
     }
     private fun World.roda(s: Double, limpa: Boolean = true, cada: (Int) -> Unit = {}) { repeat((s * 20).toInt()) { cada(it); if (limpa) enemies.removeAll { e -> e.k.brain != Brain.FUJAO }; players.values.forEach { p -> if (p.alive) p.hp = p.p.maxHp() }; tick(0.05, now + 50) } }
@@ -53,7 +53,7 @@ class EventosTest {
         assertTrue(maior > 800, "cai do alto"); assertNull(w.eventos.agora); assertTrue(a.pecas() - n0 > 25, "pegou ${a.pecas() - n0}"); assertEquals(0L, b.p["stat:eventos"]); assertTrue(w.eventos.coisas.isEmpty())
     }
     @Test fun larapio_foge_solta_peca_e_nivel_nao_decide() {
-        val (w, l) = mundo(2, 9, "ladrao"); val (a, b) = l; b.p["level"] = 80; w.vale(); val e = w.eventos.agora!!; val i = assertNotNull(e.bicho); val x0 = i.x; val y0 = i.y; w.roda(4.0); assertTrue(hypot(i.x - x0, i.y - y0) > 200, "ele corre"); val v = i.hp; w.machuca(b, i, 99999.0); assertEquals(v - 1, i.hp, "uma pancada vale um"); w.roda(0.3); w.machuca(a, i, 1.0); assertEquals(v - 2, i.hp)
+        val (w, l) = mundo(2, 9, "ladrao"); val (a, b) = l; b.p["level"] = 80; w.vale(); val e = w.eventos.agora!!; val i = assertNotNull(e.bichos.firstOrNull()); val x0 = i.x; val y0 = i.y; w.roda(4.0); assertTrue(hypot(i.x - x0, i.y - y0) > 200, "ele corre"); val v = i.hp; w.machuca(b, i, 99999.0); assertEquals(v - 1, i.hp, "uma pancada vale um"); w.roda(0.3); w.machuca(a, i, 1.0); assertEquals(v - 2, i.hp)
         w.roda(20.0) { assertFalse(City.map.isBlocked(i.x, i.y), "preso em ${i.x},${i.y}"); assertTrue(City.map.groundAt(i.x, i.y) != Ground.WATER) }; assertTrue(a.alive); var k = 0; while (w.eventos.agora != null && k++ < 200) { a.x = i.x + 40; a.y = i.y; w.machuca(a, i, 5.0); w.roda(0.3) }; assertTrue(i.dead); assertNull(w.eventos.agora); assertTrue(a.boas() >= 2); assertTrue(w.enemies.none { it.k.brain == Brain.FUJAO })
     }
     @Test fun larapio_some_quando_o_tempo_acaba() { val (w, _) = mundo(1, 10, "ladrao"); w.vale(); assertTrue(w.enemies.any { it.k.id == "larapio" }); w.roda(81.0); assertNull(w.eventos.agora); w.roda(0.2); assertTrue(w.enemies.none { it.k.id == "larapio" }) }

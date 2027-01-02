@@ -145,7 +145,9 @@ internal class Brincadeiras(private val w: World, private val r: Random) {
     /** No campeonato vale qualquer beira de água, em qualquer bairro. */
     private fun naBeira(p: Player): Boolean { for (i in 0 until 12) { val a = i * PI / 6; if (m.groundAt(p.x + cos(a) * 120, p.y + sin(a) * 120) == Ground.WATER && m.groundAt(p.x + cos(a) * 175, p.y + sin(a) * 175) == Ground.WATER) return true }; return false }
     private fun puxa(p: Player, l: Linha) { p.linha = null; if (l.janela <= 0) { diz(p, "Cedo demais, espantou o peixe", "pesca"); return }
-        var q = r.nextInt(peixes.sumOf { it.peso }); val f = peixes.first { q -= it.peso; q < 0 }; premia(p, f.moedas); p.p.add("stat:peixes", 1); w.eventos.pescou(p, f.moedas); festa("peixe", p.x, p.y, 60.0, p.id, f.moedas); if (f.moedas >= 40) dizTodos("${p.p.name} pescou ${f.nome}!", "pesca") else diz(p, "Você pescou ${f.nome}!", "pesca") }
+        val c = w.eventos.cardumeDe(p); val lista = if (c == null) peixes else peixes.filter { it.moedas >= 4 }; var q = r.nextInt(lista.sumOf { it.peso }); val f = lista.first { q -= it.peso; q < 0 }; premia(p, f.moedas); p.p.add("stat:peixes", 1)
+        // na sala, puxar no susto rende mais e o cardume dourado vale em dobro
+        val noTempo = w.sala != null && l.janela > 0.7; val pontos = (f.moedas + (if (noTempo) 2 else 0)) * (if (c?.ouro == true) 2 else 1); w.eventos.pescou(p, pontos); festa("peixe", p.x, p.y, 60.0, p.id, if (w.sala != null) pontos else f.moedas); if (noTempo) w.ev(p.x, p.y, p.id) { v("festa"); v("notempo"); v(p.x); v(p.y); v(170.0); v(p.id); v(2) }; if (f.moedas >= 40) dizTodos("${p.p.name} pescou ${f.nome}!", "pesca") else if (w.sala == null) diz(p, "Você pescou ${f.nome}!", "pesca") }
 
     // ---------- 4 Batatinha frita 1, 2, 3 ----------
 
@@ -270,7 +272,7 @@ internal class Brincadeiras(private val w: World, private val r: Random) {
         if (p.id in roda) return if (contaT > 0) Convite("batatinha", "Prepare-se...", false) else if (roda[p.id] == 0) Convite("batatinha", "PARAR!") else null
         if (w.eventos.podeCavar(p)) return if (p.cava > 0) Convite("tesouro", "Cavando...", false) else Convite("tesouro", "Cavar")
         if (p.pedido == null && longe(p, pEntrega) < pEntrega.r + 60) return Convite("entrega", "Pegar pedido")
-        if (pPesca.any { longe(p, it) < it.r } || w.eventos.pescaria && naBeira(p)) return Convite("pesca", "Pescar")
+        if (pPesca.any { longe(p, it) < it.r } || (w.eventos.pescaria || w.sala?.tipo == "pescaria") && naBeira(p)) return Convite("pesca", "Pescar")
         if (canhoes.any { longe(p, it) < it.r }) return Convite("canhao", "Entrar no canhão")
         if (bondes.any { longe(p, it) < it.r }) return Convite("bonde", "Subir no bondinho")
         if (longe(p, pMorro) < 210) return Convite("escorrega", "Escorregar")
@@ -283,7 +285,7 @@ internal class Brincadeiras(private val w: World, private val r: Random) {
         when (a.id) {
             "tesouro" -> w.eventos.cava(p)
             "batatinha" -> if (p.id in roda) { p.path = emptyList(); p.moving = false } else { if (roda.isEmpty()) { contaT = if (w.players.size > 1) 7.0 else 3.4; if (w.players.size > 1) for (o in w.players.values) if (o !== p) diz(o, "${p.p.name} chamou para Batatinha frita 1, 2, 3!", "batatinha") }; roda[p.id] = 0; diz(p, "Corra quando ela cantar. Olhou? Fique parado!", "batatinha") }
-            "pesca" -> p.linha?.let { puxa(p, it) } ?: run { p.linha = Linha(p.x, p.y, 1.8 + r.nextDouble() * 3.6); p.moving = false; p.path = emptyList(); p.festa = 8.0; festa("lancou", p.x, p.y, 0.0, p.id); if (p.dicas.add("pesca")) diz(p, "Quando o anzol mexer, puxe rápido!", "pesca") }
+            "pesca" -> p.linha?.let { puxa(p, it) } ?: run { p.linha = Linha(p.x, p.y, if (w.eventos.cardumeDe(p) != null) 1.0 + r.nextDouble() * 1.7 else 1.8 + r.nextDouble() * 3.6); p.moving = false; p.path = emptyList(); p.festa = 8.0; festa("lancou", p.x, p.y, 0.0, p.id); if (p.dicas.add("pesca")) diz(p, "Quando o anzol mexer, puxe rápido!", "pesca") }
             "entrega" -> { val c = casas2.map { it to hypot(it.x + it.w / 2 - p.x, it.y - p.y) }.filter { it.second > 900 }.random(r); val t = c.second * 1.45 / 300 + 5; p.pedido = Pedido(c.first, t, t, c.second); festa("pegou", p.x, p.y, 0.0, p.id); diz(p, "Siga a trilha até a porta antes de esfriar!", "entrega") }
             "canhao" -> { val i = canhoes.indices.minByOrNull { longe(p, canhoes[it]) }!!; val q = pousos8[i + (if (r.nextBoolean()) 2 else 0)]; lanca(p, "canhao", q.x, q.y, 1050.0, 2.3) }
             "bonde" -> { val i = bondes.indices.maxByOrNull { longe(p, bondes[it]) }!!; val q = bondes[i]; val aqui = bondes[1 - i]; p.x = aqui.x; p.y = aqui.y + 120; lanca(p, "bonde", q.x, q.y + 120, 0.0, 9.0) }
@@ -318,7 +320,7 @@ internal class Brincadeiras(private val w: World, private val r: Random) {
     fun jogador(p: Player, dt: Double) { p.festa -= dt; p.brabo -= dt; p.pula -= dt; p.amassado -= dt; p.tostado -= dt; p.bolsa = min(BOLSA, p.bolsa + dt * 0.2) }
     /** Quem está brincando não é caçado, a não ser que resolva bater em alguém. */
     fun emPaz(p: Player) = (p.festa > 0 && p.brabo <= 0) || p.voo != null
-    fun tick(dt: Double) { panelao(dt); batata(dt); entregas(dt); pesca(dt); batatinha(dt); galinheiro(dt); liquidacao(dt); fabrica(dt); coroa(dt); saltos(); fantasma(dt) }
+    fun tick(dt: Double) { if (w.sala != null) return pesca(dt); panelao(dt); batata(dt); entregas(dt); pesca(dt); batatinha(dt); galinheiro(dt); liquidacao(dt); fabrica(dt); coroa(dt); saltos(); fantasma(dt) }
 
     companion object {
         const val ESTEIRA = 118.0; const val PRENSA = 2.6; const val GEISER = 9.0; const val BOLSA = 150.0

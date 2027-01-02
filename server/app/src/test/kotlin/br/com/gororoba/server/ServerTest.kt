@@ -113,6 +113,14 @@ class ServerTest {
         assertTrue(call("GET", "/api/rooms", token = owner).body().contains("\"players\":2"))
     }
 
+    @Test fun salas_de_dinamica_pela_internet() {
+        for ((m, p) in listOf("GET" to "/api/halls", "POST" to "/api/halls/pescaria")) assertEquals(401, call(m, p, if (m == "POST") """{"mode":"public"}""" else null).statusCode(), p)
+        val a = field(signup("dinauma"), "accessToken"); val b = field(signup("dinaduas"), "accessToken"); val lista = call("GET", "/api/halls", token = a); assertEquals(200, lista.statusCode()); assertTrue("{\"type\":\"ladrao\",\"name\":\"Beco do Cofre\",\"players\":" in lista.body(), lista.body())
+        val ta = call("POST", "/api/halls/ladrao", """{"mode":"public"}""", a); assertEquals(200, ta.statusCode(), ta.body()); val tb = call("POST", "/api/halls/ladrao", """{"mode":"public"}""", b); assertEquals(field(ta.body(), "code"), field(tb.body(), "code"))
+        val so = call("POST", "/api/halls/tesouro", """{"mode":"private"}""", b); assertEquals(200, so.statusCode()); assertTrue(field(so.body(), "code") != field(ta.body(), "code")); assertEquals(404, call("POST", "/api/halls/nada", """{"mode":"public"}""", a).statusCode())
+        assertTrue(field(ta.body(), "code") !in call("GET", "/api/rooms", token = a).body(), "sala de dinâmica não aparece nas salas do mundo aberto")
+    }
+
     @Test fun dois_jogadores_autenticados_entram_na_mesma_partida_websocket() {
         val owner = field(signup("duoowner"), "accessToken")
         val guest = field(signup("duoguest"), "accessToken")

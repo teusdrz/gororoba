@@ -7,7 +7,7 @@ package br.com.gororoba.core
 internal class Planta(val id: Int, val x: Double, val y: Double, val rx: Double, val ry: Double, monta: Planta.() -> Unit) {
     class Item(val nome: String, val x: Double, val y: Double, val s: Double = 1.0)
     class Piso(val tipo: String, val x: Double, val y: Double, val w: Double, val h: Double)
-    /** Lagoa ou valeta: ninguém passa, a não ser onde uma rua cruza (vira ponte). Lagoa tem um ponto só. */
+    /** Lagoa ou valeta: ninguém passa, a não ser onde uma rua cruza (vira ponte). Lagoa tem um ponto só; `larg` -1 é mar em volta de ilhas (meio, raios, meio, raios...). */
     class Agua(val tipo: String, val larg: Double, val pontos: List<DoubleArray>, val rx: Double = 0.0, val ry: Double = 0.0)
     /** Chão que age em quem pisa: esteira empurra para (dx,dy), gelo escorrega. Com `h` = 0 é redonda, de raio `w`. */
     class Zona(val tipo: String, val x: Double, val y: Double, val w: Double, val h: Double, val dx: Double, val dy: Double)
@@ -32,6 +32,8 @@ internal class Planta(val id: Int, val x: Double, val y: Double, val rx: Double,
 /** Cerca viva em quadros de 225: linhas pares são paredes deitadas, ímpares são paredes em pé. */
     fun labirinto(x1: Int, y1: Int, linhas: String) { val g = 225; linhas.split(" ").forEachIndexed { i, l -> l.forEachIndexed { k, q -> if (q == '1') for (m in 0..1) if (i % 2 == 0) peca("sebe", x1 + k * g + 57 + m * 111, y1 + i / 2 * g) else peca("sebev", x1 + k * g, y1 + i / 2 * g + 57 + m * 111) } } }
     fun lago(tipo: String, cx: Int, cy: Int, a: Int, b: Int) { aguas += Agua(tipo, 0.0, listOf(doubleArrayOf(x + cx, y + cy)), a.toDouble(), b.toDouble()) }
+    /** Água por todo lado: o primeiro trio de meio e raios é a ilha grande; os outros são ilhotas. */
+    fun mar(tipo: String, vararg p: Int) { aguas += Agua(tipo, -1.0, p.toList().chunked(4).flatMap { listOf(doubleArrayOf(x + it[0], y + it[1]), doubleArrayOf(it[2].toDouble(), it[3].toDouble())) }) }
     fun canal(tipo: String, larg: Int, vararg p: Int) { aguas += Agua(tipo, larg.toDouble(), pares(p)) }
     fun zona(tipo: String, x1: Int, y1: Int, w: Int, h: Int, dx: Int = 0, dy: Int = 0) { zonas += Zona(tipo, x + x1, y + y1, w.toDouble(), h.toDouble(), dx.toDouble(), dy.toDouble()) }
     fun ponto(nome: String, cx: Int, cy: Int, r: Int = 0) { pontos += Ponto(nome, x + cx, y + cy, r.toDouble()) }

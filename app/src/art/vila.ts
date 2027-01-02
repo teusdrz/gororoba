@@ -35,6 +35,8 @@ export function cuidaFolhas(x: number, y: number) { const perto = emVolta(x, y, 
 /** Folha de um grupo que aparece em qualquer lugar do mapa: fica na memória só enquanto precisa. */
 const presos = new Set<number>();
 export function cuidaGrupo(g: string, liga: boolean) { NOMES.forEach((n, i) => { if (!n.startsWith(`${g}-`)) return; if (liga) { presos.add(i); pede(i); } else presos.delete(i); }); }
+/** O mesmo, só com as folhas destas peças: para quadros desenhados fora do jogo. Devolve o que solta tudo. */
+export function cuidaPecas(ks: string[]) { const l = [...new Set(ks.flatMap(folhasDe))]; for (const i of l) { presos.add(i); pede(i); } return () => l.forEach((i) => presos.delete(i)); }
 /** Folhas de perto já chegaram? Serve para a tela de entrada e para os testes. */
 export const vilaPronta = (x = VX, y = VY) => !!mini && [...emVolta(x, y, 1500)].every((i) => folhas[i].img);
 
@@ -46,7 +48,7 @@ export function pinta(c: Ctx, k: string, x: number, y: number, s = 1, skew = 0) 
 function vulto(c: Ctx, p: Peca, x: number, y: number, s: number) { const w = p[7] * s, h = p[8] * s; c.save(); c.globalAlpha *= 0.35; c.fillStyle = '#6b4a34'; c.beginPath(); c.roundRect(x + p[5] * s + w * 0.08, y + p[6] * s + h * 0.05, w * 0.84, h * 0.9, Math.min(w, h) * 0.3); c.fill(); c.restore(); }
 
 /** Peças baixas, por cima das quais se anda: vão logo depois do chão. */
-const CHAO = new Set(['arena_c', 'coreto_c', 'r_marmita_c', 'r_geladeira_c', 'r_assadeira_c', 'r_ovos_c', 'ponte_tabua', 'ponte_rolo', 'ponte_picole', 'peneira']);
+const CHAO = new Set(['15_bueiro', '15_bueirof', '16_bolacha', 'arena_c', 'coreto_c', 'r_marmita_c', 'r_geladeira_c', 'r_assadeira_c', 'r_ovos_c', 'ponte_tabua', 'ponte_rolo', 'ponte_picole', 'peneira']);
 export const noChao = (k: string) => CHAO.has(k) || /^\d+r_\w+_c$/.test(k) || k === '3g_pier' || k === '7_batente';
 /** Distância da câmera de peças que ficam para trás ou para a frente do próprio ponto. */
 const FUNDO: Record<string, number> = { r_marmita_t: -175, r_geladeira_t: -175, r_assadeira_t: -175, r_ovos_t: -175, r_marmita_f: 222, r_geladeira_f: 222, r_assadeira_f: 222, r_ovos_f: 222, ponte_tabua_f: 88, ponte_picole_f: 92, coreto: 176, cercah: 0, varal: 4 };
@@ -54,10 +56,10 @@ const FUNDO: Record<string, number> = { r_marmita_t: -175, r_geladeira_t: -175, 
 export const fundo = (k: string) => FUNDO[k] ?? (/^\d+r_\w+_t$/.test(k) ? -175 : /^\d+r_\w+_f$/.test(k) ? 222 : 0);
 const MEXE = new Set(['brocolis1', 'brocolis2', 'brocolis3', 'couveflor1', 'couveflor2', 'aspargo1', 'aspargo2', 'mandioca', 'salsa1', 'salsa2', 'salsa3', 'pimenteira', 'tomateiro', 'milho1', 'milho2', 'vaso', 'varal']);
 /** Plantas de cada bairro que balançam com o vento, e quanto. */
-const VENTO: Record<string, number> = {}; for (const [q, l] of [[0.022, '1_bananeira 1_mamoeiro 1_pitanga 1_alface 1_cheiro 2_batateira 2_alfacao 3_coqueiro 3_cocobaixo 3_macarrao 4_laranjeira 4_macieira 4_algodoeira 4_jabuticaba 4_moitafruta 5_pinho1 5_pinho2 5_queijeira 5_moita 7_arvcano 7_pinhoporca 8_arvalgodao 8_pinhocreme 9_pinhoneve1 9_pinhoneve2 10_arvbrasa 10_arvpimenta 11_arvlilas 11_arvrosa 11_samambaia 12_arvroxa 12_pimentaz'], [0.04, '3_alga 4_flor 5_capim 6_brotos 7_mato 8_florcup 10_capimfogo 11_floresbravas 11_chorao 2_guardanapo'], [0.012, '2_cebolao 6_arvmofo 8_arvpirulito 9_arvpicole 12_arvseca']] as const) for (const k of l.split(' ')) VENTO[k] = q;
+const VENTO: Record<string, number> = {}; for (const [q, l] of [[0.022, '14_chorao 15_moita 15_vasoflor 16_palmeira 16_cacau 16_moita 16_hibisco 1_bananeira 1_mamoeiro 1_pitanga 1_alface 1_cheiro 2_batateira 2_alfacao 3_coqueiro 3_cocobaixo 3_macarrao 4_laranjeira 4_macieira 4_algodoeira 4_jabuticaba 4_moitafruta 5_pinho1 5_pinho2 5_queijeira 5_moita 7_arvcano 7_pinhoporca 8_arvalgodao 8_pinhocreme 9_pinhoneve1 9_pinhoneve2 10_arvbrasa 10_arvpimenta 11_arvlilas 11_arvrosa 11_samambaia 12_arvroxa 12_pimentaz'], [0.04, '14_junco 14_agriao 14_florcaldo 3_alga 4_flor 5_capim 6_brotos 7_mato 8_florcup 10_capimfogo 11_floresbravas 11_chorao 2_guardanapo'], [0.012, '15_repolhao 2_cebolao 6_arvmofo 8_arvpirulito 9_arvpicole 12_arvseca']] as const) for (const k of l.split(' ')) VENTO[k] = q;
 /** Coisas leves que sobem e descem no ar: altura e pressa. */
 const FLUTUA: Record<string, [number, number]> = { '4_balao': [7, 1.3], '6_cupom': [9, 2.1], '9_cristal': [5, 1.2], '11_borboleta': [16, 2.4], '12_fantasma': [14, 1.5], '12_cogufantasma': [3, 1.6], '8_presente': [2, 1.4] };
-const SEMSOMBRA = /^(arena_|r_|ponte_|coreto|peneira|lataMolho|cerca|linguica|\d+r_|3g_pier|7_batente|3_letra|3_boia)/;
+const SEMSOMBRA = /^(15_bueirof?$|14_(canoa|boiona|folhao|folhinha|sapo|estaca)$|16_(barco|bolacha|pegadinha)$|arena_|r_|ponte_|coreto|peneira|lataMolho|cerca|linguica|\d+r_|3g_pier|7_batente|3_letra|3_boia)/;
 
 /** Sombra macia no chão, caindo para a direita. */
 let mancha: HTMLCanvasElement | null = null;

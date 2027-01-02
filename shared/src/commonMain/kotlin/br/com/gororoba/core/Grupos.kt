@@ -29,7 +29,7 @@ internal class Grupos(private val w: World) {
     // ---------- ponto no mapa ----------
     fun marca(pl: Player, x: Double, y: Double) {
         val l = lugares[pl.id] ?: return; if ((pausas[pl.id] ?: 0.0) > w.clock) return; pausas[pl.id] = w.clock + 1
-        val q = w.map.free(x.coerceIn(60.0, w.map.width - 60), y.coerceIn(60.0, w.map.height - 60)); pontos[l.grupo] = Ponto(pl.id, pl.p.name, l.cor, q[0], q[1], w.clock + PONTO)
+        val q = w.limita(x, y).let { w.map.free(it[0], it[1]) }; pontos[l.grupo] = Ponto(pl.id, pl.p.name, l.cor, q[0], q[1], w.clock + PONTO)
     }
     private fun ponto(pl: Player) = lugares[pl.id]?.let { pontos[it.grupo] }?.takeIf { it.ate > w.clock && pl.id !in it.chegou }
     fun tick() {

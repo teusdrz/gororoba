@@ -92,6 +92,8 @@ class DevServer(private val port: Int, mailLog: (String) -> Unit = ::println, ha
             p[0] == "players" -> when (p[2]) { "friend" -> Views.message(friends.addPlayer(me, p[1])); "call" -> Views.called(invites.call(me, p[1], r.s("world") == "novo")); "ask" -> Views.called(invites.ask(me, p[1])); "bonde" -> if (r.method == "DELETE") { bondes.remove(me, p[1]); "" } else Views.called(invites.squad(me, p[1])); "block" -> { social.unblock(me, p[1]); "" }; "report" -> Views.message(social.report(me, p[1], r.s("reason"))); else -> fail(404, "Não existe.") }
             r.path == "/api/rooms" -> Views.ticket(hub.create(me, r.s("mode") == "public"))
             r.path == "/api/rooms/quick" -> Views.ticket(hub.quick(me))
+            r.path == "/api/halls" -> Views.halls(hub.halls())
+            p[0] == "halls" -> Views.ticket(hub.hall(me, p[1], r.s("mode") == "private"))
             p[0] == "rooms" -> Views.ticket(hub.join(me, p[1]))
             else -> fail(404, "Não existe.")
         }
