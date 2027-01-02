@@ -2,12 +2,9 @@ import { city, DISTRICT_COLOR } from '../core';
 import { corDaRua, LIQUIDO } from '../art/chao-bairros';
 import { SOIL, regionAt } from '../art/ground';
 import { hex, mix } from '../art/paint';
-import type { Ctx } from '../art/pen';
 import { molho, naVila, pontos, RIO } from '../art/vila-chao';
-import { alfinete } from './bonde';
-import { TERR_CELL, TERR_COLORS } from './territory';
 
-/** Mapa inteiro pintado uma vez: serve para o radar redondo e para a tela de mapa. */
+/** Mapa inteiro pintado uma vez: serve para a tela de mapa. */
 const W = 960, H = 800, q = W / city.w; let base: HTMLCanvasElement | null = null;
 type Sala = (typeof city.salas)[number]; const salas = new Map<string, HTMLCanvasElement>(); const QS = 0.16;
 /** A cidade inteira, ou só a sala de dinâmica pedida. */
@@ -29,15 +26,4 @@ export function mapImage(sala?: Sala) {
   for (const [tipo, x, y, w, h] of city.zonas) if (tipo === 'esteira') { c.fillStyle = '#ffc62e'; c.fillRect(x - 12, y - 12, w + 24, h + 24); c.fillStyle = '#4a5364'; c.fillRect(x + 14, y + 14, w - 28, h - 28); }
   const TETO = ['#e2382c', '#ffb81f', '#2f8fe8', '#3fae5a', '#ff7ab0', '#c9763a']; for (const b of city.buildings) { if (!aqui(b.x, b.y)) continue; c.fillStyle = 'rgba(40,36,50,.4)'; c.beginPath(); c.roundRect(b.x + 30, b.y - b.dep + 40, b.w, b.dep, 90); c.fill(); c.fillStyle = b.st.startsWith('c_') ? TETO[b.id % 6] : DISTRICT_COLOR[parseInt(b.st)] ?? TETO[b.id % 6]; c.beginPath(); c.roundRect(b.x, b.y - b.dep, b.w, b.dep, 90); c.fill(); c.fillStyle = 'rgba(255,255,255,.28)'; c.beginPath(); c.roundRect(b.x + 30, b.y - b.dep + 24, b.w - 60, b.dep * 0.34, 60); c.fill(); }
   if (sala) { salas.set(sala.tipo, cv); return cv; } return (base = cv);
-}
-/** Radar: um recorte do mapa em volta de você. */
-export function radar(c: Ctx, size: number, x: number, y: number, ang: number, dots: [number, number, string, number][], goal?: [number, number, number], terr?: [string, number[]][], tc?: number, pids?: string[], ev?: [x: number, y: number, cor: string, pulso: number], ponto?: [x: number, y: number, cor: string], sala?: Sala) {
-  const r = size / 2, span = sala ? 2200 : 2700, k = size / span, f = sala ? QS : q; c.save(); c.beginPath(); c.arc(r, r, r - 1, 0, 7); c.clip(); c.fillStyle = sala ? SOIL[sala.id][1] : '#ea8f22'; c.fillRect(0, 0, size, size); c.drawImage(mapImage(sala), (x - (sala?.x1 ?? 0) - span / 2) * f, (y - (sala?.y1 ?? 0) - span / 2) * f, span * f, span * f, 0, 0, size, size); c.fillStyle = 'rgba(20,30,40,.12)'; c.fillRect(0, 0, size, size);
-  if (terr && tc && pids) { const pidMap = new Map(pids.map((p, i) => [p, i])); const cr = TERR_CELL * 0.6 * k; for (const [pid, cells] of terr) { const ci = pidMap.get(pid) ?? -1; if (ci < 0) continue; c.fillStyle = TERR_COLORS[ci % TERR_COLORS.length]; c.beginPath(); for (const idx of cells) { const cx = (idx % tc) * TERR_CELL + TERR_CELL / 2, cy = Math.floor(idx / tc) * TERR_CELL + TERR_CELL / 2; const px = r + (cx - x) * k, py = r + (cy - y) * k; c.moveTo(px + cr, py); c.arc(px, py, cr, 0, 6.283); } c.fill(); } }
-  for (const b of sala ? [] : city.bases) { const X = r + (b.x - x) * k, Y = r + (b.y - y) * k; if (Math.hypot(X - r, Y - r) > r) continue; c.fillStyle = '#fff'; c.beginPath(); c.arc(X, Y, 5, 0, 7); c.fill(); c.fillStyle = '#c4434c'; c.beginPath(); c.moveTo(X, Y - 3.5); c.lineTo(X + 3.5, Y + 2.5); c.lineTo(X - 3.5, Y + 2.5); c.fill(); }
-  for (const [dx, dy, col, s] of dots) { c.fillStyle = col; c.beginPath(); c.arc(r + (dx - x) * k, r + (dy - y) * k, s, 0, 7); c.fill(); }
-  if (goal) { let X = (goal[0] - x) * k, Y = (goal[1] - y) * k; const d = Math.hypot(X, Y), m = r - 9; if (d > m) { X *= m / d; Y *= m / d; } c.save(); c.translate(r + X, r + Y); c.rotate(0.785); c.fillStyle = '#fff'; c.fillRect(-5.500, -5.500, 11, 11); c.fillStyle = '#e8a72e'; c.fillRect(-3.800, -3.800, 7.600, 7.600); c.restore(); }
-  if (ev) { let X = (ev[0] - x) * k, Y = (ev[1] - y) * k; const d = Math.hypot(X, Y), m = r - 11; if (d > m) { X *= m / d; Y *= m / d; } c.save(); c.translate(r + X, r + Y); c.globalAlpha = 0.45 * (1 - ev[3]); c.fillStyle = ev[2]; c.beginPath(); c.arc(0, 0, 7 + ev[3] * 11, 0, 7); c.fill(); c.globalAlpha = 1; c.fillStyle = '#17141c'; c.beginPath(); c.arc(0, 0, 8.6, 0, 7); c.fill(); c.fillStyle = ev[2]; c.beginPath(); c.arc(0, 0, 7, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); for (let i = 0; i < 10; i++) { const a = i * 0.6283 - 1.571, q = i & 1 ? 2.2 : 5; c.lineTo(Math.cos(a) * q, Math.sin(a) * q); } c.fill(); c.restore(); }
-  if (ponto) { let X = (ponto[0] - x) * k, Y = (ponto[1] - y) * k; const d = Math.hypot(X, Y), m = r - 10; if (d > m) { X *= m / d; Y *= m / d; } c.save(); c.translate(r + X, r + Y + 6); alfinete(c, ponto[2], 5); c.restore(); }
-  c.translate(r, r); c.rotate(ang); c.beginPath(); c.moveTo(9, 0); c.lineTo(-6, -6.500); c.lineTo(-3, 0); c.lineTo(-6, 6.500); c.closePath(); c.lineWidth = 3; c.strokeStyle = 'rgba(20,28,38,.8)'; c.stroke(); c.fillStyle = '#fff'; c.fill(); c.restore();
 }

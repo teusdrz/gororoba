@@ -6,14 +6,11 @@ import { actor, dispensavel, h, ico, toast } from './dom';
 import { cartao, chama } from './social';
 
 const PRAZO = 20;
-const relogio = (s: number) => { const n = Math.max(0, Math.ceil(s)); return n > 59 ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}` : `0:${String(n).padStart(2, '0')}`; };
 
 /** Amigo e gente do bonde não apanham: tocar neles abre uma roda de escolhas. Aqui ficam a roda, o desafio, a contagem e o placar do duelo. */
 export class Convivio {
-  /** Placar pequeno do duelo: só existe enquanto ele dura. */
-  el = h('div', { class: 'quadro rival', role: 'status', hidden: true });
   private roda: { el: HTMLElement; quadro: number; fim: number } | null = null; private desafio: { id: string; el: HTMLElement } | null = null; private calado = { id: '', ate: 0 };
-  private vida = h('i'); private tempo = h('b', { class: 'tempo' }); private contra = ''; private numero = 0; private aviso: HTMLElement | null = null; private fechado = false;
+  private contra = ''; private numero = 0; private aviso: HTMLElement | null = null;
   constructor(private hud: HTMLElement, private view: GameView, private session: Session, private faixa: (titulo: string, sub?: string) => void) {}
   destroy() { this.fecha(); this.desafio?.el.remove(); this.desafio = null; this.aviso?.remove(); }
 
@@ -39,11 +36,11 @@ export class Convivio {
   private esc = (e: KeyboardEvent) => { if (e.key === 'Escape') this.fecha(); };
 
   // ---------- desafio e duelo ----------
-  tick(s: Snap) { this.pede(s); this.placar(s); }
+  tick(s: Snap) { this.pede(s); this.conta(s); }
   private pede(s: Snap) {
     const d = s.me.desafio, id = d?.[0] ?? '', cala = this.calado.id === id && performance.now() < this.calado.ate;
     if (this.desafio && this.desafio.id !== id) { this.desafio.el.remove(); this.desafio = null; }
-    if (!d || this.desafio || cala || d[1] < 1 || s.me.down >= 0 || document.querySelector('.convite,.podio,.chamado,.cerimonia')) return;
+    if (!d || this.desafio || cala || d[1] < 1 || s.me.down >= 0 || document.querySelector('.convite,.podio,.cerimonia')) return;
     const p = s.P.find((q) => q[0] === id); if (!p) return;
     const responde = (sim: boolean) => { this.calado = { id, ate: performance.now() + 1500 }; el.remove(); if (this.desafio?.el === el) this.desafio = null; this.session.send(`duelo:${id}:${sim ? 1 : 0}`); };
     const el = h('div', { class: 'convite desafio', role: 'alertdialog', 'aria-label': `Desafio de ${p[1]}` }, h('div', { class: 'cara' }, actor(p[10], 72, 86, { noShadow: true })),
@@ -52,12 +49,11 @@ export class Convivio {
       h('div', { class: 'tempo' }, h('i', { style: `--de:${Math.min(1, d[1] / PRAZO)};--dura:${Math.round(d[1] * 1000)}ms` })));
     el.append(dispensavel(el, () => responde(false))); this.desafio = { id, el }; sound.sfx('mission'); document.getElementById('ui')!.append(el);
   }
-  private placar(s: Snap) {
-    const d = s.me.duelo, p = d && s.P.find((q) => q[0] === d[0]);
-    if (!d || !p) { if (this.contra) { this.contra = ''; this.el.hidden = true; this.numero = 0; this.tira(); } return; }
-    if (this.contra !== d[0]) { this.contra = d[0]; this.fechado = false; this.fecha(); document.querySelectorAll('.brinde').forEach((q) => { if (q.textContent?.startsWith('Desafio enviado')) q.remove(); }); this.numero = 0; this.el.replaceChildren(h('div', { class: 'cara' }, actor(p[10], 44, 52, { noShadow: true })), h('div', { class: 'sp' }, h('span', null, p[1]), h('div', { class: 'bar' }, this.vida)), this.tempo, dispensavel(this.el, () => { this.fechado = true; this.el.hidden = true; })); }
-    this.el.hidden = this.fechado; this.vida.style.width = `${Math.max(0, 100 * p[7]).toFixed(0)}%`; const t = relogio(d[2]); if (this.tempo.textContent !== t) this.tempo.textContent = t; this.el.classList.toggle('acaba', d[1] <= 0 && d[2] < 10);
-    const n = Math.ceil(d[1]); if (n === this.numero) return; const antes = this.numero; this.numero = n; if (n > 0) { this.grande(String(n), 1100); sound.festa('bip'); } else if (antes > 0) { this.grande('VALENDO!', 1300); sound.festa('apito'); }
+  /** Contagem antes de valer. A vida da outra pessoa fica em cima dela, e o tempo no aro do rosto. */
+  private conta(s: Snap) {
+    const d = s.me.duelo; if (!d) { if (this.contra) { this.contra = ''; this.numero = 0; this.tira(); } return; }
+    if (this.contra !== d[0]) { this.contra = d[0]; this.numero = 0; this.fecha(); document.querySelectorAll('.brinde').forEach((q) => { if (q.textContent?.startsWith('Desafio enviado')) q.remove(); }); }
+    const n = Math.ceil(d[1]); if (n === this.numero) return; const antes = this.numero; this.numero = n; if (n > 0) { this.grande(String(n), 1100); sound.festa('bip'); } else if (antes > 0) { this.grande('VALENDO!', 1000); sound.festa('apito'); }
   }
   private tira() { this.aviso?.remove(); this.aviso = null; }
   private grande(texto: string, ms: number) { this.tira(); this.hud.querySelectorAll('.aviso').forEach((q) => q.remove()); const el = h('div', { class: `aviso conta${texto.length > 2 ? ' vale' : ''}` }, h('div', { class: 'tit' }, texto)); el.append(dispensavel(el, () => el.remove())); this.aviso = el; this.hud.append(el); setTimeout(() => el.remove(), ms); }

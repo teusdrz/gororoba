@@ -5,6 +5,7 @@ import { account, api, type ApiError, type Card, type Invite, type News, type Pr
 import { actor, ask, dispensavel, fmt, h, ico, modal, toast } from './dom';
 import { isMobile } from './joystick';
 import { emblemaPic, rotuloNivel } from './prestigio';
+import { novidades } from './novidades';
 import { S } from './state';
 
 /**
@@ -177,13 +178,8 @@ export function privacidade(): Node[] {
   const carrega = async () => { try { social.prefs = await api.prefs(); desenha(); void lista(); } catch (e) { const velho = (e as ApiError).status === 404; caixa.replaceChildren(h('div', { class: 'carta v2' }, h('p', null, velho ? 'O jogo está se atualizando. Tente em alguns minutos.' : (e as Error).message), h('button', { class: 'b min', style: 'margin-top:10px', onclick: click(() => void carrega()) }, 'Tentar de novo'))); } };
   const para = onSocial(() => { if (caixa.isConnected) void lista(); else para(); }); desenha(); void carrega(); return [caixa, bloqueados];
 }
-/** Uma vez só por aparelho: como abrir o cartão de quem está no mesmo mundo. Espera a tela ficar livre de outros avisos. */
-let ensinando = false, juntos = 0; const DICA = 'gororoba.dica.cartao';
-export function dicaCartao(gente: number) {
-  juntos = gente; if (ensinando || gente < 2) return; ensinando = true; try { if (localStorage.getItem(DICA)) return; } catch { return; }
-  const mostra = () => { if (!S.session?.online || juntos < 2) { ensinando = false; return; } if (document.hidden || document.querySelector('.brinde,.fala,.veu,.podio,.tela')) { setTimeout(mostra, 4000); return; }
-    localStorage.setItem(DICA, '1'); toast(isMobile() ? 'Segure o dedo em alguém para ver o cartão dessa pessoa' : 'Clique com o botão direito em alguém para ver o cartão dessa pessoa', 6000); };
-  setTimeout(mostra, 9000);
-}
+/** Uma vez só por aparelho: como abrir o cartão de quem está no mesmo mundo. */
+const DICA = 'gororoba.dica.cartao';
+export function dicaCartao(gente: number) { if (gente < 2) return; try { if (localStorage.getItem(DICA)) return; localStorage.setItem(DICA, '1'); } catch { return; } novidades.poe(isMobile() ? 'Dica: segure o dedo em alguém para ver o cartão dessa pessoa' : 'Dica: clique com o botão direito em alguém para ver o cartão dessa pessoa'); }
 /** Quem ouve o seu microfone, conforme a sua escolha. */
 export const quemOuve = () => ({ todos: 'Todos neste mundo ouvem você', amigos: 'Só seus amigos neste mundo ouvem você', ninguem: 'Ninguém ouve você' })[social.prefs?.voice ?? 'todos'];

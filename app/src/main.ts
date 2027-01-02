@@ -6,6 +6,7 @@ import { StatusBar } from '@capacitor/status-bar';
 import { sound } from './audio/audio';
 import { Voz, vozPref } from './audio/voz';
 import { catalog, city } from './core';
+import { EVENTOS } from './game/eventos';
 import { GameView } from './game/view';
 import { api, setOnSignedOut, type Ticket } from './net/api';
 import { OnlineSession, type Session } from './net/session';
@@ -15,10 +16,11 @@ import { Hud } from './ui/hud';
 import { ajustes, amigos, amizade, atelie, goalText, guia, mapa, minha, missoes, oficina, treco, type Nav, type Panel } from './ui/panels';
 import { criarSala, menuJogar, type Portas } from './ui/jogar';
 import { estreia, rotuloNivel } from './ui/prestigio';
-import { cartao, dicaCartao, ligaSocial, mostraConvite, onSocial, quemEsta, recado, social } from './ui/social';
-import { linhaPaz } from './ui/paz';
-import { bonde, chegaBonde, esqueceBonde, novaPartida, telaBonde } from './ui/bonde';
-import { ligaVoz, painelVoz } from './ui/voz';
+import { cartao, dicaCartao, ligaSocial, mostraConvite, onSocial, recado, social } from './ui/social';
+import { novidades } from './ui/novidades';
+import { painel } from './ui/painel';
+import { bonde, chegaBonde, esqueceBonde, novaPartida } from './ui/bonde';
+import { ligaVoz } from './ui/voz';
 import { act, DEMO, loadProfile, S, setProfile, tierReady } from './ui/state';
 
 const ui = document.getElementById('ui')!, stage = document.getElementById('jogo')!, canvas = stage.querySelector('canvas')!;
@@ -28,7 +30,7 @@ const click = (f: () => void) => () => { sound.sfx('click'); f(); };
 
 // ---------- navegação de painéis (casa e dentro do jogo) ----------
 const nav: Nav = { close: () => closePanel(), open: (p) => openPanel(p), signOut: () => void signOut(), login: () => { leave(true); showAuth(); }, inGame: () => !!view, joinTicket: (t) => void enterOnline(t), trip: (id) => { S.session?.send(`trip:${id}`); closePanel(true); }, marca: (x, y) => S.session?.send(`ponto:${x.toFixed(0)}:${y.toFixed(0)}`), ir: (x, y, nome) => { if (view) { view.marco = [x, y, 0]; toast(`Siga a trilha até ${nome}`, 3000); } closePanel(true); } };
-social.porta = { entra: (id) => { closePanel(true); void enterOnline(api.joinFriend(id)); }, vai: (t) => { ui.querySelectorAll('.veu').forEach((n) => n.remove()); void enterOnline(t); }, voz: () => voz, ocupado: () => !!ui.querySelector('.podio,.chamado,.cerimonia,.loading-spin,.desafio') || (view?.snap?.me.down ?? -1) >= 0 || !!view?.snap?.me.duelo,
+social.porta = { entra: (id) => { closePanel(true); void enterOnline(api.joinFriend(id)); }, vai: (t) => { ui.querySelectorAll('.veu').forEach((n) => n.remove()); void enterOnline(t); }, voz: () => voz, ocupado: () => !!ui.querySelector('.podio,.cerimonia,.loading-spin,.desafio') || (view?.snap?.me.down ?? -1) >= 0 || !!view?.snap?.me.duelo,
   duelo: (id) => { const v = view, s = S.session; return s?.online && !s.sala && v?.snap?.P.some((q) => q[0] === id && q[17] === 1) ? () => { closePanel(true); s.send(`duelo:${id}`); } : null; },
   junto: (id) => { const v = view, s = S.session; return s?.online && (v?.snap?.me.paz || s.sala) && v?.snap?.P.some((q) => q[0] === id && q[17] === 1) ? (c) => { closePanel(true); s.send(`${c}:${id}`); } : null; } };
 onSocial(() => document.querySelector('.nav [data-aba=amigos]')?.classList.toggle('novo', social.waiting > 0));
@@ -102,12 +104,12 @@ function publicRoomLobby() {
 
 // ---------- partida ----------
 async function enterOnline(t: Promise<Ticket>) {
-  const loading = h('div', { class: 'veu', style: 'z-index:30' }, h('div', { class: 'carta v2', style: 'text-align:center;padding:36px 28px;border-radius:34px;max-width:340px' },
+  const diz = h('p', { class: 'sub', style: 'margin-top:8px' }, 'Preparando o jogo para você'), loading = h('div', { class: 'veu', style: 'z-index:30' }, h('div', { class: 'carta v2', style: 'text-align:center;padding:36px 28px;border-radius:34px;max-width:340px' },
     h('div', { class: 'loading-spin', style: 'width:52px;height:52px;border:5px solid rgba(19,19,19,.15);border-top-color:#131313;border-radius:50%;margin:0 auto 20px;animation:gira .7s linear infinite' }),
     h('h2', { style: 'font-size:22px' }, 'Entrando no mundo…'),
-    h('p', { class: 'sub', style: 'margin-top:8px' }, 'Preparando o jogo para você')));
+    diz));
   ui.append(loading);
-  try { const q = await t, sala = city.salas.find((x) => x.tipo === q.sala); if (q.sala && !sala) throw new Error('Esta sala é de uma versão mais nova. Feche e abra o jogo.'); if (sala) loading.querySelector('h2')!.textContent = `Entrando: ${sala.nome}`; enter(new OnlineSession(q)); } catch (e) { sound.sfx('no'); toast((e as Error).message, 3600); } finally { loading.remove(); }
+  try { const q = await t, sala = city.salas.find((x) => x.tipo === q.sala); if (q.sala && !sala) throw new Error('Esta sala é de uma versão mais nova. Feche e abra o jogo.'); if (sala) { loading.querySelector('h2')!.textContent = `Entrando: ${sala.nome}`; diz.textContent = EVENTOS[sala.tipo]?.naSala ?? ''; diz.className = 'como'; } enter(new OnlineSession(q)); /* tempo de ler como se brinca: dentro da sala a tela fica livre. Quem já sabe toca e pula */ if (sala) await new Promise<void>((f) => { loading.addEventListener('click', () => f()); setTimeout(f, 2600); }); } catch (e) { sound.sfx('no'); toast((e as Error).message, 3600); } finally { loading.remove(); }
 }
 function enter(s: Session) {
   leave(true); S.session = s; closePanel(true); screen?.remove(); screen = null; stage.hidden = false; view = new GameView(canvas, s); const v = view; if (import.meta.env.DEV) (window as unknown as { __gororoba: GameView }).__gororoba = view; let lost: HTMLElement | null = null;
@@ -116,14 +118,10 @@ function enter(s: Session) {
   novaPartida(); s.onBonde = chegaBonde; s.onNews = recado; s.onInvite = mostraConvite; v.onPessoa = (id) => { const p = v.snap?.P.find((q) => q[0] === id); if (p && s.online) cartao(id, { username: p[1], look: p[10], level: p[8] }); };
   s.onProfile = setProfile; s.onSnap = (x) => { if (s.online) dicaCartao(x.P.length); if (fala) fala.gente = x.P.map((p) => [p[0], p[1]]); v.push(x); };
   s.onStatus = (st, why) => { lost?.remove(); lost = null; if (st === 'retry') { lost = h('div', { class: 'veu' }, h('div', { class: 'carta v2', style: 'text-align:center' }, h('div', { class: 'loading-spin', style: 'width:40px;height:40px;border:4px solid rgba(19,19,19,.15);border-top-color:#131313;border-radius:50%;margin:0 auto 16px;animation:gira .7s linear infinite' }), h('h2', null, why ? 'Arrumando a casa…' : 'Reconectando…'), h('p', { style: 'margin-top:8px' }, why ?? 'Seu progresso está salvo.'), why ? h('button', { class: 'b min', style: 'margin-top:14px', onclick: click(() => leave()) }, 'Voltar') : null)); ui.append(lost); } else if (st === 'closed') { leave(); toast(why ?? 'Partida encerrada', 4000); } };
-  hud = new Hud(v, s, openPanel, pauseMenu, () => leave(), fala); ui.append(hud.el); s.start(); v.start();
-  if (fala) { const p = vozPref.get(); if (p.on && p.aceite) void ligaVoz(fala); else if (!p.aceite) toast(s.sala ? 'Toque no microfone para conversar com a sala' : 'Toque no microfone para conversar com quem está no mundo', 4500); }
+  hud = new Hud(v, s, pauseMenu, fala); ui.append(hud.el); s.start(); v.start();
+  if (fala) { const p = vozPref.get(); if (p.on && p.aceite) void ligaVoz(fala); else if (!p.aceite) novidades.poe('Dica: dá para conversar por voz. É só ligar o microfone aqui embaixo'); }
 }
-function pauseMenu() {
-  const online = S.session?.online; const v = modal('papel', h('div', { class: 'linha', style: 'margin-bottom:16px' }, h('h2', { class: 'sp' }, 'Menu'), h('button', { class: 'redondo', 'aria-label': 'Fechar', onclick: () => v.remove() }, ico('fechar'))),
-    online ? h('div', { class: 'carta v2', style: 'margin-bottom:10px;padding:14px 18px;border-radius:24px' }, h('div', { class: 'sub' }, 'Chame a turma com o código'), h('div', { class: 'linha' }, h('div', { class: 'tit sp', style: 'font-size:min(32px,calc((100vw - 207px)*.155));letter-spacing:.05em' }, S.session!.code), h('button', { class: 'b min', onclick: async () => { try { await navigator.clipboard.writeText(S.session!.code); toast('Código copiado'); } catch { toast('Anote o código da tela'); } } }, 'Copiar')), voz ? h('div', { class: 'linha', style: 'margin-top:10px;gap:12px' }, h('div', { class: 'sp', style: 'font-weight:640' }, 'Conversa por voz'), h('button', { class: 'b min', onclick: () => { sound.sfx('click'); v.remove(); if (voz) painelVoz(voz, S.profile?.id ?? '').style.zIndex = '9'; } }, 'Abrir')) : null, h('div', { class: 'linha', style: 'margin-top:8px;gap:12px' }, h('div', { class: 'sp', style: 'font-weight:640' }, 'Quem está aqui'), h('button', { class: 'b min', onclick: () => { sound.sfx('click'); v.remove(); quemEsta(() => (view?.snap?.P ?? []).map((p) => [p[0], p[1], p[8], p[10]])); } }, 'Ver')), bonde.gente.length ? h('div', { class: 'linha', style: 'margin-top:8px;gap:12px' }, h('div', { class: 'sp', style: 'font-weight:640' }, `Seu bonde, ${bonde.gente.length} de 4`), h('button', { class: 'b min', onclick: () => { sound.sfx('click'); v.remove(); telaBonde(); } }, 'Ver')) : null, linhaPaz(() => view?.snap, (c) => S.session?.send(c))) : null,
-    h('div', { class: 'lista' }, ([['treco', 'Meu treco', 'treco'], ['atelie', 'Ateliê', 'roupa'], ['oficina', 'Oficina', 'arma'], ['missoes', 'Missões', 'missao'], ['mapa', 'Mapa', 'mapa'], ['amigos', 'Amigos', 'amigos'], ['guia', 'Como jogar', 'ajuda'], ['ajustes', 'Ajustes', 'ajuste']] as [Panel, string, string][]).map(([p, n, i]) => h('button', { onclick: () => { sound.sfx('click'); v.remove(); openPanel(p); } }, ico(i, 2), n))), h('button', { class: 'b cheio', style: 'margin-top:12px', onclick: () => { v.remove(); leave(); } }, S.session?.sala ? 'Sair da sala' : 'Sair do mundo', ico('sair'))); v.style.zIndex = '9';
-}
+const pauseMenu = () => painel({ view: () => view, voz: () => voz, abre: openPanel, sai: () => leave() });
 function leave(silent = false) { if (!view) return; voz?.fim(); voz = null; view.destroy(); view = null; hud?.destroy(); hud = null; const s = S.session!; s.onStatus = () => {}; s.stop(); S.session = null; stage.hidden = true; ui.querySelectorAll('.veu').forEach((n) => n.remove()); closePanel(true); if (!silent) { if (bonde.gente.length) toast('Seu lugar no bonde fica guardado por 3 minutos', 4000); void loadProfile().then(home, home); } }
 
 // ---------- ciclo de vida ----------

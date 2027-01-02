@@ -2,7 +2,7 @@ import { sound } from '../audio/audio';
 import type { Snap } from '../net/session';
 import { h } from './dom';
 
-const relogio = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
+export const relogio = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
 /** Modo paz no menu da partida: liga, desliga e, depois de uma briga, conta quanto falta para liberar. */
 export function linhaPaz(snap: () => Snap | null | undefined, manda: (c: string) => void): HTMLElement | null {
   if (!snap()?.me.paz) return null; const diz = h('div', { class: 'sub', role: 'status' }), b = h('button', { class: 'b min' }), el = h('div', { class: 'linha', style: 'margin-top:8px;gap:12px' }, h('div', { class: 'sp' }, h('div', { style: 'font-weight:640' }, 'Modo paz'), diz), b); let chave = '';
