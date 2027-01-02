@@ -73,7 +73,7 @@ class SocialService(
         return when (prefsOf(id).call) { Who.ALL -> true; Who.FRIENDS -> ab == Tie.FRIEND && ba == Tie.FRIEND; Who.NOBODY -> false }
     }
     /** Amizade, bloqueio ou privacidade mudou: o que estava decorado sobre os dois deixa de valer. */
-    internal fun changed(vararg ids: String) { for (id in ids) { waiting.remove(id); hub.forgetVoice(id) } }
+    internal fun changed(vararg ids: String) { for (id in ids) { waiting.remove(id); hub.forgetVoice(id); hub.tellTies(id) } }
 
     internal fun place(id: String): String = when { hub.playing(id) != null -> "mundo"; clock.millis() - (alive[id] ?: 0) < AWAY_MS -> "menu"; else -> "fora" }
     /** O que [viewer], que é amigo, pode saber de [id]: onde está, quantas pessoas há lá, se dá para entrar e quando abriu o jogo pela última vez (dias). */

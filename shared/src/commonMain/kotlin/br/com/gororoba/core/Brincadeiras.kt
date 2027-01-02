@@ -229,7 +229,8 @@ internal class Brincadeiras(private val w: World, private val r: Random) {
     fun noTrono(p: Player) = if (rei.isEmpty() && pretendente == p.id && tronoT > 0) tronoT / 4 else -1.0
     private fun coroar(p: Player, de: String) { rei = p.id; reinado = 0.0; tributo = 0.0; tronoT = 0.0; pretendente = ""; festa("coroa", p.x, p.y, 140.0, p.id); for (o in w.players.values) diz(o, if (o === p) "Você é o rei! Ninguém pode acertar você" else if (o.id == de) "${p.p.name} tomou sua coroa!" else "${p.p.name} é o rei! Acerte para tomar a coroa", "coroa") }
     /** Acertou o rei num duelo: a coroa troca de cabeça. */
-    fun bateu(quem: Player, em: Player) { if (em.id == rei && quem.alive) coroar(quem, em.id); if (em.leva.isNotEmpty()) solta(em) }
+    fun tomaCoroa(quem: Player, em: Player) { if (em.id == rei && quem.alive) coroar(quem, em.id) }
+    fun bateu(quem: Player, em: Player) { tomaCoroa(quem, em); if (em.leva.isNotEmpty()) solta(em) }
     fun caiu(p: Player) { solta(p); p.voo = null; p.linha = null; if (p.id == rei) { rei = ""; dizTodos("O rei caiu! A coroa voltou ao trono do Castelo", "coroa") } }
     private fun solta(p: Player) { if (p.leva.startsWith("ing:")) coisas += Coisa(w.next(), p.leva, p.x, p.y) else if (p.leva.startsWith("galinha")) galinhas += Coisa(w.next(), p.leva, p.x, p.y); p.leva = "" }
     /** Larga o que estiver fazendo para ir a um acontecimento do mundo. */

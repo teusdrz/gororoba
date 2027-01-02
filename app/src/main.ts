@@ -25,7 +25,8 @@ const click = (f: () => void) => () => { sound.sfx('click'); f(); };
 
 // ---------- navegação de painéis (casa e dentro do jogo) ----------
 const nav: Nav = { close: () => closePanel(), open: (p) => openPanel(p), signOut: () => void signOut(), login: () => { leave(true); showAuth(); }, inGame: () => !!view, joinTicket: (t) => void enterOnline(t), trip: (id) => { S.session?.send(`trip:${id}`); closePanel(true); }, ir: (x, y, nome) => { if (view) { view.marco = [x, y, 0]; toast(`Siga a trilha até ${nome}`, 3000); } closePanel(true); } };
-social.porta = { entra: (id) => { closePanel(true); void enterOnline(api.joinFriend(id)); }, vai: (t) => { ui.querySelectorAll('.veu').forEach((n) => n.remove()); void enterOnline(t); }, voz: () => voz, ocupado: () => !!ui.querySelector('.podio,.chamado,.cerimonia,.loading-spin') || (view?.snap?.me.down ?? -1) >= 0 };
+social.porta = { entra: (id) => { closePanel(true); void enterOnline(api.joinFriend(id)); }, vai: (t) => { ui.querySelectorAll('.veu').forEach((n) => n.remove()); void enterOnline(t); }, voz: () => voz, ocupado: () => !!ui.querySelector('.podio,.chamado,.cerimonia,.loading-spin,.desafio') || (view?.snap?.me.down ?? -1) >= 0 || !!view?.snap?.me.duelo,
+  duelo: (id) => { const v = view, s = S.session; return s?.online && v?.snap?.P.some((q) => q[0] === id && q[17] === 1) ? () => { closePanel(true); s.send(`duelo:${id}`); } : null; } };
 onSocial(() => document.querySelector('.nav [data-aba=amigos]')?.classList.toggle('novo', social.waiting > 0));
 function openPanel(p: Panel) { if (stack[stack.length - 1] !== p) stack.push(p); render(); }
 function closePanel(all = false) { if (all) stack.length = 0; else stack.pop(); render(); if (!all && !stack.length && !view && screen?.dataset.casa) home(); }

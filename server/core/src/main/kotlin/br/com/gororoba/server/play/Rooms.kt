@@ -109,6 +109,8 @@ class RoomHub(
     private val saver = Executors.newSingleThreadExecutor { Thread(it, "salvar") }
     private val workers = Executors.newFixedThreadPool(threads) { r -> Thread(r, "mundo").apply { isDaemon = true } }
     private val timer = Executors.newSingleThreadScheduledExecutor { Thread(it, "relogio").apply { isDaemon = true } }
+    /** Conta aos mundos quem é amigo de quem. Uma thread só: a última leitura do banco é sempre a última a chegar ao mundo. */
+    private val ties = Executors.newSingleThreadExecutor { Thread(it, "lacos").apply { isDaemon = true } }
     private val profileLocks = Array(64) { Any() }
     /** O que o banco recusou, à espera da próxima tentativa. Mexido só pela thread "salvar". */
     private val unsaved = ConcurrentHashMap<String, ProgressChange>()
@@ -124,6 +126,15 @@ class RoomHub(
     @Volatile internal var voiceRule: (String, String) -> Boolean = { _, _ -> true }
     @Volatile internal var visitRule: (host: String, guest: String) -> Boolean = { _, _ -> true }
     internal fun forgetVoice(id: String) { roomOf(id)?.forgetVoice(id) }
+    /** A amizade de [id] pode ter mudado, ou a pessoa acabou de entrar: relê do banco e avisa o mundo, que protege os amigos. */
+    internal fun tellTies(id: String) {
+        if (roomOf(id) == null) return
+        try { ties.execute {
+            val r = roomOf(id) ?: return@execute; var list: Set<String>? = null
+            // Sem resposta do banco ninguém machuca esta pessoa: na dúvida, protege.
+            if (retry { val back = friends.to(id); list = friends.from(id).filter { (o, t) -> t == Tie.FRIEND && back[o] == Tie.FRIEND }.keys }) list?.let { l -> r.later { r.world.amigosDe(id, l) } }
+        } } catch (_: RejectedExecutionException) { /* fechando */ }
+    }
     internal fun push(id: String, text: String, min: Int = 1) = roomOf(id)?.push(id, text, min) ?: false
     /** Ninguém deste mundo bloqueou a pessoa, nem ela bloqueou alguém daqui. */
     internal fun welcomes(id: String, r: Room) = nobodyBlocked(id, r)
@@ -207,7 +218,8 @@ class RoomHub(
         val t = tickets.remove(ticket) ?: return null
         if (t.until < clock.millis() || t.room.closed || !t.room.seats.containsKey(t.playerId)) return null
         t.room.aware.remove(t.playerId); t.room.pipes.put(t.playerId, pipe)?.close(4001, "outro aparelho"); t.room.away.remove(t.playerId)
-        t.room.later { val w = t.room.world; val pl = w.players[t.playerId]; if (pl != null) pl.sentVersion = -1 else try { w.join(load(t.playerId), t.near) } catch (e: Exception) { onError(e); pipe.close(4000, "perfil") } }
+        t.room.later { val w = t.room.world; val pl = w.players[t.playerId]; if (pl != null) { pl.sentVersion = -1; pl.roda = false } else try { if (w.join(load(t.playerId), t.near)) w.confereAmigos(t.playerId) } catch (e: Exception) { onError(e); pipe.close(4000, "perfil") } }
+        tellTies(t.playerId)
         return Connection(t.playerId, t.room, pipe)
     }
 
@@ -262,5 +274,5 @@ class RoomHub(
     fun kick(id: String) { val r = where[id] ?: return; r.pipes[id]?.close(4001, "conta encerrada"); runIn(r) { r.dropNow(id) }; flush(); unsaved.remove(id) }
     private companion object { const val NOT_SAVED = "Não consegui salvar agora. Nada foi gasto. Tente de novo." }
 
-    override fun close() { timer.shutdown(); timer.awaitTermination(2, TimeUnit.SECONDS); workers.shutdown(); workers.awaitTermination(3, TimeUnit.SECONDS); rooms.values.forEach { it.saveAll() }; saver.shutdown(); saver.awaitTermination(20, TimeUnit.SECONDS) }
+    override fun close() { ties.shutdown(); timer.shutdown(); timer.awaitTermination(2, TimeUnit.SECONDS); workers.shutdown(); workers.awaitTermination(3, TimeUnit.SECONDS); rooms.values.forEach { it.saveAll() }; saver.shutdown(); saver.awaitTermination(20, TimeUnit.SECONDS) }
 }

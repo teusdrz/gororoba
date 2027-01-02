@@ -81,6 +81,8 @@ class ServerTest {
             val convite = ping(tb); assertTrue("\"kind\":\"chama\"" in convite && "convana" in convite, convite); assertEquals(409, call("POST", "/api/players/$ib/call", """{"world":""}""", ta).statusCode())
             val sim = ok("POST", "/api/invites/${numero(convite)}", """{"answer":"sim"}""", tb); entra(sim); assertEquals(field(meu, "code"), field(sim, "code"), "os dois no mesmo mundo"); assertTrue("\"place\":\"aqui\"" in ok("GET", "/api/players/$ib"))
             assertEquals(409, call("POST", "/api/players/$ib/call", """{"world":""}""", ta).statusCode(), "já estão juntos"); assertTrue("\"invite\":null" in ping(tb))
+            // O mundo já sabe, pelo banco, que as duas são amigas: a linha de Bia na foto de Ana termina em 1 (protegida).
+            val linha = Regex("\\[\"$ib\",\"convbia\"[^\\]]*,1\\]"); val ate = System.nanoTime() + 8_000_000_000; while (true) { check(System.nanoTime() < ate) { "o mundo não protegeu a amiga" }; if (linha.containsMatchIn(a.poll(500, TimeUnit.MILLISECONDS) ?: continue)) break }
             // Bia vai para outro mundo e fecha a porta: Ana pede, e o pedido chega dentro da partida.
             val outro = ok("POST", "/api/rooms", """{"mode":"private","name":""}""", tb); abertos.last().sendClose(WebSocket.NORMAL_CLOSURE, "troca").get(5, TimeUnit.SECONDS); val b2 = entra(outro); ok("POST", "/api/social/prefs", """{"key":"entrar","value":"ninguem"}""", tb)
             ok("GET", "/api/players/$ib").let { assertTrue("\"ask\":true" in it, it) }; assertTrue("Pedido enviado" in ok("POST", "/api/players/$ib/ask")); val pedido = espera(b2, "\"kind\":\"pede\"")

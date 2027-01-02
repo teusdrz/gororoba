@@ -2,15 +2,17 @@ import { city, LocalWorld, type Profile } from '../core';
 import { api, SERVER, type Invite, type News, type Ticket } from './api';
 
 /** id, nome, x, y, z, ângulo, estado, vida, nível, arma, visual, golpes, sinais, fala. */
-/** Os três últimos só vêm do servidor novo: arma de ouro, rastro e nível da arma. */
-export type P = [string, string, number, number, number, number, number, number, number, string, string, number, number, number, number?, string?, number?];
+/** Os últimos só vêm do servidor novo: arma de ouro, rastro, nível da arma e se um não machuca o outro (1). Sinais: 32 em duelo, 64 levantando de um duelo. */
+export type P = [string, string, number, number, number, number, number, number, number, string, string, number, number, number, number?, string?, number?, number?];
 /** id, tipo, x, y, z, ângulo, estado, vida, nível, pele, sinais, reforço (1 capacete, 2 fúria, 3 gigante), marca de poder (selos.ts). */
 export type E = [number, string, number, number, number, number, number, number, number, number, number, number, number];
 export interface Snap {
   t: number; now: number;
   me: { id: string; hp: number; max: number; dash: number; combo: number; comboT: number; tense: number; pw: [number, number]; target: number; down: number; revive: number; chest: number; goal?: [number, number, number];
     /** Botão da vez (o que é, texto, se já dá para usar) e quadro da brincadeira (ícone, título, texto, segundos ou -1). */
-    acao?: [string, string, number]; festa?: [string, string, string, number] };
+    acao?: [string, string, number]; festa?: [string, string, string, number];
+    /** Duelo em andamento: com quem, segundos da contagem (0 = valendo) e segundos que faltam. Desafio esperando resposta: de quem e segundos. */
+    duelo?: [string, number, number]; desafio?: [string, number] };
   P: P[]; E: E[]; B: [number, string, string, number, number, number][]; K: [number, string, number, number, number][]; S: [number, number, number, number, number, string][];
   Z: [number, number, number, number][]; D: [number, number, number][]; O: number[]; X: [number, number, string][]; ev: (string | number)[][]; profile?: Profile;
   T?: [string, number[]][]; tc?: number;
@@ -82,7 +84,7 @@ export class OnlineSession implements Session {
   private open() {
     this.heard = performance.now() + 2000;
     const ws = new WebSocket(`${SERVER.replace(/^http/, 'ws')}/ws/game?ticket=${encodeURIComponent(this.ticket.ticket)}`); this.ws = ws; ws.binaryType = 'arraybuffer';
-    ws.onopen = () => { this.heard = performance.now(); this.velho = false; this.send(`mapa:${city.versao}`); this.send('social:1'); this.send('social:2'); this.onStatus('open'); };
+    ws.onopen = () => { this.heard = performance.now(); this.velho = false; this.send(`mapa:${city.versao}`); this.send('social:1'); this.send('social:2'); this.send('roda:1'); this.onStatus('open'); };
     ws.onmessage = (m) => { if (this.ws !== ws) return; this.heard = performance.now(); this.tries = 0; if (typeof m.data !== 'string') { this.onVoice(new Uint8Array(m.data as ArrayBuffer)); return; } const s = JSON.parse(m.data) as Snap & { social?: News; invite?: Invite | null }; if (s.social) { this.onNews(s.social); return; } if (s.invite !== undefined) { this.onInvite(s.invite); return; } if (s.profile && performance.now() - this.actGuard > 3000) this.onProfile(s.profile); if (this.mesmoMapa(s.mapa ?? 1)) this.onSnap(s); };
     ws.onclose = (e) => { if (this.dead || this.ws !== ws) return; if (e.code === 4001) { this.dead = true; this.onStatus('closed', 'Sua conta entrou em outro aparelho.'); return; } void this.retry(); };
   }

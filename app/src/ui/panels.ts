@@ -150,6 +150,7 @@ export function guia(nav: Nav) {
     card('v9', 'Fuce tudo', 'Lixeira, geladeira, armário e baú de telhado têm peça e moeda. É só parar em cima.', pic('peca', 'motor', 120)),
     card('v6', 'Faça gambiarra', 'Junte peças e monte armas na Oficina. Depois turbine quantas vezes quiser.', pic('arma', 'ventiserra', 140)),
     card('v1', 'Chame o bonde', 'Até 12 pessoas no mesmo mundo. Moeda, peça e abate valem para quem estiver perto. Amigo caiu? Fique do lado dele para levantar.', actor('gota,chiclete,normal,lingua,nenhum,bone,nenhum,moletom,tenis,nenhum', 130, 140, { cheer: true })),
+    card('v2', 'Amigo não apanha', 'Toque num amigo e, em vez de bater, aparecem escolhas em volta dele. O duelo só começa se os dois quiserem.', actor('ovo,chiclete,normal,sorriso,nenhum,nenhum,nenhum,listrada,tenis,nenhum', 130, 140, { cheer: true })),
     card('v4', 'Salve o povo', 'Achou alguém gritando AJUDA? Encoste e leve até uma base. Base também cura você e abre viagem no mapa.', npcActor('marmita', 130, 140)),
     card('v7', 'Olho no capacete', 'Quem chega de panela na cabeça aguenta mais: mire na cabeça para quebrar. De aura vermelha é mais rápido, e o gigante bate forte.', foeActor('zumbi', 130, 140, 1, 1, 1)),
     card('v3', 'Dia e noite', 'São 3 horas de dia e 3 de noite, no relógio de verdade. À noite aparecem mais inimigos e mais tesouro.', foeActor('olhudo', 130, 130))),

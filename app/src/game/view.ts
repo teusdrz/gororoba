@@ -30,6 +30,7 @@ import { TERR_CELL, TERR_COLORS, TERR_BORDER } from './territory';
 
 export const DAY = 3 * 3600_000;
 const CH = 0.86; // tamanho dos personagens no mundo
+const TALHERES = typeof Path2D === 'undefined' ? null! : new Path2D('M3.500 20.500 12.500 11.500M12.500 11.500C13 7.500 16 4 20.500 3.500 20 8 16.500 11 12.500 11.500M20.500 20.500 9.500 9.500M9.500 9.500C6.500 10 4 8 3.500 5M9.500 9.500C10 6.500 8 4 5 3.500M4.200 4.200 7 7');
 const SPLAT: Record<string, string> = { zumbi: '#86c95f', apressado: '#dd8544', bujao: '#a893d6', coxinha: '#d98a33', pastel: '#e6bb52', brigadeiro: '#5f3018', milho: '#f2cf66', bule: '#4d95b8', gelatina: '#62bfae', gelatininha: '#62bfae', jaca: '#a3bf4a', olhudo: '#eeb334' };
 export const EMOTES = ['', 'Bora!', 'Socorro!', 'Valeu!', 'Vem cá!', 'Haha!', 'Cuidado!', 'Eita!', 'Tô com fome'];
 
@@ -58,6 +59,8 @@ export class GameView {
   /** Segurou o dedo em alguém, tocou no nome ou clicou com o botão direito. */
   onPessoa: (id: string) => void = () => {};
   onNpc: (id: string) => void = () => {}; onEvent: (e: (string | number)[]) => void = () => {}; onHud: (s: Snap, night: number) => void = () => {};
+  /** Tocou em quem está protegido: abre a roda de escolhas em vez de bater. */
+  onAmigo: (id: string) => void = () => {}; onToque: () => void = () => {};
   onInput: (kind: 'move' | 'attack' | 'head' | 'dash') => void = () => {};
   private blows: Blow[] = []; private flying = new Map<number | string, Flying>(); private blowSeed = 1; private golpes = new Golpes(); private magias = new Magias(); private rastros = new Rastros(); readonly festa = new Festa(); private vistos = new Set<string>();
   frames = 0; slow = 0; cost = 0;
@@ -120,6 +123,7 @@ export class GameView {
       case 'ouch': fx.text(n(3), up(n(4), n(5)), `-${n(2)}`, '#f0625c', 27); if (e[1] === me) { fx.shake = Math.min(11, fx.shake + 6); sound.sfx('ouch'); } break;
       case 'dodge': fx.text(n(2), up(n(3), n(4)) + 80, 'LISO!', '#9fe0c8', 29); fx.stars(n(2), up(n(3), n(4)) + 40, 6); sound.sfx('dodge'); break;
       case 'conquest': { const p = who(e[1]); if (p) { const y = up(p[3], p[4]); fx.wave(p[2], y, 300, '#f6d04a'); fx.stars(p[2], y + 60, 14); fx.text(p[2], y + 120, 'TERRITÓRIO!', '#f6d04a', 34); } if (e[1] === me) sound.sfx('mission'); break; }
+      case 'duelou': { const y = up(n(4), n(5)); fx.wave(n(3), y, 230, '#ffc52f'); fx.stars(n(3), y + 70, 20); if (e[1] !== me && e[2] !== me) fx.text(n(3), y + 190, 'VENCEU!', '#ffc52f', 40); break; }
       case 'dash': sound.sfx('dash'); break;
       case 'level': { const p = who(e[1]); if (p) { const y = up(p[3], p[4]); fx.stars(p[2], y + 70, 16); fx.wave(p[2], y, 170, '#f6d04a'); if (nivelDe(n(2)) > 1 || !prestigioDe(n(2))) fx.text(p[2], y + 140, 'NÍVEL ' + nivelDe(n(2)), '#f6d04a', 38); } if (e[1] === me) sound.sfx('level'); break; }
       case 'prest': { const p = who(e[1]); if (p) { const y = up(p[3], p[4]), cor = CORES[n(2) - 1] ?? '#f6d04a'; fx.stars(p[2], y + 80, 30); for (const r of [180, 300, 430]) fx.wave(p[2], y, r, cor); fx.text(p[2], y + 190, n(2) >= MESTRE ? 'MESTRE GOROROBA!' : `PRESTÍGIO ${n(2)}!`, cor, 52); fx.shake = Math.min(12, fx.shake + 8); } if (e[1] !== me) sound.sfx('prestigio'); break; }
@@ -207,14 +211,19 @@ export class GameView {
   private placas = new Map<string, [number, number, number, number]>();
   private nomeEm(px: number, py: number): string | null { const w = this.at2(px, py), folga = 7 / this.s; for (const [id, [x, y, meia, q]] of this.placas) { if (this.frames - q > 3) { this.placas.delete(id); continue; } if (Math.abs(w.X - x) < meia + folga && w.Y > y - 11 - folga && w.Y < y + 11) return id; } return null; }
 
+  /** Para de andar: a roda de escolhas fica quieta na tela, fácil de apertar. */
+  private para() { const m = this.snap?.P.find((q) => q[0] === this.snap!.me.id); if (m?.[6] === 1) this.session.send(`mv:${m[2].toFixed(0)}:${m[3].toFixed(0)}:${m[4].toFixed(0)}`); }
+  /** Onde a pessoa está na tela agora, na altura do peito. Nulo quando ela sai do mundo ou do quadro. */
+  onde(id: string): [number, number] | null { const p = this.snap?.P.find((q) => q[0] === id); if (!p) return null; const [x, y, z] = this.at(id, 'P', p[2], p[3], p[4]), px = (x - this.camX) * this.s + this.w / 2, py = (y * K - z - 62 - this.camY) * this.s + this.mid(); return px < 0 || py < 0 || px > this.w || py > this.h ? null : [px, py]; }
+
   private tap(px: number, py: number) {
-    const s = this.snap; if (!s) return; const w = this.at2(px, py); let best: E | null = null, score = 1e9, bh = 0, by = 0, bx = 0;
+    const s = this.snap; if (!s) return; this.onToque(); const w = this.at2(px, py); let best: E | null = null, score = 1e9, bh = 0, by = 0, bx = 0;
     for (const q of s.E) { const [x, y, z] = this.at(q[0], 'E', q[2], q[3], q[4]); const k = enemyBy.get(q[1])!, g = (q[11] === 3 ? 1.35 : 1) * CH, h = k.h * g; const foot = y * K - z, dx = Math.abs(w.X - x), dy = foot - w.Y; const pad = 24 / this.s; if (dx < (k.w * g) / 2 + pad && dy > -pad && dy < h + pad) { const d = dx + Math.abs(dy - h / 2) * 0.4; if (d < score) { score = d; best = q; bh = h; by = foot; bx = x; } } }
     if (best) { this.stickHold = performance.now() + 350; const head = by - w.Y > bh * 0.58; this.session.send(`atk:${best[0]}:${head ? 1 : 0}`); this.fx.tapMark(bx, -by, head ? '#f6d04a' : '#f0625c'); sound.sfx('tap'); this.onInput(head ? 'head' : 'attack'); return; }
     // Bicho debaixo do dedo vem antes: no meio da briga, tocar perto de um nome não abre cartão.
     const nome = this.nomeEm(px, py); if (nome) { sound.sfx('click'); this.onPessoa(nome); return; }
-    // PvP: tap on another player to attack them
-    for (const p of s.P) { if (p[0] === s.me.id) continue; const [x, y, z] = this.at(p[0], 'P', p[2], p[3], p[4]); const foot = y * K - z, dx = Math.abs(w.X - x), dy = foot - w.Y; if (dx < 42 && dy > -20 && dy < 140) { this.stickHold = performance.now() + 350; const head = dy > 80; this.session.send(`pvp:${p[0]}:${head ? 1 : 0}`); this.fx.tapMark(x, -foot, head ? '#f6d04a' : '#ff6a5e'); sound.sfx('tap'); this.onInput(head ? 'head' : 'attack'); return; } }
+    // Tocar em outro jogador bate nele. Amigo está protegido: em vez de bater, abre a roda.
+    for (const p of s.P) { if (p[0] === s.me.id) continue; const [x, y, z] = this.at(p[0], 'P', p[2], p[3], p[4]); const foot = y * K - z, dx = Math.abs(w.X - x), dy = foot - w.Y; if (dx < 42 && dy > -20 && dy < 140) { if (p[17] === 1 && s.me.duelo?.[0] !== p[0]) { this.para(); this.onAmigo(p[0]); return; } this.stickHold = performance.now() + 350; const head = dy > 80; this.session.send(`pvp:${p[0]}:${head ? 1 : 0}`); this.fx.tapMark(x, -foot, head ? '#f6d04a' : '#ff6a5e'); sound.sfx('tap'); this.onInput(head ? 'head' : 'attack'); return; } }
     for (const b of city.bases) if (Math.abs(w.X - b.x) < 60 && b.y * K - w.Y > -16 && b.y * K - w.Y < 150) { const me = s.P.find((q) => q[0] === s.me.id); if (me && Math.hypot(me[2] - b.x, me[3] - b.y) < 460) { this.onNpc(b.npc); return; } }
     this.go(w.X, w.Y); sound.sfx('tap'); this.onInput('move');
   }
@@ -373,13 +382,13 @@ export class GameView {
     const st = (['idle', 'walk', 'climb', 'fall', 'dash', 'down'] as const)[p[6]] ?? 'idle'; if ((st === 'walk' || st === 'dash') && p[4] < 30 && (m.dust += dt) > (st === 'dash' ? 0.03 : 0.24)) { m.dust = 0; this.fx.dust(x, -Y, Math.cos(p[5]), Math.sin(p[5]), mix(SOIL[regionAt(city, p[2], p[3])][2], '#ffffff', 0.2)); }
     if (p[15] && (st === 'walk' || st === 'dash') && p[4] < 30 && !(p[12] & 16)) this.rastros.anda(p[0], p[15], x, (Y + m.z) / K, this.cap < 1.5);
     const mk = this.festa.marca(p[0]); if (mk === 'bonde' && p[4] > 60) { this.festa.cabine(c, x, l, t, mine ? null : p[1]); return; }
-    c.save(); c.translate(x, Y); if (this.festa.voando(p[0])) { const g = 1 / (1 + m.z / 700); this.softShadow(c, 2, 3 + m.z, 40 * g, 16 * g); } else this.softShadow(c, 2, 3, 36, 14); if (mk) this.festa.atras(c, p, mk, t); if (mine) { c.beginPath(); c.ellipse(2, 1, 40, 17, 0, 0, 7); c.lineWidth = 2.600; c.strokeStyle = 'rgba(255,248,225,.75)'; c.stroke(); }
+    c.save(); c.translate(x, Y); if (this.festa.voando(p[0])) { const g = 1 / (1 + m.z / 700); this.softShadow(c, 2, 3 + m.z, 40 * g, 16 * g); } else this.softShadow(c, 2, 3, 36, 14); if (mk) this.festa.atras(c, p, mk, t); if (mine) { c.beginPath(); c.ellipse(2, 1, 40, 17, 0, 0, 7); c.lineWidth = 2.600; c.strokeStyle = 'rgba(255,248,225,.75)'; c.stroke(); } else if (s.me.duelo?.[0] === p[0]) { const r = 1 + Math.sin(t * 6) * 0.05; c.beginPath(); c.ellipse(2, 1, 46 * r, 20 * r, 0, 0, 7); c.lineWidth = 5; c.strokeStyle = 'rgba(28,24,30,.7)'; c.stroke(); c.lineWidth = 3; c.strokeStyle = '#ff4b55'; c.stroke(); }
     const f = this.flip(m), pose = { t: t + (p[0].length % 7) * 0.3, state: st, mv: st === 'walk' || st === 'idle' ? m.mv : undefined, ph: m.ph, up: m.up && st !== 'down' ? 1 : 0, front: m.front } as const; const look = m.mv > 0.2 ? [0.42, Math.sin(p[5]) * 0.35] : [0.3 + Math.sin(t * 0.6 + p[8]) * 0.2, Math.sin(t * 0.37 + p[8]) * 0.18];
     const j = st === 'down' ? null : this.magias.jeito(p[0]), sumido = (p[12] & 16) > 0; c.save(); if (p[12] & 8) aura(c, t, p[8]); posar(c, j); if (sumido) c.globalAlpha = mine ? 0.42 : 0.12; if (mk) c.globalAlpha *= this.festa.corpo(c, p, mk, t); const corpo = c.globalAlpha; c.scale(f * CH * (j?.vira ?? 1), CH); if (p[12] & 2) for (const [q, a] of [[-30, 0.14], [-16, 0.24]]) { c.globalAlpha = a; c.save(); c.translate(q, 0); drawHero(c, l, { ...pose, noShadow: true }); c.restore(); } c.globalAlpha = corpo;
     const gente = (q: Ctx) => drawHero(q, l, { ...pose, ...(j?.anda ? { state: 'walk', mv: 1 } : {}), ...(j?.costas ? { up: 1 } : {}), cheer: !!j?.bracos || mk === 'paraq', noShadow: !!j?.alto || sumido, lookX: look[0], lookY: look[1], attack: m.at / m.dur, weapon: p[9], prest: prestigioDe(p[8]), nivelArma: p[16], ouro: !!p[14], ranged: isRanged(p[9]), blink: Math.max(0, Math.sin(t * 0.8 + p[8]) - 0.975) * 40, hurt: (p[12] & 4) > 0 && Math.sin(t * 50) > 0.2 }); if (mk === 'tostado') this.festa.tostado(c, gente); else gente(c); c.restore(); if (mk) this.festa.frente(c, p, mk, t, f < 0 ? -1 : 1); const acima = /^(batata|caixa|ing:|rei|galinha)/.test(mk) ? 64 : mk === 'fantasma' ? 16 : 0;
     if ((p[12] & 1) && !this.magias.cobre(p[0])) { const r = 62 + Math.sin(t * 4) * 2; c.globalAlpha = 0.25; ell(c, 0, -52, r, r + 2, '#cfe8f4', 0); c.globalAlpha = 0.9; c.beginPath(); c.ellipse(0, -52, r, r + 2, 0, 0, 7); c.lineWidth = 3; c.strokeStyle = '#e8f6fc'; c.stroke(); c.beginPath(); c.arc(0, -52, r - 10, 3.500, 4.400); c.lineWidth = 6; c.strokeStyle = '#fff'; c.stroke(); c.globalAlpha = 1; }
-    if (!mine) { c.save(); c.translate(0, -acima); c.save(); c.translate(0, -142); this.tag(c, p[1], 'rgba(22,28,36,.72)'); const meia = c.measureText(p[1]).width / 2; this.placas.set(p[0], [x, Y - acima - 142, meia + 9, this.frames]); if (this.falando(p[0])) this.ondas(c, meia + 25, t); emblemaNome(c, p[8], -meia - 21, -2, 34); c.restore(); box(c, -27, -128, 54, 8, 4, 'rgba(18,18,26,.72)', 0); box(c, -25, -126, Math.max(4, 50 * p[7]), 4, 2, '#8fce6a', 0); c.restore(); }
-    if (st === 'down') { c.save(); c.translate(0, -84); this.tag(c, mine ? (s.me.revive > 0 ? 'LEVANTANDO…' : `${Math.max(0, Math.ceil(6 - s.me.down))}`) : 'ME LEVANTA!', '#c4434c'); c.restore(); }
+    if (!mine) { c.save(); c.translate(0, -acima); c.save(); c.translate(0, -142); this.tag(c, p[1], 'rgba(22,28,36,.72)'); const meia = c.measureText(p[1]).width / 2; this.placas.set(p[0], [x, Y - acima - 142, meia + 9, this.frames]); const fala = this.falando(p[0]); if (fala) this.ondas(c, meia + 25, t); if (p[12] & 32) this.talheres(c, meia + (fala ? 52 : 25)); emblemaNome(c, p[8], -meia - 21, -2, 34); c.restore(); box(c, -27, -128, 54, 8, 4, 'rgba(18,18,26,.72)', 0); box(c, -25, -126, Math.max(4, 50 * p[7]), 4, 2, '#8fce6a', 0); c.restore(); }
+    if (st === 'down' && !(p[12] & 64)) { c.save(); c.translate(0, -84); this.tag(c, mine ? (s.me.revive > 0 ? 'LEVANTANDO…' : `${Math.max(0, Math.ceil(6 - s.me.down))}`) : 'ME LEVANTA!', '#c4434c'); c.restore(); }
     if (p[13]) this.speech(c, 24, (mine ? -136 : -172) - acima, EMOTES[p[13]]); c.restore();
   }
 
@@ -407,6 +416,8 @@ export class GameView {
   }
   /** Selo verde com ondinhas ao lado do nome de quem está falando. */
   private ondas(c: Ctx, x: number, t: number) { ell(c, x, 0, 12, 12, '#2f9e62', 0); c.fillStyle = '#fff'; for (let i = -1; i < 2; i++) { const a = 4 + 4.5 * Math.abs(Math.sin(t * 9 + i * 1.7)); c.beginPath(); c.roundRect(x + i * 5 - 1.5, -a, 3, a * 2, 1.5); c.fill(); } }
+  /** Garfo e faca cruzados: esta pessoa está num duelo. */
+  private talheres(c: Ctx, x: number) { ell(c, x, 0, 12.5, 12.5, '#e2343f', 0); c.save(); c.translate(x - 8.4, -8.4); c.scale(0.7, 0.7); c.lineWidth = 2.900; c.lineCap = c.lineJoin = 'round'; c.strokeStyle = '#fff'; c.stroke(TALHERES); c.restore(); }
   private tag(c: Ctx, text: string, color: string) { c.font = "800 15px 'Archivo Variable', sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle'; const w = c.measureText(text).width + 18; box(c, -w / 2, -11, w, 22, 11, color, 0); c.fillStyle = '#fff'; c.fillText(text, 0, 1); }
   private bubble(c: Ctx, x: number, y: number, text: string) { const s = sprite('balao' + text, 70, 90, 35, 45, (q) => { begin(q); svg(q, 'M-17-18 Q0-25 17-18 Q24 0 17 16 L4 18 L-5 30 L-7 18 L-17 16 Q-24 0-17-18Z', '#fff', 3.8); q.font = "900 24px 'Archivo Variable', sans-serif"; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillStyle = C.tomate; q.fillText(text, 0, 1); }); put(c, s, x, y); }
   private speech(c: Ctx, x: number, y: number, text: string) { c.font = "850 19px 'Archivo Variable', sans-serif"; const w = c.measureText(text).width + 26; c.save(); c.translate(x, y); poly(c, [2, 10, -10, 27, 18, 12], '#fff', 3.6); box(c, -14, -22, w, 36, 13, '#fff', 3.6); c.fillStyle = '#fff'; c.fillRect(3, 6, 13, 6); c.fillStyle = INK; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(text, -1, -4); c.restore(); }

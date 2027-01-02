@@ -11,7 +11,7 @@ import { S } from './state';
  * Jogadores, amigos e privacidade. Um lugar só para: avisar que o jogo está aberto, receber recados,
  * abrir o cartão de alguém, denunciar, bloquear e escolher quem chega perto.
  */
-interface Porta { entra: (id: string) => void; vai: (t: Promise<Ticket>) => void; voz: () => Voz | null; /** Caído, no pódio ou com um chamado na frente: o convite espera. */ ocupado: () => boolean }
+interface Porta { entra: (id: string) => void; vai: (t: Promise<Ticket>) => void; voz: () => Voz | null; /** Caído, em duelo, no pódio ou com um chamado na frente: o convite espera. */ ocupado: () => boolean; /** Como desafiar esta pessoa agora. Nulo se ela não é amiga ou não está neste mundo. */ duelo: (id: string) => (() => void) | null }
 export const social = { prefs: null as Prefs | null, waiting: 0, porta: null as Porta | null };
 const ouvintes = new Set<() => void>();
 /** Avisa quando amizade, pedido ou bloqueio muda. Devolve como parar de ouvir. */
@@ -125,7 +125,8 @@ export function cartao(id: string, sabe: { username?: string; look?: string; lev
       : c.tie === 'recebido' ? [bt('Aceitar', 'limao', 'certo', () => void faz(api.acceptFriend(id), 'Amizade feita!', 'mission')), bt('Recusar', 'papel', 'fechar', () => void faz(api.removeFriend(id), 'Pedido recusado', 'click'))]
       : c.tie === 'bloqueado' ? [bt('Desbloquear', 'papel', 'certo', () => void faz(api.unblock(id), 'Desbloqueado', 'click'))]
       : c.tie === 'amigo' && c.place !== 'aqui' ? [c.place !== 'mundo' ? null : c.visit ? bt('Entrar no mundo', 'limao', 'seta', () => { fecha(); social.porta?.entra(id); }) : c.players >= c.capacity ? h('p', { class: 'recusa' }, 'O mundo está cheio agora.') : c.ask && !c.open && !c.wait ? chamar(c, 'Pedir para entrar', 'limao', true) : c.ask || c.open || c.wait ? null : h('p', { class: 'recusa' }, 'Não está recebendo visitas agora.'),
-        c.call ? chamar(c, 'Chamar para o meu mundo', 'manga') : null] : [];
+        c.call ? chamar(c, 'Chamar para o meu mundo', 'manga') : null]
+      : c.tie === 'amigo' && social.porta?.duelo(id) ? [bt('Chamar para um duelo', 'manga', 'duelo', () => { const vai = social.porta?.duelo(id); fecha(); document.querySelectorAll('.veu').forEach((q) => q.remove()); vai?.(); })] : [];
     corpo.replaceChildren(palma(c.look, c.level, c.tie === 'amigo' ? 'var(--manga)' : c.tie === 'bloqueado' ? 'var(--cinza2)' : '#8fd0ff', c.weapon, c.weaponLevel),
       h('div', { class: 'co' }, h('h2', null, c.username), h('div', { class: 'sit', style: `--c:${bola}` }, frase ? h('i') : null, estado),
         h('div', { class: 'nums' }, h('div', null, h('b', null, nivelDe(c.level)), prestigioDe(c.level) ? `nível, prestígio ${prestigioDe(c.level)}` : 'nível'), h('div', null, h('b', null, fmt(c.kills)), 'derrotados'), h('div', null, h('b', null, c.weaponLevel), 'nível da arma')),
